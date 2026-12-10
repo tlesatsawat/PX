@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pixel Legends Online — 2D Artillery MMORPG</title>
+  <link rel="icon" type="image/png" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#090710">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #0b0d14;
+      --bg-panel: #151928;
+      --bg-panel-2: #1d2336;
+      --border-gold: #d99b26;
+      --border-steel: #374151;
+      --accent-gold: #fbbf24;
+      --accent-ember: #f97316;
+      --accent-crimson: #ef4444;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --pixel-shadow: 0 4px 0 #05070b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Chakra Petch', system-ui, -apple-system, sans-serif;
+      background: #0b0d14 url('Login_UI.png') no-repeat center center / cover fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 10, 18, 0.58) 0%, rgba(11, 13, 20, 0.72) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .ui-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .ui-icon-sm {
+      width: 15px;
+      height: 15px;
+    }
+
+    .brand-logo-img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+    }
+
+    #bgSkyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.25;
+      image-rendering: pixelated;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      z-index: 2;
+      width: min(1240px, 96vw);
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Header Banner */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, rgba(29, 35, 54, 0.95), rgba(17, 21, 34, 0.96));
+      border: 3px solid var(--border-gold);
+      box-shadow: 0 0 0 3px #090b10, 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      border: 2px solid #fef08a;
+      display: grid;
+      place-items: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      color: #111827;
+      box-shadow: var(--pixel-shadow);
+    }
+
+    .brand-text h1 {
+      font-family: 'Press Start 2P', 'Chakra Petch', monospace;
+      font-size: clamp(14px, 2vw, 20px);
+      color: var(--accent-gold);
+      text-shadow: 2px 2px 0 #000, 0 0 16px rgba(251, 191, 36, 0.45);
+      letter-spacing: 1px;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .server-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0f1320;
+      border: 2px solid var(--border-steel);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-online {
+      width: 9px;
+      height: 9px;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+      display: inline-block;
+    }
+
+    .dot-offline {
+      background: var(--accent-crimson);
+      box-shadow: 0 0 8px var(--accent-crimson);
+    }
+
+    .board-link {
+      color: var(--accent-gold);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 13px;
+      border: 2px solid var(--border-gold);
+      background: rgba(180, 83, 9, 0.25);
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .board-link:hover {
+      border-color: #fde68a;
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .right-col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .news-headline-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .news-headline-item a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #0d1220;
+      border: 1px solid #26314c;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .news-headline-item a:hover {
+      border-color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--accent-gold);
+      transform: translateX(2px);
+    }
+
+    .news-headline-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .news-pin-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      flex-shrink: 0;
+    }
+
+    .news-arrow {
+      color: var(--accent-gold);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pixel-panel {
+      background: linear-gradient(180deg, rgba(21, 25, 40, 0.96), rgba(14, 17, 29, 0.98));
+      border: 3px solid #475569;
+      box-shadow: 0 0 0 3px #07090e, 0 16px 40px rgba(0, 0, 0, 0.65);
+      padding: 22px;
+      position: relative;
+    }
+
+    .pixel-panel.gold-frame {
+      border-color: var(--border-gold);
+    }
+
+    .panel-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #283149;
+      padding-bottom: 10px;
+    }
+
+    /* Auth Tabs */
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 11px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      background: #101422;
+      color: var(--text-muted);
+      border: 2px solid #2e3750;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #92400e, #78350f);
+      color: #fef3c7;
+      border-color: var(--accent-gold);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .pixel-input {
+      width: 100%;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 15px;
+      color: #fff;
+      background: #0a0d16;
+      border: 2px solid #334155;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .pixel-input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+    }
+
+    .pixel-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border: 2px solid #fde68a;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #111827;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #78350f;
+      transition: transform 0.08s, filter 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #78350f;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pixel-btn.secondary {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      border-color: #64748b;
+      color: #f8fafc;
+      box-shadow: 0 4px 0 #0f172a;
+    }
+
+    .pixel-btn.emerald {
+      background: linear-gradient(180deg, #10b981, #047857);
+      border-color: #6ee7b7;
+      color: #052e16;
+      box-shadow: 0 4px 0 #064e3b;
+    }
+
+    .alert-box {
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 2px solid;
+      display: none;
+    }
+
+    .alert-box.show { display: block; }
+    .alert-box.error {
+      background: rgba(127, 29, 29, 0.45);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .alert-box.success {
+      background: rgba(6, 78, 59, 0.45);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    /* Feature Showcase & Leaderboard */
+    .feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .feature-card {
+      background: #0e1220;
+      border: 2px solid #26304a;
+      padding: 10px 12px;
+    }
+
+    .feature-card strong {
+      display: block;
+      color: var(--accent-cyan);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .feature-card span {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: block;
+    }
+
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .leaderboard-table th {
+      text-align: left;
+      padding: 7px 8px;
+      color: var(--accent-gold);
+      border-bottom: 2px solid #2a344f;
+      font-size: 12px;
+    }
+
+    .leaderboard-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #1e263c;
+    }
+
+    /* Character Creation Section */
+    .hidden { display: none !important; }
+
+    .creator-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .creator-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-stage {
+      background: radial-gradient(circle at 50% 35%, #273252 0%, #0d111c 75%);
+      border: 3px solid var(--border-gold);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #avatarPreviewCanvas {
+      width: 220px;
+      height: 220px;
+      image-rendering: pixelated;
+      background: rgba(0, 0, 0, 0.25);
+      border: 2px solid #334155;
+    }
+
+    .class-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .class-card {
+      background: #0d111d;
+      border: 2px solid #2e3852;
+      padding: 11px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .class-card.active {
+      border-color: var(--accent-gold);
+      background: rgba(180, 83, 9, 0.22);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    .class-card h4 {
+      font-size: 14px;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .class-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .stat-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-pill {
+      background: #0b0e18;
+      border: 2px solid #27324d;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .stat-pill small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border: 2px solid #475569;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent-gold);
+      transform: scale(1.08);
+    }
+
+    .style-chip {
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #0f1423;
+      border: 2px solid #334155;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .style-chip.active {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .ready-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .char-summary-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      background: #0c101b;
+      border: 2px solid var(--border-gold);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgSkyCanvas"></canvas>
+
+  <div class="stage-wrapper">
+    <!-- Header -->
+    <header class="brand-bar">
+      <div class="brand-title">
+        <img src="Pixel Legend Online Logo.png" alt="Pixel Legends Online" class="brand-logo-img">
+        <div class="brand-text">
+          <h1>PIXEL LEGENDS ONLINE</h1>
+          <p>2D Artillery Turn-Based MMORPG — ระบบองศา ลม แรงยิง &amp; เจาะพื้นสมจริง</p>
+        </div>
+      </div>
+
+      <div class="server-badges">
+        <div class="badge" id="serverStatusBadge">
+          <span class="dot-online" id="serverDot"></span>
+          <span id="serverNameText">กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>
+        </div>
+        <a href="board.html" class="board-link">
+          <img src="images/icon_chat.png" class="ui-icon ui-icon-sm" alt=""> เว็บบอร์ดชุมชน
+        </a>
+      </div>
+    </header>
+
+    <!-- View 1: Auth (Login / Register) + Server Info -->
+    <section id="authView" class="main-grid">
+      <div class="pixel-panel gold-frame">
+        <div class="panel-heading">
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <img src="images/icon_battle.png" class="ui-icon" alt=""> ประตูสู่นครแห่งตำนาน
+          </span>
+          <span style="font-size:12px; color:#9ca3af;">Season I Online</span>
+        </div>
+
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" id="tabLoginBtn">เข้าสู่ระบบ</button>
+          <button type="button" class="tab-btn" id="tabRegisterBtn">สมัครสมาชิกใหม่</button>
+        </div>
+
+        <div id="authAlert" class="alert-box"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">ชื่อผู้ใช้ (Username)</label>
+            <input id="loginUsername" class="pixel-input" type="text" placeholder="เช่น hero99" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">รหัสผ่าน (Password)</label>
+            <input id="loginPassword" class="pixel-input" type="password" placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="pixel-btn" id="loginSubmitBtn">เข้าสู่เกม (Login)</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden">
+          <div class="form-group">
+            <label for="regUsername">ชื่อผู้ใช้ (ภาษาอังกฤษ/ตัวเลข 3-24 ตัว)</label>
+            <input id="regUsername" class="pixel-input" type="text" placeholder="player_01" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="regEmail">อีเมล (ไม่บังคับ)</label>
+            <input id="regEmail" class="pixel-input" type="email" placeholder="hero@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="regPassword">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+            <input id="regPassword" class="pixel-input" type="password" placeholder="••••••" autocomplete="new-password" required>
+          </div>
+          <div class="form-group">
+            <label for="regConfirm">ยืนยันรหัสผ่าน</label>
+            <input id="regConfirm" class="pixel-input" type="password" placeholder="••••••" autocomplete="new-password" required>
+          </div>
+          <button type="submit" class="pixel-btn emerald" id="registerSubmitBtn">สร้างบัญชีนักรบ</button>
+        </form>
+      </div>
+
+      <!-- Right Column: News Box + Game Features & Hall of Fame -->
+      <div class="right-col-stack">
+        <div class="pixel-panel gold-frame" style="padding:16px 20px;">
+          <div class="panel-heading" style="margin-bottom:10px; padding-bottom:8px;">
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              <img src="images/icon_mail.png" class="ui-icon" alt=""> ข่าวสาร &amp; ประกาศ (News Box)
+            </span>
+            <a href="board.html" style="font-size:12px; color:#22d3ee; text-decoration:none; font-weight:600;">เว็บบอร์ด &rarr;</a>
+          </div>
+          <ul id="newsBoxList" class="news-headline-list">
+            <li style="color:#9ca3af; font-size:13px; padding:6px 4px;">กำลังโหลดหัวข้อข่าว...</li>
+          </ul>
+        </div>
+
+        <div class="pixel-panel">
+          <div class="panel-heading">
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              <img src="images/icon_guild.png" class="ui-icon" alt=""> จุดเด่นของเกม &amp; ทำเนียบยอดฝีมือ
+            </span>
+          </div>
+
+        <div class="feature-list">
+          <div class="feature-card">
+            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_target.png" class="ui-icon ui-icon-sm" alt=""> ฟิสิกส์ Artillery 100%</strong>
+            <span>คำนวณองศา แรงลม Power 0-100 พร้อมขีดมาร์คเทิร์นก่อนหน้า</span>
+          </div>
+          <div class="feature-card">
+            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_stat_atk.png" class="ui-icon ui-icon-sm" alt=""> เจาะพื้น &amp; แรงโน้มถ่วง</strong>
+            <span>ระเบิดทำลายฉากเป็นหลุมจริง ตกเหวตายทันทีทั้ง PvP &amp; PvE</span>
+          </div>
+          <div class="feature-card">
+            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ระบบ Delay Turn</strong>
+            <span>คิดเทิร์นตามค่า AGI และสกิล [1]-[5] ไม่ใช่แค่สลับเทิร์นธรรมดา</span>
+          </div>
+          <div class="feature-card">
+            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_forge.png" class="ui-icon ui-icon-sm" alt=""> โรงตีเหล็ก +0 ถึง +15</strong>
+            <span>สวมใส่ 11 ช่อง ฝังหิน ขัดเกลา โอนย้าย และสัตว์เลี้ยงคู่ใจ</span>
+          </div>
+        </div>
+
+        <div style="font-size:13px; font-weight:700; color:#fbbf24; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <img src="images/icon_trophy.png" class="ui-icon ui-icon-sm" alt=""> อันดับพลังรบสูงสุด (Top 5)
+        </div>
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ตัวละคร</th>
+              <th>อาชีพ</th>
+              <th>Lv.</th>
+              <th>พลังรบ</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="5" style="color:#9ca3af; text-align:center;">กำลังโหลดอันดับ...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      </div>
+    </section>
+
+    <!-- View 2: Character Creation -->
+    <section id="createCharView" class="pixel-panel gold-frame hidden">
+      <div class="panel-heading">
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <img src="images/icon_success.png" class="ui-icon" alt=""> สร้างตัวละครนักรบของคุณ
+        </span>
+        <button type="button" class="style-chip" id="logoutFromCreateBtn">ออกจากระบบ</button>
+      </div>
+
+      <div id="createCharAlert" class="alert-box"></div>
+
+      <form id="createCharForm" class="creator-grid">
+        <div class="preview-stage">
+          <canvas id="avatarPreviewCanvas" width="160" height="160"></canvas>
+          <div style="text-align:center;">
+            <div id="previewNameLabel" style="font-weight:700; font-size:16px; color:#fbbf24;">นักรบหน้าใหม่</div>
+            <div id="previewClassLabel" style="font-size:12px; color:#9ca3af;">Artillery Gunner</div>
+          </div>
+
+          <div class="form-group" style="width:100%; margin-bottom:0;">
+            <label>เพศ (Gender)</label>
+            <div class="swatch-row">
+              <button type="button" class="style-chip active" data-gender="male"><img src="images/icon_male.png" class="ui-icon ui-icon-sm" alt=""> ชาย</button>
+              <button type="button" class="style-chip" data-gender="female"><img src="images/icon_female.png" class="ui-icon ui-icon-sm" alt=""> หญิง</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="width:100%; margin-bottom:0;">
+            <label>สีผิว (Skin Tone)</label>
+            <div class="swatch-row" id="skinSwatches"></div>
+          </div>
+
+          <div class="form-group" style="width:100%; margin-bottom:0;">
+            <label>ทรงผม (Hair Style)</label>
+            <div class="swatch-row" id="hairStyleChips"></div>
+          </div>
+
+          <div class="form-group" style="width:100%; margin-bottom:0;">
+            <label>สีผม (Hair Color)</label>
+            <div class="swatch-row" id="hairColorSwatches"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="form-group">
+            <label for="charNameInput">ชื่อตัวละคร (2-20 ตัวอักษร, ไทย/อังกฤษ)</label>
+            <input id="charNameInput" class="pixel-input" type="text" maxlength="20" placeholder="ตั้งชื่อฮีโร่ของคุณ..." required>
+          </div>
+
+          <div class="form-group">
+            <label>เลือกสายอาชีพเริ่มต้น</label>
+            <div class="class-cards" id="classCardsContainer"></div>
+          </div>
+
+          <div class="stat-preview-grid" id="classStatPreview"></div>
+
+          <button type="submit" class="pixel-btn" id="createCharSubmitBtn">
+            ยืนยันสร้างตัวละคร &amp; เข้าสู่เมือง!
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- View 3: Already Logged In Ready Launcher -->
+    <section id="readyView" class="pixel-panel gold-frame hidden">
+      <div class="panel-heading">
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <img src="images/icon_stat_def.png" class="ui-icon" alt=""> ยินดีต้อนรับกลับมา, นักรบ!
+        </span>
+        <span id="readyAccountBadge" style="font-size:12px; color:#22d3ee;"></span>
+      </div>
+
+      <div class="ready-box">
+        <div class="char-summary-card">
+          <canvas id="readyAvatarCanvas" width="96" height="96" style="width:96px; height:96px; image-rendering:pixelated; background:#090c14; border:2px solid #475569;"></canvas>
+          <div style="flex:1;">
+            <h2 id="readyCharName" style="color:#fbbf24; font-size:22px;">-</h2>
+            <p id="readyCharMeta" style="color:#cbd5e1; font-size:14px; margin:4px 0;">-</p>
+            <p id="readyCharCurrencies" style="color:#fcd34d; font-size:13px;">-</p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="pixel-btn emerald" id="enterTownBtn" style="display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+            <img src="images/icon_battle.png" class="ui-icon" alt=""> เข้าสู่เมือง (Enter Lobby)
+          </button>
+          <button type="button" class="pixel-btn secondary" id="logoutBtn" style="width:auto; padding:0 20px;">ออกจากระบบ</button>
+        </div>
+
+        <div style="margin-top:6px; border-top:2px solid #283149; padding-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <span style="font-size:14px; font-weight:700; color:#fbbf24; display:inline-flex; align-items:center; gap:6px;">
+              <img src="images/icon_mail.png" class="ui-icon ui-icon-sm" alt=""> ข่าวสารล่าสุด (News Box)
+            </span>
+            <a href="board.html" style="font-size:12px; color:#22d3ee; text-decoration:none; font-weight:600;">เข้าสู่เว็บบอร์ด &rarr;</a>
+          </div>
+          <ul id="readyNewsList" class="news-headline-list">
+            <li style="color:#9ca3af; font-size:13px;">กำลังโหลดหัวข้อข่าว...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/weaponConfig.js?v=3"></script>
+  <script src="js/auth.js?v=9"></script>
+</body>
+</html>

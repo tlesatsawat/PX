@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pixel Legends Online — Dark Fantasy Pixel RPG</title>
+  <link rel="icon" href="images/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pixel Legends" />
+  <meta name="theme-color" content="#090710" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #09080f;
+      --bg-obsidian: #13111d;
+      --bg-panel: #1a1627;
+      --bg-panel-alt: #221c33;
+      --bg-slot: #110e1a;
+      --border-gold: #c9973e;
+      --border-gold-bright: #f4cc6c;
+      --border-iron: #463c63;
+      --border-crimson: #9b2c3d;
+      --text-main: #f3ecda;
+      --text-muted: #9e93b8;
+      --text-gold: #ffd470;
+      --accent-crimson: #d9384a;
+      --accent-emerald: #2eb872;
+      --accent-azure: #3b9eff;
+      --accent-violet: #9c5cff;
+      --rarity-common: #b8b8c7;
+      --rarity-uncommon: #47d176;
+      --rarity-rare: #4da6ff;
+      --rarity-epic: #b366ff;
+      --rarity-legendary: #ffae2b;
+      --rarity-mythic: #ff4769;
+      --pixel-shadow: 0 4px 0 #050409, 0 8px 24px rgba(0, 0, 0, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1d1631 0%, #09080f 75%);
+      color: var(--text-main);
+      font-family: 'Prompt', 'Chakra Petch', sans-serif;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      user-select: text;
+      font-family: inherit;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Pixel RPG Frame & Buttons */
+    .rpg-panel {
+      background: linear-gradient(180deg, rgba(31, 25, 48, 0.97) 0%, rgba(18, 15, 29, 0.98) 100%);
+      border: 2px solid var(--border-gold);
+      box-shadow: inset 0 0 0 2px #2f2546, var(--pixel-shadow);
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .rpg-panel::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(244, 204, 108, 0.16);
+      pointer-events: none;
+      border-radius: 3px;
+    }
+
+    .rpg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-family: 'Chakra Petch', 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff6dc;
+      background: linear-gradient(180deg, #5d4323 0%, #3a2614 100%);
+      border: 2px solid var(--border-gold);
+      border-radius: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 228, 160, 0.35), 0 3px 0 #18100a;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .rpg-btn:hover:not(:disabled) {
+      filter: brightness(1.16);
+      border-color: var(--border-gold-bright);
+    }
+
+    .rpg-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 228, 160, 0.2), 0 1px 0 #18100a;
+    }
+
+    .rpg-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .rpg-btn-primary {
+      background: linear-gradient(180deg, #b83344 0%, #741a27 100%);
+      border-color: #ef6f7c;
+      box-shadow: inset 0 1px 0 rgba(255, 190, 195, 0.35), 0 3px 0 #310910;
+    }
+
+    .rpg-btn-gold {
+      background: linear-gradient(180deg, #d79e33 0%, #936116 100%);
+      border-color: #ffe08a;
+      color: #fffdf5;
+      box-shadow: inset 0 1px 0 rgba(255, 245, 200, 0.45), 0 3px 0 #412705;
+    }
+
+    .rpg-btn-emerald {
+      background: linear-gradient(180deg, #27945c 0%, #155c37 100%);
+      border-color: #63e29e;
+      box-shadow: inset 0 1px 0 rgba(190, 255, 220, 0.3), 0 3px 0 #092c1a;
+    }
+
+    .rpg-btn-azure {
+      background: linear-gradient(180deg, #2b75c4 0%, #18477d 100%);
+      border-color: #7cc0ff;
+      box-shadow: inset 0 1px 0 rgba(200, 232, 255, 0.3), 0 3px 0 #0a203b;
+    }
+
+    .rpg-btn-ghost {
+      background: linear-gradient(180deg, #2a243d 0%, #1a1529 100%);
+      border-color: var(--border-iron);
+      box-shadow: 0 3px 0 #0d0a14;
+    }
+
+    .rpg-input, .rpg-select {
+      width: 100%;
+      padding: 9px 12px;
+      background: #0d0b14;
+      border: 2px solid var(--border-iron);
+      border-radius: 4px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .rpg-input:focus, .rpg-select:focus {
+      border-color: var(--border-gold);
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    /* Screens */
+    .game-screen {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= SCREEN: CREATOR ================= */
+    #screen-creator {
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(156, 92, 255, 0.2), transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(217, 56, 74, 0.16), transparent 50%),
+        #09080f;
+      padding: 16px;
+    }
+
+    .creator-card {
+      width: min(820px, 100%);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .creator-preview-box {
+      background: radial-gradient(circle at 50% 65%, #2c2249 0%, #100d1a 80%);
+      border: 2px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gender-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gender-btn {
+      padding: 10px;
+      border: 2px solid var(--border-iron);
+      background: #141020;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .gender-btn.active {
+      border-color: var(--border-gold-bright);
+      background: linear-gradient(180deg, #3c2c56 0%, #241937 100%);
+      color: var(--text-gold);
+      box-shadow: 0 0 14px rgba(244, 204, 108, 0.25);
+    }
+
+    /* ================= SCREEN: LOBBY ================= */
+    #screen-lobby {
+      background: #0a0812;
+    }
+
+    .lobby-top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: linear-gradient(180deg, rgba(20, 16, 33, 0.96) 0%, rgba(12, 10, 20, 0.9) 100%);
+      border-bottom: 2px solid var(--border-gold);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    .hud-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-avatar-frame {
+      width: 54px;
+      height: 54px;
+      background: radial-gradient(circle, #2f254b 0%, #120e1e 100%);
+      border: 2px solid var(--border-gold);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .hud-level-badge {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      background: #9b2c3d;
+      border: 1.5px solid var(--border-gold-bright);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .hud-char-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 150px;
+    }
+
+    .hud-char-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-power-pill {
+      font-size: 11px;
+      background: rgba(217, 56, 74, 0.25);
+      border: 1px solid rgba(239, 111, 124, 0.5);
+      color: #ff9aa6;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .exp-bar-wrap {
+      width: 170px;
+      height: 8px;
+      background: #0b0912;
+      border: 1px solid var(--border-iron);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .exp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b46ff, #38b6ff);
+      transition: width 0.35s ease;
+    }
+
+    .hud-currencies {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .currency-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(14, 11, 23, 0.9);
+      border: 1.5px solid var(--border-iron);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .currency-chip.gold { border-color: #b8872c; color: #ffd966; }
+    .currency-chip.gem { border-color: #3688c9; color: #7cd4ff; }
+    .currency-chip.energy { border-color: #2f9960; color: #7ff0a7; }
+
+    .ui-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .ui-icon-sm { width: 14px; height: 14px; }
+    .ui-icon-md { width: 22px; height: 22px; }
+    .ui-icon-lg { width: 28px; height: 28px; }
+    .ui-icon-xl { width: 48px; height: 48px; }
+
+    /* Interactive City Map (Lobby_V4.png Hotspots + Play_BG.png Backdrop) */
+    .city-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #0b0d14 url('Play_BG.png') no-repeat center center / cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lobby-city-map {
+      position: relative;
+      width: min(100%, calc((100vh - 126px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: url('Lobby_V4.png') no-repeat center center / cover;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.92), 0 0 0 2px rgba(201, 151, 62, 0.45);
+      border-radius: 6px;
+      overflow: visible;
+    }
+
+    .city-building {
+      position: absolute;
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.2s ease;
+    }
+
+    .city-building:hover {
+      transform: scale(1.03);
+      z-index: 12;
+    }
+
+    /* Exact Hotspot Coordinates for Lobby_V4.png */
+    .city-building.guild       { left: 8.5%;  top: 0%;    width: 18%;   height: 38.5%; }
+    .city-building.marriage    { left: 40.5%; top: 11%;   width: 11.5%; height: 28%; }
+    .city-building.blacksmith  { left: 59.5%; top: 22.5%; width: 19.5%; height: 26.5%; }
+    .city-building.laboratory  { left: 80%;   top: 31.5%; width: 15%;   height: 25%; }
+    .city-building.arena       { left: 35.5%; top: 44.5%; width: 24%;   height: 26%; }
+    .city-building.adventure   { left: 69%;   top: 49%;   width: 8.5%;  height: 20.5%; }
+    .city-building.shop        { left: 9.5%;  top: 39%;   width: 22%;   height: 16.5%; }
+    .city-building.pet-house   { left: 4.5%;  top: 55%;   width: 16%;   height: 14%; }
+    .city-building.hall-fame   { left: 10%;   top: 70%;   width: 18%;   height: 24%; }
+    .city-building.spa         { left: 60%;   top: 73.5%; width: 33.5%; height: 26.5%; }
+
+    .building-hover-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: rgba(255, 234, 121, 0);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .city-building:hover .building-hover-glow {
+      background: rgba(255, 234, 121, 0.14);
+      box-shadow: 0 0 28px 10px rgba(255, 234, 121, 0.28);
+    }
+
+    .city-building.arena:hover .building-hover-glow,
+    .city-building.adventure:hover .building-hover-glow {
+      background: rgba(255, 110, 120, 0.16);
+      box-shadow: 0 0 32px 12px rgba(255, 100, 115, 0.34);
+    }
+
+    .building-label {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      transform-origin: top center;
+      min-width: 96px;
+      height: 38px;
+      background: url('images/signboard.png') no-repeat center center / 100% 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 14px 0 14px;
+      color: #fbe69e;
+      font-size: 11px;
+      font-weight: 700;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 4px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      opacity: 0.94;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .city-building.guild .building-label      { top: 58%; }
+    .city-building.marriage .building-label   { top: 25%; }
+    .city-building.blacksmith .building-label { top: -18px; }
+    .city-building.laboratory .building-label { top: -18px; }
+    .city-building.arena .building-label      { top: -20px; }
+    .city-building.adventure .building-label  { top: -22px; }
+    .city-building.shop .building-label       { top: 10px; }
+    .city-building.pet-house .building-label  { top: -20px; }
+    .city-building.hall-fame .building-label  { top: -20px; }
+    .city-building.spa .building-label        { top: 10px; }
+
+    .city-building:hover .building-label {
+      opacity: 1;
+      color: #fff;
+      filter: drop-shadow(0 0 6px rgba(255, 234, 121, 0.7)) brightness(1.1);
+      animation: sign-swing 1.5s ease-in-out infinite;
+    }
+
+    @keyframes sign-swing {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(-50%) rotate(2.5deg); }
+      75% { transform: translateX(-50%) rotate(-2.5deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+
+    /* Chat Box bottom-left */
+    .lobby-chat-box {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: min(350px, calc(100vw - 28px));
+      z-index: 15;
+      background: rgba(13, 11, 22, 0.90);
+      border: 2px solid var(--border-iron);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      transition: width 0.2s ease;
+    }
+
+    .lobby-chat-box.minimized {
+      width: auto;
+      min-width: 190px;
+    }
+
+    .lobby-chat-box.minimized #lobby-chat-log,
+    .lobby-chat-box.minimized .chat-input-row {
+      display: none;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      background: rgba(34, 27, 54, 0.94);
+      border-bottom: 1px solid var(--border-iron);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-gold);
+      cursor: pointer;
+    }
+
+    .lobby-chat-box.minimized .chat-header {
+      border-bottom: none;
+    }
+
+    .chat-toggle-btn {
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-gold);
+      background: #241c38;
+      color: var(--text-gold);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-toggle-btn:hover {
+      background: #3d2c5e;
+    }
+
+    #lobby-chat-log {
+      height: 130px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-msg-sys { color: #ffcf66; }
+    .chat-msg-user { color: #e2dcff; }
+    .chat-sender { color: #67c2ff; font-weight: 700; }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-top: 1px solid var(--border-iron);
+    }
+
+    /* Right Activity Bar */
+    .lobby-activity-bar {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .activity-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(38, 28, 60, 0.94) 0%, rgba(20, 15, 34, 0.96) 100%);
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      color: var(--text-gold);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .activity-pill:hover {
+      transform: translateX(-3px);
+      box-shadow: 0 0 14px rgba(244, 204, 108, 0.45);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4757;
+      box-shadow: 0 0 8px #ff4757;
+    }
+
+    /* Bottom Menu Dock */
+    .lobby-bottom-dock {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: linear-gradient(180deg, rgba(20, 16, 33, 0.95) 0%, rgba(10, 8, 17, 0.99) 100%);
+      border-top: 2px solid var(--border-gold);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 72px;
+      padding: 6px 10px;
+      background: linear-gradient(180deg, #292140 0%, #171226 100%);
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dock-btn:hover {
+      border-color: var(--border-gold-bright);
+      color: var(--text-gold);
+      transform: translateY(-2px);
+    }
+
+    .dock-btn.play-cta {
+      background: linear-gradient(180deg, #c9384a 0%, #7d1b28 100%);
+      border-color: #ff99a4;
+      min-width: 110px;
+      color: #fff;
+    }
+
+    /* ================= SCREEN: PVP ROOM ================= */
+    #screen-room {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #271a3e 0%, #09080f 75%);
+    }
+
+    .room-wrapper {
+      width: min(960px, 100%);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-iron);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .room-slots-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .room-player-card {
+      background: #120f1e;
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-height: 290px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .room-player-card.empty {
+      border-style: dashed;
+      border-color: var(--border-iron);
+      opacity: 0.75;
+    }
+
+    .room-role-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #7c2435;
+      border: 1px solid var(--border-gold);
+      color: var(--text-gold);
+    }
+
+    .room-vs-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 24px;
+      color: var(--accent-crimson);
+      text-shadow: 0 0 16px rgba(217, 56, 74, 0.7);
+    }
+
+    /* ================= SCREEN: GAME BATTLE ================= */
+    #screen-game {
+      background: #050409;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .battle-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px;
+      gap: 8px;
+      background: #070a12;
+    }
+
+    .battle-canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: #0d1220;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.9);
+      border: 2px solid #2b2342;
+      border-radius: 6px;
+    }
+
+    .battle-hud-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .battle-hud-card {
+      pointer-events: auto;
+      background: rgba(13, 11, 22, 0.92);
+      border: 2px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+    }
+
+    .wind-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 96px;
+    }
+
+    .timer-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      color: #ffd470;
+      background: #231833;
+      border: 2px solid var(--border-gold);
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-shadow: 0 2px 0 #000;
+    }
+
+    .minimap-wrap {
+      pointer-events: auto;
+      background: rgba(10, 9, 18, 0.94);
+      border: 2px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 3px;
+    }
+
+    .battle-hud-bottom {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .battle-control-deck {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 12, 24, 0.95);
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 6px 12px;
+      flex: 1;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .skill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .skill-btn {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: linear-gradient(180deg, #2b2342 0%, #171225 100%);
+      border: 2px solid var(--border-iron);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .skill-btn:hover:not(:disabled) {
+      border-color: var(--border-gold);
+      transform: translateY(-1px);
+    }
+
+    .skill-btn.active {
+      border-color: #facc15;
+      background: linear-gradient(180deg, #533b7a 0%, #2b1d45 100%);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.75), inset 0 0 6px rgba(74, 222, 128, 0.45);
+    }
+
+    .skill-btn.disabled,
+    .skill-btn:disabled {
+      opacity: 0.4;
+      filter: grayscale(0.65);
+      cursor: not-allowed;
+    }
+
+    .skill-btn.exhausted {
+      opacity: 0.35;
+      border-color: #475569;
+      filter: grayscale(1);
+    }
+
+    .skill-btn-pow {
+      background: linear-gradient(180deg, #4b1d1d 0%, #240c0c 100%);
+      border-color: #b45309;
+    }
+
+    .skill-hotkey-tag {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 8px;
+      color: #94a3b8;
+      line-height: 1;
+    }
+
+    .skill-cost-badge {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 8px;
+      font-weight: 800;
+      background: rgba(14, 165, 233, 0.88);
+      color: #ffffff;
+      line-height: 1.25;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .skill-cost-badge.pow {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #fffbeb;
+    }
+
+    .skill-quota-badge {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 8px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: #e2e8f0;
+      line-height: 1.2;
+    }
+
+    .skill-quota-badge.empty {
+      background: rgba(185, 28, 28, 0.92);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .skill-cd-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 7, 16, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #38bdf8;
+      text-shadow: 0 2px 6px #000;
+      z-index: 3;
+    }
+
+    .power-meter-area {
+      flex: 1;
+      min-width: 175px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .resource-bars-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .res-bar-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .res-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .res-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #090710;
+      border: 1px solid var(--border-iron);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    #hud-mana-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7 0%, #22d3ee 60%, #2dd4bf 100%);
+      transition: width 0.12s ease;
+    }
+
+    #hud-rage-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ea580c 0%, #ef4444 65%, #facc15 100%);
+      transition: width 0.15s ease;
+    }
+
+    .power-bar-track {
+      width: 100%;
+      height: 14px;
+      background: #090710;
+      border: 2px solid var(--border-iron);
+      border-radius: 4px;
+      overflow: visible;
+      position: relative;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #power-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #2ecc71 0%, #f1c40f 55%, #e74c3c 100%);
+      transition: width 0.05s linear;
+    }
+
+    #power-bar-marker {
+      position: absolute;
+      top: -5px;
+      width: 3px;
+      height: 20px;
+      background: #38bdf8;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 6;
+      display: none;
+    }
+
+    #power-bar-marker::after {
+      content: attr(data-pct);
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 0 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    #btn-giant-fire {
+      width: 92px;
+      height: 76px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #c02435 65%, #730e19 100%);
+      border: 3px solid #ffd470;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #3f070e, 0 0 22px rgba(255, 70, 90, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #btn-giant-fire:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #3f070e;
+    }
+
+    #mobile-controls {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 12, 24, 0.86);
+      border: 1.5px solid var(--border-iron);
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    .mob-pad-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      background: #241d38;
+      border: 1.5px solid var(--border-gold);
+      color: var(--text-gold);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* ================= SCREEN: GAME OVER (BOOMZ PARCMENT & SAD THEME) ================= */
+    #screen-game-over {
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(20, 26, 46, 0.88), #05060a 80%);
+      overflow-y: auto;
+    }
+
+    #screen-game-over.lose-backdrop {
+      background: radial-gradient(circle at center, rgba(28, 37, 58, 0.92), #030408 88%);
+    }
+
+    .go-board-frame {
+      width: min(880px, 98vw);
+      border-radius: 10px;
+      padding: 18px 22px 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .go-board-frame.theme-win {
+      background: radial-gradient(circle at 50% 35%, #f7e4af 0%, #e5c47b 62%, #c49547 100%);
+      border: 6px solid #7c3f12;
+      outline: 2px solid #fde68a;
+      color: #3a2009;
+    }
+
+    .go-board-frame.theme-lose {
+      background: radial-gradient(circle at 50% 30%, #3a455e 0%, #232a3c 62%, #131826 100%);
+      border: 6px solid #334155;
+      outline: 2px solid #64748b;
+      color: #cbd5e1;
+      filter: saturate(0.85);
+    }
+
+    .go-header {
+      text-align: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .go-title-text {
+      font-family: 'Chakra Petch', 'Prompt', sans-serif;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .theme-win .go-title-text {
+      color: #fff6d1;
+      text-shadow: 0 2px 0 #7c3f12, -1.5px -1.5px 0 #7c3f12, 1.5px -1.5px 0 #7c3f12, -1.5px 1.5px 0 #7c3f12, 1.5px 1.5px 0 #7c3f12, 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .theme-lose .go-title-text {
+      color: #cbd5e1;
+      text-shadow: 0 2px 0 #0f172a, 0 4px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .go-mode-ribbon {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 26px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+
+    .theme-win .go-mode-ribbon {
+      background: linear-gradient(180deg, #fff2c4, #dfba6c);
+      border: 2px solid #7c3f12;
+      color: #5a2c0a;
+      box-shadow: 0 3px 0 rgba(90, 44, 10, 0.35);
+    }
+
+    .theme-lose .go-mode-ribbon {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      border: 2px solid #475569;
+      color: #94a3b8;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .go-score-wrap {
+      position: relative;
+      z-index: 3;
+      width: min(640px, 100%);
+      margin: 0 auto;
+    }
+
+    .go-score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .theme-win .go-score-table {
+      border: 3px solid #6b3810;
+      background: rgba(235, 211, 155, 0.92);
+      color: #3a2009;
+    }
+
+    .theme-win .go-score-table th,
+    .theme-win .go-score-table td {
+      border: 1px solid rgba(107, 56, 16, 0.45);
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    .theme-win .go-score-table th:first-child,
+    .theme-win .go-score-table td:first-child {
+      background: rgba(168, 125, 68, 0.38);
+      width: 110px;
+    }
+
+    .theme-win .go-score-table thead th {
+      background: rgba(160, 114, 58, 0.45);
+      font-size: 14px;
+    }
+
+    .theme-lose .go-score-table {
+      border: 3px solid #475569;
+      background: rgba(22, 28, 44, 0.9);
+      color: #cbd5e1;
+    }
+
+    .theme-lose .go-score-table th,
+    .theme-lose .go-score-table td {
+      border: 1px solid rgba(100, 116, 139, 0.4);
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    .theme-lose .go-score-table th:first-child,
+    .theme-lose .go-score-table td:first-child {
+      background: rgba(30, 41, 59, 0.85);
+      width: 110px;
+    }
+
+    .theme-lose .go-score-table thead th {
+      background: rgba(51, 65, 85, 0.65);
+      font-size: 14px;
+    }
+
+    .go-exp-pill {
+      display: inline-block;
+      min-width: 96px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      background: rgba(20, 15, 34, 0.78);
+      color: #fde047;
+      border: 1px solid #92400e;
+    }
+
+    .theme-lose .go-exp-pill {
+      color: #93c5fd;
+      border-color: #475569;
+    }
+
+    /* 8-Card Lucky Draw */
+    .go-cards-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      padding: 6px 2px;
+    }
+
+    @media (max-width: 760px) {
+      .go-cards-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .go-luck-card {
+      aspect-ratio: 3 / 4.2;
+      border-radius: 8px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.25s ease;
+      text-align: center;
+    }
+
+    .theme-win .go-luck-card.facedown {
+      background: radial-gradient(circle at 50% 45%, #fce29c 0%, #dfa64c 72%, #b77424 100%);
+      border: 3px solid #6b340c;
+      box-shadow: inset 0 0 0 2px #fff2c2, 0 5px 0 #5b2c0a;
+    }
+
+    .theme-win .go-luck-card.facedown:hover:not(.locked) {
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: inset 0 0 0 2px #fff8dc, 0 0 18px rgba(255, 230, 120, 0.9), 0 8px 0 #5b2c0a;
+    }
+
+    .theme-lose .go-luck-card.facedown {
+      background: radial-gradient(circle at 50% 45%, #475569 0%, #334155 72%, #1e293b 100%);
+      border: 3px solid #0f172a;
+      box-shadow: inset 0 0 0 2px #64748b, 0 5px 0 #090d16;
+    }
+
+    .theme-lose .go-luck-card.facedown:hover:not(.locked) {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: inset 0 0 0 2px #94a3b8, 0 0 14px rgba(148, 163, 184, 0.6), 0 7px 0 #090d16;
+    }
+
+    .go-luck-card.locked {
+      cursor: default;
+    }
+
+    .go-luck-card.revealed {
+      background: linear-gradient(180deg, #1d2438 0%, #101524 100%);
+      border: 3px solid #64748b;
+      color: #e2e8f0;
+      opacity: 0.72;
+      animation: cardFlipIn 0.28s ease-out;
+    }
+
+    .go-luck-card.revealed.picked {
+      opacity: 1;
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #3b2812 0%, #1d140c 100%);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
+      transform: translateY(-4px) scale(1.04);
+    }
+
+    .theme-lose .go-luck-card.revealed.picked {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    }
+
+    @keyframes cardFlipIn {
+      from { transform: rotateY(85deg) scale(0.95); }
+      to { transform: rotateY(0deg) scale(1); }
+    }
+
+    .go-card-chest {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45));
+    }
+
+    .go-card-name {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+
+    .go-card-qty {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .go-card-timer {
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 24px;
+      margin-top: 4px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .theme-win .go-card-timer {
+      color: #f97316;
+      text-shadow: 2px 2px 0 #5a2c0a, -1px -1px 0 #fff7d6;
+    }
+
+    .theme-lose .go-card-timer {
+      color: #93c5fd;
+      text-shadow: 2px 2px 0 #0f172a;
+    }
+
+    .go-bottom-row {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .go-bottom-row { grid-template-columns: 1fr; }
+    }
+
+    .go-log-feed {
+      background: rgba(10, 12, 20, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #fef3c7;
+      max-height: 115px;
+      overflow-y: auto;
+    }
+
+    .theme-lose .go-log-feed {
+      background: rgba(6, 9, 18, 0.72);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .go-stage-canvas-wrap {
+      width: 100%;
+      height: 155px;
+      position: relative;
+    }
+
+    #go-stage-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .go-actions-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 10, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(980px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-box.sm { width: min(460px, 100%); }
+    .modal-box.md { width: min(720px, 100%); }
+    .modal-box.lg { width: min(1060px, 100%); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: linear-gradient(180deg, #2d2247 0%, #1d1630 100%);
+      border-bottom: 2px solid var(--border-gold);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: #3d1d29;
+      border: 1.5px solid #e06374;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Tabs */
+    .rpg-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border-iron);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rpg-tab {
+      padding: 7px 14px;
+      background: #141021;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .rpg-tab.active {
+      background: linear-gradient(180deg, #543b1e 0%, #332210 100%);
+      border-color: var(--border-gold-bright);
+      color: var(--text-gold);
+    }
+
+    /* Inventory 3-Column */
+    #modal-inventory .modal-box.lg {
+      width: min(1160px, 98vw);
+    }
+
+    .inv-layout {
+      display: grid;
+      grid-template-columns: 336px 228px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .inv-equip-stage {
+      background: radial-gradient(circle at 50% 44%, #282042 0%, #100d1a 84%);
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 12px 10px;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) 54px;
+      gap: 8px;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .inv-center-stage {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inv-enhance-summary {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .inv-enh-pill {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(15, 12, 26, 0.85);
+      border: 1px solid var(--border-iron);
+      color: var(--text-muted);
+    }
+
+    .inv-enh-pill.active {
+      border-color: var(--border-gold);
+      color: #fde047;
+      background: rgba(180, 83, 9, 0.25);
+    }
+
+    .equip-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inv-slot {
+      width: 52px;
+      height: 52px;
+      background: var(--bg-slot);
+      border: 2px solid var(--border-iron);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.12s, transform 0.12s;
+    }
+
+    .inv-slot:hover {
+      border-color: var(--border-gold-bright);
+      transform: scale(1.04);
+    }
+
+    .inv-slot .slot-placeholder {
+      font-size: 9px;
+      color: #6a5e88;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .inv-slot .enh-badge {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffdc6a;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .inv-slot .qty-badge {
+      position: absolute;
+      bottom: 1px;
+      right: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .inv-slot .lock-badge {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 10px;
+    }
+
+    .inv-stats-box {
+      background: #120e1d;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(158, 147, 184, 0.18);
+    }
+
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 6px;
+      background: #0d0a16;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+    }
+
+    /* Shop 3-Column */
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 180px 1fr 220px;
+      gap: 14px;
+    }
+
+    .shop-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shop-cat-btn {
+      text-align: left;
+      padding: 10px 12px;
+      background: #130f20;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .shop-cat-btn.active {
+      background: #2f234b;
+      border-color: var(--border-gold);
+      color: var(--text-gold);
+    }
+
+    .shop-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .shop-item-card {
+      background: #141022;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    /* Forge Layout */
+    .forge-stage {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    .forge-anvil-box {
+      background: radial-gradient(circle at 50% 45%, #3a1f2d 0%, #120d1b 80%);
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .forge-canvas-wrap {
+      position: relative;
+      width: 240px;
+      height: 180px;
+      background: #0b0812;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* Wardrobe 3-Layer Fashion System */
+    .wardrobe-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .wardrobe-preview-card {
+      background: radial-gradient(circle at 50% 48%, #261b42 0%, #0d0a17 85%);
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #wardrobe-preview-canvas {
+      width: 196px;
+      height: 196px;
+      image-rendering: pixelated;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+    }
+
+    .wardrobe-layer-block {
+      background: #130f20;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .wardrobe-layer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-gold);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wardrobe-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .wardrobe-choice-card {
+      background: linear-gradient(180deg, #241c38 0%, #151024 100%);
+      border: 2px solid var(--border-iron);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-main);
+      text-align: center;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .wardrobe-choice-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-1px);
+    }
+
+    .wardrobe-choice-card.active {
+      border-color: #facc15;
+      background: linear-gradient(180deg, #43306d 0%, #24183f 100%);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .wardrobe-thumb {
+      width: 56px;
+      height: 56px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+
+    @media (max-width: 720px) {
+      .wardrobe-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Play Screen Selection & Drag Isolation (Only #screen-game) */
+    #screen-game, #screen-game * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #screen-game img, #screen-game canvas {
+      -webkit-user-drag: none;
+    }
+
+    /* Dungeon Expedition Lobby & Admin CMS */
+    .dungeon-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .dungeon-card {
+      background: linear-gradient(180deg, #1e1830 0%, #110d1c 100%);
+      border: 2px solid var(--border-iron);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .dungeon-card:hover { border-color: var(--border-gold); transform: translateY(-2px); }
+    .dungeon-card.active {
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+      background: linear-gradient(180deg, #2d2148 0%, #151024 100%);
+    }
+    .dungeon-boss-stage {
+      height: 112px;
+      background: radial-gradient(circle at 50% 55%, rgba(56, 189, 248, 0.16) 0%, rgba(9, 7, 16, 0.88) 80%);
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .dungeon-boss-stage img {
+      width: 96px;
+      height: 96px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+    .dungeon-badge-pill {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.9);
+      color: #111827;
+    }
+    .diff-btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .diff-btn {
+      padding: 8px 6px;
+      border-radius: 6px;
+      border: 2px solid var(--border-iron);
+      background: #141022;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .diff-btn.active { border-color: #facc15; background: #2c2046; box-shadow: 0 0 10px rgba(250, 204, 21, 0.35); }
+    .diff-btn.locked { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.75); }
+    .loot-preview-box {
+      background: #120e1e;
+      border: 1.5px solid var(--border-iron);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    /* Tooltip */
+    #item-tooltip {
+      display: none;
+      position: fixed;
+      z-index: 300;
+      width: 260px;
+      pointer-events: none;
+      background: rgba(11, 9, 18, 0.97);
+      border: 2px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.85);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Custom RPG Notify / Confirm Overlays */
+    #rpg-notify-overlay, #rpg-confirm-overlay {
+      z-index: 500;
+    }
+
+    /* Rarity Borders */
+    .rarity-common { border-color: var(--rarity-common) !important; }
+    .rarity-uncommon { border-color: var(--rarity-uncommon) !important; }
+    .rarity-rare { border-color: var(--rarity-rare) !important; }
+    .rarity-epic { border-color: var(--rarity-epic) !important; }
+    .rarity-legendary { border-color: var(--rarity-legendary) !important; box-shadow: 0 0 10px rgba(255, 174, 43, 0.35); }
+    .rarity-mythic { border-color: var(--rarity-mythic) !important; box-shadow: 0 0 12px rgba(255, 71, 105, 0.45); }
+
+    @media (max-width: 1080px) {
+      .inv-layout {
+        grid-template-columns: 336px 1fr;
+      }
+      .inv-bag-col {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .creator-card, .shop-layout, .forge-stage, .room-slots-grid {
+        grid-template-columns: 1fr;
+      }
+      .city-building .b-sprite { width: 68px; height: 58px; font-size: 26px; }
+      .city-building .b-label { font-size: 10px; padding: 2px 7px; }
+      .lobby-chat-box { width: 250px; }
+    }
+
+    @media (max-width: 700px) {
+      .inv-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==================== MOBILE / IPAD LANDSCAPE & ORIENTATION LOCK ==================== */
+    #orientation-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at 50% 35%, #1e1633 0%, #090710 85%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    #orientation-lock-overlay.active {
+      display: flex;
+    }
+    .rotate-phone-anim {
+      width: 56px;
+      height: 36px;
+      border: 3px solid #facc15;
+      border-radius: 6px;
+      position: relative;
+      animation: rotateToLandscape 2.2s ease-in-out infinite;
+    }
+    .rotate-phone-anim::after {
+      content: '';
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      width: 4px;
+      height: 8px;
+      background: #facc15;
+      border-radius: 2px;
+      transform: translateY(-50%);
+    }
+    @keyframes rotateToLandscape {
+      0%, 20% { transform: rotate(-90deg); }
+      55%, 85% { transform: rotate(0deg); }
+      100% { transform: rotate(-90deg); }
+    }
+
+    @media (max-height: 560px), (max-width: 1024px) {
+      .lobby-hud-bar { padding: 4px 8px; gap: 6px; }
+      .lobby-activity-bar { top: 56px; right: 6px; gap: 4px; }
+      .activity-pill { padding: 4px 8px; font-size: 10px; }
+      .lobby-chat-box { width: 220px; bottom: 6px; left: 6px; }
+      .game-top-bar { padding: 4px 8px; gap: 6px; }
+      .game-bottom-deck { padding: 4px 8px; gap: 6px; }
+      .skill-bar { gap: 4px; }
+      .skill-btn { width: 38px; height: 42px; font-size: 9px; }
+      #btn-giant-fire { width: 66px !important; height: 48px !important; font-size: 12px !important; }
+      .dpad-btn { width: 30px; height: 28px; }
+      .rpg-panel.modal-box { max-height: 92vh; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. SCREEN: CHARACTER CREATOR ==================== -->
+  <section id="screen-creator" class="game-screen">
+    <div class="rpg-panel creator-card">
+      <div class="creator-preview-box">
+        <canvas id="creator-preview-canvas" width="192" height="192"></canvas>
+        <div style="font-size: 12px; color: var(--text-muted); text-align: center;">
+          ตัวอย่างตัวละครนักรบแห่ง Aetheria
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <div class="pixel-font" style="font-size: 14px; color: var(--text-gold); margin-bottom: 6px;">CREATE YOUR HERO</div>
+          <h2 style="margin: 0; font-size: 22px; color: #fff;">สร้างตัวละครเริ่มต้นการผจญภัย</h2>
+          <p style="margin: 4px 0 0; color: var(--text-muted); font-size: 13px;">ตั้งชื่อฮีโร่และเลือกเพศเพื่อเข้าสู่เมืองหลวงแห่งวิญญาณ</p>
+        </div>
+
+        <div>
+          <label style="display:block; margin-bottom:6px; font-weight:700; color: var(--text-gold);">ชื่อตัวละคร</label>
+          <input id="creator-name" type="text" class="rpg-input" maxlength="18" placeholder="กรอกชื่อฮีโร่ (3-18 ตัวอักษร)" />
+        </div>
+
+        <div>
+          <label style="display:block; margin-bottom:6px; font-weight:700; color: var(--text-gold);">เลือกเพศ</label>
+          <div class="gender-toggle">
+            <button type="button" id="creator-gender-male" class="gender-btn active" data-gender="male" onclick="selectCreatorGender('male')">
+              <img src="images/icon_male.png" class="ui-icon" alt=""> ชาย (Knight)
+            </button>
+            <button type="button" id="creator-gender-female" class="gender-btn" data-gender="female" onclick="selectCreatorGender('female')">
+              <img src="images/icon_female.png" class="ui-icon" alt=""> หญิง (Valkyrie)
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-create-hero" type="button" class="rpg-btn rpg-btn-gold" style="padding: 12px; font-size: 15px;" onclick="createHero()">
+          <img src="images/icon_success.png" class="ui-icon" alt=""> สร้างฮีโร่และเข้าสู่เมือง
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. SCREEN: CITY LOBBY ==================== -->
+  <section id="screen-lobby" class="game-screen active">
+    <!-- Top HUD -->
+    <header class="lobby-top-hud">
+      <div class="hud-profile">
+        <div class="hud-avatar-frame">
+          <canvas id="lobby-char-canvas" width="48" height="48"></canvas>
+          <span class="hud-level-badge">Lv.<span id="lobby-level">1</span></span>
+        </div>
+        <div class="hud-char-meta">
+          <div class="hud-char-name">
+            <span id="lobby-char-name">อัศวินนิรนาม</span>
+            <span class="hud-power-pill"><img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> <span id="lobby-power">100</span></span>
+          </div>
+          <div class="exp-bar-wrap" title="ค่าประสบการณ์">
+            <div id="lobby-exp-fill" class="exp-bar-fill"></div>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted);">EXP: <span id="lobby-exp-text">0 / 100</span></div>
+        </div>
+      </div>
+
+      <div class="hud-currencies">
+        <div class="currency-chip gold" title="เหรียญทอง">
+          <img src="images/icon_coin.png" class="ui-icon" alt="Coins">
+          <span id="lobby-coins">0</span>
+        </div>
+        <div class="currency-chip gem" title="เพชร">
+          <img src="images/icon_gem.png" class="ui-icon" alt="Gems">
+          <span id="lobby-gems">0</span>
+        </div>
+        <div class="currency-chip energy" title="พลังงาน">
+          <img src="images/icon_stamina.png" class="ui-icon" alt="Energy">
+          <span id="lobby-energy">100/100</span>
+        </div>
+        <a href="board.html" target="_blank" rel="noopener" class="currency-chip" style="text-decoration:none; color:#fbbf24; border-color:#d99b26;" title="เปิดเว็บบอร์ดชุมชน">
+          <img src="images/icon_chat.png" class="ui-icon" alt="Webboard">
+          <span>เว็บบอร์ด</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Interactive City Map (Lobby_V4.png) -->
+    <main class="city-viewport">
+      <div class="lobby-city-map">
+        <!-- 1. ห้องโถงกิลด์ -->
+        <div class="city-building guild" onclick="openGuildModal()" title="ห้องโถงกิลด์">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_guild.png" class="ui-icon ui-icon-sm" alt=""> ห้องโถงกิลด์</div>
+        </div>
+
+        <!-- 2. โบสถ์แต่งงาน -->
+        <div class="city-building marriage" onclick="openMarriageModal()" title="โบสถ์แต่งงาน">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_marriage.png" class="ui-icon ui-icon-sm" alt=""> โบสถ์แต่งงาน</div>
+        </div>
+
+        <!-- 3. โรงตีเหล็ก -->
+        <div class="city-building blacksmith" onclick="openForgeModal()" title="โรงตีเหล็ก">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_forge.png" class="ui-icon ui-icon-sm" alt=""> โรงตีเหล็ก</div>
+        </div>
+
+        <!-- 4. ห้องทดลอง -->
+        <div class="city-building laboratory" onclick="openForgeModalWithTab('socket')" title="ห้องทดลองอัญมณี">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""> ห้องทดลอง</div>
+        </div>
+
+        <!-- 5. โคลิเซียม / อารีน่า (Battle PvP) -->
+        <div class="city-building arena" onclick="openGameHallModal()" title="โคลิเซียม ประลอง PvP">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> โคลิเซียม (Battle PvP)</div>
+        </div>
+
+        <!-- 6. ประตูผจญภัย (Dungeon Expedition) -->
+        <div class="city-building adventure" onclick="openDungeonModal()" title="ประตูผจญภัย เข้าสู่โหมดดันเจี้ยน">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_portal.png" class="ui-icon ui-icon-sm" alt=""> ประตูผจญภัย (ดันเจี้ยน)</div>
+        </div>
+
+        <!-- 7. ร้านค้าพ่อค้า -->
+        <div class="city-building shop" onclick="openShop()" title="ร้านค้าพ่อค้า">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_shop.png" class="ui-icon ui-icon-sm" alt=""> ร้านค้าพ่อค้า</div>
+        </div>
+
+        <!-- 8. บ้านสัตว์เลี้ยง -->
+        <div class="city-building pet-house" onclick="openPetModal()" title="บ้านสัตว์เลี้ยง">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_pet.png" class="ui-icon ui-icon-sm" alt=""> บ้านสัตว์เลี้ยง</div>
+        </div>
+
+        <!-- 9. หอเกียรติยศ -->
+        <div class="city-building hall-fame" onclick="openRankingModal()" title="หอเกียรติยศ">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_trophy.png" class="ui-icon ui-icon-sm" alt=""> หอเกียรติยศ</div>
+        </div>
+
+        <!-- 10. สปาร์รีสอร์ท -->
+        <div class="city-building spa" onclick="openSpaModal()" title="สปาร์รีสอร์ท">
+          <div class="building-hover-glow"></div>
+          <div class="building-label"><img src="images/icon_spa.png" class="ui-icon ui-icon-sm" alt=""> สปาร์รีสอร์ท</div>
+        </div>
+      </div>
+
+      <!-- Right Activity Bar -->
+      <aside class="lobby-activity-bar">
+        <button class="activity-pill" onclick="openWardrobeModal()">
+          <img src="images/icon_bag.png" class="ui-icon" alt=""> แต่งตัวแฟชั่น 3 ชั้น
+        </button>
+        <button class="activity-pill" onclick="openQuestModal()">
+          <img src="images/icon_quest.png" class="ui-icon" alt=""> ภารกิจ &amp; รางวัล <span id="quest-notify-dot" class="badge-dot" style="display:none;"></span>
+        </button>
+        <button class="activity-pill" onclick="openShop()">
+          <img src="images/icon_gift.png" class="ui-icon" alt=""> ร้านค้าพิเศษ
+        </button>
+        <button class="activity-pill" onclick="openRankingModal()">
+          <img src="images/icon_ranking.png" class="ui-icon" alt=""> อันดับพลังรบ
+        </button>
+        <button class="activity-pill" onclick="openSettingsModal()">
+          <img src="images/icon_settings.png" class="ui-icon" alt=""> ตั้งค่าระบบ
+        </button>
+        <button class="activity-pill" id="btn-install-pwa-pill" onclick="openPwaInstallGuide()">
+          <img src="images/icon-192.png" class="ui-icon" alt=""> เพิ่มลงจอหลัก
+        </button>
+      </aside>
+
+      <!-- Bottom-Left Chat Box -->
+      <section class="lobby-chat-box" id="lobby-chat-box">
+        <div class="chat-header" onclick="toggleLobbyChat()">
+          <span style="display:inline-flex; align-items:center; gap:6px;"><img src="images/icon_chat.png" class="ui-icon ui-icon-sm" alt=""> แชทเมืองหลวง</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="color: var(--text-muted); font-size: 11px;">โลกออนไลน์</span>
+            <button type="button" id="btn-toggle-chat" class="chat-toggle-btn" onclick="event.stopPropagation(); toggleLobbyChat()">ย่อ</button>
+          </div>
+        </div>
+        <div id="lobby-chat-log">
+          <div class="chat-msg-sys">[ระบบ] ยินดีต้อนรับสู่ Pixel Legends Online!</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="lobby-chat-input" type="text" class="rpg-input" style="padding:5px 8px; font-size:12px;" placeholder="พิมพ์ข้อความแชท..." onkeydown="if(event.key==='Enter') sendLobbyChat()" />
+          <button type="button" class="rpg-btn rpg-btn-gold" style="padding: 5px 10px; font-size: 12px;" onclick="sendLobbyChat()">ส่ง</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Menu Dock -->
+    <nav class="lobby-bottom-dock">
+      <button class="dock-btn" onclick="openInventoryModal()"><img src="images/icon_bag.png" class="ui-icon ui-icon-md" alt=""><span>กระเป๋า</span></button>
+      <button class="dock-btn" onclick="openForgeModal()"><img src="images/icon_forge.png" class="ui-icon ui-icon-md" alt=""><span>ตีเหล็ก</span></button>
+      <button class="dock-btn" onclick="openShop()"><img src="images/icon_shop.png" class="ui-icon ui-icon-md" alt=""><span>ร้านค้า</span></button>
+      <button class="dock-btn" onclick="openQuestModal()"><img src="images/icon_quest.png" class="ui-icon ui-icon-md" alt=""><span>ภารกิจ</span></button>
+      <button class="dock-btn" onclick="openPetModal()"><img src="images/icon_pet.png" class="ui-icon ui-icon-md" alt=""><span>สัตว์เลี้ยง</span></button>
+      <button class="dock-btn" onclick="openGuildModal()"><img src="images/icon_guild.png" class="ui-icon ui-icon-md" alt=""><span>กิลด์</span></button>
+      <button class="dock-btn" onclick="openRankingModal()"><img src="images/icon_trophy.png" class="ui-icon ui-icon-md" alt=""><span>อันดับ</span></button>
+      <button class="dock-btn play-cta" onclick="openGameHallModal()"><img src="images/icon_battle.png" class="ui-icon ui-icon-md" alt=""><span>ประลอง PvP</span></button>
+      <button class="dock-btn" onclick="openSettingsModal()"><img src="images/icon_settings.png" class="ui-icon ui-icon-md" alt=""><span>ตั้งค่า</span></button>
+      <button class="dock-btn" onclick="handleLogout()"><img src="images/icon_logout.png" class="ui-icon ui-icon-md" alt=""><span>ออกเกม</span></button>
+    </nav>
+  </section>
+
+  <!-- ==================== 3. SCREEN: PVP ROOM ==================== -->
+  <section id="screen-room" class="game-screen">
+    <div class="rpg-panel room-wrapper">
+      <div class="room-header">
+        <div>
+          <div style="font-size: 12px; color: var(--text-muted);">ห้องประลอง PvP #<span id="room-display-id">---</span></div>
+          <h2 id="room-display-name" style="margin: 2px 0 0; color: var(--text-gold);">ห้องดวลเดือด</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="currency-chip" id="room-display-map"><img src="images/icon_map.png" class="ui-icon ui-icon-sm" alt=""> แผนที่: ทุ่งหญ้า</span>
+          <button type="button" class="rpg-btn rpg-btn-ghost" onclick="leaveRoom()"><img src="images/icon_logout.png" class="ui-icon ui-icon-sm" alt=""> ออกจากห้อง</button>
+        </div>
+      </div>
+
+      <div class="room-slots-grid">
+        <!-- Host Slot -->
+        <div id="room-host-card" class="room-player-card">
+          <span class="room-role-tag"><img src="images/icon_trophy.png" class="ui-icon ui-icon-sm" alt=""> หัวหน้าห้อง (Host)</span>
+          <canvas id="room-host-canvas" width="188" height="188" style="background:transparent; border:none;"></canvas>
+          <div id="room-host-name" style="font-size: 16px; font-weight: 700; color: var(--text-gold);">---</div>
+          <div id="room-host-meta" style="font-size: 12px; color: var(--text-muted);">Lv.1 | พลังรบ 100</div>
+          <div id="room-host-weapon" style="font-size: 12px; color: #7cd4ff;">อาวุธ: ดาบฝึกหัด</div>
+        </div>
+
+        <div class="room-vs-badge">VS</div>
+
+        <!-- Guest Slot -->
+        <div id="room-guest-card" class="room-player-card empty">
+          <span class="room-role-tag" style="background:#26466d;"><img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> ผู้ท้าชิง (Guest)</span>
+          <canvas id="room-guest-canvas" width="188" height="188" style="background:transparent; border:none;"></canvas>
+          <div id="room-guest-name" style="font-size: 16px; font-weight: 700; color: var(--text-muted);">รอผู้เล่นเข้าร่วม...</div>
+          <div id="room-guest-meta" style="font-size: 12px; color: var(--text-muted);">---</div>
+          <div id="room-guest-weapon" style="font-size: 12px; color: var(--text-muted);">---</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--border-iron); padding-top: 14px;">
+        <div id="room-status-hint" style="color: var(--text-muted); font-size: 13px;">รอผู้ท้าชิงเข้าสู่ห้องเพื่อเริ่มการแข่งขัน...</div>
+        <div style="display: flex; gap: 10px;">
+          <button id="btn-toggle-ready" type="button" class="rpg-btn rpg-btn-azure" style="display:none;" onclick="toggleRoomReady()"><img src="images/icon_success.png" class="ui-icon ui-icon-sm" alt=""> พร้อมประลอง</button>
+          <button id="btn-start-match" type="button" class="rpg-btn rpg-btn-primary" style="padding: 10px 24px; font-size: 15px;" onclick="startMatch()">
+            <img src="images/icon_fire.png" class="ui-icon" alt=""> เริ่มการแข่งขัน
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. SCREEN: BATTLE GAME ==================== -->
+  <section id="screen-game" class="game-screen">
+    <div class="battle-stage">
+      <!-- Top Battle HUD (Docked above canvas - Zero Overlap) -->
+      <div class="battle-hud-top">
+        <div class="battle-hud-card">
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted);">เทิร์นปัจจุบัน</div>
+            <div id="hud-current-player" style="font-weight: 700; font-size: 14px; color: var(--text-gold);">---</div>
+          </div>
+          <div style="border-left: 1px solid var(--border-iron); padding-left: 10px;">
+            <div style="font-size: 11px; color: var(--text-muted);">Delay เทิร์น</div>
+            <div id="hud-delays" style="font-size: 12px; color: #7cd4ff;">P1: 0 | P2: 0</div>
+          </div>
+          <div class="wind-box" style="border-left: 1px solid var(--border-iron); padding-left: 10px;">
+            <div style="font-size: 11px; color: var(--text-muted);">ทิศทาง &amp; แรงลม</div>
+            <div id="wind-value" style="font-weight: 700; color: #7ff0a7; display:flex; align-items:center; gap:4px;"><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> 0.0</div>
+          </div>
+        </div>
+
+        <div id="hud-timer" class="timer-badge">20</div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="minimap-wrap">
+            <canvas id="canvas-minimap" width="144" height="56"></canvas>
+          </div>
+          <button type="button" id="btn-battle-sfx" class="rpg-btn rpg-btn-ghost" style="pointer-events: auto; padding: 7px 10px;" onclick="toggleBattleSfx()">SFX: ON</button>
+          <button type="button" class="rpg-btn rpg-btn-ghost" style="pointer-events: auto; padding: 7px 10px;" onclick="confirmExitBattle()"><img src="images/icon_logout.png" class="ui-icon ui-icon-sm" alt=""> ยอมแพ้</button>
+        </div>
+      </div>
+
+      <!-- Battle Arena Canvas -->
+      <div class="battle-canvas-wrap">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- Bottom Battle HUD (Docked below canvas - Zero Overlap) -->
+      <div class="battle-hud-bottom">
+        <div class="battle-control-deck">
+          <!-- Weapon & Angle -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width:48px; height:48px; background:#0b0914; border:2px solid var(--border-gold); border-radius:6px; display:flex; align-items:center; justify-content:center;">
+              <canvas id="hud-weapon-canvas" width="40" height="40"></canvas>
+            </div>
+            <div style="text-align: center; min-width: 58px;">
+              <div style="font-size: 10px; color: var(--text-muted);">มุมยิง</div>
+              <div id="hud-angle-val" style="font-size: 18px; font-weight: 700; color: var(--text-gold);">45°</div>
+            </div>
+          </div>
+
+          <!-- 8 DDTank Skill Slots -->
+          <div class="skill-bar" id="battle-skill-bar">
+            <button type="button" id="skill-btn-plus_one_attack" class="skill-btn" title="+1 Attack: ยิงซ้ำ 2 ชุด (หน่วง 350ms) ใช้ Mana 35" onclick="selectBattleSkill('plus_one_attack')">
+              <span class="skill-hotkey-tag">1</span>
+              <span class="skill-cost-badge">35</span>
+              <img src="images/icon_stamina.png" class="ui-icon" alt="">
+              <span>+1 นัด</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-three_way_split" class="skill-btn" title="3-Way Split: กระจาย 3 นัด ดาเมจ 50% ใช้ Mana 40" onclick="selectBattleSkill('three_way_split')">
+              <span class="skill-hotkey-tag">2</span>
+              <span class="skill-cost-badge">40</span>
+              <img src="images/icon_skill.png" class="ui-icon" alt="">
+              <span>3 ทาง</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-damage_boost_50" class="skill-btn" title="Damage +50%: เพิ่มดาเมจ 1.5 เท่า ใช้ Mana 30" onclick="selectBattleSkill('damage_boost_50')">
+              <span class="skill-hotkey-tag">3</span>
+              <span class="skill-cost-badge">30</span>
+              <img src="images/icon_stat_atk.png" class="ui-icon" alt="">
+              <span>+50%</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-crater_bomb" class="skill-btn" title="Crater Bomb: ขุดหลุมลึก รัศมี x2.5 ดาเมจ 30% (คูลดาวน์ 1 เทิร์น) ใช้ Mana 35" onclick="selectBattleSkill('crater_bomb')">
+              <span class="skill-hotkey-tag">4</span>
+              <span class="skill-cost-badge">35</span>
+              <img src="images/icon_forge.png" class="ui-icon" alt="">
+              <span>ขุดหลุม</span>
+              <span class="skill-quota-badge">3/3</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-teleport_shot" class="skill-btn" title="Teleport Shot: ยิงวาร์ปไปจุดตกกระทบ (Exclusive, คูลดาวน์ 2 เทิร์น) ใช้ Mana 50" onclick="selectBattleSkill('teleport_shot')">
+              <span class="skill-hotkey-tag">5</span>
+              <span class="skill-cost-badge">50</span>
+              <img src="images/icon_portal.png" class="ui-icon" alt="">
+              <span>วาร์ป</span>
+              <span class="skill-quota-badge">2/2</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-freeze_trap" class="skill-btn" title="Freeze Trap: แช่แข็งศัตรูข้าม 2 เทิร์น (Exclusive) ใช้ Mana 60" onclick="selectBattleSkill('freeze_trap')">
+              <span class="skill-hotkey-tag">6</span>
+              <span class="skill-cost-badge">60</span>
+              <img src="images/icon_purple_crystal.png" class="ui-icon" alt="">
+              <span>แช่แข็ง</span>
+              <span class="skill-quota-badge">1/1</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-emergency_heal" class="skill-btn" title="Emergency Heal: กดฟื้นฟู HP 25% ทันที (ยิงต่อได้) ใช้ Mana 30" onclick="selectBattleSkill('emergency_heal')">
+              <span class="skill-hotkey-tag">7</span>
+              <span class="skill-cost-badge">30</span>
+              <img src="images/icon_stat_hp.png" class="ui-icon" alt="">
+              <span>ฮีล 25%</span>
+              <span class="skill-quota-badge">1/1</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+            <button type="button" id="skill-btn-pow_ultimate" class="skill-btn skill-btn-pow" title="POW Ultimate: กระสุนยักษ์ 2 เท่า ดาเมจ x2.5 รัศมี x1.8 ใช้ Rage 100" onclick="selectBattleSkill('pow_ultimate')">
+              <span class="skill-hotkey-tag">8</span>
+              <span class="skill-cost-badge pow">POW</span>
+              <img src="images/icon_fire.png" class="ui-icon" alt="">
+              <span>ไม้ตาย</span>
+              <span class="skill-cd-overlay"></span>
+            </button>
+          </div>
+
+          <!-- Mana, Rage & Power Gauges -->
+          <div class="power-meter-area">
+            <div class="resource-bars-row">
+              <div class="res-bar-box">
+                <div class="res-bar-head">
+                  <span style="color:#38bdf8;">MANA</span>
+                  <span id="hud-mana-text" style="color:#bae6fd;">100/100</span>
+                </div>
+                <div class="res-bar-track">
+                  <div id="hud-mana-fill"></div>
+                </div>
+              </div>
+              <div class="res-bar-box">
+                <div class="res-bar-head">
+                  <span style="color:#fb923c;">RAGE (POW)</span>
+                  <span id="hud-rage-text" style="color:#fde68a;">0/100</span>
+                </div>
+                <div class="res-bar-track">
+                  <div id="hud-rage-fill"></div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10px;">
+              <span style="color:var(--text-muted);">แรงยิง (Spacebar / กดปุ่มยิงค้าง)</span>
+              <span id="hud-power-val" style="font-weight:700; color:#ffd470;">0%</span>
+            </div>
+            <div class="power-bar-track" id="power-bar-track" title="คลิกเพื่อมาร์คจุดแรงยิง (ดับเบิลคลิกเพื่อลบ)">
+              <div id="power-bar-fill"></div>
+              <div id="power-bar-marker" data-pct="0%"></div>
+            </div>
+          </div>
+
+          <!-- Giant Fire & Skip Buttons -->
+          <button id="btn-giant-fire" type="button" style="height:62px; width:82px;">
+            <img src="images/icon_fire.png" class="ui-icon ui-icon-md" alt="">
+            <span>FIRE</span>
+          </button>
+          <button id="btn-battle-skip" type="button" class="rpg-btn rpg-btn-ghost" style="height:62px; padding:0 12px;" onclick="skipBattleTurn()">
+            SKIP [P]
+          </button>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div id="mobile-controls">
+          <button type="button" class="mob-pad-btn" data-ctrl="left">◀</button>
+          <button type="button" class="mob-pad-btn" data-ctrl="up">▲</button>
+          <button type="button" class="mob-pad-btn" data-ctrl="down">▼</button>
+          <button type="button" class="mob-pad-btn" data-ctrl="right">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. SCREEN: GAME OVER ==================== -->
+  <section id="screen-game-over" class="game-screen">
+    <div id="go-board-frame" class="go-board-frame theme-win">
+      <div class="go-header">
+        <h1 id="gameover-title" class="go-title-text">Battle over</h1>
+        <div id="gameover-ribbon" class="go-mode-ribbon">PvE Arena [Normal]</div>
+      </div>
+
+      <!-- Stage 1: Boomz Scoreboard -->
+      <div id="go-stage-scoreboard" class="go-score-wrap">
+        <table class="go-score-table">
+          <thead>
+            <tr>
+              <th>สถิติ</th>
+              <th id="go-col-me">Hero</th>
+              <th id="go-col-opp">Opponent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Level</td>
+              <td id="go-me-level">Lv.1</td>
+              <td id="go-opp-level">Lv.1</td>
+            </tr>
+            <tr>
+              <td>Damage</td>
+              <td id="go-me-damage">0</td>
+              <td id="go-opp-damage">0</td>
+            </tr>
+            <tr>
+              <td>Heal</td>
+              <td id="go-me-heal">0</td>
+              <td id="go-opp-heal">0</td>
+            </tr>
+            <tr>
+              <td>Accuracy</td>
+              <td id="go-me-acc">0%</td>
+              <td id="go-opp-acc">0%</td>
+            </tr>
+            <tr>
+              <td>EXP</td>
+              <td><span id="go-me-exp" class="go-exp-pill">(+0)</span></td>
+              <td><span id="go-opp-exp" class="go-exp-pill">(+0)</span></td>
+            </tr>
+            <tr>
+              <td>Score</td>
+              <td id="go-me-score">0</td>
+              <td id="go-opp-score">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Stage 2: 8-Card Chest Pick -->
+      <div id="go-stage-cards" style="display:none; position:relative; z-index:3;">
+        <div id="go-card-prompt" style="text-align:center; font-weight:700; font-size:14px; margin-bottom:6px;">
+          เลือกเปิดการ์ด 1 ใบเพื่อสุ่มรับไอเทมทั่วไป / หินตีบวก!
+        </div>
+        <div id="go-cards-grid" class="go-cards-grid"></div>
+        <div id="go-card-timer" class="go-card-timer">10</div>
+      </div>
+
+      <!-- Bottom Podium / Sad Stage + Log Feed -->
+      <div class="go-bottom-row">
+        <div id="go-log-feed" class="go-log-feed">
+          <div>[ระบบ] จบการต่อสู้เรียบร้อยแล้ว</div>
+        </div>
+        <div class="go-stage-canvas-wrap">
+          <canvas id="go-stage-canvas" width="600" height="155"></canvas>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div id="go-actions-bar" class="go-actions-bar">
+        <button type="button" id="btn-go-next-cards" class="rpg-btn rpg-btn-gold" onclick="proceedToBattleCards()">
+          <img src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> เปิดการ์ดรางวัล (<span id="go-auto-next-sec">4</span>)
+        </button>
+        <button type="button" id="btn-go-lobby" class="rpg-btn rpg-btn-ghost" style="display:none;" onclick="exitBattleOverToLobby()">
+          <img src="images/icon_guild.png" class="ui-icon ui-icon-sm" alt=""> กลับสู่เมืองหลวง
+        </button>
+        <button type="button" id="btn-go-retry" class="rpg-btn rpg-btn-primary" style="display:none;" onclick="retryBattleFromOver()">
+          <img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> เล่นอีกครั้ง
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Game Hall -->
+  <div id="modal-game-hall" class="modal-overlay">
+    <div class="rpg-panel modal-box md">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_battle.png" class="ui-icon" alt=""> โคลิเซียม — รายการห้องประลอง PvP</div>
+        <button class="modal-close" onclick="closeModal('modal-game-hall')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="rpg-btn rpg-btn-azure" onclick="loadRoomList()"><img src="images/icon_refresh.png" class="ui-icon ui-icon-sm" alt=""> รีเฟรซห้อง</button>
+            <button type="button" class="rpg-btn rpg-btn-emerald" onclick="startSandboxGame()"><img src="images/icon_portal.png" class="ui-icon ui-icon-sm" alt=""> ฝึกซ้อมกับบอท</button>
+          </div>
+          <button type="button" class="rpg-btn rpg-btn-primary" onclick="openCreateRoomModal()">+ สร้างห้องประลอง</button>
+        </div>
+        <div id="game-hall-list" style="display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto;">
+          <div style="text-align:center; padding:30px; color:var(--text-muted);">กำลังโหลดรายการห้อง...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create Room (PvP & PVE 13-Stage Selector + Randomizer) -->
+  <div id="modal-create-room" class="modal-overlay">
+    <div class="rpg-panel modal-box lg" style="max-width:860px;">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_battle.png" class="ui-icon" alt=""> สร้างห้องประลอง / เลือกด่าน PVE</div>
+        <button class="modal-close" onclick="closeModal('modal-create-room')">×</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn-room-mode-pve" class="rpg-btn rpg-btn-gold" onclick="selectRoomMode('pve')">โหมด PVE ลุยด่านบอส (13 ด่าน)</button>
+          <button type="button" id="btn-room-mode-pvp" class="rpg-btn rpg-btn-ghost" onclick="selectRoomMode('pvp')">โหมด PvP ประลองผู้เล่น</button>
+        </div>
+
+        <div id="room-pve-section" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-weight:700; color:var(--gold-light);">เลือกด่านสมรภูมิ (หรือสุ่มด่านตามระดับความยาก)</span>
+            <div id="room-diff-bar" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+          <div id="room-stage-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:10px; max-height:310px; overflow-y:auto; padding:4px;"></div>
+          <div id="room-stage-preview" class="loot-preview-box"></div>
+        </div>
+
+        <div id="room-pvp-section" style="display:none; flex-direction:column; gap:10px;">
+          <div>
+            <label style="display:block; margin-bottom:5px; font-weight:700;">ชื่อห้อง</label>
+            <input id="create-room-name" type="text" class="rpg-input" value="ห้องประลองเดือด" maxlength="30" />
+          </div>
+          <div>
+            <label style="display:block; margin-bottom:5px; font-weight:700;">รหัสผ่าน (เว้นว่างหากเป็นห้องสาธารณะ)</label>
+            <input id="create-room-password" type="password" class="rpg-input" placeholder="ไม่บังคับ" maxlength="20" />
+          </div>
+          <div>
+            <label style="display:block; margin-bottom:5px; font-weight:700;">เลือกแผนที่สมรภูมิ PvP</label>
+            <select id="create-room-map" class="rpg-select">
+              <option value="green_valley">ทุ่งหญ้าแห่งสายลม (Green Valley)</option>
+              <option value="canyon_bridge">หุบเหวมังกร (Canyon Bridge)</option>
+              <option value="sky_fortress">ป้อมปราการลอยฟ้า (Sky Fortress)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="rpg-btn rpg-btn-ghost" onclick="closeModal('modal-create-room')">ยกเลิก</button>
+          <button type="button" id="btn-submit-create-room" class="rpg-btn rpg-btn-gold" onclick="submitCreateOrLaunchRoom()">เริ่มลุยด่าน PVE!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Join Password -->
+  <div id="modal-join-password" class="modal-overlay">
+    <div class="rpg-panel modal-box sm">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_lock.png" class="ui-icon" alt=""> ห้องนี้มีการล็อกรหัสผ่าน</div>
+        <button class="modal-close" onclick="closeModal('modal-join-password')">×</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="join-room-target-id" />
+        <div>
+          <label style="display:block; margin-bottom:5px; font-weight:700;">กรอกรหัสผ่านเพื่อเข้าห้อง</label>
+          <input id="join-room-password-input" type="password" class="rpg-input" placeholder="รหัสผ่านห้อง" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="rpg-btn rpg-btn-ghost" onclick="closeModal('modal-join-password')">ยกเลิก</button>
+          <button type="button" class="rpg-btn rpg-btn-gold" onclick="confirmJoinPasswordRoom()">เข้าร่วมห้อง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Inventory (3-Column) -->
+  <div id="modal-inventory" class="modal-overlay">
+    <div class="rpg-panel modal-box lg">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_bag.png" class="ui-icon" alt=""> กระเป๋า &amp; อุปกรณ์สวมใส่</div>
+        <button class="modal-close" onclick="closeModal('modal-inventory')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="inv-layout">
+          <!-- Left: Character + 11 Equipment Slots -->
+          <div class="inv-equip-stage">
+            <div class="equip-col">
+              <div class="inv-slot" data-equip-slot="helmet" onclick="handleEquipSlotClick('helmet')"><span class="slot-placeholder">หมวก</span></div>
+              <div class="inv-slot" data-equip-slot="necklace" onclick="handleEquipSlotClick('necklace')"><span class="slot-placeholder">สร้อยคอ</span></div>
+              <div class="inv-slot" data-equip-slot="armor" onclick="handleEquipSlotClick('armor')"><span class="slot-placeholder">เกราะ</span></div>
+              <div class="inv-slot" data-equip-slot="gloves" onclick="handleEquipSlotClick('gloves')"><span class="slot-placeholder">ถุงมือ</span></div>
+              <div class="inv-slot" data-equip-slot="boots" onclick="handleEquipSlotClick('boots')"><span class="slot-placeholder">รองเท้า</span></div>
+            </div>
+
+            <div class="inv-center-stage">
+              <canvas id="inv-char-canvas" width="204" height="204" style="width:100%; max-width:204px; height:auto; aspect-ratio:1/1; image-rendering:pixelated; background:transparent; border:none; display:block;"></canvas>
+              <div id="inv-enhance-summary" class="inv-enhance-summary">
+                <span class="inv-enh-pill">อาวุธ +0</span>
+                <span class="inv-enh-pill">ชุด +0</span>
+                <span class="inv-enh-pill">หมวก +0</span>
+              </div>
+              <button type="button" class="rpg-btn rpg-btn-gold" style="width:100%; padding:5px 8px; font-size:11px;" onclick="openWardrobeModal()">
+                <img src="images/icon_skill.png" class="ui-icon ui-icon-sm" alt=""> แต่งตัวแฟชั่น 3 ชั้น
+              </button>
+              <div class="inv-slot" data-equip-slot="title" onclick="handleEquipSlotClick('title')" style="width:118px; height:32px;">
+                <span class="slot-placeholder">ฉายา</span>
+              </div>
+            </div>
+
+            <div class="equip-col">
+              <div class="inv-slot" data-equip-slot="weapon" onclick="handleEquipSlotClick('weapon')"><span class="slot-placeholder">อาวุธ</span></div>
+              <div class="inv-slot" data-equip-slot="wings" onclick="handleEquipSlotClick('wings')"><span class="slot-placeholder">ปีก</span></div>
+              <div class="inv-slot" data-equip-slot="ring1" onclick="handleEquipSlotClick('ring1')"><span class="slot-placeholder">แหวน 1</span></div>
+              <div class="inv-slot" data-equip-slot="ring2" onclick="handleEquipSlotClick('ring2')"><span class="slot-placeholder">แหวน 2</span></div>
+              <div class="inv-slot" data-equip-slot="pet_slot" onclick="handleEquipSlotClick('pet_slot')"><span class="slot-placeholder">สัตว์เลี้ยง</span></div>
+            </div>
+          </div>
+
+          <!-- Center: Combat Power & Stats -->
+          <div class="inv-stats-box">
+            <div style="text-align:center; padding-bottom:8px; border-bottom:1.5px solid var(--border-iron);">
+              <div style="font-size:12px; color:var(--text-muted);">พลังต่อสู้รวม</div>
+              <div id="inv-stat-power" style="font-size:24px; font-weight:700; color:#ff7f8f;">0</div>
+            </div>
+            <div class="stat-row"><span><img src="images/icon_stat_hp.png" class="ui-icon ui-icon-sm" alt=""> พลังชีวิต (HP)</span><strong id="inv-stat-hp">0</strong></div>
+            <div class="stat-row"><span><img src="images/icon_stat_atk.png" class="ui-icon ui-icon-sm" alt=""> โจมตี (ATK)</span><strong id="inv-stat-atk">0</strong></div>
+            <div class="stat-row"><span><img src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""> ป้องกัน (DEF)</span><strong id="inv-stat-def">0</strong></div>
+            <div class="stat-row"><span><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ว่องไว (AGI)</span><strong id="inv-stat-agi">0</strong></div>
+            <div class="stat-row"><span><img src="images/icon_stat_luk.png" class="ui-icon ui-icon-sm" alt=""> โชค (LUK)</span><strong id="inv-stat-luk">0</strong></div>
+            <div class="stat-row"><span><img src="images/icon_target.png" class="ui-icon ui-icon-sm" alt=""> คริติคอล (Crit)</span><strong id="inv-stat-crit">0%</strong></div>
+            <div style="margin-top:auto; display:flex; flex-direction:column; gap:6px;">
+              <button type="button" class="rpg-btn rpg-btn-azure" onclick="expandBagSlots()">+ ขยายช่องกระเป๋า (50 <img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt="">)</button>
+              <button type="button" class="rpg-btn rpg-btn-ghost" onclick="cleanupExpiredInventory()"><img src="images/icon_refresh.png" class="ui-icon ui-icon-sm" alt=""> ล้างไอเทมหมดอายุ</button>
+            </div>
+          </div>
+
+          <!-- Right: Bag Grid + Categories -->
+          <div class="inv-bag-col" style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="rpg-tab active" data-bag-cat="all" onclick="filterInventoryCategory('all', this)">ทั้งหมด</button>
+                <button type="button" class="rpg-tab" data-bag-cat="equipment" onclick="filterInventoryCategory('equipment', this)">อุปกรณ์</button>
+                <button type="button" class="rpg-tab" data-bag-cat="material" onclick="filterInventoryCategory('material', this)">หิน/วัตถุดิบ</button>
+                <button type="button" class="rpg-tab" data-bag-cat="consumable" onclick="filterInventoryCategory('consumable', this)">ยา/ใช้งาน</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="inv-bag-capacity" style="font-size:12px; color:var(--text-muted);">0/40</span>
+                <button type="button" class="rpg-btn rpg-btn-gold" style="padding:5px 10px; font-size:12px;" onclick="sortInventoryBag()">⇅ จัดเรียง</button>
+              </div>
+            </div>
+
+            <div id="inv-bag-grid" class="bag-grid"></div>
+            <div style="font-size:11px; color:var(--text-muted);">
+              * คลิกซ้ายที่ไอเทมเพื่อสวมใส่/ใช้งาน • คลิกขวาเพื่อล็อก/ปลดล็อก หรือแยกกอง
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Shop (3-Column) -->
+  <div id="modal-shop" class="modal-overlay">
+    <div class="rpg-panel modal-box lg">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_shop.png" class="ui-icon" alt=""> ร้านค้าพ่อค้าแห่ง Pixel Legends</div>
+        <button class="modal-close" onclick="closeModal('modal-shop')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="shop-layout">
+          <!-- Left: Categories -->
+          <div class="shop-cat-list">
+            <button type="button" class="shop-cat-btn active" onclick="filterShopCategory('featured', this)"><img src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> สินค้าแนะนำ</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('weapon', this)"><img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> อาวุธ</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('armor', this)"><img src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""> ชุดเกราะ &amp; หมวก</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('stone', this)"><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> หินตีบวก &amp; อัญมณี</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('consumable', this)"><img src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""> ยา &amp; ไอเทมเสริม</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('fashion', this)"><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ปีก &amp; แฟชั่น</button>
+          </div>
+
+          <!-- Center: Featured / Popular Items -->
+          <div id="shop-items-grid" class="shop-items-grid"></div>
+
+          <!-- Right: Balance & Info -->
+          <div class="inv-stats-box">
+            <h3 style="margin:0 0 6px; font-size:15px; color:var(--text-gold);">กระเป๋าเงินของคุณ</h3>
+            <div class="currency-chip gold" style="justify-content:space-between;">
+              <span><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> เหรียญทอง</span><strong id="shop-balance-coins">0</strong>
+            </div>
+            <div class="currency-chip gem" style="justify-content:space-between;">
+              <span><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> เพชร</span><strong id="shop-balance-gems">0</strong>
+            </div>
+            <div style="margin-top:10px; padding:10px; background:#0d0a16; border:1px solid var(--border-iron); border-radius:6px; font-size:12px; color:var(--text-muted); line-height:1.5;">
+              ไอเทมที่ซื้อจะถูกส่งเข้าสู่ช่องกระเป๋าของคุณทันที หากกระเป๋าเต็มกรุณาจัดเรียงหรือขยายช่องกระเป๋าก่อนสั่งซื้อ
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quests -->
+  <div id="modal-quests" class="modal-overlay">
+    <div class="rpg-panel modal-box md">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_quest.png" class="ui-icon" alt=""> กระดานภารกิจแห่งอาณาจักร</div>
+        <button class="modal-close" onclick="closeModal('modal-quests')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="rpg-tabs">
+          <button type="button" class="rpg-tab active" data-quest-tab="daily" onclick="switchQuestTab('daily', this)"><img src="images/icon_calendar.png" class="ui-icon ui-icon-sm" alt=""> ประจำวัน</button>
+          <button type="button" class="rpg-tab" data-quest-tab="main" onclick="switchQuestTab('main', this)"><img src="images/icon_trophy.png" class="ui-icon ui-icon-sm" alt=""> ภารกิจหลัก</button>
+          <button type="button" class="rpg-tab" data-quest-tab="side" onclick="switchQuestTab('side', this)"><img src="images/icon_map.png" class="ui-icon ui-icon-sm" alt=""> ภารกิจย่อย</button>
+        </div>
+        <div id="quest-list-container" style="display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Forge (BoomZ 5 Tabs) -->
+  <div id="modal-forge" class="modal-overlay">
+    <div class="rpg-panel modal-box lg">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_forge.png" class="ui-icon" alt=""> โรงตีเหล็กศักดิ์สิทธิ์ (BoomZ Forge)</div>
+        <button class="modal-close" onclick="closeModal('modal-forge')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="rpg-tabs">
+          <button type="button" class="rpg-tab active" data-forge-tab="enhance" onclick="switchForgeTab('enhance', this)"><img src="images/icon_fire.png" class="ui-icon ui-icon-sm" alt=""> ตีบวก</button>
+          <button type="button" class="rpg-tab" data-forge-tab="refine" onclick="switchForgeTab('refine', this)"><img src="images/icon_success.png" class="ui-icon ui-icon-sm" alt=""> ขัดเกลา</button>
+          <button type="button" class="rpg-tab" data-forge-tab="socket" onclick="switchForgeTab('socket', this)"><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> เจาะ/ใส่เจม</button>
+          <button type="button" class="rpg-tab" data-forge-tab="combine" onclick="switchForgeTab('combine', this)"><img src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""> ผสมหิน</button>
+          <button type="button" class="rpg-tab" data-forge-tab="transfer" onclick="switchForgeTab('transfer', this)"><img src="images/icon_refresh.png" class="ui-icon ui-icon-sm" alt=""> โอนย้าย</button>
+        </div>
+
+        <div class="forge-stage">
+          <!-- Left: Forge Anvil & Particle Canvas -->
+          <div class="forge-anvil-box">
+            <div class="forge-canvas-wrap">
+              <canvas id="forge-preview-canvas" width="240" height="180" style="position:absolute; inset:0;"></canvas>
+              <canvas id="forge-particle-canvas" width="240" height="180" style="position:absolute; inset:0; pointer-events:none;"></canvas>
+            </div>
+
+            <div id="forge-selected-label" style="font-weight:700; color:var(--text-gold); text-align:center;">
+              เลือกอุปกรณ์จากรายการด้านขวา
+            </div>
+
+            <div id="forge-action-panel" style="width:100%; display:flex; flex-direction:column; gap:10px;">
+              <!-- Dynamic forge controls rendered by lobby.js -->
+            </div>
+          </div>
+
+          <!-- Right: Selectable Equipment / Materials & Tab Workspace -->
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div id="forge-tab-details" class="inv-stats-box" style="min-height: 110px;"></div>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--text-gold); margin-bottom:6px;">เลือกไอเทม / วัตถุดิบในกระเป๋า</div>
+              <div id="forge-item-picker" class="bag-grid" style="max-height:240px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pet -->
+  <div id="modal-pet" class="modal-overlay">
+    <div class="rpg-panel modal-box md">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_pet.png" class="ui-icon" alt=""> บ้านสัตว์เลี้ยงคู่ใจ</div>
+        <button class="modal-close" onclick="closeModal('modal-pet')">×</button>
+      </div>
+      <div class="modal-body" id="pet-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Guild -->
+  <div id="modal-guild" class="modal-overlay">
+    <div class="rpg-panel modal-box md">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_guild.png" class="ui-icon" alt=""> ห้องโถงกิลด์</div>
+        <button class="modal-close" onclick="closeModal('modal-guild')">×</button>
+      </div>
+      <div class="modal-body" id="guild-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Marriage -->
+  <div id="modal-marriage" class="modal-overlay">
+    <div class="rpg-panel modal-box md">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_marriage.png" class="ui-icon" alt=""> โบสถ์แต่งงานศักดิ์สิทธิ์</div>
+        <button class="modal-close" onclick="closeModal('modal-marriage')">×</button>
+      </div>
+      <div class="modal-body" id="marriage-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Ranking -->
+  <div id="modal-ranking" class="modal-overlay">
+    <div class="rpg-panel modal-box md">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_trophy.png" class="ui-icon" alt=""> หอเกียรติยศ — จัดอันดับผู้กล้า</div>
+        <button class="modal-close" onclick="closeModal('modal-ranking')">×</button>
+      </div>
+      <div class="modal-body" id="ranking-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Spa -->
+  <div id="modal-spa" class="modal-overlay">
+    <div class="rpg-panel modal-box sm">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_spa.png" class="ui-icon" alt=""> สปาร์รีสอร์ทบ่อน้ำพุร้อน</div>
+        <button class="modal-close" onclick="closeModal('modal-spa')">×</button>
+      </div>
+      <div class="modal-body" id="spa-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="modal-settings" class="modal-overlay">
+    <div class="rpg-panel modal-box sm">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_settings.png" class="ui-icon" alt=""> ตั้งค่าระบบ</div>
+        <button class="modal-close" onclick="closeModal('modal-settings')">×</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <label style="display:flex; justify-content:space-between; margin-bottom:6px; font-weight:700;">
+            <span><img src="images/icon_sound.png" class="ui-icon ui-icon-sm" alt=""> ระดับเสียงเอฟเฟกต์ (SFX)</span>
+            <span id="setting-sfx-val">80%</span>
+          </label>
+          <input id="setting-sfx" type="range" min="0" max="100" value="80" style="width:100%;" oninput="updateAudioSettings()" />
+        </div>
+        <div>
+          <label style="display:flex; justify-content:space-between; margin-bottom:6px; font-weight:700;">
+            <span><img src="images/icon_sound.png" class="ui-icon ui-icon-sm" alt=""> ระดับเสียงเพลง (BGM)</span>
+            <span id="setting-bgm-val">60%</span>
+          </label>
+          <input id="setting-bgm" type="range" min="0" max="100" value="60" style="width:100%;" oninput="updateAudioSettings()" />
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:6px; font-weight:700;"><img src="images/icon_screen.png" class="ui-icon ui-icon-sm" alt=""> คุณภาพกราฟิก</label>
+          <select id="setting-quality" class="rpg-select" onchange="updateAudioSettings()">
+            <option value="high">สูง (High — อนุภาคเต็มรูปแบบ)</option>
+            <option value="medium">กลาง (Medium — สมดุล)</option>
+            <option value="low">ต่ำ (Low — ประหยัดพลังงาน)</option>
+          </select>
+        </div>
+        <button type="button" class="rpg-btn rpg-btn-azure" onclick="toggleFullscreenMode()"><img src="images/icon_screen.png" class="ui-icon ui-icon-sm" alt=""> สลับโหมดเต็มหน้าจอ (Fullscreen)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 3-Layer Fashion & Weapon Wardrobe -->
+  <div id="modal-wardrobe" class="modal-overlay">
+    <div class="rpg-panel modal-box lg">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_skill.png" class="ui-icon" alt=""> ตู้เสื้อผ้าแฟชั่น 3 ชั้น &amp; เลือกอาวุธต่อสู้</div>
+        <button class="modal-close" onclick="closeModal('modal-wardrobe')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="wardrobe-layout">
+          <div class="wardrobe-preview-card">
+            <canvas id="wardrobe-preview-canvas" width="196" height="196"></canvas>
+            <div style="display:flex; gap:8px; width:100%;">
+              <button type="button" class="rpg-btn rpg-btn-ghost" style="flex:1; font-size:12px;" onclick="flipWardrobePreview()">หันซ้าย / ขวา</button>
+            </div>
+            <div id="wardrobe-weapon-summary" style="width:100%; background:#140f24; border:1px solid var(--border-iron); border-radius:5px; padding:8px; font-size:11px; line-height:1.45; color:var(--text-muted);"></div>
+            <button type="button" class="rpg-btn rpg-btn-emerald" style="width:100%;" onclick="saveWardrobeFashion()">บันทึกชุด &amp; ใช้งานทันที</button>
+          </div>
+
+          <div>
+            <div class="wardrobe-layer-block">
+              <div class="wardrobe-layer-title">
+                <span>เลเยอร์ 1: ชุดและลำตัว (Body)</span>
+                <span id="wardrobe-body-label" style="color:#93c5fd; font-size:11px;">-</span>
+              </div>
+              <div id="wardrobe-body-grid" class="wardrobe-choices-grid"></div>
+            </div>
+
+            <div class="wardrobe-layer-block">
+              <div class="wardrobe-layer-title">
+                <span>เลเยอร์ 2: ส่วนหัวและหมวก (Head)</span>
+                <span id="wardrobe-head-label" style="color:#fde047; font-size:11px;">-</span>
+              </div>
+              <div id="wardrobe-head-grid" class="wardrobe-choices-grid"></div>
+            </div>
+
+            <div class="wardrobe-layer-block" style="margin-bottom:0;">
+              <div class="wardrobe-layer-title">
+                <span>เลเยอร์ 3: อาวุธถือในมือ &amp; กระสุนเฉพาะตัว (Weapon)</span>
+                <span id="wardrobe-weapon-label" style="color:#fca5a5; font-size:11px;">-</span>
+              </div>
+              <div id="wardrobe-weapon-grid" class="wardrobe-choices-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Dungeon Expedition Lobby -->
+  <div id="modal-dungeon" class="modal-overlay">
+    <div class="rpg-panel modal-box lg">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_portal.png" class="ui-icon" alt=""> ประตูผจญภัย: ดันเจี้ยน &amp; บอสใหญ่ (Dungeon Expedition)</div>
+        <button class="modal-close" onclick="closeModal('modal-dungeon')">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="dungeon-cards-grid" class="dungeon-cards-grid"></div>
+
+        <div style="font-size:12px; font-weight:700; color:var(--text-gold); margin-bottom:6px;">เลือกระดับความยาก (Difficulty):</div>
+        <div id="dungeon-diff-row" class="diff-btn-row"></div>
+
+        <div id="dungeon-loot-preview" class="loot-preview-box"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="rpg-btn rpg-btn-ghost" onclick="closeModal('modal-dungeon'); startSandboxGame();">โหมดฝึกซ้อม Sandbox</button>
+          <button type="button" id="btn-enter-dungeon" class="rpg-btn rpg-btn-gold" style="padding:10px 26px; font-size:15px;" onclick="launchSelectedDungeon()">
+            <img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> เข้าสู่ดันเจี้ยน!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Dungeon Victory Loot Chest -->
+  <div id="modal-dungeon-loot" class="modal-overlay">
+    <div class="rpg-panel modal-box sm">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_gift.png" class="ui-icon" alt=""> Victory Loot Chest — พิชิตดันเจี้ยนสำเร็จ!</div>
+        <button class="modal-close" onclick="closeDungeonLootToLobby()">×</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="dungeon-loot-header" style="font-size:15px; font-weight:700; color:#facc15; margin-bottom:10px;"></div>
+        <div id="dungeon-loot-items" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+        <button type="button" class="rpg-btn rpg-btn-emerald" style="width:100%;" onclick="closeDungeonLootToLobby()">รับรางวัล &amp; กลับสู่เมืองหลวง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Dynamic Dungeon & Boss Admin CMS -->
+  <div id="modal-dungeon-admin" class="modal-overlay">
+    <div class="rpg-panel modal-box lg">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_settings.png" class="ui-icon" alt=""> Admin Panel: Dungeon &amp; Boss CMS</div>
+        <button class="modal-close" onclick="closeModal('modal-dungeon-admin')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="cms-tab-boss-btn" class="rpg-tab active" onclick="switchDungeonAdminTab('boss')">แท็บ 1: จัดการบอส (Boss Editor)</button>
+            <button type="button" id="cms-tab-dungeon-btn" class="rpg-tab" onclick="switchDungeonAdminTab('dungeon')">แท็บ 2: จัดการดันเจี้ยน (Dungeon Builder)</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="rpg-btn rpg-btn-ghost" style="font-size:11px; padding:4px 8px;" onclick="exportDungeonCmsJson()">Export JSON</button>
+            <button type="button" class="rpg-btn rpg-btn-ghost" style="font-size:11px; padding:4px 8px;" onclick="importDungeonCmsJson()">Import JSON</button>
+            <button type="button" class="rpg-btn rpg-btn-danger" style="font-size:11px; padding:4px 8px;" onclick="resetDungeonCmsDefault()">Reset Default</button>
+          </div>
+        </div>
+        <div id="dungeon-cms-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom RPG Notify Overlay -->
+  <div id="rpg-notify-overlay" class="modal-overlay">
+    <div class="rpg-panel modal-box sm">
+      <div class="modal-header">
+        <div id="rpg-notify-title" class="modal-title"><img src="images/icon_alert.png" class="ui-icon" alt=""> แจ้งเตือนจากระบบ</div>
+        <button class="modal-close" onclick="closeRpgAlert()">×</button>
+      </div>
+      <div class="modal-body" style="text-align:center; padding: 20px;">
+        <div id="rpg-notify-icon" style="margin-bottom:10px;"><img src="images/icon_success.png" class="ui-icon ui-icon-xl" alt=""></div>
+        <div id="rpg-notify-message" style="font-size:15px; line-height:1.5; margin-bottom:18px;"></div>
+        <button type="button" class="rpg-btn rpg-btn-gold" style="min-width:120px;" onclick="closeRpgAlert()">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom RPG Confirm Overlay -->
+  <div id="rpg-confirm-overlay" class="modal-overlay">
+    <div class="rpg-panel modal-box sm">
+      <div class="modal-header">
+        <div id="rpg-confirm-title" class="modal-title"><img src="images/icon_alert.png" class="ui-icon" alt=""> ยืนยันการดำเนินการ</div>
+        <button class="modal-close" onclick="resolveRpgConfirm(false)">×</button>
+      </div>
+      <div class="modal-body" style="text-align:center; padding: 20px;">
+        <div id="rpg-confirm-message" style="font-size:15px; line-height:1.5; margin-bottom:18px;"></div>
+        <div style="display:flex; justify-content:center; gap:12px;">
+          <button type="button" class="rpg-btn rpg-btn-ghost" style="min-width:100px;" onclick="resolveRpgConfirm(false)">ยกเลิก</button>
+          <button type="button" class="rpg-btn rpg-btn-primary" style="min-width:100px;" onclick="resolveRpgConfirm(true)">ยืนยัน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orientation Lock Overlay (Portrait Warning) -->
+  <div id="orientation-lock-overlay">
+    <img src="images/logo.png" alt="Pixel Legends Online" style="width:120px; height:auto; filter:drop-shadow(0 6px 18px rgba(0,0,0,0.85));">
+    <div class="rotate-phone-anim"></div>
+    <div style="font-size:18px; font-weight:800; color:#fde047;">กรุณาหมุนหน้าจอเป็นแนวนอน (Landscape)</div>
+    <div style="font-size:13px; color:#cbd5e1; max-width:320px; line-height:1.5;">
+      เกม Pixel Legends Online ออกแบบมาให้เล่นในแนวนอนเท่านั้น เพื่อการเล็งยิงและแสดงผลเต็มหน้าจอบนมือถือและ iPad
+    </div>
+    <button type="button" class="rpg-btn rpg-btn-gold" onclick="openPwaInstallGuide()">
+      <img src="images/icon-192.png" class="ui-icon ui-icon-sm" alt=""> วิธีเพิ่มลงหน้าจอหลัก (เหมือนแอพ)
+    </button>
+  </div>
+
+  <!-- Modal: PWA Install / Add to Home Screen Guide -->
+  <div id="modal-pwa-guide" class="modal-overlay" style="z-index:100000;">
+    <div class="rpg-panel modal-box sm" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon-192.png" class="ui-icon" alt=""> เพิ่มเกมไปยังหน้าจอหลัก (App)</div>
+        <button class="modal-close" onclick="closeModal('modal-pwa-guide')">×</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:12px; text-align:center;">
+        <div style="display:flex; justify-content:center;">
+          <img src="images/icon-192.png" alt="Pixel Legends Icon" style="width:78px; height:78px; border-radius:16px; border:2px solid #facc15; box-shadow:0 4px 16px rgba(250,204,21,0.35);">
+        </div>
+        <div style="font-size:14px; font-weight:700; color:#fde047;">เล่นเต็มจอแนวนอนเหมือนแอพมือถือ!</div>
+        <div id="pwa-native-install-wrap" style="display:none;">
+          <button type="button" class="rpg-btn rpg-btn-gold" style="width:100%;" onclick="triggerNativePwaInstall()">ติดตั้งแอพลงเครื่องทันที (1 คลิก)</button>
+        </div>
+        <div style="text-align:left; font-size:12px; color:#cbd5e1; background:rgba(15,23,42,0.75); padding:10px 12px; border-radius:8px; border:1px solid #334155; line-height:1.6;">
+          <strong style="color:#38bdf8;">สำหรับ iPhone / iPad (Safari):</strong><br>
+          1. แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบเบราว์เซอร์<br>
+          2. เลื่อนลงแล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong><br>
+          3. กด <strong>เพิ่ม (Add)</strong> จะได้ไอคอนเกมโลโก้ Pixel Legends บนหน้าจอหลัก!<br><br>
+          <strong style="color:#4ade80;">สำหรับ Android (Chrome):</strong><br>
+          แตะเมนูจุด 3 จุดมุมขวาบน แล้วเลือก <strong>ติดตั้งแอป / เพิ่มลงในหน้าจอหลัก</strong>
+        </div>
+        <button type="button" class="rpg-btn rpg-btn-ghost" onclick="closeModal('modal-pwa-guide')">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Item Tooltip -->
+  <div id="item-tooltip"></div>
+
+  <!-- Core Scripts -->
+  <script>window.BOOMZ_NO_AUTO_INIT = true;</script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/enhance_effects.js?v=2"></script>
+  <script src="js/skillConfig.js?v=1"></script>
+  <script src="js/dungeonConfig.js?v=2"></script>
+  <script src="js/dungeonUI.js?v=3"></script>
+  <script src="js/weaponConfig.js?v=3"></script>
+  <script src="js/auth.js?v=9"></script>
+  <script src="js/game.js?v=14"></script>
+  <script src="js/lobby.js?v=15"></script>
+</body>
+</html>
