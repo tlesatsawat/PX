@@ -3871,6 +3871,101 @@
         text-shadow: 0 1px 2px #000;
       }
 
+      #screen-game #hud-zone-right-props,
+      #screen-game #hud-zone-bottom-cockpit {
+        transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      }
+      #screen-game.hud-auto-hide #hud-zone-bottom-cockpit {
+        transform: translateY(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #screen-game.hud-auto-hide #hud-zone-right-props {
+        transform: translate(120%, -50%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Animated Battle Banners ("ถึงรอบคุณยิง!!" / "แม่นเวอร์!") */
+      #battle-turn-banner {
+        position: absolute;
+        left: 50%;
+        top: 22%;
+        transform: translate(-50%, -50%) scale(0.75);
+        z-index: 40;
+        pointer-events: none;
+        opacity: 0;
+        padding: 10px 36px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent 0%, rgba(245, 158, 11, 0.92) 18%, rgba(254, 240, 138, 0.96) 50%, rgba(245, 158, 11, 0.92) 82%, transparent 100%);
+        color: #1c1003;
+        font-family: 'Chakra Petch', 'Prompt', sans-serif;
+        font-size: clamp(20px, 3vw, 32px);
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65);
+        box-shadow: 0 0 28px rgba(250, 204, 21, 0.75);
+        white-space: nowrap;
+      }
+      #battle-turn-banner.show {
+        animation: battleBannerZoom 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      #battle-turn-banner.is-crit {
+        background: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0.94) 18%, rgba(251, 146, 60, 0.96) 50%, rgba(220, 38, 38, 0.94) 82%, transparent 100%);
+        color: #fff;
+        text-shadow: 0 2px 6px #000;
+        box-shadow: 0 0 28px rgba(239, 68, 68, 0.8);
+      }
+      @keyframes battleBannerZoom {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+        16% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+        28% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+        78% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+        100% { opacity: 0; transform: translate(-50%, -62%) scale(0.92); }
+      }
+
+      /* POW Ultimate Cut-in Overlay */
+      #pow-cutin-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 45;
+        pointer-events: none;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(115deg, rgba(15, 10, 30, 0.75) 0%, rgba(180, 83, 9, 0.55) 50%, rgba(15, 10, 30, 0.75) 100%);
+      }
+      #pow-cutin-overlay.active {
+        display: flex;
+        animation: powCutinFlash 1.1s ease-out forwards;
+      }
+      #pow-cutin-band {
+        width: 100%;
+        padding: 18px 28px;
+        background: linear-gradient(90deg, rgba(120, 53, 15, 0.92), rgba(250, 204, 21, 0.95), rgba(120, 53, 15, 0.92));
+        border-top: 4px solid #fef08a;
+        border-bottom: 4px solid #fef08a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        box-shadow: 0 0 42px rgba(250, 204, 21, 0.85);
+      }
+      #pow-cutin-title {
+        font-family: 'Chakra Petch', 'Press Start 2P', sans-serif;
+        font-size: clamp(24px, 4vw, 44px);
+        font-weight: 900;
+        color: #1c1003;
+        text-shadow: 0 2px 0 #fef08a, 0 0 18px rgba(255, 255, 255, 0.85);
+        letter-spacing: 2px;
+      }
+      @keyframes powCutinFlash {
+        0% { opacity: 0; transform: translateX(-12%) skewX(-6deg); }
+        18% { opacity: 1; transform: translateX(0%) skewX(-4deg); }
+        76% { opacity: 1; transform: translateX(0%) skewX(-4deg); }
+        100% { opacity: 0; transform: translateX(14%) skewX(-6deg); }
+      }
+
       /* ==================== MOBILE LANDSCAPE RESPONSIVE (max-width: 960px / max-height: 520px) ==================== */
       @media (max-width: 960px), (max-height: 520px) {
         #screen-game #hud-zone-top-left .sb-avatar-ring {
@@ -5083,6 +5178,14 @@
       <!-- Full-Screen Battlefield Canvas -->
       <div class="battle-canvas-wrap">
         <canvas id="game-canvas" width="1280" height="720"></canvas>
+      </div>
+      <div id="battle-turn-banner" aria-live="polite">ถึงรอบคุณยิง!!</div>
+      <div id="pow-cutin-overlay" aria-hidden="true">
+        <div id="pow-cutin-band">
+          <img src="images/icon_fire.png" style="width:48px;height:48px;image-rendering:pixelated;" alt="">
+          <div id="pow-cutin-title">POW ULTIMATE!</div>
+          <img src="images/icon_fire.png" style="width:48px;height:48px;image-rendering:pixelated;" alt="">
+        </div>
       </div>
 
       <!-- ZONE 1: Top-Left Avatar, Deployed Pet & Transparent Battle Chat -->
@@ -6318,7 +6421,7 @@
   <script src="js/dungeonUI.js?v=130"></script>
   <script src="js/weaponConfig.js?v=130"></script>
   <script src="js/auth.js?v=9"></script>
-  <script src="js/game.js?v=140"></script>
+  <script src="js/game.js?v=141"></script>
   <script src="js/lobby.js?v=146"></script>
   <script src="js/uiTheme.js?v=ui_hibit"></script>
 </body>

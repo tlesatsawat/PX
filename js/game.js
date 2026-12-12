@@ -3564,6 +3564,9 @@
                                 maxLife: 1.2,
                             });
                         } else {
+                            if (h.is_crit && typeof this._showBattleBanner === 'function') {
+                                this._showBattleBanner('แม่นเวอร์! CRITICAL HIT', true);
+                            }
                             this.floatingTexts.push({
                                 x: Number(h.x),
                                 y: Number(h.y) - 52,
@@ -5681,6 +5684,25 @@
             }).join('');
         }
 
+        _showBattleBanner(text, isCrit = false) {
+            const el = document.getElementById('battle-turn-banner');
+            if (!el) return;
+            el.textContent = text;
+            el.classList.remove('show', 'is-crit');
+            if (isCrit) el.classList.add('is-crit');
+            void el.offsetWidth;
+            el.classList.add('show');
+        }
+
+        _triggerPowCutin() {
+            const ov = document.getElementById('pow-cutin-overlay');
+            if (!ov) return;
+            ov.classList.remove('active');
+            void ov.offsetWidth;
+            ov.classList.add('active');
+            setTimeout(() => ov.classList.remove('active'), 1120);
+        }
+
         _syncHtmlHud() {
             const pEl = document.getElementById('hud-current-player');
             const dEl = document.getElementById('hud-delays');
@@ -5697,11 +5719,20 @@
 
             // Reset turn timer whenever active turn owner or turn number changes
             const turnKey = `${this.turnNumber}_${this.currentTurnUserId}`;
+            const isMyTurnNow = this._isMyTurn();
+            const gameScreenEl = document.getElementById('screen-game');
+            if (gameScreenEl) {
+                const shouldHide = Boolean(this.status === 'active' && (this.isAnimating || !isMyTurnNow));
+                gameScreenEl.classList.toggle('hud-auto-hide', shouldHide);
+            }
             if (this._lastHudTurnId !== turnKey) {
                 this._lastHudTurnId = turnKey;
                 this.turnStartMs = performance.now();
                 if (activeP) {
                     this._appendBattleLog(`เทิร์น ${this.turnNumber}: ${activeP.display_name || activeP.username || 'Unit'}`, 'sys');
+                }
+                if (this.status === 'active' && isMyTurnNow) {
+                    this._showBattleBanner('ถึงรอบคุณยิง!!', false);
                 }
             }
 
@@ -6338,7 +6369,11 @@
     global.activateBattleSkill = function (skillId) {
         const eng = global.BoomZGame;
         if (!eng) return false;
-        return eng.activateBattleSkill(skillId);
+        const ok = eng.activateBattleSkill(skillId);
+        if (ok && skillId === 'pow_ultimate' && typeof eng._triggerPowCutin === 'function') {
+            eng._triggerPowCutin();
+        }
+        return ok;
     };
 
     global.setBattleSkill = function (skillKey) {
