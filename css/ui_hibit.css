@@ -2405,13 +2405,11 @@ body.has-ui-hof-stage .hof-stage-wrap {
     padding-right: max(8px, env(safe-area-inset-right)) !important;
   }
   .lobby-bottom-dock {
-    padding-left: max(8px, env(safe-area-inset-left)) !important;
-    padding-right: max(8px, env(safe-area-inset-right)) !important;
-    padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+    display: none !important;
   }
-  .lobby-bottom-dock .dock-btn {
-    min-width: 54px !important;
-    height: 48px !important;
+  .city-viewport {
+    height: calc(100dvh - 44px) !important;
+    padding-bottom: 0 !important;
   }
 
   /* Guild Hall: compact left emblem & padding so Donate + Quest buttons fit cleanly */
