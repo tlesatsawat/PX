@@ -2930,6 +2930,59 @@ body.has-ui-hof-stage .hof-stage-wrap {
   color: #fef08a !important;
   font-weight: 900 !important;
 }
+
+/* ==================== DUNGEON ROOM MOBILE-FIRST 9-SLICE SUITE (assets/ui/dungeon/) ==================== */
+#modal-dungeon .modal-box {
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-dungeon .modal-header {
+  flex-shrink: 0 !important;
+  border-style: solid !important;
+  border-width: 8px 20px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=1') !important;
+  border-image-slice: 16 40 fill !important;
+  border-image-width: 8px 20px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-dungeon .rpg-btn-danger {
+  border-style: solid !important;
+  border-width: 6px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=1') !important;
+  border-image-slice: 16 32 fill !important;
+  border-image-width: 6px 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
+}
+#modal-dungeon .rpg-btn-gold {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=1') !important;
+  border-image-slice: 12 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
 #modal-forge #forge-item-picker {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -3182,4 +3235,57 @@ body.has-ui-hof-stage .hof-stage-wrap {
   background: transparent !important;
   color: #fef08a !important;
   font-weight: 900 !important;
+}
+
+/* ==================== DUNGEON ROOM MOBILE-FIRST 9-SLICE SUITE (assets/ui/dungeon/) ==================== */
+#modal-dungeon .modal-box {
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-dungeon .modal-header {
+  flex-shrink: 0 !important;
+  border-style: solid !important;
+  border-width: 8px 20px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=1') !important;
+  border-image-slice: 16 40 fill !important;
+  border-image-width: 8px 20px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-dungeon .rpg-btn-danger {
+  border-style: solid !important;
+  border-width: 6px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=1') !important;
+  border-image-slice: 16 32 fill !important;
+  border-image-width: 6px 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
+}
+#modal-dungeon .rpg-btn-gold {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=1') !important;
+  border-image-slice: 12 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
 }
