@@ -19,7 +19,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/ui_hibit.css?v=ui_hibit9" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=ui_hibit10" />
   <style>
     :root {
       --bg-void: #09080f;
@@ -5724,108 +5724,111 @@
   <div id="modal-inventory" class="modal-overlay">
     <div class="rpg-panel modal-box lg">
       <div class="modal-header">
-        <div class="modal-title"><img src="images/icon_bag.png" class="ui-icon" alt=""> กระเป๋า &amp; อุปกรณ์สวมใส่
-        </div>
+        <div class="modal-title"><img src="images/icon_bag.png" class="ui-icon" alt=""> กระเป๋า • INVENTORY</div>
         <button class="modal-close" onclick="closeModal('modal-inventory')">×</button>
       </div>
       <div class="modal-body">
-        <div class="inv-layout">
-          <!-- Left: Character + 11 Equipment Slots -->
-          <div class="inv-equip-stage">
-            <div class="equip-col">
-              <div class="inv-slot" data-equip-slot="helmet" onclick="handleEquipSlotClick('helmet')"><span
-                  class="slot-placeholder">หมวก</span></div>
-              <div class="inv-slot" data-equip-slot="necklace" onclick="handleEquipSlotClick('necklace')"><span
-                  class="slot-placeholder">สร้อยคอ</span></div>
-              <div class="inv-slot" data-equip-slot="armor" onclick="handleEquipSlotClick('armor')"><span
-                  class="slot-placeholder">เกราะ</span></div>
-              <div class="inv-slot" data-equip-slot="gloves" onclick="handleEquipSlotClick('gloves')"><span
-                  class="slot-placeholder">ถุงมือ</span></div>
-              <div class="inv-slot" data-equip-slot="boots" onclick="handleEquipSlotClick('boots')"><span
-                  class="slot-placeholder">รองเท้า</span></div>
+        <div class="inv-layout inv-master-detail">
+          <!-- Left (42%): Character Paper-Doll Stage + FC & Stats -->
+          <div class="inv-left-panel">
+            <div id="inv-player-banner" class="inv-player-banner">
+              <strong id="inv-char-name">Hero</strong>
+              <span id="inv-char-meta">Lv.1 • ไม่มีสังกัด</span>
+            </div>
+            <div class="inv-equip-stage">
+              <div class="equip-col">
+                <div class="inv-slot" data-equip-slot="helmet" onclick="handleEquipSlotClick('helmet')"><span
+                    class="slot-placeholder">หมวก</span></div>
+                <div class="inv-slot" data-equip-slot="necklace" onclick="handleEquipSlotClick('necklace')"><span
+                    class="slot-placeholder">สร้อยคอ</span></div>
+                <div class="inv-slot" data-equip-slot="armor" onclick="handleEquipSlotClick('armor')"><span
+                    class="slot-placeholder">ชุด</span></div>
+                <div class="inv-slot" data-equip-slot="gloves" onclick="handleEquipSlotClick('gloves')"><span
+                    class="slot-placeholder">กำไล</span></div>
+                <div class="inv-slot" data-equip-slot="boots" onclick="handleEquipSlotClick('boots')"><span
+                    class="slot-placeholder">รองเท้า</span></div>
+              </div>
+
+              <div class="inv-center-stage">
+                <div class="inv-stage-spotlight">
+                  <canvas id="inv-char-canvas" width="204" height="204"
+                    style="width:100%; max-width:168px; height:auto; aspect-ratio:1/1; image-rendering:pixelated; background:transparent; border:none; display:block;"></canvas>
+                </div>
+                <div id="inv-enhance-summary" class="inv-enhance-summary">
+                  <span class="inv-enh-pill">อาวุธ +0</span>
+                  <span class="inv-enh-pill">ชุด +0</span>
+                  <span class="inv-enh-pill">หมวก +0</span>
+                </div>
+                <div class="inv-slot inv-title-slot" data-equip-slot="title" onclick="handleEquipSlotClick('title')">
+                  <span class="slot-placeholder">ฉายา</span>
+                </div>
+              </div>
+
+              <div class="equip-col">
+                <div class="inv-slot" data-equip-slot="weapon" onclick="handleEquipSlotClick('weapon')"><span
+                    class="slot-placeholder">อาวุธหลัก</span></div>
+                <div class="inv-slot" data-equip-slot="wings" onclick="handleEquipSlotClick('wings')"><span
+                    class="slot-placeholder">ปีก</span></div>
+                <div class="inv-slot" data-equip-slot="ring1" onclick="handleEquipSlotClick('ring1')"><span
+                    class="slot-placeholder">แหวน 1</span></div>
+                <div class="inv-slot" data-equip-slot="ring2" onclick="handleEquipSlotClick('ring2')"><span
+                    class="slot-placeholder">แหวน 2</span></div>
+                <div class="inv-slot" data-equip-slot="pet_slot" onclick="handleEquipSlotClick('pet_slot')"><span
+                    class="slot-placeholder">สัตว์เลี้ยง</span></div>
+              </div>
             </div>
 
-            <div class="inv-center-stage">
-              <canvas id="inv-char-canvas" width="204" height="204"
-                style="width:100%; max-width:204px; height:auto; aspect-ratio:1/1; image-rendering:pixelated; background:transparent; border:none; display:block;"></canvas>
-              <div id="inv-enhance-summary" class="inv-enhance-summary">
-                <span class="inv-enh-pill">อาวุธ +0</span>
-                <span class="inv-enh-pill">ชุด +0</span>
-                <span class="inv-enh-pill">หมวก +0</span>
-              </div>
-              <button type="button" class="rpg-btn rpg-btn-gold" style="width:100%; padding:5px 8px; font-size:11px;"
+            <div class="inv-fc-ribbon">
+              <span>พลังต่อสู้ (FC):</span>
+              <strong id="inv-stat-power">0</strong>
+            </div>
+            <div class="inv-stats-compact">
+              <div class="stat-pill"><img src="images/icon_stat_hp.png" class="ui-icon ui-icon-sm" alt=""><span>HP</span><strong id="inv-stat-hp">0</strong></div>
+              <div class="stat-pill"><img src="images/icon_stat_atk.png" class="ui-icon ui-icon-sm" alt=""><span>ATK</span><strong id="inv-stat-atk">0</strong></div>
+              <div class="stat-pill"><img src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""><span>DEF</span><strong id="inv-stat-def">0</strong></div>
+              <div class="stat-pill"><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""><span>AGI</span><strong id="inv-stat-agi">0</strong></div>
+              <div class="stat-pill"><img src="images/icon_stat_luk.png" class="ui-icon ui-icon-sm" alt=""><span>LUK</span><strong id="inv-stat-luk">0</strong></div>
+              <div class="stat-pill"><img src="images/icon_target.png" class="ui-icon ui-icon-sm" alt=""><span>CRIT</span><strong id="inv-stat-crit">0%</strong></div>
+            </div>
+            <div class="inv-left-bottom-btns">
+              <button type="button" class="rpg-btn rpg-btn-gold" style="padding:5px 8px; font-size:11px;"
                 onclick="openWardrobeModal()">
-                <img src="images/icon_skill.png" class="ui-icon ui-icon-sm" alt=""> แต่งตัวแฟชั่น 3 ชั้น
+                <img src="images/icon_skill.png" class="ui-icon ui-icon-sm" alt=""> ตกแต่ง (Cosmetics)
               </button>
-              <div class="inv-slot" data-equip-slot="title" onclick="handleEquipSlotClick('title')"
-                style="width:118px; height:32px;">
-                <span class="slot-placeholder">ฉายา</span>
-              </div>
-            </div>
-
-            <div class="equip-col">
-              <div class="inv-slot" data-equip-slot="weapon" onclick="handleEquipSlotClick('weapon')"><span
-                  class="slot-placeholder">อาวุธ</span></div>
-              <div class="inv-slot" data-equip-slot="wings" onclick="handleEquipSlotClick('wings')"><span
-                  class="slot-placeholder">ปีก</span></div>
-              <div class="inv-slot" data-equip-slot="ring1" onclick="handleEquipSlotClick('ring1')"><span
-                  class="slot-placeholder">แหวน 1</span></div>
-              <div class="inv-slot" data-equip-slot="ring2" onclick="handleEquipSlotClick('ring2')"><span
-                  class="slot-placeholder">แหวน 2</span></div>
-              <div class="inv-slot" data-equip-slot="pet_slot" onclick="handleEquipSlotClick('pet_slot')"><span
-                  class="slot-placeholder">สัตว์เลี้ยง</span></div>
+              <button type="button" class="rpg-btn rpg-btn-azure" style="padding:5px 8px; font-size:11px;"
+                onclick="expandBagSlots()">+ ขยายช่อง (50 <img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt="">)</button>
             </div>
           </div>
 
-          <!-- Center: Combat Power & Stats -->
-          <div class="inv-stats-box">
-            <div style="text-align:center; padding-bottom:8px; border-bottom:1.5px solid var(--border-iron);">
-              <div style="font-size:12px; color:var(--text-muted);">พลังต่อสู้รวม</div>
-              <div id="inv-stat-power" style="font-size:24px; font-weight:700; color:#ff7f8f;">0</div>
-            </div>
-            <div class="stat-row"><span><img src="images/icon_stat_hp.png" class="ui-icon ui-icon-sm" alt=""> พลังชีวิต
-                (HP)</span><strong id="inv-stat-hp">0</strong></div>
-            <div class="stat-row"><span><img src="images/icon_stat_atk.png" class="ui-icon ui-icon-sm" alt=""> โจมตี
-                (ATK)</span><strong id="inv-stat-atk">0</strong></div>
-            <div class="stat-row"><span><img src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""> ป้องกัน
-                (DEF)</span><strong id="inv-stat-def">0</strong></div>
-            <div class="stat-row"><span><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ว่องไว
-                (AGI)</span><strong id="inv-stat-agi">0</strong></div>
-            <div class="stat-row"><span><img src="images/icon_stat_luk.png" class="ui-icon ui-icon-sm" alt=""> โชค
-                (LUK)</span><strong id="inv-stat-luk">0</strong></div>
-            <div class="stat-row"><span><img src="images/icon_target.png" class="ui-icon ui-icon-sm" alt=""> คริติคอล
-                (Crit)</span><strong id="inv-stat-crit">0%</strong></div>
-            <div style="margin-top:auto; display:flex; flex-direction:column; gap:6px;">
-              <button type="button" class="rpg-btn rpg-btn-azure" onclick="expandBagSlots()">+ ขยายช่องกระเป๋า (50 <img
-                  src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt="">)</button>
-              <button type="button" class="rpg-btn rpg-btn-ghost" onclick="cleanupExpiredInventory()"><img
-                  src="images/icon_refresh.png" class="ui-icon ui-icon-sm" alt=""> ล้างไอเทมหมดอายุ</button>
-            </div>
-          </div>
-
-          <!-- Right: Bag Grid + Categories -->
-          <div class="inv-bag-col" style="display:flex; flex-direction:column; gap:10px; min-width:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <button type="button" class="rpg-tab active" data-bag-cat="all"
-                  onclick="filterInventoryCategory('all', this)">ทั้งหมด</button>
-                <button type="button" class="rpg-tab" data-bag-cat="equipment"
-                  onclick="filterInventoryCategory('equipment', this)">อุปกรณ์</button>
-                <button type="button" class="rpg-tab" data-bag-cat="material"
-                  onclick="filterInventoryCategory('material', this)">หิน/วัตถุดิบ</button>
-                <button type="button" class="rpg-tab" data-bag-cat="consumable"
-                  onclick="filterInventoryCategory('consumable', this)">ยา/ใช้งาน</button>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span id="inv-bag-capacity" style="font-size:12px; color:var(--text-muted);">0/40</span>
-                <button type="button" class="rpg-btn rpg-btn-gold" style="padding:5px 10px; font-size:12px;"
-                  onclick="sortInventoryBag()">⇅ จัดเรียง</button>
-              </div>
+          <!-- Right (58%): 4 Category Tabs + 7x4 Grid + Currency & Actions -->
+          <div class="inv-bag-col">
+            <div class="inv-cat-tabs">
+              <button type="button" class="inv-cat-tab active" data-bag-cat="all"
+                onclick="filterInventoryCategory('all', this)">ทั้งหมด</button>
+              <button type="button" class="inv-cat-tab" data-bag-cat="equipment"
+                onclick="filterInventoryCategory('equipment', this)">อุปกรณ์</button>
+              <button type="button" class="inv-cat-tab" data-bag-cat="material"
+                onclick="filterInventoryCategory('material', this)">หินตีบวก</button>
+              <button type="button" class="inv-cat-tab" data-bag-cat="consumable"
+                onclick="filterInventoryCategory('consumable', this)">ไอเทม</button>
             </div>
 
-            <div id="inv-bag-grid" class="bag-grid"></div>
-            <div style="font-size:11px; color:var(--text-muted);">
-              * คลิกซ้ายที่ไอเทมเพื่อสวมใส่/ใช้งาน • คลิกขวาเพื่อล็อก/ปลดล็อก หรือแยกกอง
+            <div class="inv-grid-shell">
+              <div id="inv-bag-grid" class="bag-grid inv-bag-grid"></div>
+            </div>
+
+            <div class="inv-bottom-bar">
+              <div class="inv-currency-pair">
+                <span class="inv-cur-pill"><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""><strong id="inv-gold-val">0</strong></span>
+                <span class="inv-cur-pill"><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""><strong id="inv-diamond-val">0</strong></span>
+              </div>
+              <div class="inv-bottom-actions">
+                <span id="inv-bag-capacity" class="inv-cap-badge">0/40</span>
+                <button type="button" class="rpg-btn rpg-btn-gold" style="padding:4px 10px; font-size:11px;"
+                  onclick="sortInventoryBag()"><img src="images/icon_refresh.png" class="ui-icon ui-icon-sm" alt=""> จัดเรียง</button>
+                <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;"
+                  onclick="cleanupExpiredInventory()">ล้างหมดอายุ</button>
+              </div>
             </div>
           </div>
         </div>
@@ -6446,7 +6449,7 @@
   <script src="js/weaponConfig.js?v=130"></script>
   <script src="js/auth.js?v=9"></script>
   <script src="js/game.js?v=149"></script>
-  <script src="js/lobby.js?v=151"></script>
+  <script src="js/lobby.js?v=152"></script>
   <script src="js/uiTheme.js?v=ui_hibit"></script>
 </body>
 

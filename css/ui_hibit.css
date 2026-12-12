@@ -1610,3 +1610,214 @@ body.has-ui-hof-stage .hof-stage-wrap {
   .hof-my-rank-bar { font-size: 9.5px; padding: 4px 6px; }
   .hof-my-rank-bar strong { font-size: 11px; }
 }
+
+/* ==================== INVENTORY ROYAL GOLD & PURPLE MASTER-DETAIL UI ==================== */
+#modal-inventory .modal-box.lg {
+  width: min(1020px, 92dvw) !important;
+  max-width: min(1020px, 92dvw) !important;
+  max-height: 88dvh !important;
+}
+#modal-inventory .modal-body {
+  padding: 10px 12px !important;
+  overflow: hidden;
+}
+#modal-inventory .inv-master-detail {
+  display: grid !important;
+  grid-template-columns: minmax(270px, 42%) 1fr !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+.inv-left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 2px solid #d4af37;
+  background: linear-gradient(180deg, #3c2114 0%, #24130b 62%, #180c07 100%);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72);
+  min-width: 0;
+}
+.inv-player-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(64, 34, 14, 0.96), rgba(36, 18, 8, 0.96));
+  border: 1.5px solid #f59e0b;
+  line-height: 1.2;
+}
+.inv-player-banner strong { font-size: 13.5px; color: #fde047; }
+.inv-player-banner span { font-size: 10px; color: #cbd5e1; font-weight: 700; }
+#modal-inventory .inv-equip-stage {
+  display: grid !important;
+  grid-template-columns: 50px 1fr 50px !important;
+  gap: 6px !important;
+  align-items: center !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 !important;
+}
+#modal-inventory .equip-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#modal-inventory .equip-col .inv-slot {
+  width: 48px !important;
+  height: 48px !important;
+}
+.inv-stage-spotlight {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 62%, rgba(250, 204, 21, 0.34) 0%, rgba(217, 119, 6, 0.14) 48%, transparent 72%);
+}
+.inv-title-slot {
+  width: 100% !important;
+  max-width: 120px;
+  height: 28px !important;
+  margin: 0 auto;
+}
+.inv-fc-ribbon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #523015, #2b180a);
+  border: 1.5px solid #facc15;
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.inv-fc-ribbon strong { font-size: 15px; color: #fff; }
+.inv-stats-compact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.stat-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 5px;
+  background: rgba(15, 10, 24, 0.85);
+  border: 1px solid #6b5392;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+.stat-pill strong { color: #fde68a; font-size: 10.5px; }
+.inv-left-bottom-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#modal-inventory .inv-bag-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.inv-cat-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.inv-cat-tab {
+  padding: 7px 6px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #2d2049, #1b1230);
+  border: 1.5px solid #6b5392;
+  color: #e2d9f3;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.inv-cat-tab.active {
+  background: linear-gradient(180deg, #fde047, #ca8a04);
+  border-color: #fef08a;
+  color: #1e1204;
+}
+.inv-grid-shell {
+  flex: 1 1 auto;
+  border: 1.5px solid #d4af37;
+  border-radius: 6px;
+  background: rgba(18, 12, 34, 0.94);
+  padding: 8px;
+  max-height: 295px;
+  overflow-y: auto;
+}
+#modal-inventory #inv-bag-grid {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+#modal-inventory #inv-bag-grid .inv-slot {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  background: rgba(20, 18, 44, 0.95);
+}
+.inv-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(18, 12, 32, 0.95);
+  border: 1.5px solid #6b5392;
+}
+.inv-currency-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inv-cur-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(10, 7, 18, 0.9);
+  border: 1px solid #d4af37;
+  font-size: 11.5px;
+  color: #fef08a;
+}
+.inv-bottom-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inv-cap-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  #modal-inventory .inv-master-detail {
+    grid-template-columns: minmax(225px, 43%) 1fr !important;
+    gap: 8px !important;
+  }
+  .inv-left-panel { padding: 5px; gap: 4px; }
+  #modal-inventory .inv-equip-stage { grid-template-columns: 38px 1fr 38px !important; gap: 4px !important; }
+  #modal-inventory .equip-col .inv-slot { width: 38px !important; height: 38px !important; }
+  .inv-stage-spotlight canvas { max-width: 112px !important; }
+  .inv-cat-tab { font-size: 10px; padding: 5px 2px; }
+  .inv-grid-shell { max-height: 190px; padding: 5px; }
+  #modal-inventory #inv-bag-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 4px !important; }
+  .inv-fc-ribbon { font-size: 10.5px; padding: 3px 6px; }
+  .inv-fc-ribbon strong { font-size: 12.5px; }
+  .stat-pill { font-size: 9px; padding: 2px; }
+  .inv-cur-pill { font-size: 10px; padding: 2px 6px; }
+}

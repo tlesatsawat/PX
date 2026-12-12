@@ -979,6 +979,15 @@
   function renderInventoryModal() {
     const eq = LobbyState.equipped || {};
     const st = LobbyState.stats || {};
+    const ch = LobbyState.character || {};
+    const nameEl = document.getElementById('inv-char-name');
+    const metaEl = document.getElementById('inv-char-meta');
+    if (nameEl) nameEl.textContent = ch.name || 'Hero';
+    if (metaEl) metaEl.textContent = `Lv.${Number(ch.level || 1)} • ${ch.guild_name || 'ไม่มีสังกัด'}`;
+    const invGoldValEl = document.getElementById('inv-gold-val');
+    const invGemValEl = document.getElementById('inv-diamond-val');
+    if (invGoldValEl) invGoldValEl.textContent = Number(ch.gold || 0).toLocaleString();
+    if (invGemValEl) invGemValEl.textContent = Number(ch.diamond || 0).toLocaleString();
 
     // Render 11 equipment slots
     Object.keys(SLOT_LABELS_TH).forEach((slotKey) => {
