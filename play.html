@@ -5026,8 +5026,14 @@
         </div>
       </div>
 
-      <!-- Right Quick Bar (4 Compact Buttons + More Drawer) -->
+      <!-- Right Quick Bar (Essential Buttons NOT in City Map) -->
       <aside id="right-quick-bar" class="lobby-activity-bar">
+        <button type="button" class="activity-pill" onclick="openInventoryModal()">
+          <img src="images/icon_bag.png" class="ui-icon" alt=""> <span>กระเป๋า</span>
+        </button>
+        <button type="button" class="activity-pill" onclick="openQuestModal()">
+          <img src="images/icon_quest.png" class="ui-icon" alt=""> <span>ภารกิจ</span>
+        </button>
         <button type="button" class="activity-pill" onclick="openVipModal()">
           <img src="images/icon_star.png" class="ui-icon" alt=""> <span>VIP</span>
         </button>
@@ -5036,17 +5042,11 @@
           <span id="mail-notify-badge" class="badge-dot"
             style="display:none; min-width:16px; height:16px; padding:0 4px; font-size:10px; font-weight:800; color:#fff; background:#ef4444; align-items:center; justify-content:center; border-radius:999px; border:1px solid #fecaca;">0</span>
         </button>
-        <button type="button" class="activity-pill" onclick="openRankingModal()">
-          <img src="images/icon_trophy.png" class="ui-icon" alt=""> <span>อันดับ</span>
-        </button>
         <button type="button" class="activity-pill" onclick="toggleMoreMenu()">
           <img src="images/icon_settings.png" class="ui-icon" alt=""> <span>เพิ่มเติม</span>
         </button>
         <div id="more-menu-drawer" class="more-menu-drawer" aria-hidden="true">
           <button type="button" class="more-menu-item" onclick="toggleMoreMenu(false); openWardrobeModal();"><img src="images/icon_bag.png" class="ui-icon ui-icon-sm" alt=""> แต่งตัวแฟชั่น</button>
-          <button type="button" class="more-menu-item" onclick="toggleMoreMenu(false); openDungeonModal();"><img src="images/icon_portal.png" class="ui-icon ui-icon-sm" alt=""> ดันเจี้ยน</button>
-          <button type="button" class="more-menu-item" onclick="toggleMoreMenu(false); openMarriageModal();"><img src="images/icon_marriage.png" class="ui-icon ui-icon-sm" alt=""> วิหารสมรส</button>
-          <button type="button" class="more-menu-item" onclick="toggleMoreMenu(false); openSpaModal();"><img src="images/icon_spa.png" class="ui-icon ui-icon-sm" alt=""> สปาร์รีสอร์ท</button>
           <button type="button" class="more-menu-item" onclick="toggleMoreMenu(false); openSettingsModal();"><img src="images/icon_settings.png" class="ui-icon ui-icon-sm" alt=""> ตั้งค่าระบบ</button>
           <button type="button" class="more-menu-item" onclick="toggleMoreMenu(false); handleLogout();"><img src="images/icon_logout.png" class="ui-icon ui-icon-sm" alt=""> ออกเกม</button>
         </div>
