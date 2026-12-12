@@ -3300,6 +3300,721 @@
       .go-stage-canvas-wrap {
         max-height: 170px;
       }
+
+      /* ==================== SLOT-BOUND BATTLE HUD (DESKTOP + MOBILE LANDSCAPE) ==================== */
+      #screen-game .battle-stage {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        padding: 0;
+        background: #09080f;
+      }
+      #screen-game .battle-canvas-wrap {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #screen-game #game-canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Top-Left Avatar Card */
+      #screen-game #hud-zone-top-left {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        pointer-events: none;
+      }
+      #screen-game .sb-avatar-card {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, rgba(26, 19, 51, 0.92), rgba(14, 10, 28, 0.92));
+        border: 2px solid #d4af37;
+        border-radius: 999px;
+        padding: 4px 12px 4px 4px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(250, 204, 21, 0.16);
+      }
+      #screen-game .sb-avatar-ring {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        flex: 0 0 68px;
+        border-radius: 50%;
+        border: 2.5px solid #facc15;
+        background: radial-gradient(circle, #2a1d4f, #0d0919);
+        overflow: visible;
+        display: grid;
+        place-items: center;
+      }
+      #screen-game #hud-avatar-canvas {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        image-rendering: pixelated;
+      }
+      #screen-game .sb-pet-ring {
+        position: absolute;
+        right: -6px;
+        bottom: -4px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 2px solid #38bdf8;
+        background: #120d24;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      }
+      #screen-game #hud-pet-avatar-canvas {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        image-rendering: pixelated;
+      }
+      #screen-game #hud-pet-lv {
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0f172a;
+        border: 1px solid #38bdf8;
+        color: #7dd3fc;
+        font-size: 8px;
+        font-weight: 800;
+        padding: 0 4px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      #screen-game .sb-avatar-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 72px;
+      }
+      #screen-game #hud-avatar-name {
+        position: static;
+        font-size: 13px;
+        font-weight: 800;
+        color: #fde047;
+        text-shadow: 0 1px 3px #000;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+      #screen-game #hud-avatar-vip {
+        position: static;
+        font-size: 10px;
+        font-weight: 800;
+        color: #bae6fd;
+        background: rgba(56, 189, 248, 0.2);
+        border: 1px solid rgba(56, 189, 248, 0.6);
+        border-radius: 999px;
+        padding: 1px 6px;
+        width: fit-content;
+      }
+
+      /* Top-Center Wind + Turn + Timer + PASS */
+      #screen-game #hud-zone-top-center {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: auto;
+        height: auto;
+        z-index: 21;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        pointer-events: none;
+      }
+      #screen-game .sb-top-center-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(180deg, rgba(28, 20, 56, 0.94), rgba(14, 10, 28, 0.94));
+        border: 2px solid #d4af37;
+        border-radius: 12px;
+        padding: 4px 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(0, 0, 0, 0.6);
+        pointer-events: auto;
+      }
+      #screen-game #hud-turn-ring {
+        position: static;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        border-radius: 50%;
+        border: 2px solid #38bdf8;
+        background: #100c1e;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      #screen-game #hud-turn-avatar-canvas {
+        width: 44px;
+        height: 44px;
+        image-rendering: pixelated;
+      }
+      #screen-game .sb-wind-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 112px;
+        gap: 1px;
+      }
+      #screen-game .hud-wind-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: #cbd5e1;
+        line-height: 1;
+      }
+      #screen-game #wind-value {
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 18px;
+        font-weight: 900;
+        color: #7ff0a7;
+        line-height: 1.05;
+        text-shadow: 0 2px 4px #000;
+      }
+      #screen-game #hud-last-wind {
+        font-size: 9px;
+        color: #94a3b8;
+        line-height: 1;
+      }
+      #screen-game #btn-battle-skip {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 3px 10px;
+        font-size: 10px;
+        font-weight: 900;
+        color: #1e1404;
+        background: linear-gradient(180deg, #fde047, #d99b26);
+        border: 1.5px solid #fef08a;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 2px;
+      }
+      #screen-game #hud-timer {
+        position: static;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        border-radius: 10px;
+        background: radial-gradient(circle, #3b1d2f, #180c17);
+        border: 2px solid #f59e0b;
+        display: grid;
+        place-items: center;
+        font-family: 'Press Start 2P', monospace;
+        font-size: 14px;
+        color: #fde047;
+        text-shadow: 0 2px 4px #000;
+      }
+      #screen-game #hud-turn-queue-strip {
+        position: static;
+        transform: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        max-width: 320px;
+      }
+
+      /* Top-Right Status + Minimap + INFO */
+      #screen-game #hud-zone-top-right {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+        pointer-events: none;
+      }
+      #screen-game .hud-top-status-strip,
+      #screen-game .minimap-wrap,
+      #screen-game #hud-info-box {
+        pointer-events: auto;
+      }
+      #screen-game .minimap-wrap {
+        width: 146px;
+        height: 54px;
+        border: 2px solid #d4af37;
+        border-radius: 6px;
+        overflow: hidden;
+        background: rgba(9, 8, 15, 0.85);
+      }
+      #screen-game #canvas-minimap {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Right-Edge Prop Bar (1-8) */
+      #screen-game #hud-zone-right-props {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: auto !important;
+        height: auto !important;
+        aspect-ratio: auto !important;
+        z-index: 22;
+        display: grid;
+        grid-template-columns: 44px;
+        gap: 4px;
+        padding: 5px;
+        background: rgba(20, 14, 40, 0.88);
+        border: 2px solid #d4af37;
+        border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(0, 0, 0, 0.7);
+      }
+      #screen-game #hud-zone-right-props .vprop-slot {
+        position: relative;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+        width: 44px;
+        height: 44px;
+        padding: 2px;
+        background: #1a1333;
+        border: 2px solid #d4af37;
+        border-radius: 6px;
+        box-shadow: inset 0 0 6px #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        color: #f8fafc;
+        font-size: 8.5px;
+        font-weight: 800;
+      }
+      #screen-game #hud-zone-right-props .vprop-slot img.ui-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      /* Bottom Slot-Bound Cockpit (5 Independent Boxes) */
+      #screen-game #hud-zone-bottom-cockpit {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transform: none;
+        width: 100%;
+        height: 112px;
+        z-index: 25;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 12px;
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+        background: linear-gradient(180deg, rgba(26, 19, 51, 0.94) 0%, rgba(12, 9, 24, 0.98) 100%);
+        border-top: 2.5px solid #d4af37;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+        pointer-events: auto;
+      }
+
+      /* Box 1: Angle Dial (96x96) */
+      #screen-game #hud-angle-box {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        flex: 0 0 96px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 45%, #241942 0%, #0d0919 85%);
+        border: 3px solid #d4af37;
+        box-shadow: 0 0 0 2px #16111d, inset 0 0 10px #000;
+        display: grid;
+        place-items: center;
+      }
+      #screen-game #hud-angle-dial-needle {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #screen-game #hud-angle-val {
+        position: relative;
+        z-index: 2;
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 20px;
+        font-weight: 900;
+        color: #fde047;
+        text-shadow: 0 2px 4px #000;
+      }
+
+      /* Box 2: Left Utility Slots (F / R) */
+      #screen-game #hud-left-slots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+      #screen-game .sb-slot-box {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        width: 46px !important;
+        height: 46px !important;
+        flex: 0 0 46px;
+        padding: 2px;
+        background: #1a1333;
+        border: 2px solid #d4af37;
+        border-radius: 8px;
+        box-shadow: inset 0 0 6px #000, 0 2px 6px rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #screen-game .sb-slot-box img.ui-icon {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      #screen-game .sb-slot-box.sb-slot-sm {
+        width: 44px !important;
+        height: 44px !important;
+        flex: 0 0 44px;
+      }
+
+      /* D-Pad (inline beside angle dial on mobile) */
+      #screen-game #mobile-controls {
+        position: static;
+        display: none;
+        align-items: center;
+        gap: 4px;
+        flex: 0 0 auto;
+      }
+      #screen-game .mob-pad-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: rgba(26, 19, 51, 0.92);
+        border: 2px solid #d4af37;
+        color: #fde047;
+        font-size: 14px;
+        font-weight: 900;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+
+      /* Box 3: Center Deck (Q E Y U + Energy/HP + Force 0-100) */
+      #screen-game #hud-center-deck {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+      }
+      #screen-game .sb-center-top-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      #screen-game .sb-special-slots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+      #screen-game .sb-bars-stack {
+        flex: 1 1 auto;
+        min-width: 110px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      #screen-game .sb-bar-wrap {
+        position: relative;
+        width: 100%;
+        height: 18px;
+        background: #0d0919;
+        border: 1.5px solid #d4af37;
+        border-radius: 999px;
+        overflow: hidden;
+        box-shadow: inset 0 0 6px #000;
+      }
+      #screen-game #hud-mana-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #0284c7, #38bdf8);
+        transition: width 0.2s;
+      }
+      #screen-game #hud-hp-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #16a34a, #4ade80);
+        transition: width 0.2s;
+      }
+      #screen-game .hud-bar-overlay-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px;
+        font-size: 10px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 1px 2px #000;
+      }
+      #screen-game .hud-force-tray {
+        position: static;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      #screen-game .hud-force-scale {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        font-weight: 700;
+        color: #cbd5e1;
+        padding: 0 2px;
+        line-height: 1;
+      }
+      #screen-game #power-bar-track {
+        position: relative;
+        width: 100%;
+        height: 24px;
+        background: #0d0919;
+        border: 2px solid #d4af37;
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: crosshair;
+        box-shadow: inset 0 0 8px #000;
+      }
+      #screen-game #power-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #facc15, #f97316, #ef4444);
+      }
+
+      /* Box 4: FIRE Button (76x76) */
+      #screen-game #btn-giant-fire {
+        position: relative !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: 76px;
+        height: 76px;
+        flex: 0 0 76px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #c02435 65%, #730e19 100%);
+        border: 3px solid #ffd470;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 900;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 12px rgba(255, 70, 90, 0.45);
+        opacity: 1;
+      }
+
+      /* Box 5: POW Button (92x92) */
+      #screen-game #skill-btn-pow_ultimate {
+        position: relative !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        top: auto !important;
+        width: 92px !important;
+        height: 92px !important;
+        flex: 0 0 92px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fde047 0%, #b45309 70%, #451a03 100%);
+        border: 3px solid #fef08a;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8), 0 0 16px rgba(250, 204, 21, 0.35);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        cursor: pointer;
+      }
+      #screen-game .hud-pow-title {
+        font-size: 18px;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 2px 4px #000;
+        line-height: 1;
+      }
+      #screen-game #hud-rage-text {
+        font-size: 10px;
+        font-weight: 800;
+        color: #fef08a;
+        text-shadow: 0 1px 2px #000;
+      }
+
+      /* ==================== MOBILE LANDSCAPE RESPONSIVE (max-width: 960px / max-height: 520px) ==================== */
+      @media (max-width: 960px), (max-height: 520px) {
+        #screen-game #hud-zone-top-left .sb-avatar-ring {
+          width: 52px;
+          height: 52px;
+          flex-basis: 52px;
+        }
+        #screen-game #hud-avatar-canvas {
+          width: 46px;
+          height: 46px;
+        }
+        #screen-game .sb-pet-ring {
+          width: 28px;
+          height: 28px;
+        }
+        #screen-game #hud-pet-avatar-canvas {
+          width: 24px;
+          height: 24px;
+        }
+        #screen-game .sb-top-center-bar {
+          height: 44px;
+          padding: 2px 8px;
+          gap: 6px;
+        }
+        #screen-game #hud-turn-ring {
+          width: 34px;
+          height: 34px;
+          flex-basis: 34px;
+        }
+        #screen-game #hud-turn-avatar-canvas {
+          width: 30px;
+          height: 30px;
+        }
+        #screen-game #wind-value {
+          font-size: 14px;
+        }
+        #screen-game #hud-last-wind {
+          display: none;
+        }
+        #screen-game #hud-timer {
+          width: 34px;
+          height: 34px;
+          flex-basis: 34px;
+          font-size: 11px;
+        }
+        #screen-game .minimap-wrap {
+          width: 90px;
+          height: 36px;
+          display: block !important;
+        }
+        #screen-game #hud-info-box {
+          display: flex;
+          flex-direction: row-reverse;
+          align-items: flex-start;
+        }
+        #screen-game #hud-zone-right-props {
+          top: auto;
+          bottom: 94px;
+          right: 6px;
+          transform: none;
+          width: auto !important;
+          height: auto !important;
+          aspect-ratio: auto !important;
+          grid-template-columns: repeat(2, 38px);
+          grid-auto-rows: 38px;
+          gap: 4px;
+          padding: 4px;
+        }
+        #screen-game #hud-zone-right-props .vprop-slot {
+          width: 38px;
+          height: 38px;
+          font-size: 7.5px;
+        }
+        #screen-game #hud-zone-right-props .vprop-slot img.ui-icon {
+          width: 20px;
+          height: 20px;
+        }
+        #screen-game #hud-zone-bottom-cockpit {
+          height: 88px;
+          gap: 6px;
+          padding: 4px 8px;
+          padding-bottom: max(4px, env(safe-area-inset-bottom));
+        }
+        #screen-game #hud-angle-box {
+          width: 64px;
+          height: 64px;
+          flex-basis: 64px;
+        }
+        #screen-game #hud-angle-val {
+          font-size: 14px;
+        }
+        #screen-game #mobile-controls {
+          display: flex !important;
+          gap: 3px;
+        }
+        #screen-game .mob-pad-btn {
+          width: 34px;
+          height: 34px;
+          font-size: 12px;
+        }
+        #screen-game .sb-slot-box,
+        #screen-game .sb-slot-box.sb-slot-sm {
+          width: 34px !important;
+          height: 34px !important;
+          flex-basis: 34px !important;
+        }
+        #screen-game .sb-slot-box img.ui-icon {
+          width: 24px;
+          height: 24px;
+        }
+        #screen-game .sb-center-top-row {
+          gap: 4px;
+        }
+        #screen-game .sb-special-slots {
+          gap: 3px;
+        }
+        #screen-game .sb-bar-wrap {
+          height: 14px;
+        }
+        #screen-game .hud-bar-overlay-text {
+          font-size: 8.5px;
+          padding: 0 5px;
+        }
+        #screen-game .hud-force-scale {
+          font-size: 7.5px;
+        }
+        #screen-game #power-bar-track {
+          height: 18px;
+        }
+        #screen-game #btn-giant-fire {
+          width: 64px !important;
+          height: 64px !important;
+          flex-basis: 64px !important;
+          font-size: 11px;
+        }
+        #screen-game #skill-btn-pow_ultimate {
+          width: 68px !important;
+          height: 68px !important;
+          flex-basis: 68px;
+        }
+        #screen-game .hud-pow-title {
+          font-size: 14px;
+        }
+      }
       #orientation-lock-overlay.active {
         display: flex;
       }
@@ -4372,36 +5087,38 @@
 
       <!-- ZONE 1: Top-Left Avatar, Deployed Pet & Transparent Battle Chat -->
       <div id="hud-zone-top-left">
-        <div class="hud-avatar-card">
-          <div class="hud-avatar-hole">
+        <div class="sb-avatar-card">
+          <div class="sb-avatar-ring">
             <canvas id="hud-avatar-canvas" width="128" height="128"></canvas>
+            <div class="sb-pet-ring">
+              <canvas id="hud-pet-avatar-canvas" width="64" height="64"></canvas>
+              <div id="hud-pet-lv" style="display:none;">LV.1</div>
+            </div>
           </div>
-          <div class="hud-pet-hole">
-            <canvas id="hud-pet-avatar-canvas" width="64" height="64"></canvas>
+          <div class="sb-avatar-meta">
+            <div id="hud-avatar-name">Hero</div>
+            <div id="hud-avatar-vip">Lv.1</div>
           </div>
-          <img src="assets/ui/battle_hud/hud_avatar_frame.png?v=1" class="hud-avatar-frame-img" alt="">
-          <div id="hud-avatar-name" class="hud-avatar-ribbon">Hero</div>
-          <div id="hud-avatar-vip" class="hud-avatar-vip">Lv.1</div>
-          <div id="hud-pet-lv" class="hud-pet-lv-pill" style="display:none;">LV.1</div>
         </div>
         <div id="battle-hud-chat-log" aria-live="polite"></div>
       </div>
 
       <!-- ZONE 2: Top-Center Turn Portrait, Wind Compass, Timer & PASS -->
       <div id="hud-zone-top-center">
-        <div class="hud-turn-hole" id="hud-turn-ring">
-          <canvas id="hud-turn-avatar-canvas" width="84" height="84"></canvas>
-        </div>
-        <img src="assets/ui/battle_hud/hud_wind_compass.png?v=1" class="hud-wind-frame-img" alt="">
-        <div class="hud-wind-readout">
-          <div class="hud-wind-label">Wind <span id="hud-current-player" style="color:#fde047;">---</span></div>
-          <div id="wind-value">→ 0.0</div>
-          <div id="hud-last-wind">Last Round → 0.0</div>
-          <div id="hud-delays" style="display:none;"></div>
+        <div class="sb-top-center-bar">
+          <div id="hud-turn-ring">
+            <canvas id="hud-turn-avatar-canvas" width="84" height="84"></canvas>
+          </div>
+          <div class="sb-wind-box">
+            <div class="hud-wind-label">Wind <span id="hud-current-player" style="color:#fde047;">---</span></div>
+            <div id="wind-value">→ 0.0</div>
+            <div id="hud-last-wind">Last Round → 0.0</div>
+            <div id="hud-delays" style="display:none;"></div>
+            <button id="btn-battle-skip" type="button" onclick="skipBattleTurn()" title="ข้ามเทิร์น (P)">PASS</button>
+          </div>
+          <div id="hud-timer" class="timer-badge">20</div>
         </div>
         <div id="hud-turn-queue-strip"></div>
-        <div id="hud-timer" class="timer-badge">20</div>
-        <button id="btn-battle-skip" type="button" onclick="skipBattleTurn()" title="ข้ามเทิร์น (P)">PASS</button>
       </div>
 
       <!-- ZONE 3: Top-Right Difficulty, Minimap, Settings & Collapsible INFO -->
@@ -4426,52 +5143,51 @@
         </div>
       </div>
 
-      <!-- ZONE 4: Right-Edge Vertical 8-Slot Prop Bar (Hotkeys 1-8) -->
+      <!-- ZONE 4: Right-Edge 8-Slot Prop Bar (Hotkeys 1-8; 2x4 grid on Mobile Landscape) -->
       <div id="hud-zone-right-props">
-        <img src="assets/ui/battle_hud/hud_prop_bar_vertical.png?v=1" class="hud-vprop-frame-img" alt="">
-        <button type="button" id="skill-btn-plus_two_attack" class="skill-btn vprop-slot" style="top:10.16%;"
+        <button type="button" id="skill-btn-plus_two_attack" class="skill-btn vprop-slot"
           title="+2 Attack: ยิงซ้ำ 3 ชุด (Mana 55, CD 1)" onclick="selectBattleSkill('plus_two_attack')">
           <span class="skill-hotkey-tag">1</span><span class="skill-cost-badge">55</span>
-          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+2 นัด</span>
+          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+2</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-three_way_split" class="skill-btn vprop-slot" style="top:20.47%;"
+        <button type="button" id="skill-btn-three_way_split" class="skill-btn vprop-slot"
           title="3-Way Split: กระจาย 3 ทาง (Mana 40)" onclick="selectBattleSkill('three_way_split')">
           <span class="skill-hotkey-tag">2</span><span class="skill-cost-badge">40</span>
           <img src="images/icon_skill.png" class="ui-icon" alt=""><span>3 ทาง</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-plus_one_attack" class="skill-btn vprop-slot" style="top:30.78%;"
+        <button type="button" id="skill-btn-plus_one_attack" class="skill-btn vprop-slot"
           title="+1 Attack: ยิงซ้ำ 2 ชุด (Mana 35)" onclick="selectBattleSkill('plus_one_attack')">
           <span class="skill-hotkey-tag">3</span><span class="skill-cost-badge">35</span>
-          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+1 นัด</span>
+          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+1</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-damage_boost_50" class="skill-btn vprop-slot" style="top:41.09%;"
+        <button type="button" id="skill-btn-damage_boost_50" class="skill-btn vprop-slot"
           title="Damage +50% (Mana 30)" onclick="selectBattleSkill('damage_boost_50')">
           <span class="skill-hotkey-tag">4</span><span class="skill-cost-badge">30</span>
           <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+50%</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-damage_boost_40" class="skill-btn vprop-slot" style="top:51.25%;"
+        <button type="button" id="skill-btn-damage_boost_40" class="skill-btn vprop-slot"
           title="Damage +40% (Mana 25)" onclick="selectBattleSkill('damage_boost_40')">
           <span class="skill-hotkey-tag">5</span><span class="skill-cost-badge">25</span>
           <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+40%</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-damage_boost_30" class="skill-btn vprop-slot" style="top:61.56%;"
+        <button type="button" id="skill-btn-damage_boost_30" class="skill-btn vprop-slot"
           title="Damage +30% (Mana 20)" onclick="selectBattleSkill('damage_boost_30')">
           <span class="skill-hotkey-tag">6</span><span class="skill-cost-badge">20</span>
           <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+30%</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-damage_boost_20" class="skill-btn vprop-slot" style="top:71.88%;"
+        <button type="button" id="skill-btn-damage_boost_20" class="skill-btn vprop-slot"
           title="Damage +20% (Mana 15)" onclick="selectBattleSkill('damage_boost_20')">
           <span class="skill-hotkey-tag">7</span><span class="skill-cost-badge">15</span>
           <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+20%</span>
           <span class="skill-cd-overlay"></span>
         </button>
-        <button type="button" id="skill-btn-damage_boost_10" class="skill-btn vprop-slot" style="top:82.19%;"
+        <button type="button" id="skill-btn-damage_boost_10" class="skill-btn vprop-slot"
           title="Damage +10% (Mana 10)" onclick="selectBattleSkill('damage_boost_10')">
           <span class="skill-hotkey-tag">8</span><span class="skill-cost-badge">10</span>
           <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+10%</span>
@@ -4479,106 +5195,105 @@
         </button>
       </div>
 
-      <!-- ZONE 5 & 6: Bottom DDTank Cockpit (Angle Dial, F/R, Q/E/Y/U, Force 0-100, Energy/HP, POW) -->
+      <!-- ZONE 5 & 6: Slot-Bound Bottom Cockpit (5 Independent Boxes, Zero Stretched Background Image) -->
       <div id="hud-zone-bottom-cockpit">
-        <img src="assets/ui/battle_hud/hud_bottom_cockpit.png?v=1" class="hud-cockpit-img" alt="">
-
-        <!-- Zone 5: Angle Dial -->
-        <div class="hud-angle-dial-box">
-          <img src="assets/ui/battle_hud/hud_angle_dial.png?v=1" class="hud-angle-dial-img" alt="">
+        <!-- Box 1: Angle Dial -->
+        <div id="hud-angle-box">
           <canvas id="hud-angle-dial-needle" width="128" height="128"></canvas>
           <span id="hud-angle-val">45°</span>
         </div>
 
-        <!-- Zone 5: F & R Utility Slots -->
-        <button type="button" id="skill-btn-teleport_shot" class="skill-btn hud-cockpit-slot"
-          style="left:20.21%; top:24.22%; width:4.79%; height:21.97%;"
-          title="Teleport Shot [F]: เครื่องบินวาร์ป (Mana 50, CD 2)" onclick="selectBattleSkill('teleport_shot')">
-          <span class="skill-hotkey-tag">F</span><span class="skill-cost-badge">50</span>
-          <img src="images/icon_portal.png" class="ui-icon" alt="">
-          <span class="skill-quota-badge">2/2</span><span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-emergency_heal" class="skill-btn hud-cockpit-slot"
-          style="left:26.95%; top:24.22%; width:4.79%; height:21.97%;"
-          title="Emergency Heal [R]: ฟื้นฟู HP 25% (Mana 30)" onclick="selectBattleSkill('emergency_heal')">
-          <span class="skill-hotkey-tag">R</span><span class="skill-cost-badge">30</span>
-          <img src="images/icon_stat_hp.png" class="ui-icon" alt="">
-          <span class="skill-quota-badge">1/1</span><span class="skill-cd-overlay"></span>
-        </button>
-
-        <!-- Zone 6: Q, E, Y, U Special Slots -->
-        <button type="button" id="skill-btn-freeze_trap" class="skill-btn hud-cockpit-slot"
-          style="left:40.14%; top:26.91%; width:3.71%; height:16.59%;"
-          title="Freeze Trap [Q]: แช่แข็งศัตรู 2 เทิร์น (Mana 60)" onclick="selectBattleSkill('freeze_trap')">
-          <span class="skill-hotkey-tag">Q</span><span class="skill-cost-badge">60</span>
-          <img src="images/icon_purple_crystal.png" class="ui-icon" alt="">
-          <span class="skill-quota-badge">1/1</span><span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-crater_bomb" class="skill-btn hud-cockpit-slot"
-          style="left:45.51%; top:26.91%; width:3.71%; height:16.59%;"
-          title="Crater Bomb [E]: สว่านขุดหลุมลึก (Mana 35, CD 1)" onclick="selectBattleSkill('crater_bomb')">
-          <span class="skill-hotkey-tag">E</span><span class="skill-cost-badge">35</span>
-          <img src="images/icon_forge.png" class="ui-icon" alt="">
-          <span class="skill-quota-badge">3/3</span><span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-stealth_cloak" class="skill-btn hud-cockpit-slot"
-          style="left:50.98%; top:26.91%; width:3.71%; height:16.59%;"
-          title="Stealth Cloak [Y]: ล่องหน 2 เทิร์น ลดดาเมจ 35% (Mana 30)" onclick="selectBattleSkill('stealth_cloak')">
-          <span class="skill-hotkey-tag">Y</span><span class="skill-cost-badge">30</span>
-          <img src="images/icon_stat_agi.png" class="ui-icon" alt="">
-          <span class="skill-quota-badge">2/2</span><span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-pet" class="skill-btn skill-btn-pet hud-cockpit-slot"
-          style="left:56.45%; top:26.91%; width:3.71%; height:16.59%; display:none;"
-          title="สกิลสัตว์เลี้ยง [U] (Mana 25)" onclick="selectPetSkill()">
-          <span class="skill-hotkey-tag">U</span><span class="skill-cost-badge">25</span>
-          <img src="images/icon_pet.png" class="ui-icon" alt="">
-          <span class="skill-cd-overlay"></span>
-        </button>
-
-        <!-- Zone 6: Energy (Mana) & HP Bars -->
-        <div class="hud-cockpit-bar-wrap" style="left:62.40%; top:25.56%; width:16.50%; height:6.28%;">
-          <div id="hud-mana-fill"></div>
-          <div class="hud-bar-overlay-text"><span>Energy</span><span id="hud-mana-text">100/100</span></div>
-        </div>
-        <div class="hud-cockpit-bar-wrap" style="left:62.40%; top:38.12%; width:16.50%; height:6.28%;">
-          <div id="hud-hp-fill"></div>
-          <div class="hud-bar-overlay-text"><span>HP</span><span id="hud-hp-text">1,000</span></div>
+        <!-- Mobile D-Pad (right beside Angle Dial on mobile, never overlapping) -->
+        <div id="mobile-controls">
+          <button type="button" class="mob-pad-btn" data-ctrl="left">◄</button>
+          <button type="button" class="mob-pad-btn" data-ctrl="up">▲</button>
+          <button type="button" class="mob-pad-btn" data-ctrl="down">▼</button>
+          <button type="button" class="mob-pad-btn" data-ctrl="right">►</button>
         </div>
 
-        <!-- Zone 6: Force Bar (0-100) with Last Shot Marker -->
-        <div class="hud-force-tray">
-          <div class="hud-force-scale">
-            <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
+        <!-- Box 2: Left Utility Slots (F & R) -->
+        <div id="hud-left-slots">
+          <button type="button" id="skill-btn-teleport_shot" class="skill-btn sb-slot-box"
+            title="Teleport Shot [F]: เครื่องบินวาร์ป (Mana 50, CD 2)" onclick="selectBattleSkill('teleport_shot')">
+            <span class="skill-hotkey-tag">F</span><span class="skill-cost-badge">50</span>
+            <img src="images/icon_portal.png" class="ui-icon" alt="">
+            <span class="skill-quota-badge">2/2</span><span class="skill-cd-overlay"></span>
+          </button>
+          <button type="button" id="skill-btn-emergency_heal" class="skill-btn sb-slot-box"
+            title="Emergency Heal [R]: ฟื้นฟู HP 25% (Mana 30)" onclick="selectBattleSkill('emergency_heal')">
+            <span class="skill-hotkey-tag">R</span><span class="skill-cost-badge">30</span>
+            <img src="images/icon_stat_hp.png" class="ui-icon" alt="">
+            <span class="skill-quota-badge">1/1</span><span class="skill-cd-overlay"></span>
+          </button>
+        </div>
+
+        <!-- Box 3: Center Deck (Q/E/Y/U + Energy/HP + Force 0-100) -->
+        <div id="hud-center-deck">
+          <div class="sb-center-top-row">
+            <div class="sb-special-slots">
+              <button type="button" id="skill-btn-freeze_trap" class="skill-btn sb-slot-box sb-slot-sm"
+                title="Freeze Trap [Q]: แช่แข็งศัตรู 2 เทิร์น (Mana 60)" onclick="selectBattleSkill('freeze_trap')">
+                <span class="skill-hotkey-tag">Q</span><span class="skill-cost-badge">60</span>
+                <img src="images/icon_purple_crystal.png" class="ui-icon" alt="">
+                <span class="skill-quota-badge">1/1</span><span class="skill-cd-overlay"></span>
+              </button>
+              <button type="button" id="skill-btn-crater_bomb" class="skill-btn sb-slot-box sb-slot-sm"
+                title="Crater Bomb [E]: สว่านขุดหลุมลึก (Mana 35, CD 1)" onclick="selectBattleSkill('crater_bomb')">
+                <span class="skill-hotkey-tag">E</span><span class="skill-cost-badge">35</span>
+                <img src="images/icon_forge.png" class="ui-icon" alt="">
+                <span class="skill-quota-badge">3/3</span><span class="skill-cd-overlay"></span>
+              </button>
+              <button type="button" id="skill-btn-stealth_cloak" class="skill-btn sb-slot-box sb-slot-sm"
+                title="Stealth Cloak [Y]: ล่องหน 2 เทิร์น ลดดาเมจ 35% (Mana 30)" onclick="selectBattleSkill('stealth_cloak')">
+                <span class="skill-hotkey-tag">Y</span><span class="skill-cost-badge">30</span>
+                <img src="images/icon_stat_agi.png" class="ui-icon" alt="">
+                <span class="skill-quota-badge">2/2</span><span class="skill-cd-overlay"></span>
+              </button>
+              <button type="button" id="skill-btn-pet" class="skill-btn skill-btn-pet sb-slot-box sb-slot-sm"
+                style="display:none;" title="สกิลสัตว์เลี้ยง [U] (Mana 25)" onclick="selectPetSkill()">
+                <span class="skill-hotkey-tag">U</span><span class="skill-cost-badge">25</span>
+                <img src="images/icon_pet.png" class="ui-icon" alt="">
+                <span class="skill-cd-overlay"></span>
+              </button>
+            </div>
+            <div class="sb-bars-stack">
+              <div class="sb-bar-wrap">
+                <div id="hud-mana-fill"></div>
+                <div class="hud-bar-overlay-text"><span>Energy</span><span id="hud-mana-text">100/100</span></div>
+              </div>
+              <div class="sb-bar-wrap">
+                <div id="hud-hp-fill"></div>
+                <div class="hud-bar-overlay-text"><span>HP</span><span id="hud-hp-text">1,000</span></div>
+              </div>
+            </div>
           </div>
-          <div class="power-bar-track" id="power-bar-track" title="คลิกเพื่อมาร์คจุดแรงยิง (ดับเบิลคลิกเพื่อลบ)">
-            <div id="power-bar-fill"></div>
-            <div id="power-bar-last-marker" title="จุดแรงยิงเทิร์นที่แล้ว"></div>
-            <div id="power-bar-marker" data-pct="0%"></div>
+          <div class="hud-force-tray">
+            <div class="hud-force-scale">
+              <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
+            </div>
+            <div class="power-bar-track" id="power-bar-track" title="คลิกเพื่อมาร์คจุดแรงยิง (ดับเบิลคลิกเพื่อลบ)">
+              <div id="power-bar-fill"></div>
+              <div id="power-bar-last-marker" title="จุดแรงยิงเทิร์นที่แล้ว"></div>
+              <div id="power-bar-marker" data-pct="0%"></div>
+            </div>
+            <span id="hud-power-val" style="display:none;">0%</span>
           </div>
-          <span id="hud-power-val" style="display:none;">0%</span>
         </div>
 
-        <!-- Zone 6: Giant POW Ultimate Circle -->
-        <button type="button" id="skill-btn-pow_ultimate" class="skill-btn skill-btn-pow hud-pow-circle"
+        <!-- Box 4: FIRE Button -->
+        <button id="btn-giant-fire" type="button" title="กดค้างเพื่อชาร์จแรงยิง">
+          <img src="images/icon_fire.png" class="ui-icon ui-icon-sm" alt="">
+          <span>FIRE</span>
+        </button>
+
+        <!-- Box 5: POW Ultimate Button -->
+        <button type="button" id="skill-btn-pow_ultimate" class="skill-btn skill-btn-pow"
           title="POW Ultimate [B]: ท่าไม้ตาย Rage 100" onclick="selectBattleSkill('pow_ultimate')">
           <span class="hud-pow-title">POW</span>
           <span id="hud-rage-text">0/100</span>
           <span class="skill-cd-overlay"></span>
         </button>
       </div>
-
-      <!-- Translucent Touch Controls (Positioned cleanly above cockpit corners) -->
-      <div id="mobile-controls">
-        <button type="button" class="mob-pad-btn" data-ctrl="left">◀</button>
-        <button type="button" class="mob-pad-btn" data-ctrl="up">▲</button>
-        <button type="button" class="mob-pad-btn" data-ctrl="down">▼</button>
-        <button type="button" class="mob-pad-btn" data-ctrl="right">▶</button>
-      </div>
-      <button id="btn-giant-fire" type="button" title="กดค้างเพื่อชาร์จแรงยิง">
-        <img src="images/icon_fire.png" class="ui-icon ui-icon-sm" alt="">
-        <span>FIRE</span>
-      </button>
     </div>
   </section>
 
