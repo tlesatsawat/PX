@@ -4858,7 +4858,7 @@
         }
       }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=mobile9slice_v4" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=mobile9slice_v5" />
 </head>
 
 <body>
@@ -4913,7 +4913,7 @@
   <section id="screen-lobby" class="game-screen active">
     <!-- Top HUD -->
     <header class="lobby-top-hud">
-      <div class="hud-profile">
+      <div class="hud-profile" onclick="openInventoryModal()" title="เปิดกระเป๋าและอุปกรณ์สวมใส่" style="cursor:pointer;">
         <div class="hud-avatar-frame">
           <canvas id="lobby-char-canvas" width="48" height="48"></canvas>
           <span class="hud-level-badge">Lv.<span id="lobby-level">1</span></span>
@@ -4921,7 +4921,7 @@
         <div class="hud-char-meta">
           <div class="hud-char-name">
             <span id="lobby-char-name">อัศวินนิรนาม</span>
-            <button type="button" id="lobby-vip-badge" class="vip-badge vip-t0" onclick="openVipModal()" title="เปิดระบบ VIP" style="cursor:pointer;">
+            <button type="button" id="lobby-vip-badge" class="vip-badge vip-t0" onclick="event.stopPropagation(); openVipModal()" title="เปิดระบบ VIP" style="cursor:pointer;">
               <img src="images/icon_star.png" class="vip-badge-ico" alt="">VIP
             </button>
             <span class="hud-power-pill"><img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> <span
