@@ -823,9 +823,32 @@
     positionTooltip(event);
   }
 
+  function showInventoryToast(message, type = 'equip') {
+    let el = document.getElementById('inv-toast-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'inv-toast-banner';
+      document.body.appendChild(el);
+    }
+    const icon = type === 'unequip' ? 'images/icon_bag.png' : (type === 'error' ? 'images/icon_alert.png' : 'images/icon_battle.png');
+    el.className = `inv-toast-banner show is-${type}`;
+    el.innerHTML = `<img src="${icon}" alt="" class="inv-toast-ico"><span>${escapeHtml(message)}</span>`;
+    if (el._hideTimer) clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 1500);
+  }
+
   function positionTooltip(event) {
     const tip = document.getElementById('item-tooltip');
     if (!tip || tip.style.display === 'none') return;
+    const invOpen = document.getElementById('modal-inventory')?.classList.contains('active');
+    if (invOpen && window.innerWidth <= 1080) {
+      tip.style.left = '14px';
+      tip.style.top = '54px';
+      tip.style.maxWidth = '210px';
+      return;
+    }
     const pad = 14;
     let x = event.clientX + pad;
     let y = event.clientY + pad;
@@ -970,6 +993,7 @@
   }
 
   function filterInventoryCategory(cat, btn) {
+    hideItemTooltip();
     LobbyState.bagCategory = cat;
     document.querySelectorAll('[data-bag-cat]').forEach((b) => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
@@ -1192,16 +1216,20 @@
   async function handleEquipSlotClick(slotKey) {
     const item = LobbyState.equipped[slotKey];
     if (!item) return;
+    hideItemTooltip();
+    const oldFc = Number((LobbyState.stats || {}).combat_power || 0);
     try {
-      const data = await apiFetch('api/inventory.php', {
+      await apiFetch('api/inventory.php', {
         method: 'POST',
         body: JSON.stringify({ action: 'unequip', inventory_id: item.id, equip_slot: slotKey }),
       });
       await refreshCharacterHUD();
+      const newFc = Number((LobbyState.stats || {}).combat_power || 0);
       renderInventoryModal();
-      showRpgAlert('ถอดอุปกรณ์', data.message || 'ถอดอุปกรณ์เรียบร้อย', 'images/icon_bag.png');
+      showCombatPowerDelta(oldFc, newFc);
+      showInventoryToast(`ถอด ${item.name} ออกแล้ว`, 'unequip');
     } catch (err) {
-      showRpgAlert('ไม่สามารถถอดอุปกรณ์', err.message, 'images/icon_alert.png');
+      showInventoryToast(err.message || 'ไม่สามารถถอดอุปกรณ์ได้', 'error');
     }
   }
 
@@ -1234,26 +1262,33 @@
     }
     try {
       if (SLOT_LABELS_TH[slotType] || slotType === 'ring') {
-        const data = await apiFetch('api/inventory.php', {
+        hideItemTooltip();
+        const oldFc = Number((LobbyState.stats || {}).combat_power || 0);
+        await apiFetch('api/inventory.php', {
           method: 'POST',
           body: JSON.stringify({ action: 'equip', inventory_id: item.id }),
         });
         await refreshCharacterHUD();
+        const newFc = Number((LobbyState.stats || {}).combat_power || 0);
         renderInventoryModal();
-        showRpgAlert('สวมใส่สำเร็จ', data.message || `สวมใส่ ${item.name} แล้ว`, 'images/icon_battle.png');
+        showCombatPowerDelta(oldFc, newFc);
+        showInventoryToast(`สวมใส่ ${item.name} สำเร็จ`, 'equip');
       } else if (['consumable', 'potion', 'food', 'energy', 'chest', 'exp_book'].includes(itemType)) {
+        hideItemTooltip();
         const data = await apiFetch('api/inventory.php', {
           method: 'POST',
           body: JSON.stringify({ action: 'use', inventory_id: item.id, quantity: 1 }),
         });
         await refreshCharacterHUD();
         renderInventoryModal();
-        showRpgAlert('ใช้งานไอเทม', data.message, 'images/icon_alchemy.png');
+        showInventoryToast(data.message || `ใช้ ${item.name} สำเร็จ`, 'use');
       } else {
-        showRpgAlert(item.name, `${item.description || 'วัตถุดิบสำหรับอัปเกรดที่โรงตีเหล็ก'}`, 'images/icon_gem.png');
+        hideItemTooltip();
+        showInventoryToast(item.description || `${item.name} — วัตถุดิบสำหรับโรงตีเหล็ก`, 'use');
       }
     } catch (err) {
-      showRpgAlert('ดำเนินการไม่สำเร็จ', err.message, 'images/icon_alert.png');
+      hideItemTooltip();
+      showInventoryToast(err.message || 'ดำเนินการไม่สำเร็จ', 'error');
     }
   }
 
