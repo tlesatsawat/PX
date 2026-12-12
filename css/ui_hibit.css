@@ -4187,3 +4187,381 @@ body.has-ui-hof-stage .hof-stage-wrap {
   flex-shrink: 0;
   image-rendering: pixelated;
 }
+
+/* ==================== MARRIAGE HALL MOBILE-FIRST 9-SLICE SUITE (assets/ui/marriage/) ==================== */
+#marriage-modal.hibit-modal-window {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  z-index: 2560 !important;
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/marriage/marriage_frame_9slice.png?v=marriage_mobile_128bit_v1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85) !important;
+  image-rendering: pixelated;
+}
+#marriage-modal .mar-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: clamp(32px, 9dvh, 44px);
+  padding: 0 36px;
+}
+#marriage-modal .mar-title-ribbon {
+  border-style: solid;
+  border-width: 8px 24px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/marriage/marriage_ribbon_header.png?v=marriage_mobile_128bit_v1');
+  border-image-slice: 16 40 fill;
+  border-image-width: 8px 24px;
+  border-image-repeat: stretch;
+  color: #fef08a;
+  font-weight: 900;
+  font-size: clamp(12px, 3.2dvh, 17px);
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+}
+#marriage-modal .mar-close-btn {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 2px solid #eab308;
+  background: #7f1d1d;
+  color: #fef08a;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#marriage-modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: clamp(8px, 1.4dvw, 14px);
+  padding: clamp(5px, 1.2dvh, 10px);
+  overflow: hidden;
+  color: #f8fafc;
+}
+#marriage-modal .mar-left-stage {
+  flex: 0 0 38%;
+  min-width: 0;
+  min-height: 0;
+  background: url('../assets/ui/marriage/couple_stage_bg.png?v=marriage_mobile_128bit_v1') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(4px, 1dvh, 8px) 8px;
+  overflow: hidden;
+}
+#marriage-modal .mar-stage-banner {
+  flex-shrink: 0;
+  padding: 2px 14px;
+  background: rgba(36, 22, 52, 0.92);
+  border: 1.5px solid #eab308;
+  border-radius: 6px;
+  text-align: center;
+  color: #fef08a;
+  font-size: clamp(9.5px, 2.3dvh, 12px);
+  font-weight: 900;
+  line-height: 1.05;
+}
+#marriage-modal .mar-couple-avatars {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+#marriage-modal .mar-avatar-slot img {
+  width: clamp(44px, 15dvh, 72px);
+  height: clamp(44px, 15dvh, 72px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#marriage-modal .mar-avatar-slot.is-empty {
+  width: clamp(44px, 15dvh, 66px);
+  height: clamp(44px, 15dvh, 66px);
+  border-radius: 50%;
+  background: rgba(20, 12, 34, 0.72);
+  border: 2px dashed #c084fc;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 900;
+}
+#marriage-modal .mar-ring-row {
+  flex-shrink: 0;
+  height: clamp(40px, 12dvh, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+#marriage-modal .mar-pname {
+  font-size: clamp(9px, 2.2dvh, 11.5px);
+  font-weight: 900;
+  color: #fef08a;
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+}
+#marriage-modal .mar-ring-badge {
+  position: relative;
+  width: clamp(34px, 10dvh, 44px);
+  height: clamp(34px, 10dvh, 44px);
+  background: rgba(30, 18, 48, 0.85);
+  border: 2px solid #facc15;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#marriage-modal .mar-ring-badge img {
+  width: 85%;
+  height: 85%;
+  image-rendering: pixelated;
+}
+#marriage-modal .mar-ring-lv {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  background: #92400e;
+  border: 1px solid #fef08a;
+  color: #fef08a;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+#marriage-modal .mar-intimacy-wrap {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: center;
+}
+#marriage-modal .mar-intimacy-text {
+  font-size: clamp(8px, 2dvh, 10px);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+  margin-bottom: 2px;
+}
+#marriage-modal .mar-intimacy-track {
+  height: 10px;
+  background: rgba(20, 12, 34, 0.85);
+  border: 1.5px solid #eab308;
+  border-radius: 99px;
+  overflow: hidden;
+}
+#marriage-modal .mar-intimacy-fill {
+  height: 100%;
+  width: 97%;
+  background: linear-gradient(90deg, #f472b6, #fde047);
+}
+#marriage-modal .mar-stage-btn {
+  flex-shrink: 0;
+  width: 72%;
+  height: clamp(30px, 8.8dvh, 38px);
+  margin-top: 4px;
+}
+#marriage-modal .mar-right-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(5px, 1.1dvh, 8px);
+  overflow: hidden;
+}
+#marriage-modal .mar-tabs {
+  flex-shrink: 0;
+  height: clamp(32px, 9dvh, 40px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#marriage-modal .mar-tab {
+  border: 2px solid #a16207;
+  background: rgba(28, 19, 48, 0.9);
+  color: #fde68a;
+  font-size: clamp(9px, 2.2dvh, 11.5px);
+  font-weight: 800;
+  line-height: 1.05;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#marriage-modal .mar-tab.active {
+  background: linear-gradient(180deg, #fde047, #ca8a04);
+  color: #1e102a;
+  border-color: #fef08a;
+}
+#marriage-modal .mar-tab-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1.1dvh, 8px);
+  overflow: hidden;
+}
+#marriage-modal .mar-subpanel {
+  border-style: solid;
+  border-width: 8px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/marriage/subpanel_gold_9slice.png?v=marriage_mobile_128bit_v1');
+  border-image-slice: 16 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 6px;
+}
+#marriage-modal .mar-stats-box {
+  flex-shrink: 0;
+  height: clamp(50px, 14.5dvh, 66px);
+}
+#marriage-modal .mar-items-box {
+  flex: 1;
+  min-height: 0;
+  justify-content: space-around;
+}
+#marriage-modal .mar-sub-title {
+  font-size: clamp(9.5px, 2.3dvh, 12px);
+  font-weight: 900;
+  color: #fef08a;
+}
+#marriage-modal .mar-stats-line {
+  font-size: clamp(10px, 2.6dvh, 13px);
+  font-weight: 900;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#marriage-modal .mar-sep { color: #f59e0b; opacity: 0.7; }
+#marriage-modal .mar-items-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6dvw, 16px);
+}
+#marriage-modal .mar-item-slot {
+  position: relative;
+  min-width: clamp(46px, 12dvh, 60px);
+  min-height: clamp(46px, 12dvh, 60px);
+  background: rgba(48, 30, 74, 0.85);
+  border: 2px solid #eab308;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  color: #fef08a;
+  font-size: 10px;
+  cursor: pointer;
+}
+#marriage-modal .mar-item-slot img {
+  width: clamp(28px, 7.8dvh, 38px);
+  height: clamp(28px, 7.8dvh, 38px);
+  image-rendering: pixelated;
+}
+#marriage-modal .mar-item-slot b {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-size: 10px;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+#marriage-modal .mar-fc-note {
+  font-size: clamp(9px, 2.2dvh, 11.5px);
+  font-weight: 800;
+  color: #fde68a;
+}
+#marriage-modal .mar-wed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+#marriage-modal .mar-wed-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  background: rgba(54, 34, 82, 0.9);
+  border: 2px solid #eab308;
+  border-radius: 6px;
+  color: #fef08a;
+  cursor: pointer;
+}
+#marriage-modal .mar-cmd-bar {
+  flex-shrink: 0;
+  height: clamp(32px, 9.2dvh, 42px);
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 0.85fr;
+  gap: 8px;
+}
+#marriage-modal .mar-btn-rose,
+#marriage-modal .mar-btn-gold,
+#marriage-modal .mar-btn-divorce {
+  height: 100%;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  font-size: clamp(8.5px, 2.1dvh, 11px);
+  font-weight: 900;
+  line-height: 1.0;
+  cursor: pointer;
+}
+#marriage-modal .mar-btn-rose {
+  border-image-source: url('../assets/ui/marriage/btn_gift_rose.png?v=marriage_mobile_128bit_v1');
+  color: #fff;
+}
+#marriage-modal .mar-btn-gold {
+  border-image-source: url('../assets/ui/marriage/btn_wedding_gold.png?v=marriage_mobile_128bit_v1');
+  color: #1e102a;
+}
+#marriage-modal .mar-btn-divorce {
+  border-image-source: url('../assets/ui/marriage/btn_divorce_crimson.png?v=marriage_mobile_128bit_v1');
+  color: #fef08a;
+}
+#marriage-modal .mar-btn-divorce:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
