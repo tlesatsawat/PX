@@ -601,6 +601,104 @@ try {
             jsonResponse(['ok' => true, 'success' => true, 'state' => $state]);
         }
 
+        case 'delete_room': {
+            $roomId = (int) ($input['room_id'] ?? 0);
+            if ($roomId > 0) {
+                $pdo->prepare('DELETE FROM arena_slots WHERE room_id=?')->execute([$roomId]);
+                $pdo->prepare('DELETE FROM arena_chat WHERE room_id=?')->execute([$roomId]);
+                $pdo->prepare('DELETE FROM arena_rooms WHERE id=?')->execute([$roomId]);
+            }
+            jsonResponse(['ok' => true, 'success' => true, 'outcome' => 'delete_room']);
+        }
+
+        case 'player_exit': {
+            $char = requireCharacter($pdo);
+            $roomId = (int) ($input['room_id'] ?? 0);
+            $mode = strtolower((string) ($input['mode'] ?? ''));
+            $room = arenaRoomRow($pdo, $roomId);
+            if (!$room) {
+                jsonResponse(['ok' => true, 'success' => true, 'outcome' => 'delete_room']);
+            }
+            $teamSize = (int) ($room['team_size'] ?? 2);
+            if ($mode === '') $mode = $teamSize . 'v' . $teamSize;
+
+            $hStmt = $pdo->prepare('SELECT COUNT(*) AS n FROM arena_slots WHERE room_id=? AND char_id IS NOT NULL');
+            $hStmt->execute([$roomId]);
+            $humanCount = (int) ($hStmt->fetch()['n'] ?? 0);
+
+            // Case 1: Solo vs AI / Bot room (only 1 human left or bot mode)
+            if ($mode === 'bot' || $humanCount <= 1) {
+                $pdo->prepare('DELETE FROM arena_slots WHERE room_id=?')->execute([$roomId]);
+                $pdo->prepare('DELETE FROM arena_chat WHERE room_id=?')->execute([$roomId]);
+                $pdo->prepare('DELETE FROM arena_rooms WHERE id=?')->execute([$roomId]);
+                jsonResponse(['ok' => true, 'success' => true, 'outcome' => 'delete_room']);
+            }
+
+            // Find exiting player's team
+            $tStmt = $pdo->prepare('SELECT team FROM arena_slots WHERE room_id=? AND char_id=? LIMIT 1');
+            $tStmt->execute([$roomId, (int) $char['id']]);
+            $exitTeam = (string) ($tStmt->fetchColumn() ?: 'blue');
+            $winnerTeam = $exitTeam === 'red' ? 'blue' : 'red';
+
+            // Case 2: Small PvP 1v1 / 2v2 -> Forfeit & force opponent win
+            if ($mode === '1v1' || $mode === '2v2' || $teamSize <= 2) {
+                $pdo->prepare("UPDATE arena_rooms SET status='finished' WHERE id=?")->execute([$roomId]);
+                $pdo->prepare('UPDATE arena_slots SET char_id=NULL, ready=0 WHERE room_id=? AND char_id=?')
+                    ->execute([$roomId, (int) $char['id']]);
+                arenaLog($pdo, $roomId, (int) $char['id'], (string) $char['name'], json_encode([
+                    'type' => 'forfeit',
+                    'char_id' => (int) $char['id'],
+                    'name' => (string) $char['name'],
+                    'winner_team' => $winnerTeam,
+                ], JSON_UNESCAPED_UNICODE), 'forfeit');
+                jsonResponse(['ok' => true, 'success' => true, 'outcome' => 'force_opponent_win', 'winner_team' => $winnerTeam]);
+            }
+
+            // Case 3: Large Team Battle 3v3 / 4v4 -> Convert exiting player to Ghost Mode
+            $pdo->prepare('UPDATE arena_slots SET char_id=NULL, ready=0 WHERE room_id=? AND char_id=?')
+                ->execute([$roomId, (int) $char['id']]);
+            arenaLog($pdo, $roomId, (int) $char['id'], (string) $char['name'], json_encode([
+                'type' => 'ghost',
+                'char_id' => (int) $char['id'],
+                'name' => (string) $char['name'],
+            ], JSON_UNESCAPED_UNICODE), 'ghost');
+            jsonResponse(['ok' => true, 'success' => true, 'outcome' => 'convert_player_to_ghost', 'ghost_char_id' => (int) $char['id']]);
+        }
+
+        case 'poll_exit': {
+            $roomId = (int) ($_GET['room_id'] ?? $input['room_id'] ?? 0);
+            if ($roomId <= 0) {
+                jsonResponse(['ok' => true, 'success' => true, 'room_status' => 'active', 'ghost_players' => []]);
+            }
+            $room = arenaRoomRow($pdo, $roomId);
+            if (!$room) {
+                jsonResponse(['ok' => true, 'success' => true, 'room_status' => 'closed', 'ghost_players' => []]);
+            }
+            $stmt = $pdo->prepare("SELECT kind, sender, body FROM arena_chat WHERE room_id=? AND kind IN ('forfeit','ghost') ORDER BY id ASC");
+            $stmt->execute([$roomId]);
+            $rows = $stmt->fetchAll();
+            $forfeit = null;
+            $ghosts = [];
+            foreach ($rows as $row) {
+                $payload = json_decode((string) $row['body'], true) ?: [];
+                if ($row['kind'] === 'forfeit') {
+                    $forfeit = $payload;
+                } elseif ($row['kind'] === 'ghost') {
+                    $ghosts[] = [
+                        'char_id' => (int) ($payload['char_id'] ?? 0),
+                        'name' => (string) ($payload['name'] ?? $row['sender']),
+                    ];
+                }
+            }
+            jsonResponse([
+                'ok' => true,
+                'success' => true,
+                'room_status' => $forfeit ? 'opponent_forfeit' : (string) $room['status'],
+                'forfeit' => $forfeit,
+                'ghost_players' => $ghosts,
+            ]);
+        }
+
         case 'finish': {
             $roomId = (int) ($input['room_id'] ?? 0);
             if ($roomId > 0) {

@@ -3676,10 +3676,55 @@
   }
 
   async function confirmExitBattle() {
-    const ok = await showRpgConfirm('ยอมแพ้และออกจากสนามรบ', 'คุณต้องการยอมแพ้และกลับสู่เมืองหลวงใช่หรือไม่?');
+    const eng = window.BoomZGame;
+    const roomId = Number((eng && eng.battleRoomId) || ArenaState.roomId || 0);
+    const units = (eng && Array.isArray(eng.teamUnits)) ? eng.teamUnits : [];
+    const humanCount = units.filter((u) => u && !u.isBot).length;
+    const teamMode = String((eng && eng.teamMode) || '').toLowerCase();
+    const isBotOnly = !eng || eng.mode === 'sandbox' || Boolean(eng.dungeonMode) || (eng.mode === 'team' && humanCount <= 1);
+    const isLargeTeam = !isBotOnly && (teamMode === '3v3' || teamMode === '4v4' || humanCount >= 5);
+
+    let title = 'ออกจากการต่อสู้';
+    let msg = 'ต้องการออกจากการต่อสู้ใช่หรือไม่? (ห้องจะถูกปิดทันที)';
+    let exitMode = 'bot';
+    if (!isBotOnly && isLargeTeam) {
+      title = `ออกจากสนามรบ ${teamMode || 'ทีม'}`;
+      msg = `ต้องการออกจากสนามรบ ${teamMode || 'ทีม'} ใช่หรือไม่? ตัวละครของคุณจะเปลี่ยนเป็นวิญญาณให้เพื่อนร่วมทีมสู้ต่อ`;
+      exitMode = teamMode || '3v3';
+    } else if (!isBotOnly) {
+      const mLabel = (teamMode === '1v1' || teamMode === '2v2') ? teamMode : 'PvP';
+      title = `ยอมแพ้และออกจากสนามรบ ${mLabel}`;
+      msg = `หากออกจากสนามรบ ${mLabel} จะถือว่ายอมแพ้ทันที ยืนยันหรือไม่?`;
+      exitMode = teamMode || '2v2';
+    }
+
+    const ok = await showRpgConfirm(title, msg);
     if (!ok) return;
+
+    if (roomId > 0) {
+      try {
+        if (isBotOnly) {
+          await apiFetch('api/arena.php', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete_room', room_id: roomId }),
+          });
+        } else {
+          await apiFetch('api/arena.php', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'player_exit', room_id: roomId, mode: exitMode }),
+          });
+        }
+      } catch (_) {}
+      ArenaState.roomId = 0;
+      ArenaState.state = null;
+    }
+
+    if (eng && typeof eng.destroy === 'function') eng.destroy();
     if (typeof window.stopBattle === 'function') window.stopBattle();
     showScreen('screen-lobby');
+    if (!isBotOnly && !isLargeTeam) {
+      showRpgAlert('พ่ายแพ้ (ยอมแพ้)', 'คุณออกจากสนามรบก่อนจบแมตช์ ระบบบันทึกผลเป็นแพ้', 'images/icon_alert.png');
+    }
     refreshCharacterHUD();
   }
 

@@ -608,6 +608,7 @@
             if (this.rafId) cancelAnimationFrame(this.rafId);
             if (this.pollTimer) clearInterval(this.pollTimer);
             if (this.teamPollTimer) clearInterval(this.teamPollTimer);
+            if (this._exitPollTimer) clearInterval(this._exitPollTimer);
             if (this.moveDebounceTimer) clearTimeout(this.moveDebounceTimer);
             if (this.botTurnTimeout) clearTimeout(this.botTurnTimeout);
             global.removeEventListener('keydown', this._onKeyDown);
@@ -1752,6 +1753,64 @@
                     terrain_carves: this.carves,
                 }, extra));
             } catch (_) {}
+        }
+
+        convertToGhost(targetId, playerName = '') {
+            if (!Array.isArray(this.teamUnits)) return false;
+            const unit = this.teamUnits.find((u) => u && (Number(u.char_id) === Number(targetId) || Number(u.user_id) === Number(targetId)));
+            if (!unit || unit.isGhost) return false;
+            unit.hp = 0;
+            unit.isGhost = true;
+            unit.isDead = true;
+            const nm = playerName || unit.display_name || unit.username || 'ผู้เล่น';
+            this._showBattleBanner(`${nm} ออกจากสนามรบ เปลี่ยนร่างเป็นวิญญาณ!`, false);
+            this._appendBattleLog(`${nm} ออกจากสนามรบ ตัวละครเปลี่ยนร่างเป็นวิญญาณ!`, 'sys');
+            this._buildTurnOrderQueue();
+            this._updateTeamRosterHud();
+            if (Number(this.currentTurnUserId) === Number(unit.user_id) && !this.isAnimating) {
+                this._runTeamSkip(unit, false);
+            }
+            return true;
+        }
+
+        _startExitSyncPolling() {
+            if (this._exitPollTimer) clearInterval(this._exitPollTimer);
+            if (!this.battleRoomId) return;
+            this._exitPollTimer = setInterval(async () => {
+                if (this.status !== 'active' || !this.battleRoomId) {
+                    clearInterval(this._exitPollTimer);
+                    this._exitPollTimer = null;
+                    return;
+                }
+                try {
+                    const res = await fetch(`api/arena.php?action=poll_exit&room_id=${encodeURIComponent(this.battleRoomId)}`, { credentials: 'include' });
+                    const data = await res.json();
+                    if (!data || !data.success) return;
+                    if (data.room_status === 'opponent_forfeit') {
+                        clearInterval(this._exitPollTimer);
+                        this._exitPollTimer = null;
+                        this.status = 'finished';
+                        this.isAnimating = false;
+                        const myTeam = (this._me() && this._me().team) || 'blue';
+                        this._showBattleBanner('ฝ่ายตรงข้ามยอมแพ้ / ออกจากสนามรบ!', false);
+                        fetch('api/arena.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({ action: 'finish', room_id: this.battleRoomId }),
+                        }).catch(() => {});
+                        if (typeof this.onTeamMatchEnd === 'function') {
+                            this.onTeamMatchEnd({ winnerTeam: myTeam, forfeit: true });
+                        }
+                        return;
+                    }
+                    if (Array.isArray(data.ghost_players)) {
+                        data.ghost_players.forEach((g) => {
+                            if (g && g.char_id) this.convertToGhost(g.char_id, g.name);
+                        });
+                    }
+                } catch (_) {}
+            }, 3000);
         }
 
         _startTeamPolling() {
@@ -6549,7 +6608,11 @@
                 if (res && res.battle_room_id) engine.battleRoomId = Number(res.battle_room_id);
             } catch (_) {}
         }
-        if (engine.battleRoomId) engine._startTeamPolling();
+        if (engine.battleRoomId) {
+            engine._startTeamPolling();
+            const realHumans = engine.teamUnits.filter((u) => u && !u.isBot).length;
+            if (realHumans > 1) engine._startExitSyncPolling();
+        }
 
         engine._render();
         engine.lastFrameTime = performance.now();
