@@ -1804,7 +1804,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
     <script src="../js/dungeonConfig.js?v=2"></script>
     <script src="js/dungeons_admin.js?v=1"></script>
     <script src="js/quests_admin.js?v=1"></script>
-    <script src="js/mail_admin.js?v=2"></script>
+    <script src="js/mail_admin.js?v=3"></script>
     <script src="js/pets_admin.js?v=2"></script>
     <script src="js/admin.js?v=11"></script>
 </body>

@@ -267,7 +267,7 @@ try {
         $unclaimedCount = 0;
 
         foreach ($stmt->fetchAll() as $row) {
-            $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
+            $att = ploParseAttachments($row['attachments'] ?: ($row['attachments_json'] ?? null), $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
             $isRead = (int)$row['eff_read'] === 1;
             $isClaimed = (int)$row['eff_claimed'] === 1;
             $canClaim = $att['has_any'] && !$isClaimed;
@@ -358,7 +358,7 @@ try {
                 jsonResponse(['success' => false, 'error' => 'รับของรางวัลในจดหมายนี้ไปแล้ว'], 400);
             }
 
-            $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
+            $att = ploParseAttachments($row['attachments'] ?: ($row['attachments_json'] ?? null), $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
             if (!$att['has_any']) {
                 $pdo->rollBack();
                 jsonResponse(['success' => false, 'error' => 'จดหมายนี้ไม่มีของรางวัลแนบ'], 400);
@@ -407,7 +407,7 @@ try {
             $stoppedByFullBag = false;
             foreach ($stmt->fetchAll() as $row) {
                 if ((int)$row['eff_claimed'] === 1) continue;
-                $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
+                $att = ploParseAttachments($row['attachments'] ?: ($row['attachments_json'] ?? null), $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
                 if (!$att['has_any']) continue;
 
                 $resGrant = ploGrantMailAttachments($pdo, $charId, $bagLimit, $att);
@@ -478,7 +478,7 @@ try {
         $deleted = 0;
         foreach ($stmt->fetchAll() as $row) {
             if ((int)$row['eff_read'] !== 1) continue;
-            $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
+            $att = ploParseAttachments($row['attachments'] ?: ($row['attachments_json'] ?? null), $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
             if ($att['has_any'] && (int)$row['eff_claimed'] === 0) continue;
 
             if ((int)$row['recipient_id'] === 0) {

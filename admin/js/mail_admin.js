@@ -193,13 +193,14 @@
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       const headers = { 'Content-Type': 'application/json' };
       if (csrf) headers['X-CSRF-Token'] = csrf;
-      const res = await fetch('api/mail.php', {
+      const res = await fetch('api/mail.php?action=send', {
         method: 'POST',
         credentials: 'same-origin',
         headers,
         body: JSON.stringify({
           action: 'send',
           target_type: State.targetType,
+          target_mode: State.targetType,
           recipient_name: recipientName,
           guild_id: guildId,
           sender_name: senderName || 'GM System',
@@ -212,8 +213,8 @@
         }),
       });
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'ส่งจดหมายไม่สำเร็จ');
+      if (!res.ok || (!data.ok && !data.success)) {
+        throw new Error(data.error || data.message || `HTTP ${res.status}`);
       }
       alert(data.message || 'ส่งจดหมายสำเร็จ!');
       State.attachedItems = [];
@@ -235,11 +236,11 @@
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       const headers = { 'Content-Type': 'application/json' };
       if (csrf) headers['X-CSRF-Token'] = csrf;
-      const res = await fetch('api/mail.php', {
+      const res = await fetch('api/mail.php?action=recall', {
         method: 'POST',
         credentials: 'same-origin',
         headers,
-        body: JSON.stringify({ action: 'delete', id: Number(id) }),
+        body: JSON.stringify({ action: 'recall', id: Number(id) }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'ลบไม่สำเร็จ');

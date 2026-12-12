@@ -4,6 +4,7 @@
  * Actions: list | send | delete
  */
 declare(strict_types=1);
+@ini_set('display_errors', '0');
 
 require_once __DIR__ . '/auth.php';
 
@@ -40,6 +41,7 @@ function adminEnsureMailSchema(PDO $pdo): void
     if (!isset($mCols['mail_type'])) $pdo->exec("ALTER TABLE mails ADD COLUMN mail_type VARCHAR(20) NOT NULL DEFAULT 'SYSTEM' AFTER sender_name");
     if (!isset($mCols['gold_amount'])) $pdo->exec("ALTER TABLE mails ADD COLUMN gold_amount INT NOT NULL DEFAULT 0 AFTER content");
     if (!isset($mCols['diamond_amount'])) $pdo->exec("ALTER TABLE mails ADD COLUMN diamond_amount INT NOT NULL DEFAULT 0 AFTER gold_amount");
+    if (!isset($mCols['attachments_json'])) $pdo->exec("ALTER TABLE mails ADD COLUMN attachments_json LONGTEXT NULL AFTER attachments");
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS mail_broadcast_states (
             mail_id INT NOT NULL,
@@ -61,7 +63,16 @@ try {
     $pdo = adminGetPdo();
     adminEnsureMailSchema($pdo);
 
-    if ($action === 'list') {
+    if ($action === 'targets') {
+        $chars = $pdo->query("SELECT c.id, c.name, c.level, u.username FROM characters c LEFT JOIN users u ON u.id = c.user_id ORDER BY c.id DESC LIMIT 300")->fetchAll();
+        $guilds = [];
+        try {
+            $guilds = $pdo->query("SELECT id, name, tag FROM guilds ORDER BY id DESC LIMIT 100")->fetchAll();
+        } catch (Throwable $e) {}
+        adminJsonResponse(['ok' => true, 'success' => true, 'characters' => $chars, 'guilds' => $guilds]);
+    }
+
+    if ($action === 'list' || $action === 'history') {
         $items = $pdo->query("SELECT id, code, name, category, rarity, pixel_sprite FROM items ORDER BY id DESC")->fetchAll();
         $itemMap = [];
         foreach ($items as $it) {
@@ -131,7 +142,7 @@ try {
     }
 
     if ($action === 'send') {
-        $targetType = strtoupper(trim((string)($input['target_type'] ?? 'ALL')));
+        $targetType = strtoupper(trim((string)($input['target_mode'] ?? $input['target_type'] ?? 'ALL')));
         $recipientName = trim((string)($input['recipient_name'] ?? ''));
         $recipientIdInput = (int)($input['recipient_id'] ?? 0);
         $senderName = trim((string)($input['sender_name'] ?? 'Admin'));
@@ -189,18 +200,31 @@ try {
             $targetLabel = implode(', ', array_slice($namesFound, 0, 4)) . (count($namesFound) > 4 ? ' ...' : '');
         }
 
-        $gold = max(0, (int)($input['gold'] ?? 0));
-        $diamond = max(0, (int)($input['diamond'] ?? 0));
+        $itemCodeMap = [];
+        foreach ($pdo->query("SELECT id, code FROM items")->fetchAll() as $ir) {
+            $itemCodeMap[(int)$ir['id']] = (string)$ir['code'];
+        }
+        $gold = max(0, (int)($input['gold'] ?? $input['gold_amount'] ?? 0));
+        $diamond = max(0, (int)($input['diamond'] ?? $input['diamond_amount'] ?? 0));
         $rawItems = is_array($input['items'] ?? null) ? $input['items'] : [];
         $cleanItems = [];
         foreach ($rawItems as $it) {
             if (count($cleanItems) >= 5) break;
             $iid = (int)($it['item_id'] ?? 0);
+            $icode = trim((string)($it['item_code'] ?? ''));
+            if ($iid <= 0 && $icode !== '') {
+                $iid = (int)(array_search($icode, $itemCodeMap, true) ?: 0);
+            }
             if ($iid <= 0) continue;
+            if ($icode === '') $icode = $itemCodeMap[$iid] ?? '';
+            $qty = max(1, min(999, (int)($it['qty'] ?? $it['quantity'] ?? 1)));
+            $enh = max(0, min(15, (int)($it['enhance_level'] ?? 0)));
             $cleanItems[] = [
                 'item_id' => $iid,
-                'qty' => max(1, min(999, (int)($it['qty'] ?? 1))),
-                'enhance_level' => max(0, min(15, (int)($it['enhance_level'] ?? 0))),
+                'item_code' => $icode,
+                'qty' => $qty,
+                'quantity' => $qty,
+                'enhance_level' => $enh,
             ];
         }
 
@@ -210,14 +234,23 @@ try {
             'items' => $cleanItems,
         ], JSON_UNESCAPED_UNICODE);
 
-        $stmt = $pdo->prepare("
-            INSERT INTO mails (recipient_id, sender_id, sender_name, mail_type, title, content, gold_amount, diamond_amount, attachments, is_read, is_claimed, expires_at)
-            VALUES (?, 0, ?, 'SYSTEM', ?, ?, ?, ?, ?, 0, 0, DATE_ADD(NOW(), INTERVAL ? DAY))
-        ");
-        $mailId = 0;
-        foreach ($targetIds as $tid) {
-            $stmt->execute([$tid, $senderName, $title, $content, $gold, $diamond, $attJson, $days]);
-            $mailId = (int)$pdo->lastInsertId();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO mails (recipient_id, sender_id, sender_name, mail_type, title, content, gold_amount, diamond_amount, attachments, attachments_json, is_read, is_claimed, expires_at)
+                VALUES (?, 0, ?, 'SYSTEM', ?, ?, ?, ?, ?, ?, 0, 0, DATE_ADD(NOW(), INTERVAL ? DAY))
+            ");
+            $mailId = 0;
+            $sentCount = 0;
+            foreach ($targetIds as $tid) {
+                $stmt->execute([$tid, $senderName, $title, $content, $gold, $diamond, $attJson, $attJson, $days]);
+                $mailId = (int)$pdo->lastInsertId();
+                $sentCount++;
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
         }
 
         if (function_exists('adminLogAction')) {
@@ -228,25 +261,27 @@ try {
                 'mail_send',
                 'mail',
                 (string)$mailId,
-                ['target' => $targetLabel, 'title' => $title]
+                ['target' => $targetLabel, 'title' => $title, 'sent_count' => $sentCount]
             );
         }
 
         adminJsonResponse([
             'ok' => true,
+            'success' => true,
             'id' => $mailId,
-            'message' => "ส่งจดหมายถึง {$targetLabel} สำเร็จ!",
+            'sent_count' => $sentCount,
+            'message' => "ส่งจดหมายถึง {$targetLabel} สำเร็จจำนวน {$sentCount} ฉบับ!",
         ]);
     }
 
-    if ($action === 'delete') {
+    if ($action === 'delete' || $action === 'recall') {
         $id = (int)($input['id'] ?? $_GET['id'] ?? 0);
         if ($id <= 0) {
-            adminJsonResponse(['ok' => false, 'error' => 'ไม่พบรหัสจดหมาย'], 400);
+            adminJsonResponse(['ok' => false, 'success' => false, 'error' => 'ไม่พบรหัสจดหมาย'], 400);
         }
         $pdo->prepare("DELETE FROM mail_broadcast_states WHERE mail_id = ?")->execute([$id]);
         $pdo->prepare("DELETE FROM mails WHERE id = ?")->execute([$id]);
-        adminJsonResponse(['ok' => true, 'message' => 'ลบประวัติจดหมายแล้ว']);
+        adminJsonResponse(['ok' => true, 'success' => true, 'message' => 'ดึงจดหมายกลับ / ลบประวัติเรียบร้อยแล้ว']);
     }
 
     adminJsonResponse(['ok' => false, 'error' => "Unknown action: {$action}"], 400);
