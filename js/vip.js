@@ -333,6 +333,18 @@
   };
   global.openVipModal = openVipModal;
 
+  // Global pixel art icon fallback (prevents broken images)
+  document.addEventListener('error', (ev) => {
+    const t = ev.target;
+    if (t && t.tagName === 'IMG' && !t.dataset.fallbackApplied) {
+      const src = t.getAttribute('src') || '';
+      if (src.includes('icon_')) {
+        t.dataset.fallbackApplied = '1';
+        t.src = 'assets/icons/icon_star.png';
+      }
+    }
+  }, true);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(refreshVipStatus, 1200));
   } else {

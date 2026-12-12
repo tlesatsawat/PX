@@ -127,7 +127,8 @@ function vipBuildPayload(PDO $pdo, array $char): array
 
 vipEnsureSchema($pdo);
 $input = readJsonInput();
-$action = strtolower((string) ($_GET['action'] ?? $input['action'] ?? 'status'));
+$action = strtolower(trim((string) ($_REQUEST['action'] ?? $_GET['action'] ?? $_POST['action'] ?? $input['action'] ?? 'status')));
+if ($action === '') $action = 'status';
 
 try {
     switch ($action) {
