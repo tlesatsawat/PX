@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Pixel Legends Online — 2D Artillery MMORPG</title>
   <link rel="icon" type="image/png" href="images/icon-192.png">
   <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -606,6 +606,137 @@
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 10px;
+    }
+  </style>
+  <style>
+    /* ==================== 128-BIT ROYAL GOLD & PURPLE 9-SLICE THEME ==================== */
+    .pixel-panel.gold-frame,
+    .brand-bar {
+      border-style: solid !important;
+      border-width: 14px !important;
+      border-color: transparent !important;
+      border-image-source: url('assets/ui/128bit/modal_frame_128.png?v=1') !important;
+      border-image-slice: 36 fill !important;
+      border-image-width: 14px !important;
+      border-image-repeat: stretch !important;
+      background: transparent !important;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78) !important;
+      image-rendering: pixelated;
+    }
+    .pixel-input {
+      border-style: solid !important;
+      border-width: 6px !important;
+      border-color: transparent !important;
+      border-image-source: url('assets/ui/128bit/input_slot_128.png?v=1') !important;
+      border-image-slice: 14 fill !important;
+      border-image-width: 6px !important;
+      border-image-repeat: stretch !important;
+      background: transparent !important;
+      color: #fef08a !important;
+      outline: none !important;
+    }
+    .pixel-btn {
+      border-style: solid !important;
+      border-width: 8px !important;
+      border-color: transparent !important;
+      border-image-source: url('assets/ui/128bit/btn_crimson_128.png?v=1') !important;
+      border-image-slice: 16 fill !important;
+      border-image-width: 8px !important;
+      border-image-repeat: stretch !important;
+      background: transparent !important;
+      color: #fff7ed !important;
+      box-shadow: none !important;
+      transition: transform 0.1s ease;
+    }
+    .pixel-btn.emerald {
+      border-image-source: url('assets/ui/128bit/btn_emerald_128.png?v=1') !important;
+      color: #ecfdf5 !important;
+    }
+    .pixel-btn:active {
+      transform: scale(0.96);
+    }
+    .tab-btn.active {
+      border-style: solid !important;
+      border-width: 6px !important;
+      border-color: transparent !important;
+      border-image-source: url('assets/ui/128bit/btn_gold_128.png?v=1') !important;
+      border-image-slice: 16 fill !important;
+      border-image-width: 6px !important;
+      border-image-repeat: stretch !important;
+      background: transparent !important;
+      color: #1e1204 !important;
+      font-weight: 800 !important;
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      html, body {
+        height: 100dvh !important;
+        overflow: hidden !important;
+      }
+      .stage-wrapper {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 auto !important;
+        padding: 6px 12px !important;
+        gap: 6px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      .brand-bar {
+        padding: 2px 10px !important;
+        flex-shrink: 0 !important;
+        border-width: 10px !important;
+      }
+      .brand-logo-img {
+        height: 36px !important;
+      }
+      .main-grid {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: grid !important;
+        grid-template-columns: minmax(280px, 46%) 1fr !important;
+        gap: 10px !important;
+        overflow: hidden !important;
+      }
+      .pixel-panel.gold-frame {
+        padding: 4px 10px !important;
+        border-width: 10px !important;
+        overflow-y: auto !important;
+      }
+      .panel-heading {
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
+        font-size: 13px !important;
+      }
+      .tab-row {
+        margin-bottom: 6px !important;
+      }
+      .tab-btn {
+        padding: 4px 8px !important;
+        font-size: 12px !important;
+      }
+      .form-group {
+        margin-bottom: 6px !important;
+      }
+      .form-group label {
+        font-size: 11px !important;
+        margin-bottom: 2px !important;
+      }
+      .pixel-input {
+        padding: 4px 8px !important;
+        font-size: 12px !important;
+        border-width: 4px !important;
+      }
+      .pixel-btn {
+        padding: 4px 10px !important;
+        font-size: 12.5px !important;
+        border-width: 6px !important;
+      }
+      .right-col-stack {
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        gap: 6px !important;
+      }
     }
   </style>
 </head>
