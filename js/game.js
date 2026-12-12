@@ -5000,7 +5000,8 @@
                     equipped: player.equipped || {},
                     active_pet: player.active_pet || null,
                     noPetOverlay: Boolean((player.deployed_pet || player.active_pet) && global.PetConfig),
-                    noEnhanceEffects: dead,
+                    noEnhanceEffects: true,
+                    showAura: false,
                     timeSec: performance.now() / 1000,
                     blinkSeed: Number(player.user_id || 0),
                     moving: this.isMoving && player === this._me(),
@@ -6190,7 +6191,9 @@
                 global.CharacterRenderer.drawCharacter(c, unit, Math.round(canvas.width / 2), Math.round(canvas.height * 0.88), {
                     scale,
                     facing: 1,
-                    hideAura: size < 80,
+                    hideAura: true,
+                    showAura: false,
+                    noEnhanceEffects: true,
                 });
             }
         }
