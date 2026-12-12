@@ -554,6 +554,9 @@
             }
             canvas.width = CANVAS_WIDTH;
             canvas.height = CANVAS_HEIGHT;
+            canvas.style.display = 'block';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
             if (!canvas.style.touchAction) {
                 canvas.style.userSelect = 'none';
                 canvas.style.touchAction = 'none';
@@ -6105,7 +6108,37 @@
         });
     }
 
+    function ensureBattleSceneVisible() {
+        if (typeof global.showScreen === 'function') {
+            global.showScreen('screen-game');
+        } else {
+            document.querySelectorAll('.modal-overlay.active').forEach((m) => m.classList.remove('active'));
+            const lobby = document.getElementById('screen-lobby');
+            if (lobby) {
+                lobby.classList.remove('active');
+                lobby.style.display = 'none';
+            }
+            const room = document.getElementById('screen-room');
+            if (room) {
+                room.classList.remove('active');
+                room.style.display = 'none';
+            }
+        }
+        const gameScreen = document.getElementById('screen-game');
+        if (gameScreen) {
+            gameScreen.classList.add('active');
+            gameScreen.classList.remove('hud-auto-hide');
+            gameScreen.style.display = 'block';
+            gameScreen.style.position = 'fixed';
+            gameScreen.style.inset = '0';
+            gameScreen.style.width = '100vw';
+            gameScreen.style.height = '100dvh';
+            gameScreen.style.zIndex = '50';
+        }
+    }
+
     global.startDungeonBattle = function (dungeon, difficulty, character = {}, equipped = {}) {
+        ensureBattleSceneVisible();
         if (global.BoomZGame && typeof global.BoomZGame.destroy === 'function') {
             global.BoomZGame.destroy();
         }
@@ -6174,6 +6207,7 @@
             },
         });
         engine._spawnDungeonWave(0);
+        engine._render();
         engine.lastFrameTime = performance.now();
         engine.rafId = requestAnimationFrame(engine._loop);
         bindBattleDomControls();
@@ -6181,13 +6215,16 @@
     };
 
     global.startTeamBattle = async function (config = {}) {
+        ensureBattleSceneVisible();
         if (global.BoomZGame && typeof global.BoomZGame.destroy === 'function') {
             global.BoomZGame.destroy();
         }
-        const blueList = Array.isArray(config.blueTeam) ? config.blueTeam.slice(0, 4) : [];
-        const redList = Array.isArray(config.redTeam) ? config.redTeam.slice(0, 4) : [];
+        const rawBlue = Array.isArray(config.blueTeam) ? config.blueTeam : (config.teams && Array.isArray(config.teams.blue) ? config.teams.blue : []);
+        const rawRed = Array.isArray(config.redTeam) ? config.redTeam : (config.teams && Array.isArray(config.teams.red) ? config.teams.red : []);
+        const blueList = rawBlue.slice(0, 4);
+        const redList = rawRed.slice(0, 4);
         const mapId = normalizeMapId(config.mapId || 'green_valley');
-        const myId = Number(config.myUserId || (blueList[0] && blueList[0].user_id) || 1);
+        const myId = Number(config.myUserId || config.myId || (blueList[0] && blueList[0].user_id) || 1);
 
         const engine = new BoomZGameEngine({
             mode: 'team',
@@ -6279,6 +6316,7 @@
         }
         if (engine.battleRoomId) engine._startTeamPolling();
 
+        engine._render();
         engine.lastFrameTime = performance.now();
         engine.rafId = requestAnimationFrame(engine._loop);
         bindBattleDomControls();
@@ -6289,6 +6327,7 @@
     };
 
     global.startSandboxBattle = function (character = {}, equipped = {}) {
+        ensureBattleSceneVisible();
         if (global.BoomZGame && typeof global.BoomZGame.destroy === 'function') {
             global.BoomZGame.destroy();
         }
@@ -6341,6 +6380,7 @@
         engine._initAtmosphere();
         engine._bindEvents();
         engine.startSandbox({ mapId: 'green_valley', difficulty: 'normal', playerStats: engine.options.playerStats });
+        engine._render();
         engine.lastFrameTime = performance.now();
         engine.rafId = requestAnimationFrame(engine._loop);
         bindBattleDomControls();
@@ -6348,6 +6388,7 @@
     };
 
     global.startPvPMatch = function (roomData = {}) {
+        ensureBattleSceneVisible();
         if (global.BoomZGame && typeof global.BoomZGame.destroy === 'function') {
             global.BoomZGame.destroy();
         }

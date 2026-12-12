@@ -207,9 +207,37 @@
 
   function showScreen(screenId) {
     const normalized = screenId.startsWith('#') ? screenId.slice(1) : screenId;
+    if (normalized === 'screen-game') {
+      document.querySelectorAll('.modal-overlay.active').forEach((m) => m.classList.remove('active'));
+    }
     document.querySelectorAll('.game-screen').forEach((el) => {
-      el.classList.toggle('active', el.id === normalized);
+      const isTarget = el.id === normalized;
+      el.classList.toggle('active', isTarget);
+      if (isTarget) {
+        el.style.display = normalized === 'screen-game' ? 'block' : 'flex';
+        if (normalized === 'screen-game') {
+          el.classList.remove('hud-auto-hide');
+          el.style.position = 'fixed';
+          el.style.inset = '0';
+          el.style.width = '100vw';
+          el.style.height = '100dvh';
+          el.style.zIndex = '50';
+        }
+      } else {
+        el.style.display = 'none';
+      }
     });
+    if (normalized === 'screen-game') {
+      const cv = document.getElementById('game-canvas');
+      if (cv) {
+        if (!cv.width || cv.width < 100) cv.width = 1280;
+        if (!cv.height || cv.height < 100) cv.height = 720;
+        cv.style.display = 'block';
+        cv.style.width = '100%';
+        cv.style.height = '100%';
+      }
+      try { window.scrollTo(0, 0); } catch (_) {}
+    }
     if (normalized === 'screen-creator') {
       drawCreatorPreview();
     }
@@ -4477,71 +4505,63 @@
 
     const g = d.guild;
     const isManager = g.is_leader || g.my_role === 'officer';
+    if (!GuildHallState.memberPage) GuildHallState.memberPage = 1;
+    const memberListAll = Array.isArray(d.members) ? d.members : [];
+    const totalFc = memberListAll.reduce((acc, m) => acc + Number(m.fc || 0), 0);
+    const leaderRow = memberListAll.find((m) => m.role === 'leader') || memberListAll[0] || { name: '-', level: g.level || 1 };
+    const maxMembers = Number(g.max_members || 50);
+    const pageSize = 6;
+    const totalPages = Math.max(1, Math.ceil(memberListAll.length / pageSize));
+    if (GuildHallState.memberPage > totalPages) GuildHallState.memberPage = totalPages;
+    const pageMembers = memberListAll.slice((GuildHallState.memberPage - 1) * pageSize, GuildHallState.memberPage * pageSize);
+    const onlineCount = memberListAll.filter((m) => Number(m.is_online || 0) === 1).length || Math.max(1, Math.min(memberListAll.length, 1));
+
+    if (GuildHallState.tab === 'info') GuildHallState.tab = 'members';
     const tabs = [
-      { key: 'info', label: 'ข้อมูลกิลด์ & สมาชิก', icon: 'images/icon_guild.png' },
-      { key: 'war', label: 'ปาร์ตี้ & สงครามกิลด์', icon: 'images/icon_battle.png' },
-      ...(isManager ? [{ key: 'recruit', label: `คำขอ / เชิญ (${(d.applications || []).length})`, icon: 'images/icon_chat.png' }] : []),
+      { key: 'members', label: 'สมาชิกกิลด์', icon: 'images/icon_guild.png' },
+      { key: 'war', label: 'สงครามกิลด์', icon: 'images/icon_battle.png' },
       { key: 'shop', label: 'ร้านค้ากิลด์', icon: 'images/icon_shop.png' },
+      { key: 'vault', label: 'คลังกิลด์', icon: 'images/icon_inventory.png' },
     ];
     const tabBar = `<div class="guild-tabs">${tabs.map((t) => `
       <button type="button" class="guild-tab ${GuildHallState.tab === t.key ? 'active' : ''}" onclick="guildSwitchTab('${t.key}')">
-        <img src="${t.icon}" alt="" class="guild-tab-ico"> ${t.label}
+        <img src="${t.icon}" alt="" class="guild-tab-ico"> <span>${t.label}</span>
       </button>`).join('')}</div>`;
 
-    const pct = Math.min(100, Math.round((g.exp % g.exp_next) / g.exp_next * 100));
-    const tokenBar = `<div class="guild-token-bar">
-      <span>เหรียญตราเกียรติยศกิลด์</span>
-      <strong><img src="images/icon_trophy.png" alt="" class="guild-token-ico"> ${Number(d.tokens).toLocaleString()}</strong>
-    </div>`;
+    const pct = Math.min(100, Math.round((Number(g.exp || 0) % Math.max(1, Number(g.exp_next || 1))) / Math.max(1, Number(g.exp_next || 1)) * 100));
 
-    let content = '';
-    if (GuildHallState.tab === 'info') {
-      const members = (d.members || []).map((m) => `
-        <div class="guild-member-row">
-          <span class="gm-name">${escapeHtml(m.name)}</span>
-          <span class="gm-role role-${m.role}">${m.role === 'leader' ? 'หัวหน้ากิลด์' : (m.role === 'officer' ? 'รองหัวหน้า' : 'สมาชิก')}</span>
-          <span class="gm-meta">Lv.${m.level} · FC ${m.fc.toLocaleString()}</span>
-          <span class="gm-contrib">${Number(m.contribution).toLocaleString()} ทอง</span>
-        </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีสมาชิก</div>';
-      const emblemPicker = isManager ? `
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:8px 0;">
-          <span style="font-size:11px; color:#94a3b8;">เปลี่ยนตรากิลด์:</span>
-          ${[1,2,3,4,5,6,7,8].map((eid) => `
-            <button type="button" onclick="guildSetEmblem(${eid})" style="padding:2px; border-radius:6px; cursor:pointer; background:${Number(g.emblem_id) === eid ? '#facc15' : '#1e1b2e'}; border:1px solid #475569;">
-              <img src="assets/ui/arena/guild_emblem_${eid}.png" alt="#${eid}" style="width:26px;height:26px;image-rendering:pixelated;display:block;">
-            </button>`).join('')}
-        </div>` : '';
+    let rightContent = '';
+    if (GuildHallState.tab === 'members') {
+      const rows = pageMembers.map((m, i) => {
+        const idx = (GuildHallState.memberPage - 1) * pageSize + i + 1;
+        const roleLabel = m.role === 'leader' ? 'หัวหน้ากิลด์' : (m.role === 'officer' ? 'รองหัวหน้า' : 'สมาชิก');
+        const rankIco = idx === 1 ? 'images/icon_trophy.png' : (m.role === 'officer' ? 'images/icon_star.png' : 'images/icon_shield.png');
+        return `<tr class="${m.role === 'leader' ? 'is-leader' : ''}">
+          <td><img src="${rankIco}" alt="" class="guild-token-ico"> ${idx}</td>
+          <td class="gm-name">${escapeHtml(m.name)}</td>
+          <td><span class="gm-role role-${escapeHtml(m.role)}">${roleLabel}</span></td>
+          <td>Lv.${Number(m.level || 1)}</td>
+          <td>${Number(m.fc || 0).toLocaleString()}</td>
+          <td class="gm-contrib">${Number(m.contribution || 0).toLocaleString()}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">ยังไม่มีสมาชิก</td></tr>`;
 
-      content = `
-        <div class="guild-info-head">
-          <img src="${g.emblem}" alt="" class="guild-emblem">
-          <div class="guild-info-main">
-            <div class="guild-name">${escapeHtml(g.name)} <span class="guild-tag">[${escapeHtml(g.tag)}]</span></div>
-            <div class="guild-sub">เลเวลกิลด์ ${g.level} · อันดับสงครามสัปดาห์นี้ ${g.rank ? '#' + g.rank : 'ยังไม่ติดอันดับ'}</div>
-            <div class="guild-exp-bar"><span style="width:${pct}%"></span></div>
-            <div class="guild-exp-text">EXP กิลด์ ${Number(g.exp).toLocaleString()} / ${Number(g.exp_next).toLocaleString()}</div>
-          </div>
-          <div class="guild-funds">
-            <div class="guild-funds-label">กองทุนกิลด์</div>
-            <div class="guild-funds-value"><img src="images/icon_coin.png" alt="" class="guild-token-ico"> ${Number(g.funds_gold).toLocaleString()}</div>
-          </div>
-        </div>
-        ${emblemPicker}
-        <div class="guild-notice" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span>${escapeHtml(g.notice || 'ยินดีต้อนรับสู่กิลด์!')}</span>
-          ${isManager ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:3px 8px; font-size:11px;" onclick="guildEditNotice()">แก้ไขประกาศ</button>` : ''}
-        </div>
-        <div class="guild-actions-row" style="flex-wrap:wrap; align-items:center;">
-          <input id="guild-donate-amount" type="number" class="rpg-input" value="1000" min="100" max="1000000" step="100" style="width:120px;">
-          <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('guild-donate-amount').value=1000">1,000</button>
-          <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('guild-donate-amount').value=10000">10,000</button>
-          <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('guild-donate-amount').value=100000">100,000</button>
-          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildDonate()">บริจาคทอง</button>
-          ${g.is_leader ? `<button type="button" class="rpg-btn rpg-btn-ghost" onclick="guildRename()">ใช้บัตรเปลี่ยนชื่อกิลด์</button>` : ''}
-          <button type="button" class="rpg-btn rpg-btn-azure" onclick="loadGuildHall()">รีเฟรช</button>
-        </div>
-        <div class="guild-section-title">สมาชิกกิลด์ (${(d.members || []).length})</div>
-        <div class="guild-member-list">${members}</div>`;
+      rightContent = `
+        <div class="guild-table-wrap">
+          <table class="guild-member-table">
+            <thead>
+              <tr>
+                <th>อันดับ</th>
+                <th>ชื่อสมาชิก</th>
+                <th>ตำแหน่ง</th>
+                <th>เลเวล</th>
+                <th>พลังรบ FC</th>
+                <th>บริจาค</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
     } else if (GuildHallState.tab === 'war') {
       const party = d.party || [];
       const inParty = LobbyState.character && party.some((p) => Number(p.char_id) === Number(LobbyState.character.id));
@@ -4556,7 +4576,7 @@
           <img src="${r.emblem}" alt="" class="gwr-emblem">
           <span class="gwr-name">${escapeHtml(r.name)} <span class="guild-tag">[${escapeHtml(r.tag)}]</span></span>
           <span class="gwr-meta">Lv.${r.level} · ${r.wins}W/${r.losses}L</span>
-          <span class="gwr-points">${r.points.toLocaleString()}</span>
+          <span class="gwr-points">${Number(r.points || 0).toLocaleString()}</span>
         </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีกิลด์ลงสนามสัปดาห์นี้</div>';
       const recent = (d.recent || []).map((m) => `
         <div class="guild-war-log ${m.result}">
@@ -4564,23 +4584,30 @@
           <span>${escapeHtml(m.mode)} vs ${escapeHtml(m.opponent_name)}</span>
           <span>+${Number(m.points)} แต้ม · +${Number(m.tokens)} เหรียญตรา</span>
         </div>`).join('') || '';
-      content = `
+      rightContent = `
         <div class="guild-section-title">ปาร์ตี้สงครามกิลด์ (Guild War Party)</div>
-        <div class="guild-actions-row" style="flex-wrap:wrap;">
-          <button type="button" class="rpg-btn rpg-btn-emerald" onclick="guildPartyJoin('2v2')">เข้าร่วมปาร์ตี้ 2v2</button>
-          <button type="button" class="rpg-btn rpg-btn-emerald" onclick="guildPartyJoin('3v3')">เข้าร่วมปาร์ตี้ 3v3</button>
-          ${inParty ? `<button type="button" class="rpg-btn rpg-btn-ghost" onclick="guildPartyLeave()">ออกจากปาร์ตี้</button>` : ''}
-        </div>
-        <div class="guild-member-list" style="margin-bottom:10px;">${partyHtml}</div>
         <div class="guild-actions-row">
-          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildWarBattle('2v2')">⚔️ ออกรบสงครามกิลด์จริง (2v2)</button>
-          <button type="button" class="rpg-btn rpg-btn-azure" onclick="guildWarBattle('3v3')">⚔️ ออกรบสงครามกิลด์จริง (3v3)</button>
-          <button type="button" class="rpg-btn rpg-btn-ghost" onclick="loadGuildHall()">รีเฟรช</button>
+          <button type="button" class="rpg-btn rpg-btn-emerald" style="padding:5px 9px;font-size:11px;" onclick="guildPartyJoin('2v2')">เข้าร่วม 2v2</button>
+          <button type="button" class="rpg-btn rpg-btn-emerald" style="padding:5px 9px;font-size:11px;" onclick="guildPartyJoin('3v3')">เข้าร่วม 3v3</button>
+          ${inParty ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:5px 9px;font-size:11px;" onclick="guildPartyLeave()">ออกจากปาร์ตี้</button>` : ''}
         </div>
-        <div class="guild-section-title">ตารางอันดับสงครามกิลด์สัปดาห์นี้ (Top 20)</div>
+        <div class="guild-member-list">${partyHtml}</div>
+        <div class="guild-actions-row">
+          <button type="button" class="rpg-btn rpg-btn-gold" style="padding:6px 10px;font-size:11px;" onclick="guildWarBattle('2v2')"><img src="images/icon_battle.png" class="guild-token-ico" alt=""> ออกรบ 2v2</button>
+          <button type="button" class="rpg-btn rpg-btn-azure" style="padding:6px 10px;font-size:11px;" onclick="guildWarBattle('3v3')"><img src="images/icon_battle.png" class="guild-token-ico" alt=""> ออกรบ 3v3</button>
+        </div>
+        <div class="guild-section-title">อันดับสงครามกิลด์สัปดาห์นี้</div>
         <div class="guild-war-list">${lb}</div>
         ${recent ? `<div class="guild-section-title">ผลการรบล่าสุด</div><div class="guild-war-logs">${recent}</div>` : ''}`;
     } else if (GuildHallState.tab === 'recruit') {
+      const emblemPicker = isManager ? `
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:4px 0 8px;">
+          <span style="font-size:11px; color:#cbd5e1;">เปลี่ยนตรากิลด์:</span>
+          ${[1,2,3,4,5,6,7,8].map((eid) => `
+            <button type="button" onclick="guildSetEmblem(${eid})" style="padding:2px; border-radius:6px; cursor:pointer; background:${Number(g.emblem_id) === eid ? '#facc15' : '#1e1b2e'}; border:1px solid #475569;">
+              <img src="assets/ui/arena/guild_emblem_${eid}.png" alt="#${eid}" style="width:26px;height:26px;image-rendering:pixelated;display:block;object-fit:contain;">
+            </button>`).join('')}
+        </div>` : '';
       const apps = (d.applications || []).map((a) => `
         <div class="guild-member-row">
           <span class="gm-name">${escapeHtml(a.name)}</span>
@@ -4590,14 +4617,29 @@
             <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:3px 10px; font-size:11px;" onclick="guildHandleApplication(${a.id}, 'reject')">ปฏิเสธ</button>
           </div>
         </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีคำขอเข้าร่วมกิลด์</div>';
-      content = `
+      rightContent = `
+        <div class="guild-section-title">จัดการกิลด์ & รับสมัคร</div>
+        ${emblemPicker}
+        <div class="guild-actions-row">
+          ${isManager ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:5px 10px;font-size:11px;" onclick="guildEditNotice()">แก้ไขประกาศกิลด์</button>` : ''}
+          ${g.is_leader ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:5px 10px;font-size:11px;" onclick="guildRename()">ใช้บัตรเปลี่ยนชื่อกิลด์</button>` : ''}
+        </div>
         <div class="guild-section-title">เชิญผู้เล่นเข้ากิลด์</div>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input id="guild-invite-name" type="text" class="rpg-input" placeholder="กรอกชื่อตัวละครที่ต้องการเชิญ...">
-          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildInvitePlayer()">ส่งคำเชิญ</button>
+        <div style="display:flex; gap:8px;">
+          <input id="guild-invite-name" type="text" class="rpg-input" placeholder="กรอกชื่อตัวละครที่ต้องการเชิญ..." style="flex:1;">
+          <button type="button" class="rpg-btn rpg-btn-gold" style="padding:5px 12px;font-size:11px;" onclick="guildInvitePlayer()">ส่งคำเชิญ</button>
         </div>
         <div class="guild-section-title">คำขอเข้าร่วมกิลด์ (${(d.applications || []).length})</div>
-        <div class="guild-member-list">${apps}</div>`;
+        <div class="guild-member-list" style="max-height:130px;overflow-y:auto;">${apps}</div>`;
+    } else if (GuildHallState.tab === 'vault') {
+      rightContent = `
+        <div class="guild-vault-placeholder">
+          <img src="images/icon_inventory.png" alt="">
+          <div style="font-size:14px;font-weight:800;color:#fde047;">คลังกิลด์ (Guild Vault)</div>
+          <div>กองทุนปัจจุบัน: <strong style="color:#fbbf24;"><img src="images/icon_coin.png" class="guild-token-ico" alt=""> ${Number(g.funds_gold || 0).toLocaleString()} ทองกิลด์</strong></div>
+          <div>เหรียญตราเกียรติยศของคุณ: <strong style="color:#38bdf8;"><img src="images/icon_trophy.png" class="guild-token-ico" alt=""> ${Number(d.tokens || 0).toLocaleString()}</strong></div>
+          <div style="max-width:340px;color:#94a3b8;font-size:11px;">สมาชิกสามารถบริจาคทองเพื่อพัฒนาเลเวลกิลด์และปลดล็อกสิทธิประโยชน์เพิ่มเติมได้ทางปุ่ม "บริจาคกิลด์" ด้านซ้าย</div>
+        </div>`;
     } else {
       const shop = (d.shop || []).map((it) => `
         <div class="guild-shop-card">
@@ -4607,12 +4649,69 @@
             <div class="guild-shop-desc">${escapeHtml(it.description)}</div>
             <div class="guild-shop-price"><img src="images/icon_trophy.png" alt="" class="guild-token-ico"> ${it.cost} เหรียญตรา</div>
           </div>
-          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildBuy(${it.id})">แลกซื้อ</button>
+          <button type="button" class="rpg-btn rpg-btn-gold" style="padding:5px 10px;font-size:11px;" onclick="guildBuy(${it.id})">แลกซื้อ</button>
         </div>`).join('') || '<div class="guild-empty-sub">ร้านค้าว่าง</div>';
-      content = `<div class="guild-shop-grid">${shop}</div>`;
+      rightContent = `
+        <div class="guild-token-bar">
+          <span>เหรียญตราเกียรติยศกิลด์</span>
+          <strong><img src="images/icon_trophy.png" alt="" class="guild-token-ico"> ${Number(d.tokens || 0).toLocaleString()}</strong>
+        </div>
+        <div class="guild-shop-grid">${shop}</div>`;
     }
 
-    body.innerHTML = tabBar + tokenBar + content;
+    body.innerHTML = `
+      <div class="guild-master-detail">
+        <div class="guild-left-pane">
+          <div class="guild-pane-banner">ข้อมูลกิลด์ (Guild Info)</div>
+          <div class="guild-emblem-stage">
+            <img src="${g.emblem}" alt="" class="guild-emblem">
+            <div class="guild-name-plate">${escapeHtml(g.name)} <span class="guild-tag">[${escapeHtml(g.tag)}]</span></div>
+          </div>
+          <div class="guild-parchment-card">
+            <div class="guild-stat-line"><span>หัวหน้ากิลด์:</span><strong>${escapeHtml(leaderRow.name)} (Lv.${Number(leaderRow.level || 1)})</strong></div>
+            <div class="guild-stat-line"><span>เลเวลกิลด์:</span><strong>Lv.${Number(g.level || 1)}</strong></div>
+            <div class="guild-exp-bar"><span style="width:${pct}%"></span></div>
+            <div class="guild-exp-text">EXP ${Number(g.exp || 0).toLocaleString()} / ${Number(g.exp_next || 1).toLocaleString()}</div>
+            <div class="guild-stat-line"><span>สมาชิก:</span><strong>${memberListAll.length} / ${maxMembers}</strong></div>
+            <div class="guild-stat-line"><span>พลังรบรวม (FC):</span><strong>${totalFc.toLocaleString()}</strong></div>
+            <div class="guild-stat-line"><span>ทรัพยากร:</span><strong><img src="images/icon_coin.png" alt="" class="guild-token-ico"> ${Number(g.funds_gold || 0).toLocaleString()}</strong></div>
+            <div class="guild-notice-box">
+              <strong>ประกาศกิลด์:</strong><br>${escapeHtml(g.notice || 'ยินดีต้อนรับสู่กิลด์! ช่วยกันบริจาคและร่วมสงครามกิลด์กันนะครับ')}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="guild-donate-amount" type="number" class="rpg-input" value="1000" min="100" max="1000000" step="100" style="width:100%;font-size:11px;padding:4px 8px;">
+          </div>
+          <div class="guild-left-actions">
+            <button type="button" class="rpg-btn rpg-btn-gold" style="padding:6px 6px;font-size:11px;" onclick="guildDonate()"><img src="images/icon_coin.png" class="guild-token-ico" alt=""> บริจาคกิลด์</button>
+            <button type="button" class="rpg-btn rpg-btn-danger" style="padding:6px 6px;font-size:11px;" onclick="closeModal('modal-guild'); if(typeof openQuestModal==='function') openQuestModal();"><img src="images/icon_quest.png" class="guild-token-ico" alt=""> ภารกิจกิลด์</button>
+          </div>
+        </div>
+        <div class="guild-right-pane">
+          ${tabBar}
+          <div class="guild-right-body">${rightContent}</div>
+          <div class="guild-right-footer">
+            <div>
+              <span>ออนไลน์: <strong>${onlineCount}/${memberListAll.length}</strong></span>
+              <span style="margin-left:10px;">อันดับกิลด์: <strong>${g.rank ? '#' + g.rank : '-'}</strong></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${isManager ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="guildSwitchTab('recruit')">จัดการกิลด์ (${(d.applications || []).length})</button>` : ''}
+              <button type="button" class="rpg-btn rpg-btn-azure" style="padding:4px 8px;font-size:11px;" onclick="loadGuildHall()">รีเฟรช</button>
+              <div class="guild-pagination">
+                <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 7px;font-size:11px;" ${GuildHallState.memberPage <= 1 ? 'disabled' : ''} onclick="guildSetMemberPage(${GuildHallState.memberPage - 1})">&lt;</button>
+                <span style="font-size:11px;font-weight:700;">${GuildHallState.memberPage} / ${totalPages}</span>
+                <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 7px;font-size:11px;" ${GuildHallState.memberPage >= totalPages ? 'disabled' : ''} onclick="guildSetMemberPage(${GuildHallState.memberPage + 1})">&gt;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function guildSetMemberPage(page) {
+    GuildHallState.memberPage = Math.max(1, Number(page || 1));
+    renderGuildHall();
   }
 
   async function guildApply(guildId) {
@@ -5405,6 +5504,7 @@
     openGuildModal,
     createOrJoinGuild,
     guildSwitchTab,
+    guildSetMemberPage,
     loadGuildHall,
     guildDonate,
     guildRename,
