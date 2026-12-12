@@ -2538,3 +2538,62 @@ body.has-ui-hof-stage .hof-stage-wrap {
 .more-menu-item:active {
   transform: scale(0.96);
 }
+
+/* ==================== BATTLE HUD 9-SLICE (REFERENCE: assets/ui/battle_hud/) ==================== */
+#screen-game #hud-zone-bottom-cockpit {
+  border-style: solid !important;
+  border-width: 10px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/hud_panel_9s.png?v=1') !important;
+  border-image-slice: 24 fill !important;
+  border-image-width: 10px 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#screen-game #hud-zone-right-props {
+  border-style: solid !important;
+  border-width: 10px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/hud_panel_9s.png?v=1') !important;
+  border-image-slice: 24 fill !important;
+  border-image-width: 10px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#screen-game .sb-top-center-bar {
+  border-style: solid !important;
+  border-width: 8px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/hud_wind_9s.png?v=1') !important;
+  border-image-slice: 18 24 fill !important;
+  border-image-width: 8px 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#screen-game #hud-zone-right-props .vprop-slot,
+#screen-game .sb-slot-box {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/hud_slot_9s.png?v=1') !important;
+  border-image-slice: 14 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#screen-game .power-bar-track,
+#screen-game #force-bar-track {
+  border-style: solid !important;
+  border-width: 4px 8px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/hud_gauge_track_9s.png?v=1') !important;
+  border-image-slice: 10 18 fill !important;
+  border-image-width: 4px 8px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
