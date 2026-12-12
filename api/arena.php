@@ -313,12 +313,39 @@ function arenaPlayerLevel(PDO $pdo, int $charId): array
     return [(int) $r['level'], (int) $r['power_rating']];
 }
 
+function arenaCleanupStaleRooms(PDO $pdo): void
+{
+    try {
+        $staleIds = $pdo->query("
+            SELECT r.id
+            FROM arena_rooms r
+            WHERE r.status = 'finished'
+               OR (r.status = 'playing' AND r.updated_at < (NOW() - INTERVAL 15 MINUTE))
+               OR (r.status = 'waiting' AND r.updated_at < (NOW() - INTERVAL 30 MINUTE))
+               OR NOT EXISTS (
+                   SELECT 1 FROM arena_slots s
+                   WHERE s.room_id = r.id AND s.char_id IS NOT NULL
+               )
+        ")->fetchAll(PDO::FETCH_COLUMN);
+        if (!$staleIds) return;
+        $in = implode(',', array_map('intval', $staleIds));
+        if ($in !== '') {
+            $pdo->exec("DELETE FROM arena_slots WHERE room_id IN ($in)");
+            $pdo->exec("DELETE FROM arena_chat WHERE room_id IN ($in)");
+            $pdo->exec("DELETE FROM arena_rooms WHERE id IN ($in)");
+        }
+    } catch (Throwable $e) {
+        // Non-fatal cleanup
+    }
+}
+
 $input = readJsonInput();
 $action = strtolower((string) ($_GET['action'] ?? $input['action'] ?? 'list'));
 
 try {
     switch ($action) {
         case 'list': {
+            arenaCleanupStaleRooms($pdo);
             $rows = $pdo->query("
                 SELECT r.*, hc.name AS host_name, COUNT(s.id) AS filled, SUM(s.char_id IS NOT NULL OR s.is_bot = 1) AS used
                 FROM arena_rooms r
@@ -345,7 +372,18 @@ try {
         }
 
         case 'create': {
+            arenaCleanupStaleRooms($pdo);
             $char = requireCharacter($pdo);
+            // Remove any leftover waiting/playing rooms previously hosted by this player
+            $oldStmt = $pdo->prepare('SELECT id FROM arena_rooms WHERE host_char_id = ?');
+            $oldStmt->execute([(int) $char['id']]);
+            $oldIds = $oldStmt->fetchAll(PDO::FETCH_COLUMN);
+            if ($oldIds) {
+                $inOld = implode(',', array_map('intval', $oldIds));
+                $pdo->exec("DELETE FROM arena_slots WHERE room_id IN ($inOld)");
+                $pdo->exec("DELETE FROM arena_chat WHERE room_id IN ($inOld)");
+                $pdo->exec("DELETE FROM arena_rooms WHERE id IN ($inOld)");
+            }
             $mode = strtolower((string) ($input['mode'] ?? '1v1'));
             $teamSize = arenaTeamSize($mode);
             $mode = $teamSize . 'v' . $teamSize;
@@ -365,6 +403,7 @@ try {
         }
 
         case 'quick_match': {
+            arenaCleanupStaleRooms($pdo);
             $char = requireCharacter($pdo);
             $mode = strtolower((string) ($input['mode'] ?? ''));
             $teamSize = $mode !== '' ? arenaTeamSize($mode) : null;
@@ -562,16 +601,27 @@ try {
             jsonResponse(['ok' => true, 'success' => true, 'state' => $state]);
         }
 
+        case 'finish': {
+            $roomId = (int) ($input['room_id'] ?? 0);
+            if ($roomId > 0) {
+                $pdo->prepare('DELETE FROM arena_slots WHERE room_id=?')->execute([$roomId]);
+                $pdo->prepare('DELETE FROM arena_chat WHERE room_id=?')->execute([$roomId]);
+                $pdo->prepare('DELETE FROM arena_rooms WHERE id=?')->execute([$roomId]);
+            }
+            jsonResponse(['ok' => true, 'success' => true]);
+        }
+
         case 'leave': {
             $char = requireCharacter($pdo);
             $roomId = (int) ($input['room_id'] ?? 0);
             $room = arenaRoomRow($pdo, $roomId);
             if (!$room) jsonResponse(['ok' => true, 'success' => true]);
+            $isHostLeavingPlaying = ((int) $room['host_char_id'] === (int) $char['id'] && $room['status'] === 'playing');
             $pdo->prepare('UPDATE arena_slots SET char_id=NULL, ready=0, is_leader=0 WHERE room_id=? AND char_id=?')
                 ->execute([$roomId, (int) $char['id']]);
             $left = $pdo->prepare('SELECT COUNT(*) AS n FROM arena_slots WHERE room_id=? AND char_id IS NOT NULL');
             $left->execute([$roomId]);
-            if ((int) ($left->fetch()['n'] ?? 0) === 0) {
+            if ($isHostLeavingPlaying || (int) ($left->fetch()['n'] ?? 0) === 0) {
                 $pdo->prepare('DELETE FROM arena_slots WHERE room_id=?')->execute([$roomId]);
                 $pdo->prepare('DELETE FROM arena_chat WHERE room_id=?')->execute([$roomId]);
                 $pdo->prepare('DELETE FROM arena_rooms WHERE id=?')->execute([$roomId]);

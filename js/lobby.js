@@ -3133,7 +3133,12 @@
             </tr>
           </thead>
           <tbody>
-            ${rooms.map((r) => `
+            ${rooms.map((r) => {
+              const isPlaying = r.status !== 'waiting';
+              const isFull = Number(r.players || 0) >= Number(r.capacity || 0);
+              const blocked = isPlaying || isFull;
+              const btnLabel = isPlaying ? 'กำลังสู้' : (isFull ? 'เต็ม' : 'เข้าร่วม');
+              return `
               <tr>
                 <td>
                   ${r.has_password ? '<img src="images/icon_key.png" alt="" class="arena-mini-ico" onerror="this.style.display=\'none\'">' : ''}
@@ -3144,9 +3149,10 @@
                 <td><span style="color:#fde047;font-weight:700;">${escapeHtml(r.host_name || 'หัวหน้าห้อง')}</span></td>
                 <td>${escapeHtml(ARENA_MAP_LABELS[r.map_id] || r.map_id)}</td>
                 <td>${r.players}/${r.capacity}</td>
-                <td><span class="arena-status-pill ${r.status === 'waiting' ? 'ok' : 'busy'}">${r.status === 'waiting' ? 'รอผู้เล่น' : 'กำลังสู้'}</span></td>
-                <td style="text-align:right;"><button type="button" class="rpg-btn rpg-btn-primary" onclick="arenaJoinRoom(${r.id}, ${r.has_password ? 'true' : 'false'})">เข้าร่วม</button></td>
-              </tr>`).join('')}
+                <td><span class="arena-status-pill ${isPlaying ? 'busy' : 'ok'}">${isPlaying ? 'กำลังสู้' : 'รอผู้เล่น'}</span></td>
+                <td style="text-align:right;"><button type="button" class="rpg-btn ${blocked ? 'rpg-btn-ghost' : 'rpg-btn-primary'}" ${blocked ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : `onclick="arenaJoinRoom(${r.id}, ${r.has_password ? 'true' : 'false'})"`}>${btnLabel}</button></td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>`;
     } catch (err) {
@@ -3601,6 +3607,14 @@
         myUserId: myUserId || myCharId,
         onMatchEnd: (res) => {
           const redWin = res ? res.winnerTeam === 'red' : false;
+          if (state.room && state.room.id) {
+            apiFetch('api/arena.php', {
+              method: 'POST',
+              body: JSON.stringify({ action: 'finish', room_id: state.room.id }),
+            }).catch(() => {});
+          }
+          ArenaState.roomId = 0;
+          ArenaState.state = null;
           showScreen('screen-lobby');
           arenaShowResult(state, redWin, red, blue, redPower, bluePower, mvp);
         },
@@ -5577,4 +5591,13 @@
   } else {
     initLobby();
   }
+
+  window.addEventListener('pagehide', () => {
+    try {
+      if (ArenaState && ArenaState.roomId > 0 && navigator.sendBeacon) {
+        const blob = new Blob([JSON.stringify({ action: 'leave', room_id: ArenaState.roomId })], { type: 'application/json' });
+        navigator.sendBeacon('api/arena.php', blob);
+      }
+    } catch (_) {}
+  });
 })();
