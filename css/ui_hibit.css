@@ -4565,3 +4565,289 @@ body.has-ui-hof-stage .hof-stage-wrap {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ==================== ONSEN MOBILE-FIRST 9-SLICE SUITE (assets/ui/onsen/) ==================== */
+@keyframes onsenBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+#onsen-modal.hibit-modal-window {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  z-index: 2570 !important;
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/onsen/onsen_frame_9slice.png?v=onsen_mobile_128bit_v1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85) !important;
+  image-rendering: pixelated;
+}
+#onsen-modal .onsen-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: clamp(32px, 9dvh, 44px);
+  padding: 0 36px;
+}
+#onsen-modal .onsen-title-ribbon {
+  border-style: solid;
+  border-width: 8px 24px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/onsen/onsen_ribbon_header.png?v=onsen_mobile_128bit_v1');
+  border-image-slice: 16 40 fill;
+  border-image-width: 8px 24px;
+  border-image-repeat: stretch;
+  color: #fef08a;
+  font-weight: 900;
+  font-size: clamp(12px, 3.2dvh, 17px);
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+}
+#onsen-modal .onsen-close-btn {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 2px solid #eab308;
+  background: #7f1d1d;
+  color: #fef08a;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#onsen-modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+}
+#onsen-modal .onsen-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: url('../assets/ui/onsen/onsen_pool_bg.png?v=onsen_mobile_128bit_v1') center / cover no-repeat;
+  image-rendering: pixelated;
+  overflow: hidden;
+  border-radius: 6px;
+  margin: 4px 6px 0;
+}
+#onsen-modal .onsen-hud-tl {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border-style: solid;
+  border-width: 6px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/onsen/hud_card_9slice.png?v=onsen_mobile_128bit_v1');
+  border-image-slice: 14 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  color: #f8fafc;
+}
+#onsen-modal .onsen-avatar-thumb {
+  width: clamp(30px, 9dvh, 40px);
+  height: clamp(30px, 9dvh, 40px);
+  image-rendering: pixelated;
+}
+#onsen-modal .onsen-tl-name {
+  font-size: clamp(9.5px, 2.4dvh, 12px);
+  font-weight: 900;
+  color: #fef08a;
+}
+#onsen-modal .onsen-tl-time {
+  font-size: clamp(8.5px, 2dvh, 10px);
+  color: #e2e8f0;
+}
+#onsen-modal .onsen-tl-exp {
+  margin-top: 2px;
+  font-size: clamp(8.5px, 2dvh, 10.5px);
+  font-weight: 900;
+  color: #fde047;
+}
+#onsen-modal .onsen-hud-tr {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#onsen-modal .onsen-room-badge {
+  padding: 2px 8px;
+  border-style: solid;
+  border-width: 6px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/onsen/hud_card_9slice.png?v=onsen_mobile_128bit_v1');
+  border-image-slice: 14 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #fef08a;
+  font-size: clamp(8.5px, 2dvh, 10.5px);
+  font-weight: 800;
+  line-height: 1.05;
+  cursor: pointer;
+}
+#onsen-modal .onsen-exit-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/onsen/btn_action_gold.png?v=onsen_mobile_128bit_v1');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #1e102a;
+  font-size: clamp(8.5px, 2dvh, 10.5px);
+  font-weight: 900;
+  line-height: 1.0;
+  cursor: pointer;
+}
+#onsen-modal .onsen-exit-btn img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+#onsen-modal .onsen-pool-actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#onsen-modal .onsen-soaker {
+  position: absolute;
+  bottom: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: onsenBob 3.2s ease-in-out infinite;
+}
+#onsen-modal .onsen-soaker.s1 { left: 34%; }
+#onsen-modal .onsen-soaker.s2 { left: 54%; animation-delay: 0.9s; }
+#onsen-modal .onsen-towel {
+  width: clamp(22px, 6dvh, 30px);
+  height: auto;
+  margin-bottom: -10px;
+  image-rendering: pixelated;
+}
+#onsen-modal .onsen-char {
+  width: clamp(38px, 12dvh, 58px);
+  height: clamp(38px, 12dvh, 58px);
+  image-rendering: pixelated;
+}
+#onsen-modal .onsen-prop {
+  position: absolute;
+  width: clamp(28px, 8.5dvh, 42px);
+  height: auto;
+  image-rendering: pixelated;
+  animation: onsenBob 4s ease-in-out infinite;
+}
+#onsen-modal .prop-bucket { left: 24%; bottom: 18%; }
+#onsen-modal .prop-duck { right: 26%; bottom: 20%; animation-delay: 1.2s; }
+#onsen-modal .onsen-splash-duck {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  image-rendering: pixelated;
+  animation: onsenBob 0.9s ease-in-out infinite;
+  pointer-events: none;
+}
+#onsen-modal .onsen-hud-bl {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: 44%;
+  padding: 4px 8px;
+  background: rgba(16, 12, 28, 0.78);
+  border: 1px solid #a16207;
+  border-radius: 6px;
+  color: #f8fafc;
+  font-size: clamp(8px, 2dvh, 10px);
+  line-height: 1.25;
+}
+#onsen-modal .onsen-hud-br {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#onsen-modal .onsen-curr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: rgba(16, 12, 28, 0.85);
+  border: 1px solid #eab308;
+  border-radius: 99px;
+  color: #fef08a;
+  font-size: clamp(8.5px, 2dvh, 10.5px);
+}
+#onsen-modal .onsen-curr img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+#onsen-modal .onsen-dock {
+  flex-shrink: 0;
+  height: clamp(42px, 12dvh, 52px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 1.2dvw, 12px);
+  padding: 6px 8px;
+}
+#onsen-modal .onsen-act-btn {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/onsen/btn_action_gold.png?v=onsen_mobile_128bit_v1');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #1e102a;
+  font-size: clamp(8.5px, 2.1dvh, 11px);
+  font-weight: 900;
+  line-height: 1.0;
+  cursor: pointer;
+}
+#onsen-modal .onsen-act-btn img {
+  width: clamp(20px, 5.8dvh, 28px);
+  height: clamp(20px, 5.8dvh, 28px);
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
