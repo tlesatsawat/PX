@@ -5079,8 +5079,15 @@
     }
   }
 
+  let hofPage = 1;
+  function hofSetPage(page) {
+    hofPage = Math.max(1, Number(page || 1));
+    renderHofTable();
+  }
+
   async function switchHofTab(tab, btn) {
     hofTab = tab;
+    hofPage = 1;
     document.querySelectorAll('[data-hof-tab]').forEach((b) => {
       b.classList.toggle('active', b.getAttribute('data-hof-tab') === tab);
     });
@@ -5111,17 +5118,23 @@
     const list = document.getElementById('hof-table');
     if (!list) return;
     const sel = hofSelectedRow();
-    const rank = sel ? Number(sel.rank || (hofRows.indexOf(sel) + 1)) : 0;
+    const rank = sel ? Number(sel.rank || (hofRows.indexOf(sel) + 1)) : 1;
 
+    const rankTitle = document.getElementById('hof-selected-rank-title');
+    if (rankTitle) rankTitle.textContent = `อันดับ ${rank} ของเซิร์ฟเวอร์`;
     const badge = document.querySelector('.ddt-hall-badge');
     if (badge) badge.textContent = hofRankLabel(rank);
     const topName = document.getElementById('hof-top-name');
     const topMeta = document.getElementById('hof-top-meta');
+    const fcBar = document.getElementById('hof-fc-bar');
     if (topName) topName.textContent = sel ? sel.name : '—';
     if (topMeta) {
       topMeta.textContent = sel
-        ? `FC ${Number(sel.combat_power || 0).toLocaleString()} · Lv.${Number(sel.level || 1)} · กิลด์ ${sel.guild_name || 'ไม่มีสังกัด'}`
-        : 'FC 0 · กิลด์ —';
+        ? `Lv.${Number(sel.level || 1)} • ${sel.guild_name || 'ไม่มีสังกัด'}`
+        : 'Lv.1 • ไม่มีสังกัด';
+    }
+    if (fcBar) {
+      fcBar.textContent = `พลังต่อสู้ (FC): ${Number((sel && sel.combat_power) || 0).toLocaleString()}`;
     }
 
     const cv = document.getElementById('hof-stage-canvas');
@@ -5140,32 +5153,70 @@
       startCharAnim('hof', 'hof-stage-canvas', () => charData, () => eq);
     }
 
-    list.innerHTML = hofRows.length
-      ? hofRows.map((r, i) => {
-        const rk = Number(r.rank || i + 1);
-        const cls = rk === 1 ? 'gold' : (rk === 2 ? 'silver' : (rk === 3 ? 'bronze' : ''));
-        const active = Number(r.id) === Number(hofSelectedId) ? ' active' : '';
-        const sub = hofTab === 'guild'
-          ? `${escapeHtml(r.guild_name || 'ไม่มีสังกัด')} · Lv.${Number(r.guild_level || 0)}`
-          : `Lv.${Number(r.level || 1)}${r.guild_name ? ` · ${escapeHtml(r.guild_name)}` : ''}`;
-        const val = hofTab === 'level' ? Number(r.level || 0)
-          : (hofTab === 'charm' ? Number(r.charm || r.wins || 0) : Number(r.combat_power || 0));
-        return `<div class="ddt-rank-row ${cls}${active}" onclick="hofSelect(${Number(r.id)})" style="cursor:pointer;">
-          <span class="rk">${rk === 1 ? '1st' : `#${rk}`}</span>
-          <span class="nm"><strong>${escapeHtml(r.name)}</strong><br><span style="font-size:10px; color:var(--text-muted);">${sub}</span></span>
-          <span class="val">${iconImg('icon_battle.png')} ${val.toLocaleString()}</span>
-        </div>`;
-      }).join('')
+    const pageSize = 6;
+    const totalPages = Math.max(1, Math.ceil(hofRows.length / pageSize));
+    if (hofPage > totalPages) hofPage = totalPages;
+    const pageRows = hofRows.slice((hofPage - 1) * pageSize, hofPage * pageSize);
+
+    const metricLabel = hofTab === 'level' ? 'เลเวล'
+      : (hofTab === 'guild' ? 'คะแนนกิลด์' : (hofTab === 'charm' ? 'ค่าเสน่ห์ / ชนะ' : 'พลังรบ FC'));
+
+    const rowsHtml = pageRows.map((r, idx) => {
+      const rk = Number(r.rank || ((hofPage - 1) * pageSize + idx + 1));
+      const active = Number(r.id) === Number(hofSelectedId) ? ' active' : '';
+      const rankCell = rk === 1
+        ? `<img src="images/icon_trophy.png" class="hof-trophy-ico" alt="1st"> <strong>1st</strong>`
+        : rk === 2
+          ? `<img src="images/icon_trophy.png" class="hof-trophy-ico silver" alt="2nd"> <strong>2nd</strong>`
+          : rk === 3
+            ? `<img src="images/icon_trophy.png" class="hof-trophy-ico bronze" alt="3rd"> <strong>3rd</strong>`
+            : `<strong>${rk}</strong>`;
+      const val = hofTab === 'level' ? Number(r.level || 0)
+        : (hofTab === 'charm' ? Number(r.charm || r.wins || 0) : Number(r.combat_power || 0));
+      return `<tr class="hof-lb-row${active}" onclick="hofSelect(${Number(r.id)})">
+        <td>${rankCell}</td>
+        <td style="font-weight:800; color:${active ? '#fef08a' : '#7dd3fc'};">
+          <img src="images/icon_profile.png" class="hof-row-avatar" alt="">${escapeHtml(r.name)}
+        </td>
+        <td>Lv.${Number(r.level || 1)}</td>
+        <td>${escapeHtml(r.guild_name || '-')}</td>
+        <td style="font-weight:800; color:#fde047;">${val.toLocaleString()}</td>
+      </tr>`;
+    }).join('');
+
+    list.innerHTML = pageRows.length
+      ? `<table class="hof-lb-table">
+          <thead>
+            <tr>
+              <th>อันดับ</th>
+              <th>ชื่อผู้เล่น</th>
+              <th>เลเวล</th>
+              <th>กิลด์</th>
+              <th>${metricLabel}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`
       : '<div style="text-align:center; padding:24px; color:var(--text-muted);">ยังไม่มีข้อมูลอันดับ</div>';
 
     const mine = document.getElementById('hof-my-rank');
     if (mine) {
       const c = LobbyState.character || {};
       const myRank = LobbyState.hofMyRank;
-      const myVal = hofTab === 'level' ? `Lv.${c.level || 1}`
-        : (hofTab === 'charm' ? `${Number(c.wins || 0)} ชนะ` : `FC ${Number((LobbyState.stats || {}).combat_power || 0).toLocaleString()}`);
-      mine.innerHTML = `<span>อันดับของฉัน (My Ranking)</span>
-        <span style="color:#ffe083;">${myRank ? `#${myRank}` : 'ยังไม่ติดอันดับ'} · ${myVal}</span>`;
+      const myFc = Number((LobbyState.stats || {}).combat_power || 0).toLocaleString();
+      mine.innerHTML = `
+        <div>อันดับของฉัน (My Ranking)<strong>${myRank ? `#${myRank}` : '-'}</strong></div>
+        <div>เลเวล<strong>Lv.${Number(c.level || 1)}</strong></div>
+        <div>พลังรบ FC<strong>${myFc}</strong></div>
+        <div>ตำแหน่งเซิร์ฟเวอร์<strong>${myRank ? `อันดับที่ ${myRank}` : 'ยังไม่ติดอันดับ'}</strong></div>`;
+    }
+
+    const pager = document.getElementById('hof-pagination');
+    if (pager) {
+      pager.innerHTML = `
+        <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 9px;font-size:11px;" ${hofPage <= 1 ? 'disabled' : ''} onclick="hofSetPage(${hofPage - 1})">&lt;</button>
+        <span>${hofPage} / ${totalPages}</span>
+        <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 9px;font-size:11px;" ${hofPage >= totalPages ? 'disabled' : ''} onclick="hofSetPage(${hofPage + 1})">&gt;</button>`;
     }
   }
 
@@ -5603,6 +5654,7 @@
     proposeMarriage,
     openRankingModal,
     switchHofTab,
+    hofSetPage,
     hofSelect,
     openArenaModal,
     arenaSelectThrowTarget,
