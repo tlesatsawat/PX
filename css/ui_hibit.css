@@ -2931,6 +2931,109 @@ body.has-ui-hof-stage .hof-stage-wrap {
   font-weight: 900 !important;
 }
 
+/* ==================== ARENA LOBBY MOBILE-FIRST 9-SLICE SUITE (assets/ui/arena/) ==================== */
+#modal-arena .arena-browser-card,
+#modal-arena .arena-room-row {
+  border-style: solid !important;
+  border-width: 8px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/arena/room_card_waiting_9slice.png?v=1') !important;
+  border-image-slice: 16 fill !important;
+  border-image-width: 8px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-arena .arena-room-row.is-full,
+#modal-arena .arena-room-row.is-playing {
+  border-image-source: url('../assets/ui/arena/room_card_full_9slice.png?v=1') !important;
+}
+#modal-arena .arena-quick-join-btn {
+  border-style: solid !important;
+  border-width: 6px 12px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/arena/btn_quickjoin_crimson.png?v=1') !important;
+  border-image-slice: 12 24 fill !important;
+  border-image-width: 6px 12px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
+}
+#modal-arena .arena-join-btn:not(:disabled) {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/arena/btn_join_gold.png?v=1') !important;
+  border-image-slice: 10 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-arena .arena-join-btn:disabled {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/arena/btn_full_stone.png?v=1') !important;
+  border-image-slice: 10 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+
+/* ==================== DUNGEON ROOM MOBILE-FIRST 9-SLICE SUITE (assets/ui/dungeon/) ==================== */
+#modal-dungeon .modal-box {
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-dungeon .modal-header {
+  flex-shrink: 0 !important;
+  border-style: solid !important;
+  border-width: 8px 20px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=1') !important;
+  border-image-slice: 16 40 fill !important;
+  border-image-width: 8px 20px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-dungeon .rpg-btn-danger {
+  border-style: solid !important;
+  border-width: 6px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=1') !important;
+  border-image-slice: 16 32 fill !important;
+  border-image-width: 6px 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
+}
+#modal-dungeon .rpg-btn-gold {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=1') !important;
+  border-image-slice: 12 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+
 /* ==================== DUNGEON ROOM MOBILE-FIRST 9-SLICE SUITE (assets/ui/dungeon/) ==================== */
 #modal-dungeon .modal-box {
   width: min(95dvw, 980px) !important;
@@ -3338,4 +3441,372 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
   background: transparent !important;
+}
+
+/* ==================== MATCHMAKING MOBILE-FIRST 9-SLICE SUITE (assets/ui/matchmaking/) ==================== */
+@keyframes mmRunicSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+#matchmaking-modal.hibit-modal-window {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  z-index: 2600 !important;
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/matchmaking/mm_frame_9slice.png?v=mm_mobile_128bit_v1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85) !important;
+  image-rendering: pixelated;
+}
+#matchmaking-modal .mm-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: clamp(34px, 9.5dvh, 46px);
+  padding: 0 36px;
+}
+#matchmaking-modal .mm-title-ribbon {
+  border-style: solid;
+  border-width: 8px 24px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/matchmaking/mm_ribbon_header.png?v=mm_mobile_128bit_v1');
+  border-image-slice: 16 40 fill;
+  border-image-width: 8px 24px;
+  border-image-repeat: stretch;
+  color: #fef08a;
+  font-weight: 900;
+  font-size: clamp(12px, 3.2dvh, 17px);
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+}
+#matchmaking-modal .mm-close-btn {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 2px solid #eab308;
+  background: #7f1d1d;
+  color: #fef08a;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#matchmaking-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(5px, 1.2dvh, 10px);
+  padding: clamp(4px, 1.1dvh, 10px);
+  overflow: hidden;
+  color: #f8fafc;
+}
+#matchmaking-modal .mm-sub-header {
+  flex-shrink: 0;
+  height: clamp(22px, 5.8dvh, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: rgba(15, 10, 28, 0.85);
+  border: 1px solid #b45309;
+  border-radius: 6px;
+  font-size: clamp(9.5px, 2.4dvh, 12px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#matchmaking-modal .mm-sep { color: #f59e0b; opacity: 0.7; }
+#matchmaking-modal .mm-main-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.75fr;
+  align-items: center;
+  gap: clamp(6px, 1.2dvw, 14px);
+}
+#matchmaking-modal .mm-allies-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(6px, 1dvw, 10px);
+}
+#matchmaking-modal .mm-ally-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(4px, 1dvh, 10px) 6px;
+  border-style: solid;
+  border-width: 10px;
+  border-color: transparent;
+  border-image-slice: 20 fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  overflow: hidden;
+}
+#matchmaking-modal .mm-ally-card.is-host {
+  border-image-source: url('../assets/ui/matchmaking/card_ally_host_9slice.png?v=mm_mobile_128bit_v1');
+}
+#matchmaking-modal .mm-ally-card.is-member {
+  border-image-source: url('../assets/ui/matchmaking/card_ally_member_9slice.png?v=mm_mobile_128bit_v1');
+}
+#matchmaking-modal .mm-ally-avatar img {
+  width: clamp(40px, 13dvh, 68px);
+  height: clamp(40px, 13dvh, 68px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#matchmaking-modal .mm-ally-name {
+  font-size: clamp(10.5px, 2.7dvh, 13px);
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#matchmaking-modal .mm-ally-lv,
+#matchmaking-modal .mm-ally-weapon,
+#matchmaking-modal .mm-ally-role {
+  font-size: clamp(8.5px, 2.1dvh, 10.5px);
+  line-height: 1.15;
+  color: #e2e8f0;
+}
+#matchmaking-modal .mm-ally-weapon { color: #fde68a; }
+#matchmaking-modal .mm-ally-power {
+  margin-top: 2px;
+  font-size: clamp(9px, 2.2dvh, 11px);
+  font-weight: 800;
+  color: #ffffff;
+}
+#matchmaking-modal .mm-center-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(2px, 0.7dvh, 5px);
+}
+#matchmaking-modal .mm-dial-wrap {
+  position: relative;
+  width: clamp(96px, 27dvh, 136px);
+  height: clamp(96px, 27dvh, 136px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#matchmaking-modal .mm-dial-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: mmRunicSpin 18s linear infinite;
+}
+#matchmaking-modal .mm-dial-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+#matchmaking-modal .mm-timer-val {
+  font-size: clamp(18px, 5dvh, 26px);
+  font-weight: 900;
+  color: #fef08a;
+  text-shadow: 0 2px 4px #000;
+}
+#matchmaking-modal .mm-est-label {
+  font-size: clamp(7.5px, 1.8dvh, 9px);
+  color: #cbd5e1;
+}
+#matchmaking-modal .mm-est-val {
+  font-size: clamp(9px, 2.2dvh, 11px);
+  font-weight: 800;
+  color: #fde047;
+}
+#matchmaking-modal .mm-status-line {
+  font-size: clamp(10px, 2.5dvh, 12px);
+  font-weight: 800;
+  color: #f8fafc;
+}
+#matchmaking-modal .mm-status-line.is-matched {
+  color: #4ade80;
+}
+#matchmaking-modal .mm-queue-title {
+  font-size: clamp(9px, 2.2dvh, 11px);
+  font-weight: 700;
+  color: #e2e8f0;
+}
+#matchmaking-modal .mm-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 8px;
+  width: 100%;
+  max-width: 260px;
+}
+#matchmaking-modal .mm-q-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(8.5px, 2.1dvh, 10px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#matchmaking-modal .mm-q-item img {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+#matchmaking-modal .mm-q-item.ready { color: #86efac; }
+#matchmaking-modal .mm-q-item.searching { color: #94a3b8; }
+#matchmaking-modal .mm-opponent-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+#matchmaking-modal .mm-opponent-card {
+  width: 100%;
+  background: url('../assets/ui/matchmaking/card_opponent_mystery.png?v=mm_mobile_128bit_v1') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  padding: clamp(6px, 1.8dvh, 14px) 6px;
+}
+#matchmaking-modal .mm-opp-title {
+  font-size: clamp(9.5px, 2.4dvh, 11.5px);
+  font-weight: 900;
+  color: #f8fafc;
+}
+#matchmaking-modal .mm-opp-sub {
+  font-size: clamp(8px, 1.9dvh, 9.5px);
+  color: #cbd5e1;
+}
+#matchmaking-modal .mm-opp-power {
+  margin-top: 4px;
+  font-size: clamp(8px, 1.9dvh, 9.5px);
+  color: #cbd5e1;
+}
+#matchmaking-modal .mm-opp-power strong { color: #fef08a; }
+#matchmaking-modal .mm-footer-bar {
+  flex-shrink: 0;
+  height: clamp(38px, 10.5dvh, 46px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#matchmaking-modal .mm-tip-box {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: rgba(15, 10, 28, 0.85);
+  border: 1px solid #4c3b6e;
+  border-radius: 6px;
+  font-size: clamp(8.5px, 2.1dvh, 10.5px);
+  color: #e2e8f0;
+  overflow: hidden;
+}
+#matchmaking-modal .mm-tip-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+#matchmaking-modal .mm-queue-pill {
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10px;
+  background: rgba(30, 20, 52, 0.9);
+  border: 1px solid #a16207;
+  border-radius: 6px;
+  font-size: clamp(8px, 2dvh, 10px);
+  color: #fde68a;
+  line-height: 1.1;
+}
+#matchmaking-modal .mm-btn-cancel {
+  flex-shrink: 0;
+  height: 100%;
+  min-width: clamp(98px, 16dvw, 134px);
+  border-style: solid;
+  border-width: 6px 12px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/matchmaking/btn_cancel_crimson.png?v=mm_mobile_128bit_v1');
+  border-image-slice: 12 24 fill;
+  border-image-width: 6px 12px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #fef08a;
+  font-size: clamp(9px, 2.2dvh, 11px);
+  font-weight: 900;
+  line-height: 1.05;
+  cursor: pointer;
+}
+#matchmaking-modal .mm-btn-invite {
+  flex-shrink: 0;
+  height: 100%;
+  min-width: clamp(86px, 13dvw, 112px);
+  border-style: solid;
+  border-width: 6px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/matchmaking/btn_invite_gold.png?v=mm_mobile_128bit_v1');
+  border-image-slice: 12 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #1e102a;
+  font-size: clamp(9px, 2.2dvh, 11px);
+  font-weight: 900;
+  line-height: 1.05;
+  cursor: pointer;
 }
