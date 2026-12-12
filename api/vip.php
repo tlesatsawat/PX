@@ -6,7 +6,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/_helpers.php';
 
-$pdo = getPDO();
+$pdo = getDB();
 
 function vipEnsureSchema(PDO $pdo): void
 {
