@@ -3570,13 +3570,35 @@
     const all = red.concat(blue);
     const mvp = all.slice().sort((a, b) => Number(b.combat_power || 0) - Number(a.combat_power || 0))[0];
     if (typeof window.startTeamBattle === 'function') {
+      const myCharId = LobbyState.character ? Number(LobbyState.character.id || 0) : 0;
+      const myUserId = LobbyState.character ? Number(LobbyState.character.user_id || myCharId) : myCharId;
+      const normalizeSlot = (s) => {
+        const isBotSlot = s.kind === 'bot' || Number(s.is_bot || 0) === 1 || Boolean(s.isBot);
+        const charId = Number(s.char_id || s.user_id || 0);
+        const isMe = !isBotSlot && myCharId > 0 && charId === myCharId;
+        return {
+          ...s,
+          id: charId || s.id,
+          char_id: charId || s.char_id,
+          user_id: isMe ? (myUserId || charId) : (Number(s.user_id || 0) || charId),
+          isBot: isBotSlot,
+          isLocalPlayer: isMe,
+          display_name: s.display_name || s.name || 'Unit',
+          username: s.username || s.name || 'Unit',
+        };
+      };
+      const normBlue = blue.map(normalizeSlot);
+      const normRed = red.map(normalizeSlot);
       showScreen('screen-game');
       window.startTeamBattle({
         mode: state.room.mode || '2v2',
         mapId: state.room.map_id || 'grassland',
         battleRoomId: state.room.id,
-        teams: { blue, red },
-        myId: LobbyState.character ? Number(LobbyState.character.id) : 0,
+        blueTeam: normBlue,
+        redTeam: normRed,
+        teams: { blue: normBlue, red: normRed },
+        myId: myCharId,
+        myUserId: myUserId || myCharId,
         onMatchEnd: (res) => {
           const redWin = res ? res.winnerTeam === 'red' : false;
           showScreen('screen-lobby');

@@ -914,8 +914,14 @@
 
         _me() {
             if (Array.isArray(this.teamUnits) && this.teamUnits.length > 0) {
-                const mine = this.teamUnits.find((u) => u && Number(u.user_id) === Number(this.myUserId));
-                if (mine) return mine;
+                const byFlag = this.teamUnits.find((u) => u && u.isLocalPlayer === true);
+                if (byFlag) return byFlag;
+                const byUid = this.teamUnits.find((u) => u && !u.isBot && Number(u.user_id) === Number(this.myUserId));
+                if (byUid) return byUid;
+                const byCid = this.teamUnits.find((u) => u && !u.isBot && this.myCharId && Number(u.char_id) === Number(this.myCharId));
+                if (byCid) return byCid;
+                const anyHuman = this.teamUnits.find((u) => u && !u.isBot);
+                if (anyHuman) return anyHuman;
             }
             return this.players[this.myRole] || null;
         }
@@ -3965,6 +3971,10 @@
                     this.power = 0;
                     this.chargeDir = 1;
                 }
+                const pwFill = document.getElementById('power-bar-fill');
+                if (pwFill) pwFill.style.width = `${Math.max(0, Math.min(100, this.power))}%`;
+                const pwVal = document.getElementById('hud-power-val');
+                if (pwVal) pwVal.textContent = `${Math.round(this.power)}%`;
                 return;
             }
 
@@ -6064,26 +6074,43 @@
         const fireBtn = document.getElementById('btn-giant-fire');
         if (fireBtn && !fireBtn.dataset.bound) {
             fireBtn.dataset.bound = '1';
+            fireBtn.style.touchAction = 'none';
             const startCharge = (e) => {
-                e.preventDefault();
+                if (e && e.cancelable) e.preventDefault();
                 const eng = global.BoomZGame;
                 if (!eng || eng.status !== 'active' || !eng._isMyTurn() || eng.isAnimating || eng.isRequestPending) return;
+                if (eng.fireBtnHeld) return;
                 eng.fireBtnHeld = true;
                 eng.isCharging = true;
                 eng.power = 0;
                 eng.chargeDir = 1;
+                fireBtn.classList.add('charging');
+                const pwFill = document.getElementById('power-bar-fill');
+                if (pwFill) pwFill.style.width = '0%';
+                const pwVal = document.getElementById('hud-power-val');
+                if (pwVal) pwVal.textContent = '0%';
             };
-            const endCharge = () => {
+            const endCharge = (e) => {
                 const eng = global.BoomZGame;
                 if (!eng || !eng.fireBtnHeld) return;
+                if (e && e.cancelable && e.type && e.type.startsWith('touch')) e.preventDefault();
                 eng.fireBtnHeld = false;
+                fireBtn.classList.remove('charging');
                 if (eng.isCharging) {
                     eng.isCharging = false;
-                    eng._executeShot(Math.max(1, eng.power));
+                    const finalPower = Math.max(5, Math.min(100, eng.power || 5));
+                    eng.prevPower = finalPower;
+                    eng._executeShot(finalPower);
                 }
             };
-            fireBtn.addEventListener('pointerdown', startCharge);
+            fireBtn.addEventListener('pointerdown', startCharge, { passive: false });
+            fireBtn.addEventListener('touchstart', startCharge, { passive: false });
+            fireBtn.addEventListener('mousedown', startCharge);
             global.addEventListener('pointerup', endCharge);
+            global.addEventListener('pointercancel', endCharge);
+            global.addEventListener('touchend', endCharge, { passive: false });
+            global.addEventListener('touchcancel', endCharge);
+            global.addEventListener('mouseup', endCharge);
         }
 
         document.querySelectorAll('#mobile-controls [data-ctrl]').forEach((btn) => {
@@ -6224,7 +6251,9 @@
         const blueList = rawBlue.slice(0, 4);
         const redList = rawRed.slice(0, 4);
         const mapId = normalizeMapId(config.mapId || 'green_valley');
-        const myId = Number(config.myUserId || config.myId || (blueList[0] && blueList[0].user_id) || 1);
+        const lobbyChar = (global.LobbyState && global.LobbyState.character) || null;
+        const myCharId = Number(config.myId || (lobbyChar && lobbyChar.id) || 0);
+        const myId = Number(config.myUserId || (lobbyChar && lobbyChar.user_id) || myCharId || 1);
 
         const engine = new BoomZGameEngine({
             mode: 'team',
@@ -6235,23 +6264,53 @@
             roomCode: config.roomCode || null,
             onMatchEnd: config.onMatchEnd || null,
         });
+        engine.myCharId = myCharId;
         global.BoomZGame = engine;
         engine._victoryBgmPlayed = false;
         engine._setupCanvas();
         engine._initAtmosphere();
         engine._bindEvents();
+        engine.carves = [];
+        engine._rebuildTerrainCanvas();
+
+        const getSpawnX = (team, idx, total) => {
+            if (team === 'blue') {
+                if (total <= 1) return Math.round(CANVAS_WIDTH * 0.22);
+                if (total === 2) return Math.round(CANVAS_WIDTH * (idx === 0 ? 0.18 : 0.28));
+                const frac = 0.12 + (idx / (total - 1)) * 0.22;
+                return Math.round(CANVAS_WIDTH * frac);
+            }
+            if (total <= 1) return Math.round(CANVAS_WIDTH * 0.78);
+            if (total === 2) return Math.round(CANVAS_WIDTH * (idx === 0 ? 0.72 : 0.82));
+            const frac = 0.66 + (idx / (total - 1)) * 0.22;
+            return Math.round(CANVAS_WIDTH * frac);
+        };
 
         const mkUnit = (raw, team, idx, total) => {
-            const xSpan = team === 'blue'
-                ? 110 + idx * (280 / Math.max(1, total))
-                : CANVAS_WIDTH - 110 - idx * (280 / Math.max(1, total));
-            const sx = Math.round(xSpan);
+            const isBot = Boolean(raw.isBot || raw.kind === 'bot' || Number(raw.is_bot || 0) === 1);
+            const rawCharId = Number(raw.char_id || 0);
+            const rawUserId = Number(raw.user_id || 0);
+            const isLocalPlayer = Boolean(
+                raw.isLocalPlayer === true ||
+                (!isBot && (
+                    (myCharId > 0 && rawCharId === myCharId) ||
+                    (myId > 0 && rawUserId === myId) ||
+                    (myCharId > 0 && Number(raw.id || 0) === myCharId)
+                ))
+            );
+            const uniqueUid = isLocalPlayer
+                ? (rawUserId || rawCharId || myId)
+                : isBot
+                    ? (team === 'blue' ? -101 - idx : -201 - idx)
+                    : (rawUserId || rawCharId || (team === 'blue' ? 1000 + idx : 2000 + idx));
+            const sx = getSpawnX(team, idx, total);
             const sy = findGroundY(mapId, sx, 0, []);
             const maxHp = Math.max(200, Number(raw.max_hp || raw.hp || 1200));
             return {
-                user_id: Number(raw.user_id || (team === 'blue' ? 100 + idx : -200 - idx)),
+                user_id: Number(uniqueUid),
+                char_id: rawCharId || (isLocalPlayer ? myCharId : 0),
                 team,
-                username: raw.username || raw.display_name || (team === 'blue' ? `Blue#${idx + 1}` : `Red#${idx + 1}`),
+                username: raw.username || raw.display_name || raw.name || (team === 'blue' ? `Blue#${idx + 1}` : `Red#${idx + 1}`),
                 display_name: raw.display_name || raw.name || (team === 'blue' ? `Blue#${idx + 1}` : `Red#${idx + 1}`),
                 level: Number(raw.level || 1),
                 x: sx,
@@ -6264,7 +6323,8 @@
                 move_used: 0,
                 ghostMoveUsed: 0,
                 isGhost: false,
-                isBot: Boolean(raw.isBot),
+                isBot,
+                isLocalPlayer,
                 skin_color: raw.skin_color || '#f1c27d',
                 hair_color: raw.hair_color || '#3b2f2f',
                 hair_style: Number(raw.hair_style || 1),
@@ -6292,11 +6352,20 @@
         const blues = blueList.map((u, i) => mkUnit(u, 'blue', i, blueList.length));
         const reds = redList.map((u, i) => mkUnit(u, 'red', i, redList.length));
         engine.teamUnits = [...blues, ...reds];
-        engine.players.host = blues.find((u) => Number(u.user_id) === myId) || blues[0] || null;
-        engine.players.guest = reds[0] || null;
+        const localUnit = engine.teamUnits.find((u) => u.isLocalPlayer)
+            || engine.teamUnits.find((u) => !u.isBot)
+            || blues[0]
+            || reds[0]
+            || null;
+        if (localUnit) {
+            localUnit.isLocalPlayer = true;
+            engine.myUserId = Number(localUnit.user_id);
+        }
+        engine.players.host = localUnit;
+        engine.players.guest = (localUnit && localUnit.team === 'red' ? blues[0] : reds[0]) || null;
         engine.myRole = 'host';
         engine._buildTurnOrderQueue();
-        engine.currentTurnUserId = engine.turnOrderQueue[0] ? engine.turnOrderQueue[0].user_id : myId;
+        engine.currentTurnUserId = engine.turnOrderQueue[0] ? engine.turnOrderQueue[0].user_id : (localUnit ? localUnit.user_id : myId);
         engine.status = 'active';
         engine._spawnEnergyOrbs(5);
 
