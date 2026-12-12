@@ -4858,7 +4858,7 @@
         }
       }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=mobile9slice_v5" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=mobile9slice_v6" />
 </head>
 
 <body>
@@ -5770,7 +5770,7 @@
                 <img src="images/icon_skill.png" class="ui-icon ui-icon-sm" alt=""> ตกแต่ง (Cosmetics)
               </button>
               <button type="button" class="rpg-btn rpg-btn-azure" style="padding:5px 8px; font-size:11px;"
-                onclick="expandBagSlots()">+ ขยายช่อง (50 <img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt="">)</button>
+                onclick="document.querySelector('#modal-inventory .inv-stats-compact')?.classList.toggle('show-stats')">ดูสเตตัส (Stats)</button>
             </div>
           </div>
 
@@ -6434,7 +6434,7 @@
   <script src="js/weaponConfig.js?v=mobile9slice_v2"></script>
   <script src="js/auth.js?v=mobile9slice_v2"></script>
   <script src="js/game.js?v=mobile9slice_v2"></script>
-  <script src="js/lobby.js?v=mobile9slice_v2"></script>
+  <script src="js/lobby.js?v=mobile9slice_v6"></script>
   <script src="js/vip.js?v=mobile9slice_v2"></script>
   <script src="js/uiTheme.js?v=mobile9slice_v2"></script>
   <script>

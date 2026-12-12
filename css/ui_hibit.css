@@ -2627,13 +2627,16 @@ body.has-ui-hof-stage .hof-stage-wrap {
   }
   .city-viewport {
     position: fixed !important;
-    top: 56px !important;
-    bottom: 6px !important;
-    left: max(8px, env(safe-area-inset-left)) !important;
-    right: 98px !important;
+    top: calc(max(8px, env(safe-area-inset-top)) + 58px) !important;
+    bottom: 10px !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: 112px !important;
     width: auto !important;
     height: auto !important;
     padding: 0 !important;
+    border: 2px solid #d4af37 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2644,7 +2647,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
     height: 100% !important;
     max-width: none !important;
     max-height: none !important;
-    border-radius: 12px !important;
+    border-radius: 10px !important;
     background-size: cover !important;
     background-position: center !important;
   }
@@ -2659,7 +2662,50 @@ body.has-ui-hof-stage .hof-stage-wrap {
   #right-quick-bar {
     position: fixed !important;
     right: max(8px, env(safe-area-inset-right)) !important;
-    top: 62px !important;
+    top: calc(max(8px, env(safe-area-inset-top)) + 60px) !important;
     z-index: 42 !important;
+  }
+
+  /* Inventory 50/50 Split: Big Character Stage + 11 Visible Slots | Compact 6-Col Bag */
+  #modal-inventory .inv-left-panel {
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+  }
+  #modal-inventory .inv-bag-col {
+    flex: 1 1 50% !important;
+    max-width: 50% !important;
+    width: 50% !important;
+  }
+  #modal-inventory .inv-stats-compact {
+    display: none !important;
+  }
+  #modal-inventory .inv-stats-compact.show-stats {
+    display: grid !important;
+  }
+  #modal-inventory .inv-equip-stage {
+    grid-template-columns: 38px 1fr 38px !important;
+  }
+  #modal-inventory .equip-col .inv-slot {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  #modal-inventory .inv-stage-spotlight {
+    min-height: 120px !important;
+  }
+  #modal-inventory #inv-char-canvas {
+    width: auto !important;
+    height: 100% !important;
+    max-height: 150px !important;
+    max-width: 150px !important;
+  }
+  #modal-inventory #inv-bag-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  #modal-inventory .inv-cat-tabs {
+    height: 28px !important;
+  }
+  #modal-inventory .inv-cat-tab {
+    font-size: 10px !important;
   }
 }
