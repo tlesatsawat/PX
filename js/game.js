@@ -1507,24 +1507,40 @@
         }
 
         _simulateLocalHitDamage(attackerStats, targetStats, dmgMult, falloff, forceCrit = false, ignoreDef = false, targetRuntime = null) {
-            const stealthMult = (targetRuntime && Number(targetRuntime.stealthTurns || 0) > 0) ? 0.65 : 1.0;
-            const dodgeChance = clamp((targetStats.dodge_rate - attackerStats.penetration * 0.25) / 100, 0.02, 0.45);
+            const a = attackerStats || {};
+            const t = targetStats || {};
+            const num = (v, fb = 0) => {
+                const n = Number(v);
+                return Number.isFinite(n) ? n : fb;
+            };
+            const atk = Math.max(1, num(a.atk ?? a.attack ?? a.damage, 120));
+            const def = Math.max(0, num(t.def ?? t.defense, 40));
+            const pen = clamp(num(a.penetration ?? a.armor_pen, 0), 0, 75);
+            const dodgeRate = clamp(num(t.dodge_rate ?? t.dodge, 5), 0, 60);
+            const critRate = clamp(num(a.crit_rate ?? a.crit, 10), 0, 100);
+            const effectiveLuk = clamp(num(a.luck ?? a.luk, 0), 0, MAX_LUK);
+            const lifesteal = clamp(num(a.lifesteal ?? a.lifesteal_rate, 0), 0, 50);
+            const safeDmgMult = Math.max(0.05, num(dmgMult, 1.0));
+            const safeFalloff = clamp(num(falloff, 1.0), 0.1, 1.5);
+            const stealthMult = (targetRuntime && num(targetRuntime.stealthTurns, 0) > 0) ? 0.65 : 1.0;
+
+            const dodgeChance = clamp((dodgeRate - pen * 0.25) / 100, 0.02, 0.45);
             if (Math.random() <= dodgeChance) {
                 return { damage: 0, is_crit: false, is_dodge: true, lifesteal_heal: 0 };
             }
-            const penRatio = clamp(attackerStats.penetration / 100, 0, 0.75);
-            const effectiveDef = ignoreDef ? 0 : Math.max(0, targetStats.def * (1 - penRatio));
+            const penRatio = clamp(pen / 100, 0, 0.75);
+            const effectiveDef = ignoreDef ? 0 : Math.max(0, def * (1 - penRatio));
             const mitigation = 100 / (100 + effectiveDef * 0.85);
             const variance = 0.95 + Math.random() * 0.1;
-            let rawDmg = attackerStats.atk * dmgMult * falloff * mitigation * variance;
+            let rawDmg = atk * safeDmgMult * safeFalloff * mitigation * variance;
 
-            const effectiveLuk = Math.min(MAX_LUK, Math.max(0, Number(attackerStats.luck || 0)));
-            const critChance = clamp((attackerStats.crit_rate + effectiveLuk * 0.12) / 100, 0.05, 0.65);
+            const critChance = clamp((critRate + effectiveLuk * 0.12) / 100, 0.05, 0.65);
             const isCrit = forceCrit ? true : (Math.random() <= critChance);
             if (isCrit) rawDmg *= 1.55;
 
-            const damage = Math.max(1, Math.round(rawDmg * stealthMult));
-            const lifestealHeal = attackerStats.lifesteal > 0 ? Math.round(damage * clamp(attackerStats.lifesteal / 100, 0, 0.5)) : 0;
+            const finalCalc = Math.round(rawDmg * stealthMult);
+            const damage = Math.max(1, Number.isFinite(finalCalc) ? finalCalc : Math.round(atk * 0.5));
+            const lifestealHeal = lifesteal > 0 ? Math.max(0, Math.round(damage * (lifesteal / 100))) : 0;
             return { damage, is_crit: isCrit, is_dodge: false, lifesteal_heal: lifestealHeal };
         }
 
@@ -6378,6 +6394,7 @@
                     luck: Math.min(MAX_LUK, Math.max(0, Number(raw.luck || raw.luk || 20))),
                     crit_rate: Number(raw.crit_rate || 10),
                     dodge_rate: Number(raw.dodge_rate || 5),
+                    penetration: Number(raw.penetration || raw.armor_pen || 0),
                     lifesteal: Number(raw.lifesteal || 0),
                 },
                 skillRuntime: engine._createSkillRuntime(),
