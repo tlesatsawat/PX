@@ -2320,3 +2320,135 @@ body.has-ui-hof-stage .hof-stage-wrap {
     overflow-y: auto !important;
   }
 }
+
+/* ==================== HI-BIT MOBILE 9-SLICE PNG THEME & COMPACT MODALS ==================== */
+.rpg-panel.modal-box {
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/modal_frame_mobile.png?v=1') !important;
+  border-image-slice: 28 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+.rpg-panel.modal-box .modal-header {
+  border-style: solid !important;
+  border-width: 8px 16px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/header_ribbon_mobile.png?v=1') !important;
+  border-image-slice: 16 32 fill !important;
+  border-image-width: 8px 16px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+.rpg-btn-gold {
+  border-style: solid !important;
+  border-width: 6px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/btn_gold_mobile.png?v=1') !important;
+  border-image-slice: 14 fill !important;
+  border-image-width: 6px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #1e1204 !important;
+  font-weight: 900 !important;
+}
+.rpg-btn-danger {
+  border-style: solid !important;
+  border-width: 6px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/btn_crimson_mobile.png?v=1') !important;
+  border-image-slice: 14 fill !important;
+  border-image-width: 6px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fff7ed !important;
+  font-weight: 800 !important;
+}
+.rpg-btn-emerald {
+  border-style: solid !important;
+  border-width: 6px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/btn_emerald_mobile.png?v=1') !important;
+  border-image-slice: 14 fill !important;
+  border-image-width: 6px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #ecfdf5 !important;
+  font-weight: 800 !important;
+}
+.rpg-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.card-panel-9s,
+.guild-left-pane,
+.vip-left-pane,
+.inv-left-panel,
+.bi-left {
+  border-style: solid !important;
+  border-width: 8px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=1') !important;
+  border-image-slice: 16 fill !important;
+  border-image-width: 8px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+
+/* Safe Area for iPhone Notch / Home Indicator */
+@media (max-width: 960px), (max-height: 520px) {
+  .lobby-top-hud {
+    padding-left: max(8px, env(safe-area-inset-left)) !important;
+    padding-right: max(8px, env(safe-area-inset-right)) !important;
+  }
+  .lobby-bottom-dock {
+    padding-left: max(8px, env(safe-area-inset-left)) !important;
+    padding-right: max(8px, env(safe-area-inset-right)) !important;
+    padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+  }
+  .lobby-bottom-dock .dock-btn {
+    min-width: 54px !important;
+    height: 48px !important;
+  }
+
+  /* Guild Hall: compact left emblem & padding so Donate + Quest buttons fit cleanly */
+  #modal-guild .guild-left-pane { padding: 4px 6px !important; gap: 4px !important; }
+  #modal-guild .guild-emblem-stage { padding: 2px !important; }
+  #modal-guild .guild-emblem { width: 48px !important; height: 48px !important; }
+  #modal-guild .guild-parchment-card { padding: 4px 6px !important; font-size: 10px !important; line-height: 1.3 !important; }
+  #modal-guild .guild-left-actions .rpg-btn { padding: 3px 4px !important; font-size: 10px !important; }
+
+  /* Shop: 3-column compact cards fitting mobile landscape */
+  #modal-shop .shop-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #modal-shop .shop-card {
+    padding: 6px !important;
+    gap: 4px !important;
+  }
+  #modal-shop .shop-card img {
+    width: 38px !important;
+    height: 38px !important;
+    object-fit: contain !important;
+    image-rendering: pixelated !important;
+  }
+
+  /* Forge: 2-column compact desktop/mobile split */
+  #modal-forge .forge-layout {
+    display: grid !important;
+    grid-template-columns: 44% 56% !important;
+    gap: 8px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  #modal-forge .forge-anvil-box,
+  #modal-forge .forge-bag-panel {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
