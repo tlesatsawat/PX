@@ -1286,7 +1286,7 @@
         $('itemTradeable').checked = Number(item.is_tradeable) === 1;
         $('itemShopVisible').checked = Number(item.is_shop_visible) === 1;
 
-        $('itemFormTitle').innerHTML = '&#9998; แก้ไขไอเทม: ' + escapeHtml(item.name);
+        $('itemFormTitle').innerHTML = '<img src="../assets/ui/icons/ic_admin_edit_64.png" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;" alt=""> แก้ไขไอเทม: ' + escapeHtml(item.name);
         $('editingItemIdBadge').textContent = `ID: #${item.id}`;
         $('editingItemIdBadge').classList.remove('hidden');
         $('itemCancelEditBtn').classList.remove('hidden');
@@ -1646,7 +1646,7 @@
         if (state.newsSourceMode) {
             toggleNewsHtmlSource(false);
         }
-        $('newsFormHeading').textContent = '📝 สร้าง / แก้ไขข่าวสาร';
+        $('newsFormHeading').textContent = 'สร้าง / แก้ไขข่าวสาร';
     }
 
     function loadNewsIntoForm(item) {
@@ -1662,7 +1662,7 @@
         }
         $('newsContentEditor').innerHTML = rewriteEditorImgsForAdmin(item.content || '');
         $('newsContentSource').value = item.content || '';
-        $('newsFormHeading').textContent = `✏️ แก้ไขข่าว #${item.id}`;
+        $('newsFormHeading').textContent = `แก้ไขข่าว #${item.id}`;
         $('newsTitleInput').focus();
     }
 
@@ -1675,7 +1675,7 @@
             source.value = rewriteEditorImgsForSave(editor.innerHTML);
             editor.classList.add('hidden');
             source.classList.remove('hidden');
-            btn.textContent = '👁️ โหมดมุมมองจริง';
+            btn.textContent = 'โหมดมุมมองจริง';
         } else {
             editor.innerHTML = rewriteEditorImgsForAdmin(source.value);
             source.classList.add('hidden');

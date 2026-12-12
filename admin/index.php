@@ -732,6 +732,10 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
             object-fit: cover;
         }
 
+        .adm-ico { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; vertical-align: middle; flex-shrink: 0; }
+        .adm-ico-lg { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+        .nav-item { display: flex; align-items: center; gap: 8px; }
+        .nav-group-label { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); padding: 10px 12px 4px; opacity: 0.78; }
         @media (max-width: 1080px) {
             .item-studio-grid { grid-template-columns: 1fr; }
             .news-studio-grid { grid-template-columns: 1fr; }
@@ -754,7 +758,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
     <section id="loginScreen" class="login-screen <?php echo $isLoggedIn ? 'hidden' : ''; ?>">
         <div class="login-card">
             <div class="login-logo">
-                <div class="pixel-badge-icon">&#9876;</div>
+                <div class="pixel-badge-icon"><img src="../assets/ui/icons/ic_crown_64.png" class="adm-ico-lg" alt=""></div>
                 <div>
                     <h1>Pixel Legends Online</h1>
                     <p>Admin Control Center — Phase 4</p>
@@ -787,7 +791,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
     <div id="adminShell" class="app-shell <?php echo $isLoggedIn ? '' : 'hidden'; ?>">
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="pixel-badge-icon" style="width:38px;height:38px;font-size:18px;">&#128081;</div>
+                <div class="pixel-badge-icon" style="width:38px;height:38px;"><img src="../assets/ui/icons/ic_crown_64.png" class="adm-ico-lg" alt=""></div>
                 <div>
                     <h2>PIXEL LEGENDS</h2>
                     <span>Admin Control Panel</span>
@@ -795,35 +799,38 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
             </div>
 
             <nav class="sidebar-nav" id="sidebarNav">
+                <div class="nav-group-label">หลัก (Core)</div>
                 <button type="button" class="nav-item active" data-tab="dashboard">
-                    <span class="nav-icon">&#128202;</span> ภาพรวม (Dashboard)
+                    <img src="../assets/ui/icons/ic_trophy_64.png" class="adm-ico" alt=""> ภาพรวม (Dashboard)
                 </button>
                 <button type="button" class="nav-item" data-tab="users">
-                    <span class="nav-icon">&#128101;</span> ผู้เล่น &amp; ตัวละคร
+                    <img src="../images/icon_friends.png" class="adm-ico" alt=""> ผู้เล่น &amp; ตัวละคร
                 </button>
                 <button type="button" class="nav-item" data-tab="items">
-                    <span class="nav-icon">&#127912;</span> คลังไอเทม &amp; Pixel Art
-                </button>
-                <button type="button" class="nav-item" data-tab="rates">
-                    <span class="nav-icon">&#9874;</span> สมดุล &amp; เรทตีบวก
-                </button>
-                <button type="button" class="nav-item" data-tab="news">
-                    <span class="nav-icon">&#128240;</span> ข่าวสาร (News Box)
-                </button>
-                <button type="button" class="nav-item" data-tab="dungeons">
-                    <span class="nav-icon">&#128506;</span> ดันเจี้ยน &amp; บอส PVE
-                </button>
-                <button type="button" class="nav-item" data-tab="quests">
-                    <span class="nav-icon">&#128220;</span> จัดการภารกิจ (Quests)
-                </button>
-                <button type="button" class="nav-item" data-tab="mail">
-                    <img src="../images/icon_mail.png" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;margin-right:4px;" alt=""> ส่งจดหมาย / แจกของ (Mail)
+                    <img src="../assets/ui/icons/ic_bag_64.png" class="adm-ico" alt=""> คลังไอเทม &amp; Pixel Art
                 </button>
                 <button type="button" class="nav-item" data-tab="pets">
-                    <img src="../images/icon_pet.png" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;margin-right:4px;" alt=""> จัดการสัตว์เลี้ยง (Pets)
+                    <img src="../assets/ui/icons/ic_pet_64.png" class="adm-ico" alt=""> จัดการสัตว์เลี้ยง (Pets)
+                </button>
+                <div class="nav-group-label">เนื้อหาเกม (Content)</div>
+                <button type="button" class="nav-item" data-tab="dungeons">
+                    <img src="../images/icon_portal.png" class="adm-ico" alt=""> ดันเจี้ยน &amp; บอส PVE
+                </button>
+                <button type="button" class="nav-item" data-tab="quests">
+                    <img src="../assets/ui/icons/ic_quest_64.png" class="adm-ico" alt=""> จัดการภารกิจ (Quests)
+                </button>
+                <button type="button" class="nav-item" data-tab="rates">
+                    <img src="../assets/ui/icons/ic_anvil_64.png" class="adm-ico" alt=""> สมดุล &amp; เรทตีบวก
+                </button>
+                <div class="nav-group-label">สื่อสาร &amp; ระบบ (System)</div>
+                <button type="button" class="nav-item" data-tab="mail">
+                    <img src="../assets/ui/icons/ic_mail_64.png" class="adm-ico" alt=""> ส่งจดหมาย / แจกของ (Mail)
+                </button>
+                <button type="button" class="nav-item" data-tab="news">
+                    <img src="../assets/ui/icons/ic_bell_64.png" class="adm-ico" alt=""> ข่าวสาร (News Box)
                 </button>
                 <button type="button" class="nav-item" data-tab="system">
-                    <span class="nav-icon">&#9881;</span> ตั้งค่าเซิร์ฟเวอร์ &amp; Logs
+                    <img src="../assets/ui/icons/ic_settings_64.png" class="adm-ico" alt=""> ตั้งค่าเซิร์ฟเวอร์ &amp; Logs
                 </button>
             </nav>
 
@@ -836,7 +843,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                     <span id="adminRoleBadge" class="role-pill">ADMIN</span>
                 </div>
                 <div class="sidebar-actions">
-                    <a href="../" class="btn btn-outline btn-sm" title="กลับหน้าเกม">&#127918; หน้าเกม</a>
+                    <a href="../" class="btn btn-outline btn-sm" title="กลับหน้าเกม"><img src="../images/icon_battle.png" class="adm-ico" alt=""> หน้าเกม</a>
                     <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">ออกจากระบบ</button>
                 </div>
             </div>
@@ -988,7 +995,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button type="button" id="itemResetFormBtn" class="btn btn-outline">+ สร้างไอเทมใหม่</button>
-                        <button type="button" id="itemProceduralBtn" class="btn btn-purple">&#10024; สุ่มสร้างไอเทมอัตโนมัติ</button>
+                        <button type="button" id="itemProceduralBtn" class="btn btn-purple"><img src="../assets/ui/icons/ic_admin_plus_64.png" class="adm-ico" alt=""> สุ่มสร้างไอเทมอัตโนมัติ</button>
                     </div>
                 </div>
 
@@ -1012,7 +1019,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                             </div>
 
                             <div class="pixel-tools-row">
-                                <button type="button" class="tool-btn active" data-tool="pencil" title="ดินสอ">&#9998; ดินสอ</button>
+                                <button type="button" class="tool-btn active" data-tool="pencil" title="ดินสอ"><img src="../assets/ui/icons/ic_admin_edit_64.png" class="adm-ico" alt=""> ดินสอ</button>
                                 <button type="button" class="tool-btn" data-tool="eraser" title="ยางลบ">&#9003; ยางลบ</button>
                                 <button type="button" class="tool-btn" data-tool="bucket" title="ถังสี">&#129699; ถังสี</button>
                                 <button type="button" class="tool-btn" data-tool="eyedropper" title="ดูดสี">&#128137; ดูดสี</button>
@@ -1368,7 +1375,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 <div class="grid-2" style="grid-template-columns: minmax(320px, 430px) 1fr;">
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">&#9881; ตั้งค่าเซิร์ฟเวอร์ (server_config)</div>
+                            <div class="card-title"><img src="../assets/ui/icons/ic_settings_64.png" class="adm-ico" alt=""> ตั้งค่าเซิร์ฟเวอร์ (server_config)</div>
                         </div>
                         <form id="serverConfigForm">
                             <div class="form-group">
@@ -1608,7 +1615,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
     <div id="editCharModal" class="modal-backdrop hidden">
         <div class="modal">
             <div class="modal-header">
-                <h3>&#9998; แก้ไขข้อมูลตัวละคร: <span id="editCharTitleName">-</span></h3>
+                <h3><img src="../assets/ui/icons/ic_admin_edit_64.png" class="adm-ico" alt=""> แก้ไขข้อมูลตัวละคร: <span id="editCharTitleName">-</span></h3>
                 <button type="button" class="modal-close" data-close-modal="editCharModal">&times;</button>
             </div>
             <form id="editCharForm">
@@ -1711,7 +1718,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" data-close-modal="giveItemModal">ปิด</button>
-                    <button type="submit" class="btn btn-success">&#10024; ส่งไอเทมเข้ากระเป๋าทันที</button>
+                    <button type="submit" class="btn btn-success"><img src="../assets/ui/icons/ic_mail_64.png" class="adm-ico" alt=""> ส่งไอเทมเข้ากระเป๋าทันที</button>
                 </div>
             </form>
         </div>
