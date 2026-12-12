@@ -11,25 +11,39 @@ $pdo = getDB();
 $input = readJsonInput();
 $action = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? ($input['action'] ?? 'list'))));
 
-function ploParseAttachments(?string $raw, array $itemMap): array
+function ploParseAttachments(?string $raw, array $itemMap, int $rowGold = 0, int $rowDiamond = 0): array
 {
     $att = $raw ? json_decode($raw, true) : null;
     if (!is_array($att)) $att = [];
-    $gold = max(0, (int)($att['gold'] ?? 0));
-    $diamond = max(0, (int)($att['diamond'] ?? 0));
+    $gold = max($rowGold, max(0, (int)($att['gold'] ?? 0)));
+    $diamond = max($rowDiamond, max(0, (int)($att['diamond'] ?? 0)));
     $items = [];
     foreach (($att['items'] ?? []) as $it) {
         $iid = (int)($it['item_id'] ?? 0);
+        if ($iid <= 0 && !empty($it['item_code'])) {
+            foreach ($itemMap as $idKey => $m) {
+                if (($m['code'] ?? '') === (string)$it['item_code']) { $iid = (int)$idKey; break; }
+            }
+        }
         if ($iid <= 0) continue;
         $meta = $itemMap[$iid] ?? null;
+        $qty = max(1, (int)($it['qty'] ?? $it['quantity'] ?? 1));
         $items[] = [
             'item_id' => $iid,
-            'qty' => max(1, (int)($it['qty'] ?? 1)),
+            'item_code' => $meta['code'] ?? ($it['item_code'] ?? ''),
+            'qty' => $qty,
             'enhance_level' => max(0, min(15, (int)($it['enhance_level'] ?? 0))),
+            'stats_bonus' => $it['stats_bonus'] ?? null,
             'name' => $meta['name'] ?? ('Item #' . $iid),
+            'description' => $meta['description'] ?? '',
             'rarity' => $meta['rarity'] ?? 'common',
             'category' => $meta['category'] ?? 'consumable',
             'pixel_sprite' => $meta['pixel_sprite'] ?? null,
+            'base_hp' => (int)($meta['base_hp'] ?? 0),
+            'base_atk' => (int)($meta['base_atk'] ?? 0),
+            'base_def' => (int)($meta['base_def'] ?? 0),
+            'base_agi' => (int)($meta['base_agi'] ?? 0),
+            'base_luk' => (int)($meta['base_luk'] ?? 0),
         ];
     }
     $hasAny = ($gold > 0 || $diamond > 0 || !empty($items));
@@ -130,8 +144,106 @@ try {
     }
 
     $itemMap = [];
-    foreach ($pdo->query("SELECT id, name, rarity, category, pixel_sprite FROM items")->fetchAll() as $r) {
+    foreach ($pdo->query("SELECT id, code, name, description, rarity, category, pixel_sprite, base_hp, base_atk, base_def, base_agi, base_luk FROM items")->fetchAll() as $r) {
         $itemMap[(int)$r['id']] = $r;
+    }
+
+    if ($action === 'compose_meta') {
+        $bagStmt = $pdo->prepare("
+            SELECT ci.id AS char_item_id, ci.item_id, ci.quantity, ci.enhance_level, i.code, i.name, i.rarity, i.pixel_sprite
+            FROM character_items ci
+            JOIN items i ON i.id = ci.item_id
+            WHERE ci.character_id = ? AND ci.is_equipped = 0 AND COALESCE(ci.is_locked, 0) = 0 AND ci.quantity > 0
+            ORDER BY ci.id DESC LIMIT 80
+        ");
+        $bagStmt->execute([$charId]);
+        $peersStmt = $pdo->prepare("SELECT id, name, level FROM characters WHERE id <> ? ORDER BY updated_at DESC, id DESC LIMIT 30");
+        $peersStmt->execute([$charId]);
+        jsonResponse([
+            'ok' => true,
+            'success' => true,
+            'bag_items' => $bagStmt->fetchAll(),
+            'recipients' => $peersStmt->fetchAll(),
+            'my_gold' => (int)($char['gold'] ?? 0),
+        ]);
+    }
+
+    if ($action === 'compose') {
+        $receiverName = trim((string)($input['receiver_name'] ?? ''));
+        $title = trim((string)($input['title'] ?? ''));
+        $content = trim((string)($input['content'] ?? ''));
+        $goldAmt = max(0, (int)($input['gold_amount'] ?? 0));
+        $charItemId = (int)($input['character_item_id'] ?? 0);
+        $qty = max(1, min(999, (int)($input['qty'] ?? 1)));
+
+        if ($receiverName === '') jsonResponse(['ok' => false, 'error' => 'กรุณาระบุชื่อตัวละครผู้รับ'], 400);
+        if ($title === '') $title = 'จดหมายจาก ' . (string)$char['name'];
+        if ($content === '') $content = 'ส่งความปรารถนาดีถึงคุณ!';
+
+        $pdo->beginTransaction();
+        try {
+            $tStmt = $pdo->prepare("SELECT id, name FROM characters WHERE name = ? LIMIT 1");
+            $tStmt->execute([$receiverName]);
+            $target = $tStmt->fetch();
+            if (!$target) {
+                $pdo->rollBack();
+                jsonResponse(['ok' => false, 'error' => "ไม่พบตัวละครชื่อ {$receiverName}"], 404);
+            }
+            $targetId = (int)$target['id'];
+            if ($targetId === $charId) {
+                $pdo->rollBack();
+                jsonResponse(['ok' => false, 'error' => 'ไม่สามารถส่งจดหมายถึงตัวเองได้'], 400);
+            }
+
+            $meStmt = $pdo->prepare("SELECT gold FROM characters WHERE id = ? FOR UPDATE");
+            $meStmt->execute([$charId]);
+            $myGold = (int)$meStmt->fetchColumn();
+            if ($goldAmt > $myGold) {
+                $pdo->rollBack();
+                jsonResponse(['ok' => false, 'error' => 'เหรียญทองไม่เพียงพอ'], 400);
+            }
+
+            $attachedItems = [];
+            if ($charItemId > 0) {
+                $ciStmt = $pdo->prepare("
+                    SELECT ci.id, ci.item_id, ci.quantity, ci.enhance_level, ci.is_equipped, COALESCE(ci.is_locked, 0) AS is_locked, i.code
+                    FROM character_items ci JOIN items i ON i.id = ci.item_id
+                    WHERE ci.id = ? AND ci.character_id = ? FOR UPDATE
+                ");
+                $ciStmt->execute([$charItemId, $charId]);
+                $ci = $ciStmt->fetch();
+                if (!$ci || (int)$ci['is_equipped'] === 1 || (int)$ci['is_locked'] === 1 || (int)$ci['quantity'] < $qty) {
+                    $pdo->rollBack();
+                    jsonResponse(['ok' => false, 'error' => 'ไอเทมไม่พร้อมส่ง (อาจกำลังสวมใส่ ล็อกอยู่ หรือจำนวนไม่พอ)'], 400);
+                }
+                if ((int)$ci['quantity'] > $qty) {
+                    $pdo->prepare("UPDATE character_items SET quantity = quantity - ? WHERE id = ?")->execute([$qty, $charItemId]);
+                } else {
+                    $pdo->prepare("DELETE FROM character_items WHERE id = ?")->execute([$charItemId]);
+                }
+                $attachedItems[] = [
+                    'item_id' => (int)$ci['item_id'],
+                    'item_code' => (string)$ci['code'],
+                    'qty' => $qty,
+                    'enhance_level' => (int)$ci['enhance_level'],
+                ];
+            }
+
+            if ($goldAmt > 0) {
+                $pdo->prepare("UPDATE characters SET gold = gold - ? WHERE id = ?")->execute([$goldAmt, $charId]);
+            }
+
+            $attJson = json_encode(['gold' => $goldAmt, 'diamond' => 0, 'items' => $attachedItems], JSON_UNESCAPED_UNICODE);
+            $pdo->prepare("
+                INSERT INTO mails (recipient_id, sender_id, sender_name, mail_type, title, content, gold_amount, diamond_amount, attachments, is_read, is_claimed, expires_at)
+                VALUES (?, ?, ?, 'PLAYER', ?, ?, ?, 0, ?, 0, 0, DATE_ADD(NOW(), INTERVAL 30 DAY))
+            ")->execute([$targetId, $charId, (string)$char['name'], mb_substr($title, 0, 140), $content, $goldAmt, $attJson]);
+            $pdo->commit();
+            jsonResponse(['ok' => true, 'success' => true, 'message' => "ส่งจดหมายถึง {$target['name']} สำเร็จ!"]);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
     }
 
     if ($action === 'list') {
@@ -155,7 +267,7 @@ try {
         $unclaimedCount = 0;
 
         foreach ($stmt->fetchAll() as $row) {
-            $att = ploParseAttachments($row['attachments'], $itemMap);
+            $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
             $isRead = (int)$row['eff_read'] === 1;
             $isClaimed = (int)$row['eff_claimed'] === 1;
             $canClaim = $att['has_any'] && !$isClaimed;
@@ -169,7 +281,9 @@ try {
             $mails[] = [
                 'id' => (int)$row['id'],
                 'recipient_id' => (int)$row['recipient_id'],
+                'sender_id' => (int)($row['sender_id'] ?? 0),
                 'sender_name' => (string)$row['sender_name'],
+                'mail_type' => (string)($row['mail_type'] ?? 'SYSTEM'),
                 'title' => (string)$row['title'],
                 'content' => (string)$row['content'],
                 'attachments' => $att,
@@ -244,7 +358,7 @@ try {
                 jsonResponse(['success' => false, 'error' => 'รับของรางวัลในจดหมายนี้ไปแล้ว'], 400);
             }
 
-            $att = ploParseAttachments($row['attachments'], $itemMap);
+            $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
             if (!$att['has_any']) {
                 $pdo->rollBack();
                 jsonResponse(['success' => false, 'error' => 'จดหมายนี้ไม่มีของรางวัลแนบ'], 400);
@@ -293,7 +407,7 @@ try {
             $stoppedByFullBag = false;
             foreach ($stmt->fetchAll() as $row) {
                 if ((int)$row['eff_claimed'] === 1) continue;
-                $att = ploParseAttachments($row['attachments'], $itemMap);
+                $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
                 if (!$att['has_any']) continue;
 
                 $resGrant = ploGrantMailAttachments($pdo, $charId, $bagLimit, $att);
@@ -364,7 +478,7 @@ try {
         $deleted = 0;
         foreach ($stmt->fetchAll() as $row) {
             if ((int)$row['eff_read'] !== 1) continue;
-            $att = ploParseAttachments($row['attachments'], $itemMap);
+            $att = ploParseAttachments($row['attachments'], $itemMap, (int)($row['gold_amount'] ?? 0), (int)($row['diamond_amount'] ?? 0));
             if ($att['has_any'] && (int)$row['eff_claimed'] === 0) continue;
 
             if ((int)$row['recipient_id'] === 0) {

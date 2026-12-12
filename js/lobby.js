@@ -2416,6 +2416,11 @@
 
   async function openMailModal() {
     openModal('modal-mail');
+    LobbyState.mailTab = LobbyState.mailTab || 'all';
+    const readPane = document.getElementById('mail-read-pane');
+    const compPane = document.getElementById('mail-compose-pane');
+    if (readPane) readPane.style.display = LobbyState.mailTab === 'compose' ? 'none' : 'block';
+    if (compPane) compPane.style.display = LobbyState.mailTab === 'compose' ? 'flex' : 'none';
     const listCol = document.getElementById('mail-list-col');
     if (listCol) {
       listCol.innerHTML = '<div style="text-align:center; padding:30px 10px; color:var(--text-muted); font-size:13px;">กำลังโหลดจดหมาย...</div>';
@@ -2425,17 +2430,85 @@
     renderMailDetail();
   }
 
+  async function switchMailTab(tab, btn) {
+    LobbyState.mailTab = tab || 'all';
+    document.querySelectorAll('[data-mail-tab]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mail-tab') === LobbyState.mailTab));
+    const readPane = document.getElementById('mail-read-pane');
+    const compPane = document.getElementById('mail-compose-pane');
+    if (LobbyState.mailTab === 'compose') {
+      if (readPane) readPane.style.display = 'none';
+      if (compPane) compPane.style.display = 'flex';
+      await loadMailComposeMeta();
+    } else {
+      if (readPane) readPane.style.display = 'block';
+      if (compPane) compPane.style.display = 'none';
+      renderMailList();
+      renderMailDetail();
+    }
+  }
+
+  async function loadMailComposeMeta() {
+    try {
+      const data = await apiFetch('api/mail.php?action=compose_meta');
+      const peerSel = document.getElementById('mail-compose-peer');
+      if (peerSel) {
+        peerSel.innerHTML = '<option value="">-- เลือกผู้เล่น --</option>' +
+          (data.recipients || []).map((r) => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (Lv.${r.level})</option>`).join('');
+      }
+      const itemSel = document.getElementById('mail-compose-item');
+      if (itemSel) {
+        itemSel.innerHTML = '<option value="0">-- ไม่แนบไอเทม --</option>' +
+          (data.bag_items || []).map((it) => `<option value="${it.char_item_id}">${escapeHtml(it.name)}${Number(it.enhance_level) > 0 ? ' +' + it.enhance_level : ''} (x${it.quantity})</option>`).join('');
+      }
+      const balEl = document.getElementById('mail-compose-balance');
+      if (balEl) balEl.textContent = `เหรียญทองของคุณ: ${Number(data.my_gold || 0).toLocaleString()} Gold`;
+    } catch (_) {}
+  }
+
+  async function sendComposeMail() {
+    const to = (document.getElementById('mail-compose-to')?.value || '').trim();
+    const title = (document.getElementById('mail-compose-title')?.value || '').trim();
+    const content = (document.getElementById('mail-compose-content')?.value || '').trim();
+    const charItemId = Number(document.getElementById('mail-compose-item')?.value || 0);
+    const qty = Math.max(1, Number(document.getElementById('mail-compose-qty')?.value || 1));
+    const goldAmt = Math.max(0, Number(document.getElementById('mail-compose-gold')?.value || 0));
+    if (!to) {
+      showRpgAlert('กรุณาระบุผู้รับ', 'กรอกชื่อตัวละครผู้รับก่อนส่งจดหมาย', 'images/icon_alert.png');
+      return;
+    }
+    try {
+      const data = await apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'compose', receiver_name: to, title, content, character_item_id: charItemId, qty, gold_amount: goldAmt }),
+      });
+      showRpgAlert('ส่งจดหมายสำเร็จ', data.message || 'ส่งจดหมายแล้ว', 'images/icon_mail.png');
+      document.getElementById('mail-compose-title').value = '';
+      document.getElementById('mail-compose-content').value = '';
+      document.getElementById('mail-compose-gold').value = '0';
+      await refreshCharacterHUD();
+      await loadMailComposeMeta();
+    } catch (err) {
+      showRpgAlert('ส่งจดหมายไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
   function renderMailList() {
     const listCol = document.getElementById('mail-list-col');
     const summaryEl = document.getElementById('mail-summary-text');
     if (!listCol) return;
-    const mails = LobbyState.mails || [];
-    const unreadOrClaimable = mails.filter((m) => !m.is_read || m.can_claim).length;
+    const allMails = LobbyState.mails || [];
+    const tab = LobbyState.mailTab || 'all';
+    const mails = allMails.filter((m) => {
+      if (tab === 'unread') return !m.is_read || m.can_claim;
+      if (tab === 'system') return String(m.mail_type || 'SYSTEM').toUpperCase() !== 'PLAYER';
+      return true;
+    });
+    const unreadOrClaimable = allMails.filter((m) => !m.is_read || m.can_claim).length;
     if (summaryEl) {
-      summaryEl.textContent = `ทั้งหมด ${mails.length} ฉบับ (รออ่าน/รอรับของ ${unreadOrClaimable} ฉบับ) • หมดอายุภายใน 30 วัน`;
+      summaryEl.textContent = `ทั้งหมด ${allMails.length} ฉบับ (รออ่าน/รอรับของ ${unreadOrClaimable} ฉบับ) • หมดอายุภายใน 30 วัน`;
     }
     if (mails.length === 0) {
-      listCol.innerHTML = '<div style="text-align:center; padding:36px 10px; color:var(--text-muted); font-size:13px;">ยังไม่มีจดหมายในตู้ของคุณ</div>';
+      listCol.innerHTML = '<div style="text-align:center; padding:36px 10px; color:var(--text-muted); font-size:13px;">ไม่มีจดหมายในหมวดนี้</div>';
       return;
     }
 
@@ -5287,6 +5360,8 @@
     checkUnreadMailsRealtime,
     startMailRealtimePolling,
     openMailModal,
+    switchMailTab,
+    sendComposeMail,
     selectMailItem,
     claimSingleMail,
     claimAllMails,

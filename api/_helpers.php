@@ -463,9 +463,13 @@ function ploEnsureMailSchema(PDO $pdo): void
         CREATE TABLE IF NOT EXISTS mails (
             id INT AUTO_INCREMENT PRIMARY KEY,
             recipient_id INT NOT NULL DEFAULT 0,
-            sender_name VARCHAR(60) NOT NULL DEFAULT 'ระบบ',
+            sender_id INT NOT NULL DEFAULT 0,
+            sender_name VARCHAR(60) NOT NULL DEFAULT 'GM System',
+            mail_type VARCHAR(20) NOT NULL DEFAULT 'SYSTEM',
             title VARCHAR(140) NOT NULL,
             content TEXT NOT NULL,
+            gold_amount INT NOT NULL DEFAULT 0,
+            diamond_amount INT NOT NULL DEFAULT 0,
             attachments LONGTEXT NULL,
             is_read TINYINT(1) NOT NULL DEFAULT 0,
             is_claimed TINYINT(1) NOT NULL DEFAULT 0,
@@ -474,6 +478,22 @@ function ploEnsureMailSchema(PDO $pdo): void
             INDEX idx_mails_recipient (recipient_id, expires_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
+    $mCols = [];
+    foreach ($pdo->query("SHOW COLUMNS FROM mails")->fetchAll() as $c) {
+        $mCols[strtolower((string)$c['Field'])] = true;
+    }
+    if (!isset($mCols['sender_id'])) {
+        $pdo->exec("ALTER TABLE mails ADD COLUMN sender_id INT NOT NULL DEFAULT 0 AFTER recipient_id");
+    }
+    if (!isset($mCols['mail_type'])) {
+        $pdo->exec("ALTER TABLE mails ADD COLUMN mail_type VARCHAR(20) NOT NULL DEFAULT 'SYSTEM' AFTER sender_name");
+    }
+    if (!isset($mCols['gold_amount'])) {
+        $pdo->exec("ALTER TABLE mails ADD COLUMN gold_amount INT NOT NULL DEFAULT 0 AFTER content");
+    }
+    if (!isset($mCols['diamond_amount'])) {
+        $pdo->exec("ALTER TABLE mails ADD COLUMN diamond_amount INT NOT NULL DEFAULT 0 AFTER gold_amount");
+    }
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS mail_broadcast_states (
             id INT AUTO_INCREMENT PRIMARY KEY,

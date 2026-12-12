@@ -17,9 +17,13 @@ function adminEnsureMailSchema(PDO $pdo): void
         CREATE TABLE IF NOT EXISTS mails (
             id INT AUTO_INCREMENT PRIMARY KEY,
             recipient_id INT NOT NULL DEFAULT 0,
-            sender_name VARCHAR(64) NOT NULL DEFAULT 'ระบบ',
+            sender_id INT NOT NULL DEFAULT 0,
+            sender_name VARCHAR(64) NOT NULL DEFAULT 'GM System',
+            mail_type VARCHAR(20) NOT NULL DEFAULT 'SYSTEM',
             title VARCHAR(160) NOT NULL,
             content TEXT NOT NULL,
+            gold_amount INT NOT NULL DEFAULT 0,
+            diamond_amount INT NOT NULL DEFAULT 0,
             attachments LONGTEXT NULL,
             is_read TINYINT(1) NOT NULL DEFAULT 0,
             is_claimed TINYINT(1) NOT NULL DEFAULT 0,
@@ -28,6 +32,14 @@ function adminEnsureMailSchema(PDO $pdo): void
             INDEX idx_recipient_exp (recipient_id, expires_at, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
+    $mCols = [];
+    foreach ($pdo->query("SHOW COLUMNS FROM mails")->fetchAll() as $c) {
+        $mCols[strtolower((string)$c['Field'])] = true;
+    }
+    if (!isset($mCols['sender_id'])) $pdo->exec("ALTER TABLE mails ADD COLUMN sender_id INT NOT NULL DEFAULT 0 AFTER recipient_id");
+    if (!isset($mCols['mail_type'])) $pdo->exec("ALTER TABLE mails ADD COLUMN mail_type VARCHAR(20) NOT NULL DEFAULT 'SYSTEM' AFTER sender_name");
+    if (!isset($mCols['gold_amount'])) $pdo->exec("ALTER TABLE mails ADD COLUMN gold_amount INT NOT NULL DEFAULT 0 AFTER content");
+    if (!isset($mCols['diamond_amount'])) $pdo->exec("ALTER TABLE mails ADD COLUMN diamond_amount INT NOT NULL DEFAULT 0 AFTER gold_amount");
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS mail_broadcast_states (
             mail_id INT NOT NULL,
@@ -57,6 +69,12 @@ try {
         }
 
         $chars = $pdo->query("SELECT id, name, level FROM characters ORDER BY id DESC LIMIT 300")->fetchAll();
+        $guilds = [];
+        try {
+            $guilds = $pdo->query("SELECT id, name, tag FROM guilds ORDER BY id DESC LIMIT 100")->fetchAll();
+        } catch (Throwable $e) {
+            $guilds = [];
+        }
 
         $sql = "
             SELECT m.*, c.name AS recipient_char_name
@@ -107,6 +125,7 @@ try {
             'ok' => true,
             'mails' => $mails,
             'characters' => $chars,
+            'guilds' => $guilds,
             'items' => $items,
         ]);
     }
@@ -128,24 +147,46 @@ try {
             $content = 'ของขวัญและประกาศจากทีมงาน Pixel Legends Online';
         }
 
-        $recipientId = 0;
+        $targetIds = [];
         $targetLabel = 'ผู้เล่นทุกคนทั้งเซิร์ฟเวอร์ (All Players)';
-        if ($targetType !== 'ALL') {
-            if ($recipientIdInput > 0) {
-                $stmt = $pdo->prepare("SELECT id, name FROM characters WHERE id = ? LIMIT 1");
-                $stmt->execute([$recipientIdInput]);
-            } elseif ($recipientName !== '') {
-                $stmt = $pdo->prepare("SELECT id, name FROM characters WHERE name = ? LIMIT 1");
-                $stmt->execute([$recipientName]);
-            } else {
-                adminJsonResponse(['ok' => false, 'error' => 'กรุณาระบุชื่อตัวละครผู้รับ'], 400);
+        if ($targetType === 'ALL') {
+            $targetIds = [0];
+        } elseif ($targetType === 'ONLINE') {
+            $onRows = $pdo->query("SELECT id FROM characters WHERE updated_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE) LIMIT 500")->fetchAll();
+            foreach ($onRows as $or) $targetIds[] = (int)$or['id'];
+            if (!$targetIds) adminJsonResponse(['ok' => false, 'error' => 'ไม่มีผู้เล่นออนไลน์ใน 15 นาทีที่ผ่านมา'], 400);
+            $targetLabel = 'ผู้เล่นออนไลน์ (' . count($targetIds) . ' คน)';
+        } elseif ($targetType === 'GUILD') {
+            $guildId = (int)($input['guild_id'] ?? 0);
+            if ($guildId <= 0) adminJsonResponse(['ok' => false, 'error' => 'กรุณาเลือกกิลด์'], 400);
+            $gmStmt = $pdo->prepare("SELECT character_id FROM guild_members WHERE guild_id = ?");
+            $gmStmt->execute([$guildId]);
+            foreach ($gmStmt->fetchAll() as $gm) $targetIds[] = (int)$gm['character_id'];
+            if (!$targetIds) adminJsonResponse(['ok' => false, 'error' => 'กิลด์นี้ยังไม่มีสมาชิก'], 400);
+            $targetLabel = 'สมาชิกกิลด์ #' . $guildId . ' (' . count($targetIds) . ' คน)';
+        } else {
+            // SINGLE or MULTI (comma-separated names or numeric IDs)
+            $tokens = array_filter(array_map('trim', explode(',', $recipientName)));
+            if ($recipientIdInput > 0) $tokens[] = (string)$recipientIdInput;
+            if (!$tokens) adminJsonResponse(['ok' => false, 'error' => 'กรุณาระบุชื่อหรือ ID ตัวละครผู้รับ'], 400);
+            $namesFound = [];
+            foreach ($tokens as $tok) {
+                if (ctype_digit($tok)) {
+                    $st = $pdo->prepare("SELECT id, name FROM characters WHERE id = ? LIMIT 1");
+                    $st->execute([(int)$tok]);
+                } else {
+                    $st = $pdo->prepare("SELECT id, name FROM characters WHERE name = ? LIMIT 1");
+                    $st->execute([$tok]);
+                }
+                $row = $st->fetch();
+                if ($row) {
+                    $targetIds[] = (int)$row['id'];
+                    $namesFound[] = (string)$row['name'];
+                }
             }
-            $charRow = $stmt->fetch();
-            if (!$charRow) {
-                adminJsonResponse(['ok' => false, 'error' => "ไม่พบตัวละครชื่อ {$recipientName}"], 404);
-            }
-            $recipientId = (int)$charRow['id'];
-            $targetLabel = (string)$charRow['name'];
+            $targetIds = array_values(array_unique($targetIds));
+            if (!$targetIds) adminJsonResponse(['ok' => false, 'error' => "ไม่พบตัวละครที่ระบุ ({$recipientName})"], 404);
+            $targetLabel = implode(', ', array_slice($namesFound, 0, 4)) . (count($namesFound) > 4 ? ' ...' : '');
         }
 
         $gold = max(0, (int)($input['gold'] ?? 0));
@@ -170,11 +211,14 @@ try {
         ], JSON_UNESCAPED_UNICODE);
 
         $stmt = $pdo->prepare("
-            INSERT INTO mails (recipient_id, sender_name, title, content, attachments, is_read, is_claimed, expires_at)
-            VALUES (?, ?, ?, ?, ?, 0, 0, DATE_ADD(NOW(), INTERVAL ? DAY))
+            INSERT INTO mails (recipient_id, sender_id, sender_name, mail_type, title, content, gold_amount, diamond_amount, attachments, is_read, is_claimed, expires_at)
+            VALUES (?, 0, ?, 'SYSTEM', ?, ?, ?, ?, ?, 0, 0, DATE_ADD(NOW(), INTERVAL ? DAY))
         ");
-        $stmt->execute([$recipientId, $senderName, $title, $content, $attJson, $days]);
-        $mailId = (int)$pdo->lastInsertId();
+        $mailId = 0;
+        foreach ($targetIds as $tid) {
+            $stmt->execute([$tid, $senderName, $title, $content, $gold, $diamond, $attJson, $days]);
+            $mailId = (int)$pdo->lastInsertId();
+        }
 
         if (function_exists('adminLogAction')) {
             adminLogAction(

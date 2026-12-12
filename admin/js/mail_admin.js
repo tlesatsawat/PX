@@ -8,10 +8,35 @@
   const State = {
     mails: [],
     characters: [],
+    guilds: [],
     items: [],
     targetType: 'ALL',
     attachedItems: [], // max 5 rows: { item_id, qty, enhance_level }
     sending: false,
+  };
+
+  const MAIL_TEMPLATES = {
+    maintenance: {
+      sender: 'GM System',
+      title: 'รางวัลชดเชยปิดปรับปรุงเซิร์ฟเวอร์',
+      content: 'ขอบคุณผู้กล้าทุกท่านที่รอคอย ทีมงานขอมอบของรางวัลชดเชยพิเศษให้ทุกท่าน!',
+      gold: 5000,
+      diamond: 50,
+    },
+    weekend: {
+      sender: 'ระบบกิจกรรม',
+      title: 'รางวัลกิจกรรมสุดสัปดาห์',
+      content: 'สุขสันต์วันหยุดสุดสัปดาห์! รับไอเทมและเสบียงสนับสนุนการผจญภัยไปเลย!',
+      gold: 3000,
+      diamond: 30,
+    },
+    welcome: {
+      sender: 'GM System',
+      title: 'ของขวัญต้อนรับผู้เล่นใหม่',
+      content: 'ยินดีต้อนรับสู่ Pixel Legends Online! ขอให้สนุกกับการประลองและการตีบวก!',
+      gold: 2000,
+      diamond: 20,
+    },
   };
 
   function esc(str) {
@@ -39,6 +64,7 @@
       }
       State.mails = Array.isArray(data.mails) ? data.mails : [];
       State.characters = Array.isArray(data.characters) ? data.characters : [];
+      State.guilds = Array.isArray(data.guilds) ? data.guilds : [];
       State.items = Array.isArray(data.items) ? data.items : [];
       render();
     } catch (err) {
@@ -47,11 +73,26 @@
   }
 
   function setTargetType(type) {
-    State.targetType = type === 'SINGLE' ? 'SINGLE' : 'ALL';
+    State.targetType = ['ALL', 'ONLINE', 'MULTI', 'GUILD'].includes(type) ? type : 'ALL';
     const wrap = document.getElementById('mail-admin-recipient-wrap');
-    if (wrap) {
-      wrap.style.display = State.targetType === 'SINGLE' ? 'block' : 'none';
-    }
+    const guildWrap = document.getElementById('mail-admin-guild-wrap');
+    if (wrap) wrap.style.display = State.targetType === 'MULTI' ? 'block' : 'none';
+    if (guildWrap) guildWrap.style.display = State.targetType === 'GUILD' ? 'block' : 'none';
+  }
+
+  function applyTemplate(key) {
+    const tpl = MAIL_TEMPLATES[key];
+    if (!tpl) return;
+    const s = document.getElementById('mail-admin-sender');
+    const t = document.getElementById('mail-admin-title');
+    const c = document.getElementById('mail-admin-content');
+    const g = document.getElementById('mail-admin-gold');
+    const d = document.getElementById('mail-admin-diamond');
+    if (s) s.value = tpl.sender;
+    if (t) t.value = tpl.title;
+    if (c) c.value = tpl.content;
+    if (g) g.value = String(tpl.gold);
+    if (d) d.value = String(tpl.diamond);
   }
 
   function addAttachmentRow() {
@@ -74,7 +115,10 @@
     if (!row) return;
     if (key === 'qty') row.qty = Math.max(1, Math.min(999, Number(val || 1)));
     else if (key === 'enhance_level') row.enhance_level = Math.max(0, Math.min(15, Number(val || 0)));
-    else row[key] = Number(val || 0);
+    else {
+      row[key] = Number(val || 0);
+      renderAttachmentRows();
+    }
   }
 
   function renderAttachmentRows() {
@@ -93,8 +137,14 @@
       return opts.join('');
     };
 
-    box.innerHTML = State.attachedItems.map((row, idx) => `
-      <div style="display:grid; grid-template-columns:1fr 90px 100px auto; gap:8px; align-items:center; margin-top:6px;">
+    box.innerHTML = State.attachedItems.map((row, idx) => {
+      const meta = State.items.find((x) => Number(x.id) === Number(row.item_id));
+      const spr = meta && meta.pixel_sprite
+        ? `../${esc(String(meta.pixel_sprite).replace(/^\/+/, ''))}`
+        : '../images/icon_gift.png';
+      return `
+      <div style="display:grid; grid-template-columns:44px 1fr 90px 100px auto; gap:8px; align-items:center; margin-top:6px;">
+        <img src="${spr}" alt="" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;border:1px solid #463c63;border-radius:6px;background:#0f172a;padding:2px;">
         <select onchange="MailAdminPanel.updateAttachmentRow(${idx}, 'item_id', this.value)">
           ${State.items.map((it) => `<option value="${it.id}" ${Number(row.item_id) === Number(it.id) ? 'selected' : ''}>[#${it.id}] ${esc(it.name)} (${esc(it.rarity)})</option>`).join('')}
         </select>
@@ -103,8 +153,8 @@
           ${enhOptions(row.enhance_level)}
         </select>
         <button type="button" class="btn btn-danger btn-sm" onclick="MailAdminPanel.removeAttachmentRow(${idx})">ลบ</button>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   async function sendMail(ev) {
@@ -112,7 +162,8 @@
     if (State.sending) return;
 
     const recipientName = String((document.getElementById('mail-admin-recipient') || {}).value || '').trim();
-    const senderName = String((document.getElementById('mail-admin-sender') || {}).value || 'Admin').trim();
+    const guildId = Number((document.getElementById('mail-admin-guild') || {}).value || 0);
+    const senderName = String((document.getElementById('mail-admin-sender') || {}).value || 'GM System').trim();
     const title = String((document.getElementById('mail-admin-title') || {}).value || '').trim();
     const content = String((document.getElementById('mail-admin-content') || {}).value || '').trim();
     const gold = Math.max(0, Number((document.getElementById('mail-admin-gold') || {}).value || 0));
@@ -123,8 +174,12 @@
       alert('กรุณาระบุหัวข้อจดหมาย');
       return;
     }
-    if (State.targetType === 'SINGLE' && !recipientName) {
-      alert('กรุณาระบุชื่อตัวละครผู้รับ');
+    if (State.targetType === 'MULTI' && !recipientName) {
+      alert('กรุณาระบุชื่อหรือ ID ตัวละครผู้รับ');
+      return;
+    }
+    if (State.targetType === 'GUILD' && guildId <= 0) {
+      alert('กรุณาเลือกกิลด์เป้าหมาย');
       return;
     }
 
@@ -146,7 +201,8 @@
           action: 'send',
           target_type: State.targetType,
           recipient_name: recipientName,
-          sender_name: senderName || 'Admin',
+          guild_id: guildId,
+          sender_name: senderName || 'GM System',
           title,
           content,
           gold,
@@ -229,7 +285,7 @@
               <td style="font-size:12px;">${parts.join(' • ') || '<span style="color:var(--text-muted);">ไม่มีของแนบ</span>'}</td>
               <td style="font-size:11px; color:var(--text-muted);">${esc(String(m.expires_at || '').slice(0, 10))}</td>
               <td>
-                <button type="button" class="btn btn-danger btn-sm" onclick="MailAdminPanel.deleteHistory(${m.id})">ลบ</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="MailAdminPanel.deleteHistory(${m.id})">ดึงกลับ</button>
               </td>
             </tr>
           `;
@@ -237,24 +293,42 @@
 
     host.innerHTML = `
       <div class="card" style="padding:18px; margin-bottom:16px;">
-        <h3 style="margin-top:0; color:#facc15;">ส่งจดหมาย &amp; แจกของรางวัล (Mail Broadcast)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3 style="margin:0; color:#facc15; display:flex; align-items:center; gap:8px;">
+            <img src="../images/icon_mail.png" style="width:22px;height:22px;image-rendering:pixelated;" alt=""> ส่งจดหมาย &amp; แจกของรางวัล (Admin Mail Center)
+          </h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="MailAdminPanel.applyTemplate('maintenance')">เทมเพลต: ชดเชยปิดปรับปรุง</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="MailAdminPanel.applyTemplate('weekend')">เทมเพลต: กิจกรรมสุดสัปดาห์</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="MailAdminPanel.applyTemplate('welcome')">เทมเพลต: ต้อนรับผู้เล่นใหม่</button>
+          </div>
+        </div>
         <form onsubmit="MailAdminPanel.sendMail(event)">
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
             <div class="form-group">
-              <label>กลุ่มผู้รับจดหมาย</label>
+              <label>กลุ่มผู้รับจดหมาย (Target Audience)</label>
               <select id="mail-admin-target-type" onchange="MailAdminPanel.setTargetType(this.value)">
-                <option value="ALL" ${State.targetType === 'ALL' ? 'selected' : ''}>ผู้เล่นทุกคนทั้งเซิร์ฟเวอร์ (All Players)</option>
-                <option value="SINGLE" ${State.targetType === 'SINGLE' ? 'selected' : ''}>ระบุชื่อตัวละคร (Single Player)</option>
+                <option value="ALL" ${State.targetType === 'ALL' ? 'selected' : ''}>ส่งทั้งเซิร์ฟเวอร์ (Broadcast All)</option>
+                <option value="ONLINE" ${State.targetType === 'ONLINE' ? 'selected' : ''}>ส่งเฉพาะผู้เล่นออนไลน์ (Online Only)</option>
+                <option value="MULTI" ${State.targetType === 'MULTI' ? 'selected' : ''}>ระบุรายบุคคล / หลายไอดี (คั่นด้วย ,)</option>
+                <option value="GUILD" ${State.targetType === 'GUILD' ? 'selected' : ''}>ส่งเฉพาะสมาชิกกิลด์ (By Guild)</option>
               </select>
             </div>
-            <div class="form-group" id="mail-admin-recipient-wrap" style="display:${State.targetType === 'SINGLE' ? 'block' : 'none'};">
-              <label>ชื่อตัวละครผู้รับ (เลือกหรือพิมพ์ชื่อ)</label>
-              <input id="mail-admin-recipient" list="mailAdminCharDatalist" type="text" placeholder="ระบุชื่อตัวละคร...">
+            <div class="form-group" id="mail-admin-recipient-wrap" style="display:${State.targetType === 'MULTI' ? 'block' : 'none'};">
+              <label>ชื่อหรือ ID ตัวละคร (คั่นด้วย , ได้หลายคน)</label>
+              <input id="mail-admin-recipient" list="mailAdminCharDatalist" type="text" placeholder="เช่น Hero1, Hero2 หรือ 12, 15">
               <datalist id="mailAdminCharDatalist">${charDatalist}</datalist>
+            </div>
+            <div class="form-group" id="mail-admin-guild-wrap" style="display:${State.targetType === 'GUILD' ? 'block' : 'none'};">
+              <label>เลือกกิลด์เป้าหมาย</label>
+              <select id="mail-admin-guild">
+                <option value="0">-- เลือกกิลด์ --</option>
+                ${State.guilds.map((g) => `<option value="${g.id}">[${esc(g.tag)}] ${esc(g.name)}</option>`).join('')}
+              </select>
             </div>
             <div class="form-group">
               <label>ชื่อผู้ส่งที่แสดง (Sender)</label>
-              <input id="mail-admin-sender" type="text" value="Admin" placeholder="เช่น Admin หรือ ระบบชดเชย">
+              <input id="mail-admin-sender" type="text" value="GM System" placeholder="เช่น GM System หรือ หอเกียรติยศ">
             </div>
             <div class="form-group">
               <label>อายุจดหมาย (วัน)</label>
@@ -323,6 +397,7 @@
     init,
     loadAndRender,
     setTargetType,
+    applyTemplate,
     addAttachmentRow,
     removeAttachmentRow,
     updateAttachmentRow,

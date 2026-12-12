@@ -5093,25 +5093,75 @@
         <button class="modal-close" onclick="closeModal('modal-mail')">×</button>
       </div>
       <div class="modal-body">
-        <div class="mail-layout">
-          <div class="mail-list-col" id="mail-list-col">
-            <div style="text-align:center; padding:30px 10px; color:var(--text-muted); font-size:13px;">
-              กำลังโหลดจดหมาย...</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; border-bottom:1px solid #463c63; padding-bottom:8px;">
+          <button type="button" class="rpg-tab active" data-mail-tab="all" onclick="switchMailTab('all', this)"><img src="images/icon_mail.png" class="ui-icon ui-icon-sm" alt=""> ทั้งหมด (All)</button>
+          <button type="button" class="rpg-tab" data-mail-tab="unread" onclick="switchMailTab('unread', this)"><img src="images/icon_alert.png" class="ui-icon ui-icon-sm" alt=""> ยังไม่อ่าน (Unread)</button>
+          <button type="button" class="rpg-tab" data-mail-tab="system" onclick="switchMailTab('system', this)"><img src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> ระบบ &amp; รางวัล (System)</button>
+          <button type="button" class="rpg-tab" data-mail-tab="compose" onclick="switchMailTab('compose', this)"><img src="images/icon_chat.png" class="ui-icon ui-icon-sm" alt=""> เขียนจดหมาย (Compose)</button>
+        </div>
+        <div id="mail-read-pane">
+          <div class="mail-layout" style="grid-template-columns: 42% 58%;">
+            <div class="mail-list-col" id="mail-list-col">
+              <div style="text-align:center; padding:30px 10px; color:var(--text-muted); font-size:13px;">
+                กำลังโหลดจดหมาย...</div>
+            </div>
+            <div class="mail-detail-col" id="mail-detail-col">
+              <div style="margin:auto; text-align:center; color:var(--text-muted); font-size:13px;">
+                เลือกจดหมายทางซ้ายเพื่ออ่านรายละเอียดและกดรับของแนบ
+              </div>
+            </div>
           </div>
-          <div class="mail-detail-col" id="mail-detail-col">
-            <div style="margin:auto; text-align:center; color:var(--text-muted); font-size:13px;">
-              เลือกจดหมายทางซ้ายเพื่ออ่านรายละเอียดและกดรับของแนบ
+          <div class="mail-footer-bar">
+            <div id="mail-summary-text" style="font-size:12px; color:#cbd5e1;">จดหมายทั้งหมดจะหมดอายุอัตโนมัติภายใน 30 วัน
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="rpg-btn rpg-btn-gold" onclick="claimAllMails()"><img src="images/icon_gift.png"
+                  class="ui-icon ui-icon-sm" alt=""> รับทั้งหมด (Claim All)</button>
+              <button type="button" class="rpg-btn rpg-btn-danger" onclick="deleteReadMails()">ลบที่อ่านแล้ว (Delete
+                Read)</button>
             </div>
           </div>
         </div>
-        <div class="mail-footer-bar">
-          <div id="mail-summary-text" style="font-size:12px; color:#cbd5e1;">จดหมายทั้งหมดจะหมดอายุอัตโนมัติภายใน 30 วัน
+        <div id="mail-compose-pane" style="display:none; flex-direction:column; gap:10px;">
+          <div style="display:grid; grid-template-columns: 1fr 220px; gap:8px;">
+            <div>
+              <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">ชื่อผู้รับ (Receiver Name)</label>
+              <input id="mail-compose-to" type="text" class="rpg-input" placeholder="กรอกชื่อตัวละครผู้รับ...">
+            </div>
+            <div>
+              <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">เลือกจากรายชื่อด่วน</label>
+              <select id="mail-compose-peer" class="rpg-select" onchange="if(this.value) document.getElementById('mail-compose-to').value=this.value;">
+                <option value="">-- เลือกผู้เล่น --</option>
+              </select>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="rpg-btn rpg-btn-gold" onclick="claimAllMails()"><img src="images/icon_gift.png"
-                class="ui-icon ui-icon-sm" alt=""> รับทั้งหมด (Claim All)</button>
-            <button type="button" class="rpg-btn rpg-btn-danger" onclick="deleteReadMails()">ลบที่อ่านแล้ว (Delete
-              Read)</button>
+          <div>
+            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">หัวข้อจดหมาย (Title)</label>
+            <input id="mail-compose-title" type="text" class="rpg-input" maxlength="120" placeholder="กรอกหัวข้อจดหมาย...">
+          </div>
+          <div>
+            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">ข้อความ (Message)</label>
+            <textarea id="mail-compose-content" class="rpg-input" rows="4" placeholder="เขียนข้อความถึงเพื่อน..."></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 90px 140px; gap:8px; align-items:end;">
+            <div>
+              <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;"><img src="images/icon_bag.png" class="ui-icon ui-icon-sm" alt=""> แนบไอเทมจากกระเป๋า (ไม่บังคับ)</label>
+              <select id="mail-compose-item" class="rpg-select">
+                <option value="0">-- ไม่แนบไอเทม --</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">จำนวน</label>
+              <input id="mail-compose-qty" type="number" class="rpg-input" value="1" min="1" max="999">
+            </div>
+            <div>
+              <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;"><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> แนบ Gold</label>
+              <input id="mail-compose-gold" type="number" class="rpg-input" value="0" min="0">
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+            <span id="mail-compose-balance" style="font-size:12px; color:#fde047;"></span>
+            <button type="button" class="rpg-btn rpg-btn-gold" onclick="sendComposeMail()"><img src="images/icon_mail.png" class="ui-icon ui-icon-sm" alt=""> ส่งจดหมาย &amp; ของขวัญ</button>
           </div>
         </div>
       </div>
@@ -5536,7 +5586,7 @@
   <script src="js/weaponConfig.js?v=130"></script>
   <script src="js/auth.js?v=9"></script>
   <script src="js/game.js?v=140"></script>
-  <script src="js/lobby.js?v=143"></script>
+  <script src="js/lobby.js?v=144"></script>
   <script src="js/uiTheme.js?v=ui_hibit"></script>
 </body>
 
