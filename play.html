@@ -19,7 +19,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/ui_hibit.css?v=ui_hibit10" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=ui_hibit11" />
   <style>
     :root {
       --bg-void: #09080f;
@@ -4925,6 +4925,9 @@
         <div class="hud-char-meta">
           <div class="hud-char-name">
             <span id="lobby-char-name">อัศวินนิรนาม</span>
+            <button type="button" id="lobby-vip-badge" class="vip-badge vip-t0" onclick="openVipModal()" title="เปิดระบบ VIP" style="cursor:pointer;">
+              <img src="images/icon_star.png" class="vip-badge-ico" alt="">VIP
+            </button>
             <span class="hud-power-pill"><img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> <span
                 id="lobby-power">100</span></span>
           </div>
@@ -6197,6 +6200,17 @@
     </div>
   </div>
 
+  <!-- Modal: VIP System (Royal Gold & Purple Master-Detail) -->
+  <div id="modal-vip" class="modal-overlay">
+    <div class="rpg-panel modal-box lg vip-modal-shell">
+      <div class="modal-header">
+        <div class="modal-title"><img src="images/icon_star.png" class="ui-icon" alt=""> ระบบ VIP • VIP SYSTEM</div>
+        <button class="modal-close" onclick="closeModal('modal-vip')">×</button>
+      </div>
+      <div class="modal-body" id="vip-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Modal: Settings -->
   <div id="modal-settings" class="modal-overlay">
     <div class="rpg-panel modal-box sm">
@@ -6450,6 +6464,7 @@
   <script src="js/auth.js?v=9"></script>
   <script src="js/game.js?v=149"></script>
   <script src="js/lobby.js?v=152"></script>
+  <script src="js/vip.js?v=1"></script>
   <script src="js/uiTheme.js?v=ui_hibit"></script>
 </body>
 
