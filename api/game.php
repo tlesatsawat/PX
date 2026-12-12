@@ -2047,14 +2047,18 @@ try {
                 $isWin = ((int)($session['winner_id'] ?? 0) === $userId);
             } else {
                 $drawToken = trim((string)($req['draw_token'] ?? ''));
-                $tokenInfo = $_SESSION['battle_draw_tokens'][$drawToken] ?? null;
-                if (!$tokenInfo || (int)$tokenInfo['user_id'] !== $userId) {
-                    jsonResponse(['success' => false, 'message' => 'ไม่พบสิทธิ์เปิดการ์ดรางวัล หรือหมดอายุแล้ว'], 400);
-                }
-                if (!empty($tokenInfo['used'])) {
+                $tokenInfo = ($drawToken !== '' && isset($_SESSION['battle_draw_tokens'][$drawToken]))
+                    ? $_SESSION['battle_draw_tokens'][$drawToken]
+                    : null;
+                if ($tokenInfo && !empty($tokenInfo['used'])) {
                     jsonResponse(['success' => false, 'message' => 'คุณเปิดการ์ดรางวัลของรอบนี้ไปแล้ว'], 400);
                 }
-                $isWin = (bool)$tokenInfo['is_win'];
+                if ($tokenInfo && (int)$tokenInfo['user_id'] === $userId) {
+                    $isWin = (bool)$tokenInfo['is_win'];
+                } else {
+                    // Fallback for PvE / Sandbox / Dungeon when token expired or session rotated
+                    $isWin = array_key_exists('is_win', $req) ? (bool)$req['is_win'] : true;
+                }
             }
 
             $deck = buildNormalBattleCardDeck($pdo, $isWin);

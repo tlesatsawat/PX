@@ -4186,8 +4186,18 @@
     const expPct = selected ? Math.min(100, Math.round((Number(selected.exp || 0) / expNext) * 100)) : 0;
     const canEvolve = Boolean(selected && stage < 2 && Number(selected.level || 0) >= 15);
     const evoStone = petBagItems((i) => petItemCode(i) === 'pet_evo_stone').reduce((s, i) => s + petItemQty(i), 0);
-    const passive = sp ? sp.passive : { name: '-', desc: '' };
-    const activeDesc = sp && selected ? (stage === 2 ? sp.active.descT2 : sp.active.descT1) : '';
+    const passive = sp
+      ? sp.passive
+      : {
+          name: (selected && selected.skill_name) ? selected.skill_name : 'พลังคู่ใจ',
+          desc: (selected && selected.skill_desc) ? selected.skill_desc : 'ช่วยเพิ่มพลังต่อสู้และค่าสเตตัสให้เจ้าของ',
+        };
+    const activeName = sp
+      ? sp.active.name
+      : ((selected && selected.skill_name) ? `${selected.skill_name} (Active)` : 'ปลดปล่อยพลังสัตว์เลี้ยง');
+    const activeDesc = sp && selected
+      ? (stage === 2 ? sp.active.descT2 : sp.active.descT1)
+      : ((selected && selected.skill_desc) ? selected.skill_desc : 'กดใช้ในฉากต่อสู้เพื่อเสริมพลังให้เจ้าของ');
     const gearRows = [
       { slot: 'claw', label: 'กรงเล็บ', code: 'pet_gear_claw', equipKey: 'equip_claw', bonus: '+ATK' },
       { slot: 'armor', label: 'เกราะ', code: 'pet_gear_armor', equipKey: 'equip_armor', bonus: '+HP / +DEF' },
@@ -4210,9 +4220,9 @@
           </div>
         </div>
         <div class="ddt-pet-grid">
-          <div style="background:#100d1b; border:2px solid var(--border-gold); border-radius:8px; padding:10px; text-align:center; min-width:0;">
-            <canvas id="pet-preview-cv" width="128" height="128" style="width:128px; height:128px; image-rendering:pixelated;"></canvas>
-            <div style="display:flex; gap:6px; align-items:center; justify-content:center; margin-top:6px; flex-wrap:wrap;">
+          <div style="background:#100d1b; border:2px solid var(--border-gold); border-radius:8px; padding:8px; text-align:center; min-width:0;">
+            <canvas id="pet-preview-cv" width="96" height="96" style="width:96px; height:96px; image-rendering:pixelated;"></canvas>
+            <div style="display:flex; gap:6px; align-items:center; justify-content:center; margin-top:4px; flex-wrap:wrap;">
               <strong style="color:var(--text-gold);">${selected ? escapeHtml(petDisplayName(selected)) : 'ยังไม่มีสัตว์เลี้ยง'}</strong>
               ${selected ? `<button type="button" class="rpg-btn" style="padding:2px 7px; font-size:11px;" onclick="petRename(${Number(selected.id)})">แก้ชื่อ</button>` : ''}
             </div>
@@ -4236,7 +4246,7 @@
               <div style="font-weight:700; color:#fde68a;">${escapeHtml(passive.name)}</div>
               <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(passive.desc || '')}</div>
               <div style="font-size:11px; color:var(--text-muted); margin-top:7px;">สกิลกดใช้ในฉากสู้ (Active)</div>
-              <div style="font-weight:700; color:#a5b4fc;">${sp ? escapeHtml(sp.active.name) : '-'}</div>
+              <div style="font-weight:700; color:#a5b4fc;">${escapeHtml(activeName)}</div>
               <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(activeDesc || '')}</div>
             </div>
           </div>
@@ -4875,7 +4885,12 @@
       hofRows = Array.isArray(data.ranking) ? data.ranking : [];
       LobbyState.hofMyRank = data.my_rank || null;
     } catch (_) {
-      hofRows = [];
+      try {
+        const fb = await apiFetch('api/lobby.php?action=ranking');
+        hofRows = Array.isArray(fb.ranking) ? fb.ranking : [];
+      } catch (__) {
+        hofRows = [];
+      }
     }
     if (!hofRows.length) {
       const c = LobbyState.character || {};

@@ -153,18 +153,25 @@
     return img;
   }
 
-  /** Draw the whole single pet sprite. flip=true mirrors horizontally. */
+  /** Draw pet sprite (slices 4x4 grid if image is a square sprite sheet >= 256px, otherwise draws full image). */
   function drawSpriteFrame(ctx, img, x, y, size, row, col, flip) {
     if (!ctx || !img || !img.complete || !img.naturalWidth) return false;
     const s = Math.round(size || 56);
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const isSheet = (iw >= 256 && ih >= 256 && Math.abs(iw - ih) <= 8);
+    const sx = isSheet ? Math.floor((Math.max(0, Number(col || 0)) % 4) * (iw / 4)) : 0;
+    const sy = isSheet ? Math.floor((Math.max(0, Number(row || 0)) % 4) * (ih / 4)) : 0;
+    const sw = isSheet ? Math.floor(iw / 4) : iw;
+    const sh = isSheet ? Math.floor(ih / 4) : ih;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     if (flip) {
       ctx.translate(Math.round(x), Math.round(y));
       ctx.scale(-1, 1);
-      ctx.drawImage(img, -s / 2, -s, s, s);
+      ctx.drawImage(img, sx, sy, sw, sh, -s / 2, -s, s, s);
     } else {
-      ctx.drawImage(img, Math.round(x - s / 2), Math.round(y - s), s, s);
+      ctx.drawImage(img, sx, sy, sw, sh, Math.round(x - s / 2), Math.round(y - s), s, s);
     }
     ctx.restore();
     return true;

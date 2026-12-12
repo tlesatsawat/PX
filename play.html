@@ -1726,8 +1726,8 @@
 
     #btn-giant-fire {
       position: absolute;
-      right: 54px;
-      bottom: clamp(86px, 20vh, 150px);
+      right: 102px;
+      bottom: clamp(114px, 24vh, 178px);
       z-index: 24;
       pointer-events: auto;
       width: clamp(62px, 8vw, 82px);
@@ -3290,6 +3290,16 @@
         gap: 14px;
       }
 
+      .go-board-frame {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+        padding: 14px 18px 16px;
+        gap: 8px;
+      }
+      .go-stage-canvas-wrap {
+        max-height: 170px;
+      }
       #orientation-lock-overlay.active {
         display: flex;
       }
@@ -4526,24 +4536,6 @@
           <span class="skill-cd-overlay"></span>
         </button>
 
-        <!-- Team Support Skills (T / H) -->
-        <div class="hud-team-support-bar">
-          <button type="button" id="skill-btn-prop_stealth_team" class="skill-btn"
-            title="ม่านหมอกล่องหนทีม [T]: ล่องหนทั้งทีม 2 เทิร์น ลดดาเมจ 35% (Mana 45, CD 3)"
-            onclick="selectBattleSkill('prop_stealth_team')">
-            <span class="skill-hotkey-tag">T</span><span class="skill-cost-badge">45</span>
-            <img src="images/icon_stat_agi.png" class="ui-icon" alt="">
-            <span class="skill-quota-badge">2/2</span><span class="skill-cd-overlay"></span>
-          </button>
-          <button type="button" id="skill-btn-prop_heal_team" class="skill-btn"
-            title="คฑาฟื้นพลังหมู่ [H]: ฟื้นฟู HP เพื่อนร่วมทีม 20% (Mana 50, CD 3)"
-            onclick="selectBattleSkill('prop_heal_team')">
-            <span class="skill-hotkey-tag">H</span><span class="skill-cost-badge">50</span>
-            <img src="images/icon_stat_hp.png" class="ui-icon" alt="">
-            <span class="skill-quota-badge">2/2</span><span class="skill-cd-overlay"></span>
-          </button>
-        </div>
-
         <!-- Zone 6: Energy (Mana) & HP Bars -->
         <div class="hud-cockpit-bar-wrap" style="left:62.40%; top:25.56%; width:16.50%; height:6.28%;">
           <div id="hud-mana-fill"></div>
@@ -5301,13 +5293,39 @@
 
   <!-- Modal: Ranking -->
   <div id="modal-ranking" class="modal-overlay">
-    <div class="rpg-panel modal-box md">
+    <div class="rpg-panel modal-box lg" style="max-width:900px;">
       <div class="modal-header">
         <div class="modal-title"><img src="images/icon_trophy.png" class="ui-icon" alt=""> หอเกียรติยศ —
           จัดอันดับผู้กล้า</div>
         <button class="modal-close" onclick="closeModal('modal-ranking')">×</button>
       </div>
-      <div class="modal-body" id="ranking-modal-body"></div>
+      <div class="modal-body" id="ranking-modal-body">
+        <div class="hof-layout-grid" style="display:grid; grid-template-columns:280px 1fr; gap:14px; align-items:stretch;">
+          <div style="background:radial-gradient(circle at 50% 35%, #2c1d4f 0%, #100c1c 82%); border:2px solid #d99b26; border-radius:8px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:8px; text-align:center;">
+            <div class="ddt-hall-badge" style="background:linear-gradient(90deg,#f59e0b,#fde047,#f59e0b); color:#1a1004; font-weight:900; font-size:12px; padding:3px 14px; border-radius:999px; letter-spacing:0.6px;">1st PLACE</div>
+            <div style="position:relative; width:170px; height:170px; display:flex; align-items:center; justify-content:center;">
+              <canvas id="hof-stage-canvas" width="160" height="160" style="width:160px; height:160px; image-rendering:pixelated;"></canvas>
+            </div>
+            <div>
+              <div id="hof-top-name" style="font-size:16px; font-weight:800; color:#fde047;">—</div>
+              <div id="hof-top-meta" style="font-size:11px; color:#cbd5e1; margin-top:2px;">FC 0 · กิลด์ —</div>
+            </div>
+            <button type="button" class="rpg-btn rpg-btn-gold" style="width:100%;" onclick="openHofTopEquip()">
+              <img src="images/icon_bag.png" class="ui-icon ui-icon-sm" alt=""> ดูอุปกรณ์ (View Equip)
+            </button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; min-width:0;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="rpg-tab active" data-hof-tab="power" onclick="switchHofTab('power', this)">พลังรบ FC</button>
+              <button type="button" class="rpg-tab" data-hof-tab="level" onclick="switchHofTab('level', this)">เลเวล</button>
+              <button type="button" class="rpg-tab" data-hof-tab="guild" onclick="switchHofTab('guild', this)">กิลด์</button>
+              <button type="button" class="rpg-tab" data-hof-tab="charm" onclick="switchHofTab('charm', this)">เสน่ห์ / ชนะ</button>
+            </div>
+            <div id="hof-table" style="display:flex; flex-direction:column; gap:5px; max-height:330px; overflow-y:auto; padding-right:4px;"></div>
+            <div id="hof-my-rank" style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:6px; background:rgba(15,12,26,0.9); border:1px solid #463c63; font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -5579,14 +5597,14 @@
   <script>window.BOOMZ_NO_AUTO_INIT = true;</script>
   <script src="js/audio.js?v=8"></script>
   <script src="js/enhance_effects.js?v=128"></script>
-  <script src="js/petConfig.js?v=4"></script>
+  <script src="js/petConfig.js?v=5"></script>
   <script src="js/skillConfig.js?v=5"></script>
   <script src="js/dungeonConfig.js?v=128"></script>
   <script src="js/dungeonUI.js?v=130"></script>
   <script src="js/weaponConfig.js?v=130"></script>
   <script src="js/auth.js?v=9"></script>
   <script src="js/game.js?v=140"></script>
-  <script src="js/lobby.js?v=144"></script>
+  <script src="js/lobby.js?v=145"></script>
   <script src="js/uiTheme.js?v=ui_hibit"></script>
 </body>
 

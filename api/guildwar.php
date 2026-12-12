@@ -115,6 +115,33 @@ function gwEnsureTables(PDO $pdo): void
     ");
 
     seedGuildWarShop($pdo);
+    seedDefaultGuilds($pdo);
+}
+
+function seedDefaultGuilds(PDO $pdo): void
+{
+    try {
+        $gCount = (int) $pdo->query('SELECT COUNT(*) FROM guilds')->fetchColumn();
+        if ($gCount >= 3) return;
+        $defaults = [
+            ['Legion of Ash', 'ASH', 4, 3400, 125000, 'ยินดีต้อนรับนักรบเปลวไฟ! เปิดรับสมาชิกทุกสาย', 1],
+            ['Silver Fang', 'SLV', 3, 2200, 88000, 'กิลด์สายลุยดันเจี้ยนและสงครามกิลด์ 2v2 / 3v3', 2],
+            ['Crimson Oath', 'CRM', 3, 2600, 96000, 'ร่วมสาบานสู่ชัยชนะแห่ง Pixel Legends!', 3],
+            ['Storm Wardens', 'STM', 2, 1400, 52000, 'เปิดรับผู้เล่นใหม่ ใจดี ช่วยกันลงด่านบอสทุกวัน', 4],
+        ];
+        $week = gwWeekStart();
+        $insG = $pdo->prepare('INSERT IGNORE INTO guilds (name, tag, leader_char_id, level, exp, funds_gold, notice, emblem_id) VALUES (?,?,0,?,?,?,?,?)');
+        $insS = $pdo->prepare('INSERT IGNORE INTO guild_war_scores (guild_id, week_start, points, exp_gained, wins, losses) VALUES (?,?,?,?,?,?)');
+        foreach ($defaults as $idx => [$name, $tag, $lv, $exp, $funds, $notice, $emblem]) {
+            $insG->execute([$name, $tag, $lv, $exp, $funds, $notice, $emblem]);
+            $gid = (int) $pdo->lastInsertId();
+            if ($gid > 0) {
+                $insS->execute([$gid, $week, 120 - ($idx * 18), $exp, 6 - $idx, 1 + $idx]);
+            }
+        }
+    } catch (Throwable $e) {
+        // Ignore if schema differs
+    }
 }
 
 function seedGuildWarShop(PDO $pdo): void
