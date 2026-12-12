@@ -2452,3 +2452,89 @@ body.has-ui-hof-stage .hof-stage-wrap {
     overflow-y: auto !important;
   }
 }
+
+/* ==================== LOBBY 7-BUTTON DOCK, 4-BUTTON RIGHT BAR & MORE DRAWER ==================== */
+.lobby-top-hud {
+  padding-top: max(4px, env(safe-area-inset-top)) !important;
+  align-items: center !important;
+}
+.hud-currencies .currency-chip {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+.city-building .building-label {
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  padding: 3px 8px !important;
+}
+.lobby-bottom-dock {
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.lobby-bottom-dock .dock-btn {
+  min-width: 58px !important;
+  height: 52px !important;
+  padding: 4px 6px !important;
+}
+.lobby-bottom-dock .dock-btn.play-cta {
+  min-width: 78px !important;
+  height: 56px !important;
+  border-style: solid !important;
+  border-width: 6px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/btn_crimson_mobile.png?v=1') !important;
+  border-image-slice: 14 fill !important;
+  border-image-width: 6px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fff7ed !important;
+}
+#right-quick-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+#right-quick-bar .activity-pill {
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  min-width: 76px !important;
+  justify-content: flex-start !important;
+}
+.more-menu-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  border-style: solid;
+  border-width: 8px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=1');
+  border-image-slice: 16 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+}
+.more-menu-drawer.open {
+  display: flex;
+}
+.more-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid #6b5392;
+  background: rgba(24, 16, 44, 0.92);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.more-menu-item:active {
+  transform: scale(0.96);
+}
