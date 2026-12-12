@@ -2099,3 +2099,224 @@ body.has-ui-hof-stage .hof-stage-wrap {
   .vip-perk-list { font-size: 10px; line-height: 1.4; }
   .vip-nav-btn { padding: 5px 7px; font-size: 10.5px; }
 }
+
+/* ==================== GLOBAL MOBILE LANDSCAPE MODAL SYSTEM ==================== */
+@media (max-width: 1080px), (max-height: 540px) {
+  .modal-overlay .rpg-panel.modal-box {
+    width: min(94dvw, 1060px) !important;
+    max-width: min(94dvw, 1060px) !important;
+    height: min(90dvh, 620px) !important;
+    max-height: min(90dvh, 620px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .modal-overlay .rpg-panel.modal-box .modal-header {
+    flex-shrink: 0 !important;
+    height: clamp(34px, 10.5dvh, 44px) !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .modal-overlay .rpg-panel.modal-box .modal-header .modal-title {
+    font-size: clamp(12px, 3.6dvh, 15px) !important;
+  }
+  .modal-overlay .rpg-panel.modal-box .modal-close {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    flex-shrink: 0 !important;
+  }
+  .modal-overlay .rpg-panel.modal-box .modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: clamp(6px, 1.5dvh, 10px) clamp(8px, 1.4dvw, 12px) !important;
+  }
+
+  /* INVENTORY: Strict Flex Row 2-Pane (Never Wrap/Clip) */
+  #modal-inventory .modal-body {
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #modal-inventory .inv-master-detail {
+    display: flex !important;
+    flex-direction: row !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: clamp(6px, 1.2dvw, 12px) !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  #modal-inventory .inv-left-panel {
+    flex: 0 0 41% !important;
+    max-width: 41% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 4px 6px !important;
+    gap: 3px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+  #modal-inventory .inv-player-banner {
+    padding: 2px 8px !important;
+    flex-shrink: 0 !important;
+  }
+  #modal-inventory .inv-player-banner strong { font-size: 11.5px !important; }
+  #modal-inventory .inv-player-banner span { font-size: 9px !important; }
+  #modal-inventory .inv-equip-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: clamp(32px, 9.2dvh, 44px) 1fr clamp(32px, 9.2dvh, 44px) !important;
+    gap: 4px !important;
+    align-items: center !important;
+    overflow: hidden !important;
+  }
+  #modal-inventory .equip-col {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 2px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  #modal-inventory .equip-col .inv-slot {
+    width: clamp(30px, 8.8dvh, 42px) !important;
+    height: clamp(30px, 8.8dvh, 42px) !important;
+    flex-shrink: 0 !important;
+    padding: 2px !important;
+  }
+  #modal-inventory .equip-col .inv-slot img,
+  #modal-inventory .inv-title-slot img {
+    width: 78% !important;
+    height: 78% !important;
+    object-fit: contain !important;
+    image-rendering: pixelated !important;
+  }
+  #modal-inventory .inv-center-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: 2px !important;
+  }
+  #modal-inventory .inv-stage-spotlight {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 2px !important;
+  }
+  #modal-inventory #inv-char-canvas {
+    max-height: 100% !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+  #modal-inventory #inv-enhance-summary {
+    display: none !important;
+  }
+  #modal-inventory .inv-title-slot {
+    height: 22px !important;
+    flex-shrink: 0 !important;
+  }
+  #modal-inventory .inv-fc-ribbon {
+    flex-shrink: 0 !important;
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+  }
+  #modal-inventory .inv-fc-ribbon strong { font-size: 12px !important; }
+  #modal-inventory .inv-stats-compact {
+    flex-shrink: 0 !important;
+    gap: 2px !important;
+  }
+  #modal-inventory .inv-left-bottom-btns {
+    flex-shrink: 0 !important;
+    gap: 4px !important;
+  }
+  #modal-inventory .inv-left-bottom-btns .rpg-btn {
+    padding: 3px 4px !important;
+    font-size: 9.5px !important;
+  }
+  #modal-inventory .inv-bag-col {
+    grid-column: auto !important;
+    flex: 1 1 59% !important;
+    max-width: 59% !important;
+    width: 59% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+  }
+  #modal-inventory .inv-cat-tabs {
+    flex-shrink: 0 !important;
+    height: 30px !important;
+  }
+  #modal-inventory .inv-cat-tab {
+    padding: 3px 2px !important;
+    font-size: 10.5px !important;
+  }
+  #modal-inventory .inv-grid-shell {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    padding: 4px !important;
+  }
+  #modal-inventory #inv-bag-grid {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  #modal-inventory #inv-bag-grid .inv-slot img {
+    width: 78% !important;
+    height: 78% !important;
+    object-fit: contain !important;
+    image-rendering: pixelated !important;
+  }
+  #modal-inventory .inv-bottom-bar {
+    flex-shrink: 0 !important;
+    padding: 3px 6px !important;
+    gap: 4px !important;
+  }
+
+  /* GUILD, VIP, HOF: Strict height fit */
+  #modal-guild .modal-body,
+  #modal-vip .modal-body,
+  #modal-ranking .modal-body {
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #modal-guild .guild-master-detail,
+  #modal-vip .vip-master-detail,
+  #modal-ranking .hof-master-detail {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  #modal-guild .guild-left-pane,
+  #modal-guild .guild-right-pane,
+  #modal-vip .vip-left-pane,
+  #modal-vip .vip-right-pane,
+  #modal-ranking .hof-left-pane,
+  #modal-ranking .hof-right-pane {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
