@@ -5,7 +5,7 @@ html, body.login-page-body {
   width: 100dvw !important;
   height: 100dvh !important;
   overflow: hidden !important;
-  background: url('../assets/ui/login/bg_kingdom_login_128bit.png?v=login_news_128bit_v2') center / cover no-repeat !important;
+  background: url('../assets/ui/login/Login_UI.png?v=login_ui_bg_v3') center / cover no-repeat !important;
   image-rendering: auto;
   display: flex;
   flex-direction: column;
