@@ -1,0 +1,211 @@
+<?php
+/**
+ * Pixel Legends Online - Admin Mail Broadcast API
+ * Actions: list | send | delete
+ */
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+
+function adminEnsureMailSchema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS mails (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            recipient_id INT NOT NULL DEFAULT 0,
+            sender_name VARCHAR(64) NOT NULL DEFAULT 'ระบบ',
+            title VARCHAR(160) NOT NULL,
+            content TEXT NOT NULL,
+            attachments LONGTEXT NULL,
+            is_read TINYINT(1) NOT NULL DEFAULT 0,
+            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
+            expires_at DATETIME NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_recipient_exp (recipient_id, expires_at, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS mail_broadcast_states (
+            mail_id INT NOT NULL,
+            character_id INT NOT NULL,
+            is_read TINYINT(1) NOT NULL DEFAULT 0,
+            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
+            is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (mail_id, character_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+}
+
+$input = adminReadInput();
+$action = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? ($input['action'] ?? 'list'))));
+
+try {
+    $admin = adminRequireAuth();
+    $pdo = adminGetPdo();
+    adminEnsureMailSchema($pdo);
+
+    if ($action === 'list') {
+        $items = $pdo->query("SELECT id, code, name, category, rarity, pixel_sprite FROM items ORDER BY id DESC")->fetchAll();
+        $itemMap = [];
+        foreach ($items as $it) {
+            $itemMap[(int)$it['id']] = $it;
+        }
+
+        $chars = $pdo->query("SELECT id, name, level FROM characters ORDER BY id DESC LIMIT 300")->fetchAll();
+
+        $sql = "
+            SELECT m.*, c.name AS recipient_char_name
+            FROM mails m
+            LEFT JOIN characters c ON m.recipient_id = c.id
+            ORDER BY m.id DESC
+            LIMIT 60
+        ";
+        $mails = [];
+        foreach ($pdo->query($sql)->fetchAll() as $row) {
+            $attRaw = $row['attachments'] ? json_decode((string)$row['attachments'], true) : [];
+            if (!is_array($attRaw)) $attRaw = [];
+            $resolvedItems = [];
+            foreach (($attRaw['items'] ?? []) as $it) {
+                $iid = (int)($it['item_id'] ?? 0);
+                if ($iid <= 0) continue;
+                $meta = $itemMap[$iid] ?? null;
+                $resolvedItems[] = [
+                    'item_id' => $iid,
+                    'qty' => max(1, (int)($it['qty'] ?? 1)),
+                    'enhance_level' => max(0, min(15, (int)($it['enhance_level'] ?? 0))),
+                    'name' => $meta['name'] ?? ('Item #' . $iid),
+                    'pixel_sprite' => $meta['pixel_sprite'] ?? null,
+                ];
+            }
+            $mails[] = [
+                'id' => (int)$row['id'],
+                'recipient_id' => (int)$row['recipient_id'],
+                'recipient_label' => (int)$row['recipient_id'] === 0
+                    ? 'ทุกคนทั้งเซิร์ฟเวอร์ (All Players)'
+                    : ($row['recipient_char_name'] ?: ('Character #' . (int)$row['recipient_id'])),
+                'sender_name' => (string)$row['sender_name'],
+                'title' => (string)$row['title'],
+                'content' => (string)$row['content'],
+                'attachments' => [
+                    'gold' => max(0, (int)($attRaw['gold'] ?? 0)),
+                    'diamond' => max(0, (int)($attRaw['diamond'] ?? 0)),
+                    'items' => $resolvedItems,
+                ],
+                'is_read' => (int)$row['is_read'] === 1,
+                'is_claimed' => (int)$row['is_claimed'] === 1,
+                'expires_at' => (string)$row['expires_at'],
+                'created_at' => (string)$row['created_at'],
+            ];
+        }
+
+        adminJsonResponse([
+            'ok' => true,
+            'mails' => $mails,
+            'characters' => $chars,
+            'items' => $items,
+        ]);
+    }
+
+    if ($action === 'send') {
+        $targetType = strtoupper(trim((string)($input['target_type'] ?? 'ALL')));
+        $recipientName = trim((string)($input['recipient_name'] ?? ''));
+        $recipientIdInput = (int)($input['recipient_id'] ?? 0);
+        $senderName = trim((string)($input['sender_name'] ?? 'Admin'));
+        if ($senderName === '') $senderName = 'Admin';
+        $title = trim((string)($input['title'] ?? ''));
+        $content = trim((string)($input['content'] ?? ''));
+        $days = max(1, min(90, (int)($input['expire_days'] ?? 30)));
+
+        if ($title === '') {
+            adminJsonResponse(['ok' => false, 'error' => 'กรุณาระบุหัวข้อจดหมาย'], 400);
+        }
+        if ($content === '') {
+            $content = 'ของขวัญและประกาศจากทีมงาน Pixel Legends Online';
+        }
+
+        $recipientId = 0;
+        $targetLabel = 'ผู้เล่นทุกคนทั้งเซิร์ฟเวอร์ (All Players)';
+        if ($targetType !== 'ALL') {
+            if ($recipientIdInput > 0) {
+                $stmt = $pdo->prepare("SELECT id, name FROM characters WHERE id = ? LIMIT 1");
+                $stmt->execute([$recipientIdInput]);
+            } elseif ($recipientName !== '') {
+                $stmt = $pdo->prepare("SELECT id, name FROM characters WHERE name = ? LIMIT 1");
+                $stmt->execute([$recipientName]);
+            } else {
+                adminJsonResponse(['ok' => false, 'error' => 'กรุณาระบุชื่อตัวละครผู้รับ'], 400);
+            }
+            $charRow = $stmt->fetch();
+            if (!$charRow) {
+                adminJsonResponse(['ok' => false, 'error' => "ไม่พบตัวละครชื่อ {$recipientName}"], 404);
+            }
+            $recipientId = (int)$charRow['id'];
+            $targetLabel = (string)$charRow['name'];
+        }
+
+        $gold = max(0, (int)($input['gold'] ?? 0));
+        $diamond = max(0, (int)($input['diamond'] ?? 0));
+        $rawItems = is_array($input['items'] ?? null) ? $input['items'] : [];
+        $cleanItems = [];
+        foreach ($rawItems as $it) {
+            if (count($cleanItems) >= 5) break;
+            $iid = (int)($it['item_id'] ?? 0);
+            if ($iid <= 0) continue;
+            $cleanItems[] = [
+                'item_id' => $iid,
+                'qty' => max(1, min(999, (int)($it['qty'] ?? 1))),
+                'enhance_level' => max(0, min(15, (int)($it['enhance_level'] ?? 0))),
+            ];
+        }
+
+        $attJson = json_encode([
+            'gold' => $gold,
+            'diamond' => $diamond,
+            'items' => $cleanItems,
+        ], JSON_UNESCAPED_UNICODE);
+
+        $stmt = $pdo->prepare("
+            INSERT INTO mails (recipient_id, sender_name, title, content, attachments, is_read, is_claimed, expires_at)
+            VALUES (?, ?, ?, ?, ?, 0, 0, DATE_ADD(NOW(), INTERVAL ? DAY))
+        ");
+        $stmt->execute([$recipientId, $senderName, $title, $content, $attJson, $days]);
+        $mailId = (int)$pdo->lastInsertId();
+
+        if (function_exists('adminLogAction')) {
+            adminLogAction(
+                $pdo,
+                (int)($admin['id'] ?? 0),
+                (string)($admin['username'] ?? 'admin'),
+                'mail_send',
+                'mail',
+                (string)$mailId,
+                ['target' => $targetLabel, 'title' => $title]
+            );
+        }
+
+        adminJsonResponse([
+            'ok' => true,
+            'id' => $mailId,
+            'message' => "ส่งจดหมายถึง {$targetLabel} สำเร็จ!",
+        ]);
+    }
+
+    if ($action === 'delete') {
+        $id = (int)($input['id'] ?? $_GET['id'] ?? 0);
+        if ($id <= 0) {
+            adminJsonResponse(['ok' => false, 'error' => 'ไม่พบรหัสจดหมาย'], 400);
+        }
+        $pdo->prepare("DELETE FROM mail_broadcast_states WHERE mail_id = ?")->execute([$id]);
+        $pdo->prepare("DELETE FROM mails WHERE id = ?")->execute([$id]);
+        adminJsonResponse(['ok' => true, 'message' => 'ลบประวัติจดหมายแล้ว']);
+    }
+
+    adminJsonResponse(['ok' => false, 'error' => "Unknown action: {$action}"], 400);
+} catch (Throwable $e) {
+    adminJsonResponse(['ok' => false, 'error' => $e->getMessage()], 500);
+}

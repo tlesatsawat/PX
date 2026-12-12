@@ -37,6 +37,8 @@
     wings: 'ปีก',
     title: 'ฉายา',
     pet_slot: 'สัตว์เลี้ยง',
+    bubble: 'ฟองแชท',
+    wedding: 'แหวนแต่งงาน',
   };
 
   const DEFAULT_ENHANCE_RATES = [
@@ -58,6 +60,7 @@
   ];
 
   const LobbyState = {
+    activeMailId: null,
     character: {
       id: 1,
       name: 'อัศวินนิรนาม',
@@ -75,11 +78,16 @@
     stats: { hp: 1000, atk: 40, def: 25, agi: 20, luk: 15, crit: 5, combat_power: 150 },
     bagCapacity: { used: 0, max: 40 },
     bagCategory: 'all',
+    cards: null,
     creatorGender: 'male',
     wardrobeFacing: 1,
     shopItems: [],
     shopCategory: 'featured',
     quests: [],
+    pets: [],
+    activePet: null,
+    deployed_pet: null,
+    selectedPetId: null,
     questTab: 'daily',
     forgeRates: DEFAULT_ENHANCE_RATES,
     forgeTab: 'enhance',
@@ -224,6 +232,9 @@
   function closeModal(modalId) {
     const el = document.getElementById(modalId);
     if (el) el.classList.remove('active');
+    if (modalId === 'modal-shop') stopCharAnim('shop');
+    if (modalId === 'modal-ranking') stopCharAnim('hof');
+    if (modalId === 'modal-arena') { arenaStopPoll(); }
     hideItemTooltip();
     if (modalId === 'modal-forge') {
       LobbyState.autoEnhancing = false;
@@ -407,6 +418,8 @@
 
     // Render custom Pixel Art sprite created in Admin Panel OR default True Pixel Art item sprite
     let customSrc = item.pixel_sprite || item.sprite_data;
+    const itemCode = String(item.code || '').toLowerCase();
+    if (itemCode.startsWith('pet_')) customSrc = `assets/sprites/pets/${itemCode}.png`;
     if (!customSrc || typeof customSrc !== 'string' || !customSrc.trim()) {
       const sl = String(item.slot_type || item.type || '').toLowerCase();
       const cat = String(item.category || item.raw_category || '').toLowerCase();
@@ -931,9 +944,20 @@
       slotEl.onmouseleave = hideItemTooltip;
     });
 
-    // Character preview inside inventory
+    // Character preview inside inventory (respect hide-fashion toggles)
     const invCv = document.getElementById('inv-char-canvas');
-    if (invCv) renderCharacterSprite(invCv, LobbyState.character, eq);
+    if (invCv) {
+      const hide = LobbyState.hideFashion || {};
+      const eqPreview = Object.assign({}, eq);
+      if (hide.hat) delete eqPreview.helmet;
+      if (hide.cloth) delete eqPreview.armor;
+      if (hide.wings) delete eqPreview.wings;
+      renderCharacterSprite(invCv, LobbyState.character, eqPreview);
+    }
+    ['hat', 'cloth', 'wings'].forEach((k) => {
+      const el = document.getElementById(`hide-fashion-${k}`);
+      if (el) el.checked = Boolean((LobbyState.hideFashion || {})[k]);
+    });
 
     const enhSummary = document.getElementById('inv-enhance-summary');
     if (enhSummary && window.EnhanceEffects && typeof window.EnhanceEffects.getEnhanceLevels === 'function') {
@@ -955,19 +979,40 @@
     document.getElementById('inv-stat-crit').textContent = `${Number(st.crit || 0).toFixed(1)}%`;
 
     document.getElementById('inv-bag-capacity').textContent = `${LobbyState.bagCapacity.used}/${LobbyState.bagCapacity.max}`;
+    const goldEl = document.getElementById('inv-money-gold');
+    if (goldEl) goldEl.textContent = Number(LobbyState.character.coins || 0).toLocaleString();
+    const gemEl = document.getElementById('inv-money-gems');
+    if (gemEl) gemEl.textContent = Number(LobbyState.character.gems || 0).toLocaleString();
+    const sellBtn = document.getElementById('inv-sell-btn');
+    if (sellBtn) {
+      sellBtn.textContent = LobbyState.bagSellMode ? 'โหมดขาย: เปิด (แตะไอเทมเพื่อขาย)' : 'ขาย/แยกส่วน';
+      sellBtn.classList.toggle('rpg-btn-gold', Boolean(LobbyState.bagSellMode));
+      sellBtn.classList.toggle('rpg-btn-primary', !LobbyState.bagSellMode);
+    }
 
     // Render Bag Grid
     const grid = document.getElementById('inv-bag-grid');
     if (!grid) return;
     grid.innerHTML = '';
 
+    if (window.BattleProps && typeof window.BattleProps.render === 'function') window.BattleProps.render();
+
     const cat = LobbyState.bagCategory;
+    const albumPanel = document.getElementById('card-album-panel');
+    const isAlbum = cat === 'card_album';
+    if (albumPanel) albumPanel.style.display = isAlbum ? '' : 'none';
+    grid.style.display = isAlbum ? 'none' : '';
+    if (isAlbum) renderCardAlbum();
+
+    const isCardCode = (item) => String(item.code || '').startsWith('card_') && !['card_exp_2x', 'card_vip_7d'].includes(String(item.code || ''));
     const filteredBag = (LobbyState.bag || []).filter((item) => {
       if (cat === 'all') return true;
       const t = String(item.type || '').toLowerCase();
       const s = String(item.slot_type || '').toLowerCase();
+      if (cat === 'card_album') return false;
       if (cat === 'equipment') return Boolean(SLOT_LABELS_TH[s]);
-      if (cat === 'material') return t.includes('stone') || t === 'gem' || t === 'material' || t === 'socket_drill';
+      if (cat === 'card') return isCardCode(item);
+      if (cat === 'material') return !isCardCode(item) && (t.includes('stone') || t === 'gem' || t === 'material' || t === 'socket_drill');
       if (cat === 'consumable') return t === 'consumable' || t === 'potion' || t === 'food' || t === 'energy' || t === 'chest';
       return true;
     });
@@ -1004,7 +1049,10 @@
       cell.onmouseenter = (e) => showItemTooltip(e, item);
       cell.onmousemove = positionTooltip;
       cell.onmouseleave = hideItemTooltip;
-      cell.onclick = () => handleBagItemClick(item);
+      cell.onclick = () => {
+        if (LobbyState.bagSellMode) sellBagItem(item);
+        else handleBagItemClick(item);
+      };
       cell.oncontextmenu = (e) => {
         e.preventDefault();
         handleBagItemContext(item);
@@ -1012,6 +1060,59 @@
 
       grid.appendChild(cell);
     });
+  }
+
+  async function loadCardAlbum(force) {
+    if (LobbyState.cards && !force) return LobbyState.cards;
+    try {
+      const data = await apiFetch('api/card.php?action=list');
+      LobbyState.cards = data && data.cards ? data.cards : null;
+    } catch (e) {
+      LobbyState.cards = null;
+    }
+    return LobbyState.cards;
+  }
+
+  async function renderCardAlbum() {
+    const panel = document.getElementById('card-album-panel');
+    if (!panel) return;
+    const album = await loadCardAlbum(false);
+    if (!album || !Array.isArray(album.all)) {
+      panel.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">กำลังโหลดสมุดการ์ด...</div>';
+      return;
+    }
+    const b = album.bonus || {};
+    const tiers = (album.tiers || [3, 5, 10]).map((n) =>
+      `<span style="padding:2px 8px;border-radius:8px;background:${album.count >= n ? '#166534' : '#2a2140'};color:#fff;font-size:11px;">${n} ใบ${album.count >= n ? ' ✓' : ''}</span>`).join(' ');
+    const cells = album.all.map((card) => `
+      <div class="card-album-cell ${card.unlocked ? '' : 'locked'}" title="${card.name}">
+        <img src="${card.sprite || ''}" alt="">
+        <div style="margin-top:3px;line-height:1.15;">${card.name}</div>
+      </div>`).join('');
+    panel.innerHTML = `
+      <div style="margin-bottom:8px;font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <strong style="color:#fbbf24;">สะสมแล้ว ${album.count}/${album.total}</strong>
+        ${tiers}
+        <span style="color:#a5b4fc;">โบนัส: ATK +${b.atk || 0} / DEF +${b.def || 0} / HP +${b.hp || 0}</span>
+      </div>
+      <div class="card-album-grid">${cells}</div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">* เปิดแท็บ “การ์ด” แล้วแตะการ์ดเพื่อปลดล็อกเข้าสมุด</div>`;
+  }
+
+  async function unlockCard(item) {
+    try {
+      const data = await apiFetch('api/card.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'unlock', inventory_id: item.id }),
+      });
+      LobbyState.cards = data.cards || null;
+      if (Array.isArray(data.bag)) LobbyState.bag = data.bag;
+      await refreshCharacterHUD();
+      renderInventoryModal();
+      showRpgAlert('สมุดการ์ด', data.message || 'ปลดล็อกการ์ดแล้ว', 'images/icon_bag.png');
+    } catch (err) {
+      showRpgAlert('ปลดล็อกการ์ดไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
   }
 
   async function handleEquipSlotClick(slotKey) {
@@ -1033,6 +1134,30 @@
   async function handleBagItemClick(item) {
     const slotType = String(item.slot_type || '').toLowerCase();
     const itemType = String(item.type || '').toLowerCase();
+    const itemCode = String(item.code || '');
+    if (itemCode.startsWith('card_') && !['card_exp_2x', 'card_vip_7d'].includes(itemCode)) {
+      unlockCard(item);
+      return;
+    }
+    if (itemCode.startsWith('egg_')) {
+      try {
+        const data = await apiFetch('api/pet.php?action=open_egg', {
+          method: 'POST',
+          body: JSON.stringify({ inventory_id: item.id }),
+        });
+        await refreshCharacterHUD();
+        if (window.LobbyPets && typeof window.LobbyPets.reload === 'function') await window.LobbyPets.reload();
+        renderInventoryModal();
+        showRpgAlert('ฟักไข่สำเร็จ', data.message || 'ได้รับสัตว์เลี้ยงใหม่', 'images/icon_pet.png');
+      } catch (err) {
+        showRpgAlert('ฟักไข่ไม่สำเร็จ', err.message, 'images/icon_alert.png');
+      }
+      return;
+    }
+    if (itemCode.startsWith('prop_')) {
+      showRpgAlert('ไอเทมต่อสู้', `${item.name} ใช้ได้ในแถบ Props ระหว่างการต่อสู้`, 'images/icon_battle.png');
+      return;
+    }
     try {
       if (SLOT_LABELS_TH[slotType] || slotType === 'ring') {
         const data = await apiFetch('api/inventory.php', {
@@ -1075,6 +1200,36 @@
       showRpgAlert('สถานะไอเทม', data.message, isLocked ? 'images/icon_unlock.png' : 'images/icon_lock.png');
     } catch (err) {
       showRpgAlert('ผิดพลาด', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  function toggleHideFashion(kind, checked) {
+    LobbyState.hideFashion = Object.assign({}, LobbyState.hideFashion || {}, { [kind]: Boolean(checked) });
+    renderInventoryModal();
+  }
+
+  function toggleBagSellMode() {
+    LobbyState.bagSellMode = !LobbyState.bagSellMode;
+    renderInventoryModal();
+  }
+
+  async function sellBagItem(item) {
+    const price = Number(item.sell_gold || 0);
+    const ok = await showRpgConfirm(
+      'ขายไอเทม',
+      `ต้องการขาย <strong>${escapeHtml(item.name)}</strong> ×${Number(item.quantity || 1)} หรือไม่?<br><span style="color:#ffd966;">ได้รับ ${price > 0 ? price * Number(item.quantity || 1) : 'ราคาฐาน'}</span>`
+    );
+    if (!ok) return;
+    try {
+      const data = await apiFetch('api/inventory.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'sell', inventory_id: item.id }),
+      });
+      await refreshCharacterHUD();
+      renderInventoryModal();
+      showRpgAlert('ขายสำเร็จ', data.message || 'ขายไอเทมเรียบร้อย', 'images/icon_coin.png');
+    } catch (err) {
+      showRpgAlert('ขายไม่สำเร็จ', err.message, 'images/icon_alert.png');
     }
   }
 
@@ -1129,6 +1284,7 @@
     openModal('modal-shop');
     updateShopBalances();
     await loadShopItems();
+    renderShopPreview();
   }
 
   function updateShopBalances() {
@@ -1159,11 +1315,104 @@
       ];
     }
     renderShopItems();
+    renderShopHotList();
+    renderShopPreview();
+  }
+
+  function shopPreviewEquippedMap() {
+    const eq = Object.assign({}, LobbyState.equipped || {});
+    const tryOn = LobbyState.shopTryOn;
+    if (tryOn) {
+      const sl = String(tryOn.slot_type || tryOn.type || '').toLowerCase();
+      const ic = String(tryOn.category || '').toLowerCase();
+      let slot = '';
+      if (sl === 'weapon' || ic === 'weapon') slot = 'weapon';
+      else if (sl === 'helmet' || sl === 'hat' || ic === 'helmet') slot = 'helmet';
+      else if (sl === 'armor' || sl === 'cloth' || ic === 'armor') slot = 'armor';
+      else if (sl === 'wings' || sl === 'wing' || ic === 'wing') slot = 'wings';
+      else if (sl === 'necklace') slot = 'necklace';
+      else if (sl === 'gloves' || sl === 'bracelet') slot = 'gloves';
+      else if (sl === 'boots') slot = 'boots';
+      else if (sl === 'ring' || sl === 'ring1') slot = 'ring1';
+      if (slot) eq[slot] = tryOn;
+    }
+    const hide = LobbyState.hideFashion || {};
+    if (hide.hat && !tryOn) delete eq.helmet;
+    if (hide.cloth && !tryOn) delete eq.armor;
+    if (hide.wings && !tryOn) delete eq.wings;
+    return eq;
+  }
+
+  function shopPreviewEquippedMapWithAura() {
+    const eq = shopPreviewEquippedMap();
+    const lvl = Number(LobbyState.shopAuraPreview || 0);
+    if (lvl > 0) {
+      const boost = (slot) => {
+        const base = eq[slot] ? Object.assign({}, eq[slot]) : { name: 'พรีวิว', rarity: 'legendary', slot_type: slot };
+        base.enhance_level = Math.max(Number(base.enhance_level || 0), lvl);
+        return base;
+      };
+      eq.weapon = boost('weapon');
+      eq.armor = boost('armor');
+      eq.helmet = boost('helmet');
+    }
+    return eq;
+  }
+
+  function toggleShopAuraPreview() {
+    LobbyState.shopAuraPreview = Number(LobbyState.shopAuraPreview || 0) > 0 ? 0 : 15;
+    renderShopPreview();
+  }
+
+  function renderShopPreview() {
+    const cv = document.getElementById('shop-preview-canvas');
+    if (!cv) return;
+    startCharAnim('shop', 'shop-preview-canvas', () => LobbyState.character, () => shopPreviewEquippedMapWithAura());
+    const label = document.getElementById('shop-tryon-label');
+    if (label) {
+      const t = LobbyState.shopTryOn;
+      label.innerHTML = t
+        ? `กำลังลอง: <strong style="color:${getRarityColor(t.rarity)};">${escapeHtml(t.name)}</strong>`
+        : 'เลือก “ลองใส่” จากสินค้าเพื่อดูตัวอย่าง';
+    }
+  }
+
+  function shopTryOn(item) {
+    LobbyState.shopTryOn = item;
+    renderShopPreview();
+  }
+
+  function shopTryOnByIndex(idx) {
+    const item = (LobbyState.shopItems || [])[Number(idx)];
+    if (item) shopTryOn(item);
+  }
+
+  function resetShopTryOn() {
+    LobbyState.shopTryOn = null;
+    LobbyState.shopAuraPreview = 0;
+    renderShopPreview();
+  }
+
+  function renderShopHotList() {
+    const box = document.getElementById('shop-hot-list');
+    if (!box) return;
+    const items = (LobbyState.shopItems || []).slice(0, 6);
+    box.innerHTML = items.length
+      ? items.map((it, idx) => {
+        const useGems = Number(it.price_gems || 0) > 0 && Number(it.price_coins || 0) <= 0;
+        const price = useGems ? Number(it.price_gems) : Number(it.price_coins || 0);
+        const icon = useGems ? iconImg('icon_gem.png') : iconImg('icon_coin.png');
+        return `<div class="ddt-hot-item" onclick="shopTryOnByIndex(${idx})">
+          <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(it.name)}</span>
+          <span style="color:#ffd966; white-space:nowrap;">${icon} ${price.toLocaleString()}</span>
+        </div>`;
+      }).join('')
+      : '<div style="font-size:11px; color:var(--text-muted);">ยังไม่มีข้อมูลสินค้า</div>';
   }
 
   function filterShopCategory(cat, btn) {
     LobbyState.shopCategory = cat;
-    document.querySelectorAll('.shop-cat-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.shop-cat-btn, .ddt-shop-tabs .rpg-tab').forEach((b) => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderShopItems();
   }
@@ -1183,7 +1432,12 @@
       if (cat === 'armor') return ['armor', 'helmet', 'gloves', 'boots'].includes(sl) || ic === 'armor';
       if (cat === 'stone') return ic === 'stone' || ic === 'gem' || it.includes('stone') || it === 'gem';
       if (cat === 'consumable') return ic === 'consumable' || it === 'potion' || it === 'consumable';
-      if (cat === 'fashion') return ['wings', 'title', 'ring1', 'necklace'].includes(sl) || ic === 'fashion';
+      if (cat === 'fashion') return ['wings', 'title', 'ring1', 'necklace', 'bubble', 'wedding', 'gloves'].includes(sl) || ic === 'fashion';
+      if (cat === 'prop') return String(item.code || '').startsWith('prop_');
+      if (cat === 'card') return String(item.code || '').startsWith('card_') || String(item.code || '').startsWith('item_') || String(item.code || '').startsWith('chest_') || String(item.code || '') === 'set_wedding_formal';
+      if (cat === 'hat') return sl === 'helmet' || sl === 'hat' || ic === 'helmet';
+      if (cat === 'wing') return sl === 'wings' || sl === 'wing' || ic === 'wing';
+      if (cat === 'pet') { const cc = String(item.code || '').toLowerCase(); return ic === 'pet' || cc.startsWith('pet_') || cc.startsWith('egg_'); }
       return true;
     });
 
@@ -1254,7 +1508,7 @@
       qtyRow.appendChild(stepper);
 
       const buyRow = document.createElement('div');
-      buyRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
+      buyRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;';
       const totalPriceEl = document.createElement('strong');
       totalPriceEl.style.color = useGems ? '#7cd4ff' : '#ffd966';
       const syncQty = (val) => {
@@ -1274,8 +1528,20 @@
       buyBtn.textContent = 'ซื้อเลย';
       buyBtn.onclick = () => buyShopItem(item, curQty);
 
+      const tryOnBtn = document.createElement('button');
+      tryOnBtn.type = 'button';
+      tryOnBtn.className = 'rpg-btn rpg-btn-ghost';
+      tryOnBtn.style.padding = '5px 8px';
+      tryOnBtn.textContent = 'ลองใส่';
+      tryOnBtn.onclick = () => shopTryOn(item);
+
+      const btnGroup = document.createElement('div');
+      btnGroup.style.cssText = 'display:flex; gap:5px; align-items:center;';
+      btnGroup.appendChild(tryOnBtn);
+      btnGroup.appendChild(buyBtn);
+
       buyRow.appendChild(totalPriceEl);
-      buyRow.appendChild(buyBtn);
+      buyRow.appendChild(btnGroup);
       foot.appendChild(qtyRow);
       foot.appendChild(buyRow);
 
@@ -1473,6 +1739,8 @@
       });
     }
 
+    renderForgeStoneStrip();
+
     // Render Tab Specific Details & Actions
     if (tab === 'enhance') {
       const curLvl = Number(selected?.enhance_level || 0);
@@ -1496,6 +1764,12 @@
           <div>หินตีบวกที่ใช้: <strong>${rateInfo.stone_qty}</strong> (มี ${stoneCount})</div>
           <div>ค่าธรรมเนียม: <strong style="color:#ffd966;">${Number(rateInfo.coin_cost).toLocaleString()} ${iconImg('icon_coin.png')}</strong></div>
         </div>
+        <div style="margin-top:4px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);"><span>โอกาสุสำเร็จ (Real-time)</span><strong style="color:#ffd470;">${liveRate.toFixed(1)}%</strong></div>
+          <div style="height:12px; background:#0d0a16; border:1px solid #3f3424; border-radius:99px; overflow:hidden; margin-top:3px;">
+            <div style="height:100%; width:${Math.max(2, liveRate)}%; background:linear-gradient(90deg,#ef4444,#facc15,#4ade80); transition:width .2s;"></div>
+          </div>
+        </div>
         <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px; font-size:12px;">
           <label><input type="checkbox" ${LobbyState.forgeFlags.use_lucky ? 'checked' : ''} onchange="toggleForgeFlag('use_lucky', this.checked)"> ${iconImg('icon_stat_luk.png')} หินนำโชค +15% (${luckyCount})</label>
           <label><input type="checkbox" ${LobbyState.forgeFlags.use_protect ? 'checked' : ''} onchange="toggleForgeFlag('use_protect', this.checked)"> ${iconImg('icon_stat_def.png')} หินกันลด (${protectCount})</label>
@@ -1504,8 +1778,8 @@
       `;
 
       actions.innerHTML = `
-        <button type="button" class="rpg-btn rpg-btn-primary" style="width:100%; padding:10px;" ${!selected || curLvl >= 15 ? 'disabled' : ''} onclick="executeForgeEnhance()">
-          ${iconImg('icon_forge.png')} ตีบวกทันที (+${nextLvl})
+        <button type="button" class="rpg-btn rpg-btn-primary ddt-forge-btn" ${!selected || curLvl >= 15 ? 'disabled' : ''} onclick="executeForgeEnhance()">
+          ${iconImg('icon_forge.png')} ตีบวก (Fortify) +${nextLvl}
         </button>
         <div style="display:flex; gap:6px; align-items:center;">
           <select id="auto-enhance-target" class="rpg-select" style="padding:6px; font-size:12px;" onchange="LobbyState.forgeFlags.auto_target = Number(this.value)">
@@ -1631,6 +1905,34 @@
         </button>
       `;
     }
+  }
+
+  function renderForgeStoneStrip() {
+    const box = document.getElementById('forge-stone-strip');
+    if (!box) return;
+    const stones = (LobbyState.bag || []).filter((it) => {
+      const s = `${it.type || ''} ${it.name || ''}`.toLowerCase();
+      return s.includes('stone') || s.includes('หิน') || s.includes('ยันต์') || s.includes('charm');
+    });
+    const grouped = {};
+    stones.forEach((it) => {
+      const key = String(it.name || it.type || 'stone');
+      if (!grouped[key]) grouped[key] = { name: key, qty: 0, id: it.id };
+      grouped[key].qty += Number(it.quantity || 1);
+    });
+    const rows = Object.values(grouped);
+    box.innerHTML = rows.length
+      ? rows.map((g) => `<div class="ddt-stone-chip" onclick="selectForgeStone(${Number(g.id)})">
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.name)}</span>
+          <strong style="color:#7cd4ff;">×${g.qty}</strong>
+        </div>`).join('')
+      : '<div style="font-size:11px; color:var(--text-muted);">ยังไม่มีหินหรือยันต์ในกระเป๋า</div>';
+  }
+
+  function selectForgeStone(id) {
+    if (!id) return;
+    LobbyState.forgeStonePick = id;
+    showRpgAlert('เลือกหินตีบวก', 'แตะติ๊กใช้หิน/ยันต์ในแผงคำนวณทางซ้ายเพื่อเพิ่มโอกาสสำเร็จ', 'images/icon_gem.png');
   }
 
   function toggleForgeFlag(flag, checked) {
@@ -1966,6 +2268,453 @@
   }
 
   /* =========================================================================
+     9B. MAILBOX & SHOP GIFT SYSTEM
+     ========================================================================= */
+
+  function updateMailBadges(count, hasActiveMailOverride) {
+    const n = Math.max(0, Number(count || 0));
+    const pillBadge = document.getElementById('mail-notify-badge');
+    const dockBadge = document.getElementById('mail-dock-badge');
+    [pillBadge, dockBadge].forEach((el) => {
+      if (!el) return;
+      el.style.display = n > 0 ? 'inline-flex' : 'none';
+      el.textContent = n > 99 ? '99+' : String(n);
+    });
+    const shouldGlow = typeof hasActiveMailOverride === 'boolean' ? hasActiveMailOverride : (n > 0);
+    ['btn-dock-mail', 'btn-pill-mail'].forEach((btnId) => {
+      const btnEl = document.getElementById(btnId);
+      if (btnEl) btnEl.classList.toggle('has-new-mail', shouldGlow);
+    });
+  }
+
+  function playMailNotificationSound() {
+    try {
+      if (window.AudioEngine && typeof window.AudioEngine.playEnhance === 'function') {
+        window.AudioEngine.playEnhance(true);
+      } else if (window.AudioEngine && typeof window.AudioEngine.playCoin === 'function') {
+        window.AudioEngine.playCoin();
+      }
+    } catch (_) {}
+  }
+
+  function showMailToastNotification(mailTitle) {
+    const container = document.getElementById('mail-toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'mail-toast';
+    toast.innerHTML = `
+      <img src="images/icon_mail.png" class="mail-toast-icon" alt="">
+      <div class="mail-toast-body">
+        <div class="mail-toast-title">คุณได้รับจดหมายใหม่: ${escapeHtml(mailTitle || 'ข้อความใหม่จากระบบ')}!</div>
+        <div class="mail-toast-sub">คลิกที่นี่เพื่อเปิดตู้จดหมายทันที</div>
+      </div>
+    `;
+    toast.onclick = () => {
+      toast.remove();
+      openMailModal();
+    };
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 4800);
+  }
+
+  async function checkUnreadMailsRealtime() {
+    if (LobbyState.mailPollBusy) return;
+    if (document.visibilityState !== 'visible') return;
+    const lobbyScreen = document.getElementById('screen-lobby');
+    if (!lobbyScreen || !lobbyScreen.classList.contains('active')) return;
+
+    LobbyState.mailPollBusy = true;
+    try {
+      const data = await apiFetch('api/mail.php?action=check_unread');
+      const unread = Math.max(0, Number(data.unread_count || 0));
+      const unclaimed = Math.max(0, Number(data.unclaimed_count || 0));
+      const badge = Math.max(0, Number(data.badge_count ?? Math.max(unread, unclaimed)));
+      const latestId = Math.max(0, Number(data.latest_mail_id || 0));
+      const hasNew = (unread > 0 || unclaimed > 0 || badge > 0);
+
+      updateMailBadges(badge, hasNew);
+
+      const isNewArrival = LobbyState.mailBaselineReady && (
+        (latestId > Number(LobbyState.mailLastKnownId || 0)) ||
+        (unread > Number(LobbyState.mailLastUnreadCount || 0))
+      );
+
+      LobbyState.mailLastKnownId = latestId;
+      LobbyState.mailLastUnreadCount = unread;
+      LobbyState.mailBaselineReady = true;
+
+      if (isNewArrival && hasNew) {
+        showMailToastNotification(data.latest_title || 'จดหมายฉบับใหม่');
+        playMailNotificationSound();
+        const mailModal = document.getElementById('modal-mail');
+        if (mailModal && mailModal.classList.contains('active')) {
+          const listData = await refreshMailBadge();
+          if (listData) {
+            renderMailList();
+            renderMailDetail();
+          }
+        }
+      }
+    } catch (_) {
+    } finally {
+      LobbyState.mailPollBusy = false;
+    }
+  }
+
+  function startMailRealtimePolling() {
+    if (LobbyState.mailPollTimer) {
+      clearInterval(LobbyState.mailPollTimer);
+    }
+    LobbyState.mailPollTimer = setInterval(checkUnreadMailsRealtime, 5000);
+    if (!LobbyState.mailVisibilityBound) {
+      LobbyState.mailVisibilityBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkUnreadMailsRealtime();
+        }
+      });
+    }
+  }
+
+  function getMailRowIconHtml(mail) {
+    if (mail && mail.can_claim) {
+      return '<img src="images/icon_gift.png" alt="Gift">';
+    }
+    if (mail && !mail.is_read) {
+      return '<img src="images/icon_mail.png" alt="Unread">';
+    }
+    // Crisp 16x16 pixel-art opened envelope SVG (no emoji)
+    return '<svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">'
+      + '<rect x="1" y="6" width="14" height="9" fill="#475569" stroke="#0f172a" stroke-width="1"/>'
+      + '<polygon points="2,6 8,2 14,6" fill="#94a3b8"/>'
+      + '<rect x="3" y="4" width="10" height="5" fill="#e2e8f0"/>'
+      + '<polygon points="2,7 8,11 14,7" fill="#cbd5e1"/>'
+      + '</svg>';
+  }
+
+  async function refreshMailBadge() {
+    try {
+      const data = await apiFetch('api/mail.php?action=list');
+      const mails = Array.isArray(data.mails) ? data.mails : [];
+      LobbyState.mails = mails;
+      const unread = Number(data.unread_count ?? mails.filter((m) => !m.is_read).length);
+      const unclaimed = Number(data.unclaimed_count ?? mails.filter((m) => m.can_claim).length);
+      const badge = Number(data.badge_count ?? Math.max(unread, unclaimed));
+      LobbyState.mailLastKnownId = Number(data.latest_mail_id ?? (mails[0] ? mails[0].id : 0));
+      LobbyState.mailLastUnreadCount = unread;
+      LobbyState.mailBaselineReady = true;
+      updateMailBadges(badge, (unread > 0 || unclaimed > 0 || badge > 0));
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function openMailModal() {
+    openModal('modal-mail');
+    const listCol = document.getElementById('mail-list-col');
+    if (listCol) {
+      listCol.innerHTML = '<div style="text-align:center; padding:30px 10px; color:var(--text-muted); font-size:13px;">กำลังโหลดจดหมาย...</div>';
+    }
+    await refreshMailBadge();
+    renderMailList();
+    renderMailDetail();
+  }
+
+  function renderMailList() {
+    const listCol = document.getElementById('mail-list-col');
+    const summaryEl = document.getElementById('mail-summary-text');
+    if (!listCol) return;
+    const mails = LobbyState.mails || [];
+    const unreadOrClaimable = mails.filter((m) => !m.is_read || m.can_claim).length;
+    if (summaryEl) {
+      summaryEl.textContent = `ทั้งหมด ${mails.length} ฉบับ (รออ่าน/รอรับของ ${unreadOrClaimable} ฉบับ) • หมดอายุภายใน 30 วัน`;
+    }
+    if (mails.length === 0) {
+      listCol.innerHTML = '<div style="text-align:center; padding:36px 10px; color:var(--text-muted); font-size:13px;">ยังไม่มีจดหมายในตู้ของคุณ</div>';
+      return;
+    }
+
+    listCol.innerHTML = '';
+    mails.forEach((m) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mail-item'
+        + (!m.is_read ? ' unread' : '')
+        + (Number(LobbyState.activeMailId) === Number(m.id) ? ' active' : '');
+      const statusTag = m.can_claim
+        ? '<span class="mail-tag-gift">มีของแนบ</span>'
+        : (m.has_attachments && m.is_claimed
+          ? '<span class="mail-tag-claimed">รับแล้ว</span>'
+          : (!m.is_read ? '<span style="color:#fde047;font-weight:700;">ใหม่</span>' : '<span>อ่านแล้ว</span>'));
+      btn.innerHTML = `
+        <div class="mail-icon-wrap">${getMailRowIconHtml(m)}</div>
+        <div class="mail-item-meta">
+          <div class="mail-item-title">${escapeHtml(m.title)}</div>
+          <div class="mail-item-sub">
+            <span>จาก: ${escapeHtml(m.sender_name || 'ระบบ')}</span>
+            <span>${statusTag} • เหลือ ${Number(m.days_left || 30)} วัน</span>
+          </div>
+        </div>
+      `;
+      btn.onclick = () => selectMailItem(m.id);
+      listCol.appendChild(btn);
+    });
+  }
+
+  async function selectMailItem(mailId) {
+    const id = Number(mailId);
+    LobbyState.activeMailId = id;
+    const target = (LobbyState.mails || []).find((m) => Number(m.id) === id);
+    if (target && !target.is_read) {
+      target.is_read = true;
+      const badge = (LobbyState.mails || []).filter((m) => !m.is_read || m.can_claim).length;
+      updateMailBadges(badge);
+      apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'read', mail_id: id }),
+      }).catch(() => {});
+    }
+    renderMailList();
+    renderMailDetail();
+  }
+
+  function renderMailDetail() {
+    const detailCol = document.getElementById('mail-detail-col');
+    if (!detailCol) return;
+    const mail = (LobbyState.mails || []).find((m) => Number(m.id) === Number(LobbyState.activeMailId));
+    if (!mail) {
+      detailCol.innerHTML = '<div style="margin:auto; text-align:center; color:var(--text-muted); font-size:13px;">เลือกจดหมายทางซ้ายเพื่ออ่านรายละเอียดและกดรับของแนบ</div>';
+      return;
+    }
+
+    const att = mail.attachments || { gold: 0, diamond: 0, items: [], has_any: false };
+    const entries = [];
+    if (Number(att.gold || 0) > 0) {
+      entries.push({ kind: 'currency', icon: 'images/icon_coin.png', label: `${Number(att.gold).toLocaleString()} Gold`, qty: null, enh: 0 });
+    }
+    if (Number(att.diamond || 0) > 0) {
+      entries.push({ kind: 'currency', icon: 'images/icon_gem.png', label: `${Number(att.diamond).toLocaleString()} Gem`, qty: null, enh: 0 });
+    }
+    (att.items || []).forEach((it) => {
+      if (entries.length < 5) {
+        entries.push({ kind: 'item', item: it, label: it.name || 'Item', qty: Number(it.qty || 1), enh: Number(it.enhance_level || 0) });
+      }
+    });
+
+    const slotsHtml = [];
+    for (let i = 0; i < 5; i += 1) {
+      const ent = entries[i];
+      if (!ent) {
+        slotsHtml.push('<div class="mail-att-slot"><span style="font-size:10px; color:#64748b;">ว่าง</span></div>');
+      } else if (ent.kind === 'currency') {
+        slotsHtml.push(`
+          <div class="mail-att-slot filled ${mail.is_claimed ? 'claimed' : ''}">
+            <img src="${ent.icon}" alt="">
+            <div class="mail-att-label">${escapeHtml(ent.label)}</div>
+          </div>
+        `);
+      } else {
+        slotsHtml.push(`
+          <div class="mail-att-slot filled ${mail.is_claimed ? 'claimed' : ''}" title="${escapeHtml(ent.label)}${ent.enh > 0 ? ' +' + ent.enh : ''}">
+            ${ent.enh > 0 ? `<span class="mail-att-enh">+${ent.enh}</span>` : ''}
+            <canvas class="mail-att-canvas" data-mail-att-idx="${i}" width="40" height="40" style="width:36px; height:36px; image-rendering:pixelated;"></canvas>
+            <span class="mail-att-qty">x${ent.qty}</span>
+            <div class="mail-att-label" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${escapeHtml(ent.label)}</div>
+          </div>
+        `);
+      }
+    }
+
+    const claimBtnDisabled = !mail.can_claim ? 'disabled' : '';
+    const claimBtnLabel = mail.can_claim
+      ? `${iconImg('icon_gift.png')} รับของรางวัล (Claim)`
+      : (mail.has_attachments ? `${iconImg('icon_success.png')} รับของรางวัลแล้ว` : 'ไม่มีของแนบ');
+
+    detailCol.innerHTML = `
+      <div>
+        <div class="mail-detail-head">
+          <div class="mail-detail-title">${escapeHtml(mail.title)}</div>
+          <div class="mail-detail-info">
+            <span>ผู้ส่ง: <strong style="color:#fde047;">${escapeHtml(mail.sender_name || 'ระบบ')}</strong></span>
+            <span>วันที่: ${escapeHtml(String(mail.created_at || '').slice(0, 16))} • เหลือ ${Number(mail.days_left || 30)} วัน</span>
+          </div>
+        </div>
+        <div class="mail-detail-body" style="margin-top:10px;">${escapeHtml(mail.content || '')}</div>
+      </div>
+      <div>
+        <div class="mail-att-section-title">ของรางวัลแนบ (สูงสุด 5 ช่อง)${mail.has_attachments && mail.is_claimed ? ' — รับเรียบร้อยแล้ว' : ''}</div>
+        <div class="mail-att-grid">${slotsHtml.join('')}</div>
+        <div class="mail-detail-actions" style="margin-top:12px;">
+          <button type="button" class="rpg-btn rpg-btn-danger" onclick="deleteSingleMail(${mail.id})">ลบจดหมาย (Delete)</button>
+          <button type="button" class="rpg-btn ${mail.can_claim ? 'rpg-btn-emerald' : 'rpg-btn-ghost'}" ${claimBtnDisabled} onclick="claimSingleMail(${mail.id})">${claimBtnLabel}</button>
+        </div>
+      </div>
+    `;
+
+    detailCol.querySelectorAll('canvas[data-mail-att-idx]').forEach((cvs) => {
+      const idx = Number(cvs.getAttribute('data-mail-att-idx'));
+      const ent = entries[idx];
+      if (ent && ent.item) {
+        renderItemPixelIcon(cvs, ent.item);
+      }
+    });
+  }
+
+  async function claimSingleMail(mailId) {
+    try {
+      const data = await apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'claim', mail_id: Number(mailId) }),
+      });
+      await refreshCharacterHUD();
+      await refreshMailBadge();
+      renderMailList();
+      renderMailDetail();
+      showRpgAlert('รับของรางวัลสำเร็จ', data.message || 'รับของจากจดหมายเรียบร้อย!', 'images/icon_gift.png');
+    } catch (err) {
+      showRpgAlert('รับของรางวัลไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function claimAllMails() {
+    try {
+      const data = await apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'claim_all' }),
+      });
+      await refreshCharacterHUD();
+      await refreshMailBadge();
+      renderMailList();
+      renderMailDetail();
+      showRpgAlert(
+        data.partial_bag_full ? 'แจ้งเตือนกระเป๋าเต็ม' : 'รับของรางวัลทั้งหมด',
+        data.message || 'ดำเนินการเรียบร้อย',
+        data.partial_bag_full ? 'images/icon_alert.png' : 'images/icon_gift.png'
+      );
+    } catch (err) {
+      showRpgAlert('รับทั้งหมดไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function deleteSingleMail(mailId) {
+    const mail = (LobbyState.mails || []).find((m) => Number(m.id) === Number(mailId));
+    if (mail && mail.can_claim) {
+      showRpgAlert('ไม่สามารถลบได้', 'จดหมายฉบับนี้ยังมีของรางวัลแนบที่ยังไม่ได้กดรับ กรุณากดรับของรางวัลก่อนลบ', 'images/icon_alert.png');
+      return;
+    }
+    const ok = await showRpgConfirm('ยืนยันลบจดหมาย', 'ต้องการลบจดหมายฉบับนี้ออกจากตู้จดหมายหรือไม่?');
+    if (!ok) return;
+    try {
+      await apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete', mail_id: Number(mailId) }),
+      });
+      if (Number(LobbyState.activeMailId) === Number(mailId)) {
+        LobbyState.activeMailId = null;
+      }
+      await refreshMailBadge();
+      renderMailList();
+      renderMailDetail();
+    } catch (err) {
+      showRpgAlert('ลบจดหมายไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function deleteReadMails() {
+    const ok = await showRpgConfirm('ลบจดหมายที่อ่านแล้ว', 'ระบบจะลบเฉพาะจดหมายที่อ่านแล้วและไม่มีของรางวัลค้างรับเท่านั้น ยืนยันหรือไม่?');
+    if (!ok) return;
+    try {
+      const data = await apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete_read' }),
+      });
+      LobbyState.activeMailId = null;
+      await refreshMailBadge();
+      renderMailList();
+      renderMailDetail();
+      showRpgAlert('ล้างตู้จดหมายเรียบร้อย', data.message || 'ลบจดหมายที่อ่านแล้วเสร็จสิ้น', 'images/icon_success.png');
+    } catch (err) {
+      showRpgAlert('ลบไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  function openShopGiftModal(item, qty = 1) {
+    if (!item) return;
+    LobbyState.shopGiftItem = item;
+    LobbyState.shopGiftQty = Math.max(1, Number(qty || 1));
+
+    const prev = document.getElementById('shop-gift-item-preview');
+    const recInput = document.getElementById('shop-gift-recipient');
+    const msgInput = document.getElementById('shop-gift-message');
+    if (recInput) recInput.value = '';
+    if (msgInput) msgInput.value = '';
+
+    const buyGold = Number(item.buy_gold || 0);
+    const buyGems = Number(item.buy_gems || 0);
+    const useGems = (buyGems > 0 && buyGold <= 0);
+    const costVal = (useGems ? buyGems : buyGold) * LobbyState.shopGiftQty;
+    const costHtml = useGems
+      ? `${iconImg('icon_gem.png')} ${costVal.toLocaleString()} Gem`
+      : `${iconImg('icon_coin.png')} ${costVal.toLocaleString()} Gold`;
+
+    if (prev) {
+      prev.innerHTML = `
+        <canvas id="shop-gift-canvas" width="48" height="48" style="width:48px; height:48px; image-rendering:pixelated; background:#0d0918; border:1.5px solid #eab308; border-radius:6px; flex-shrink:0;"></canvas>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; color:#fde047; font-size:14px;">${escapeHtml(item.name || 'Item')} <span style="color:#93c5fd;">x${LobbyState.shopGiftQty}</span></div>
+          <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">ค่าใช้จ่ายทั้งหมด: ${costHtml}</div>
+        </div>
+      `;
+      const cvs = document.getElementById('shop-gift-canvas');
+      if (cvs) renderItemPixelIcon(cvs, item);
+    }
+
+    openModal('modal-shop-gift');
+  }
+
+  async function submitShopGift() {
+    const item = LobbyState.shopGiftItem;
+    const qty = Math.max(1, Number(LobbyState.shopGiftQty || 1));
+    const recInput = document.getElementById('shop-gift-recipient');
+    const msgInput = document.getElementById('shop-gift-message');
+    const recipientName = String(recInput ? recInput.value : '').trim();
+    const message = String(msgInput ? msgInput.value : '').trim();
+
+    if (!item || !recipientName) {
+      showRpgAlert('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุชื่อตัวละครเพื่อนผู้รับของขวัญ', 'images/icon_alert.png');
+      return;
+    }
+
+    const btn = document.getElementById('btn-confirm-shop-gift');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await apiFetch('api/mail.php', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'send_gift',
+          recipient_name: recipientName,
+          item_id: Number(item.id || item.item_id),
+          quantity: qty,
+          message,
+        }),
+      });
+      closeModal('modal-shop-gift');
+      await refreshCharacterHUD();
+      refreshQuestBadge();
+      showRpgAlert('ส่งของขวัญสำเร็จ!', data.message || `ส่งของขวัญให้ ${recipientName} ทางตู้จดหมายแล้ว!`, 'images/icon_gift.png');
+    } catch (err) {
+      showRpgAlert('ส่งของขวัญไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* =========================================================================
      10. GAME HALL, PVP ROOM & POLLING
      ========================================================================= */
 
@@ -2194,6 +2943,554 @@
     } else {
       document.getElementById('hud-current-player').textContent = LobbyState.character.name || 'ผู้กล้า';
     }
+  }
+
+  /* =========================================================================
+     10A. TEAM BATTLE ARENA (1v1 - 4v4) : BROWSER, WAITING ROOM, BOTS, CHAT
+     ========================================================================= */
+
+  const ArenaState = { roomId: 0, timer: null, qmTimer: null, qmSeconds: 0, since: 0, state: null, launcher: null, throwTarget: null, fxEffects: {}, seenThrows: new Set() };
+
+  const ARENA_MAP_LABELS = {
+    grassland: 'ทุ่งหญ้าแห่งสายลม',
+    desert_dunes: 'ทะเลทรายสุริยัน',
+    ice_cavern: 'ถ้ำน้ำแข็งนิรันดร์',
+  };
+
+  async function openArenaModal() {
+    openModal('modal-arena');
+    ArenaState.roomId = 0;
+    ArenaState.state = null;
+    document.getElementById('arena-browser').hidden = false;
+    document.getElementById('arena-room').hidden = true;
+    await arenaLoadRooms();
+  }
+
+  function arenaToggleCreate() {
+    const panel = document.getElementById('arena-create-panel');
+    if (panel) panel.hidden = !panel.hidden;
+  }
+
+  async function arenaLoadRooms() {
+    const list = document.getElementById('arena-room-list');
+    if (!list) return;
+    list.innerHTML = '<div class="arena-empty">กำลังค้นหาห้องประลอง...</div>';
+    try {
+      const data = await apiFetch('api/arena.php?action=list');
+      const rooms = data.rooms || [];
+      if (!rooms.length) {
+        list.innerHTML = '<div class="arena-empty">ยังไม่มีห้องเปิดอยู่ กด "สร้างห้อง" หรือ "จับคู่ด่วน" เพื่อเริ่มได้เลย</div>';
+        return;
+      }
+      list.innerHTML = `
+        <table class="arena-room-table">
+          <thead>
+            <tr>
+              <th>ชื่อห้อง / โหมด</th>
+              <th>หัวหน้าห้อง (Leader)</th>
+              <th>แผนที่</th>
+              <th>ผู้เล่น</th>
+              <th>สถานะ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rooms.map((r) => `
+              <tr>
+                <td>
+                  ${r.has_password ? '<img src="images/icon_key.png" alt="" class="arena-mini-ico" onerror="this.style.display=\'none\'">' : ''}
+                  <strong>${escapeHtml(r.name)}</strong>
+                  <span class="arena-mode-chip">${escapeHtml(r.mode)}</span>
+                  <div style="font-size:10px;color:#94a3b8;">ห้อง #${r.id}</div>
+                </td>
+                <td><span style="color:#fde047;font-weight:700;">${escapeHtml(r.host_name || 'หัวหน้าห้อง')}</span></td>
+                <td>${escapeHtml(ARENA_MAP_LABELS[r.map_id] || r.map_id)}</td>
+                <td>${r.players}/${r.capacity}</td>
+                <td><span class="arena-status-pill ${r.status === 'waiting' ? 'ok' : 'busy'}">${r.status === 'waiting' ? 'รอผู้เล่น' : 'กำลังสู้'}</span></td>
+                <td style="text-align:right;"><button type="button" class="rpg-btn rpg-btn-primary" onclick="arenaJoinRoom(${r.id}, ${r.has_password ? 'true' : 'false'})">เข้าร่วม</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch (err) {
+      list.innerHTML = `<div class="arena-empty">โหลดห้องไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function arenaCreateRoom() {
+    const mode = document.getElementById('arena-create-mode')?.value || '2v2';
+    const name = (document.getElementById('arena-create-name')?.value || '').trim();
+    const password = document.getElementById('arena-create-password')?.value || '';
+    const map = document.getElementById('arena-create-map')?.value || 'grassland';
+    try {
+      const data = await apiFetch('api/arena.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'create', mode, name, password, map }),
+      });
+      arenaEnterRoom(data.state);
+    } catch (err) {
+      showRpgAlert('สร้างห้องไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  function arenaStopQuickMatchCountdown() {
+    if (ArenaState.qmTimer) clearInterval(ArenaState.qmTimer);
+    ArenaState.qmTimer = null;
+    ArenaState.qmSeconds = 0;
+    const el = document.getElementById('arena-qm-countdown');
+    if (el) el.style.display = 'none';
+  }
+
+  function arenaStartQuickMatchCountdown(seconds = 10) {
+    arenaStopQuickMatchCountdown();
+    ArenaState.qmSeconds = Math.max(1, Number(seconds || 10));
+    const el = document.getElementById('arena-qm-countdown');
+    const renderCd = () => {
+      if (!el) return;
+      el.style.display = 'inline-flex';
+      el.textContent = `จับคู่ด่วน: รอผู้เล่นอื่น ${ArenaState.qmSeconds}s (เติม AI อัตโนมัติเมื่อครบเวลา)`;
+    };
+    renderCd();
+    ArenaState.qmTimer = setInterval(async () => {
+      ArenaState.qmSeconds -= 1;
+      if (ArenaState.qmSeconds <= 0) {
+        arenaStopQuickMatchCountdown();
+        if (ArenaState.roomId && ArenaState.state && ArenaState.state.is_leader && ArenaState.state.room.status === 'waiting') {
+          try {
+            const data = await apiFetch('api/arena.php', {
+              method: 'POST',
+              body: JSON.stringify({ action: 'start', room_id: ArenaState.roomId }),
+            });
+            ArenaState.state = data.state;
+            arenaStopPoll();
+            arenaLaunchBattle(data.state);
+          } catch (_) {}
+        }
+        return;
+      }
+      renderCd();
+    }, 1000);
+  }
+
+  async function arenaQuickMatch() {
+    const mode = document.getElementById('arena-create-mode')?.value || '2v2';
+    try {
+      const data = await apiFetch('api/arena.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'quick_match', mode }),
+      });
+      arenaEnterRoom(data.state);
+      if (data.quick_match || data.quick_match_countdown) {
+        arenaStartQuickMatchCountdown(Number(data.quick_match_countdown || 10));
+      }
+    } catch (err) {
+      showRpgAlert('จับคู่ไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaJoinRoom(roomId, hasPassword) {
+    let password = '';
+    if (hasPassword) {
+      password = window.prompt('ห้องนี้มีรหัสผ่าน กรุณากรอกรหัสผ่าน') || '';
+      if (!password) return;
+    }
+    try {
+      const data = await apiFetch('api/arena.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'join', room_id: roomId, password }),
+      });
+      arenaEnterRoom(data.state);
+    } catch (err) {
+      showRpgAlert('เข้าร่วมห้องไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  function arenaEnterRoom(state) {
+    if (!state) return;
+    ArenaState.state = state;
+    ArenaState.roomId = Number(state.room.id);
+    ArenaState.since = 0;
+    ArenaState.chat = [];
+    ArenaState.fxEffects = {};
+    ArenaState.seenThrows = new Set();
+    ArenaState.throwTarget = null;
+    arenaStopQuickMatchCountdown();
+    document.getElementById('arena-browser').hidden = true;
+    document.getElementById('arena-room').hidden = false;
+    renderArenaRoom(state);
+    if (ArenaState.timer) clearInterval(ArenaState.timer);
+    ArenaState.timer = setInterval(arenaPoll, 2000);
+  }
+
+  async function arenaPoll() {
+    if (!ArenaState.roomId) return;
+    try {
+      const data = await apiFetch(`api/arena.php?action=status&room_id=${ArenaState.roomId}&since=${ArenaState.since}`);
+      if (data.chat && data.chat.length) {
+        data.chat.forEach((m) => {
+          ArenaState.chat.push(m);
+          const mid = Number(m.id);
+          ArenaState.since = Math.max(ArenaState.since, mid);
+          if (m.kind === 'throw' && !ArenaState.seenThrows.has(mid)) {
+            ArenaState.seenThrows.add(mid);
+            const match = String(m.body || '').match(/^\[throw:(water|ash):(red|blue):(\d+)\]\s*(.*)$/);
+            if (match) {
+              arenaPlayThrowEffect(match[1], match[2], Number(match[3]), m.sender);
+            }
+          }
+        });
+        renderArenaChat();
+      }
+      ArenaState.state = data;
+      renderArenaRoom(data);
+      if (data.room && data.room.status === 'playing') {
+        arenaStopPoll();
+        arenaLaunchBattle(data);
+      }
+    } catch (_) {}
+  }
+
+  function arenaStopPoll() {
+    if (ArenaState.timer) clearInterval(ArenaState.timer);
+    ArenaState.timer = null;
+    arenaStopQuickMatchCountdown();
+  }
+
+  function renderArenaChat() {
+    const box = document.getElementById('arena-chat');
+    if (!box) return;
+    box.innerHTML = ArenaState.chat.map((m) => {
+      const cleanBody = String(m.body || '').replace(/^\[throw:[^\]]+\]\s*/, '');
+      return `<div class="arena-chat-line kind-${escapeHtml(m.kind || 'chat')}">
+        <span class="who">${escapeHtml(m.sender || 'ระบบ')}</span>
+        <span class="msg">${escapeHtml(cleanBody)}</span>
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function arenaSelectThrowTarget(team, slotIdx, name) {
+    ArenaState.throwTarget = { team, slot: Number(slotIdx), name: name || 'เป้าหมาย' };
+    document.querySelectorAll('.arena-slot.is-throw-target').forEach((el) => el.classList.remove('is-throw-target'));
+    const card = document.querySelector(`.arena-slot[data-team="${team}"][data-slot="${slotIdx}"]`);
+    if (card) card.classList.add('is-throw-target');
+  }
+
+  function arenaPlayThrowEffect(item, toTeam, toSlot, senderName) {
+    const targetCard = document.querySelector(`.arena-slot[data-team="${toTeam}"][data-slot="${toSlot}"]`);
+    if (!targetCard) return;
+    let sourceCard = null;
+    if (ArenaState.state && ArenaState.state.teams) {
+      for (const t of ['red', 'blue']) {
+        const f = (ArenaState.state.teams[t] || []).find((s) => s.name === senderName);
+        if (f) {
+          sourceCard = document.querySelector(`.arena-slot[data-team="${t}"][data-slot="${f.slot}"]`);
+          break;
+        }
+      }
+    }
+    const endRect = targetCard.getBoundingClientRect();
+    const startRect = sourceCard ? sourceCard.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 100, width: 40, height: 40 };
+    const proj = document.createElement('div');
+    proj.className = `arena-fly-proj ${item === 'ash' ? 'is-ash' : 'is-water'}`;
+    proj.textContent = item === 'ash' ? '💣' : '💧';
+    const sx = startRect.left + startRect.width / 2;
+    const sy = startRect.top + startRect.height / 2;
+    const ex = endRect.left + endRect.width / 2;
+    const ey = endRect.top + endRect.height / 2;
+    proj.style.left = `${sx}px`;
+    proj.style.top = `${sy}px`;
+    document.body.appendChild(proj);
+    requestAnimationFrame(() => {
+      proj.style.transform = `translate(${ex - sx}px, ${ey - sy}px) scale(1.35) rotate(360deg)`;
+    });
+    setTimeout(() => {
+      proj.remove();
+      const key = `${toTeam}-${toSlot}`;
+      ArenaState.fxEffects[key] = { type: item, expiresAt: Date.now() + 5000 };
+      const freshCard = document.querySelector(`.arena-slot[data-team="${toTeam}"][data-slot="${toSlot}"]`);
+      if (freshCard) {
+        freshCard.classList.remove('arena-fx-water', 'arena-fx-ash');
+        freshCard.classList.add(item === 'ash' ? 'arena-fx-ash' : 'arena-fx-water');
+      }
+      setTimeout(() => {
+        const rec = ArenaState.fxEffects[key];
+        if (rec && Date.now() >= rec.expiresAt) {
+          delete ArenaState.fxEffects[key];
+          const cur = document.querySelector(`.arena-slot[data-team="${toTeam}"][data-slot="${toSlot}"]`);
+          if (cur) cur.classList.remove('arena-fx-water', 'arena-fx-ash');
+        }
+      }, 5050);
+    }, 450);
+  }
+
+  function arenaSlotHtml(slot, team) {
+    if (slot.kind === 'empty') {
+      return `<div class="arena-slot empty" data-team="${team}" data-slot="${slot.slot}" onclick="arenaSwitchTeam('${team}')">
+        <div class="arena-slot-empty-ico">+</div>
+        <div class="arena-slot-name">ช่องว่าง</div>
+        <div class="arena-slot-sub">คลิกเพื่อย้ายทีม</div>
+      </div>`;
+    }
+    const isBot = slot.kind === 'bot';
+    const readyBadge = slot.ready
+      ? '<span class="arena-ready-pill">READY</span>'
+      : '';
+    const crown = slot.is_leader
+      ? '<span class="arena-crown-pill" title="หัวหน้าห้อง">★</span>'
+      : '';
+    const botTag = isBot ? '<span class="arena-bot-tag">AI</span>' : '';
+    const petHtml = slot.deployed_pet
+      ? `<div class="arena-slot-pet" title="${escapeHtml(slot.deployed_pet.name)} Lv.${Number(slot.deployed_pet.level || 1)}">
+           <canvas class="arena-slot-pet-canvas" id="arena-pet-${team}-${slot.slot}" width="40" height="40"></canvas>
+           <span>Lv.${Number(slot.deployed_pet.level || 1)}</span>
+         </div>`
+      : '';
+    const key = `${team}-${slot.slot}`;
+    const fx = ArenaState.fxEffects[key];
+    const fxCls = (fx && Date.now() < fx.expiresAt) ? (fx.type === 'ash' ? ' arena-fx-ash' : ' arena-fx-water') : '';
+    const isSelected = ArenaState.throwTarget && ArenaState.throwTarget.team === team && Number(ArenaState.throwTarget.slot) === Number(slot.slot);
+    return `<div class="arena-slot filled ${isBot ? 'is-bot' : ''}${fxCls}${isSelected ? ' is-throw-target' : ''}" data-team="${team}" data-slot="${slot.slot}" onclick="arenaSelectThrowTarget('${team}', ${slot.slot}, '${escapeHtml(slot.name || '-')}')">
+      <div class="arena-slot-visuals">
+        <canvas class="arena-slot-canvas" id="arena-cv-${team}-${slot.slot}" width="72" height="72"></canvas>
+        ${petHtml}
+      </div>
+      ${crown}${readyBadge}
+      <div class="arena-slot-name">${escapeHtml(slot.name || '-')}${botTag}</div>
+      <div class="arena-slot-sub">Lv.${Number(slot.level || 1)} · FC ${Number(slot.combat_power || 0).toLocaleString()}</div>
+      <div class="arena-slot-guild">${escapeHtml(slot.guild_name || 'ไม่มีสังกัด')}</div>
+      ${(isBot && ArenaState.state && ArenaState.state.is_leader) ? `<button type="button" class="arena-slot-remove" onclick="event.stopPropagation(); arenaRemoveBot('${team}',${slot.slot})">×</button>` : ''}
+    </div>`;
+  }
+
+  function renderArenaRoom(state) {
+    if (!state || !state.room) return;
+    document.getElementById('arena-room-name').textContent = state.room.name;
+    document.getElementById('arena-room-mode').textContent = state.room.mode;
+    document.getElementById('arena-room-meta').textContent =
+      `ห้อง #${state.room.id} · ${ARENA_MAP_LABELS[state.room.map_id] || state.room.map_id} · สถานะ ${state.room.status === 'waiting' ? 'รอผู้เล่น' : 'กำลังต่อสู้'}`;
+
+    ['red', 'blue'].forEach((team) => {
+      const wrap = document.getElementById(`arena-${team}-slots`);
+      if (!wrap) return;
+      wrap.innerHTML = (state.teams[team] || []).map((slot) => arenaSlotHtml(slot, team)).join('');
+      (state.teams[team] || []).forEach((slot) => {
+        if (slot.kind === 'empty') return;
+        const cv = document.getElementById(`arena-cv-${team}-${slot.slot}`);
+        if (cv) renderCharacterSprite(cv, slot, slot.equipped || {});
+        if (slot.deployed_pet && window.PetConfig && typeof window.PetConfig.drawPet === 'function') {
+          const pcv = document.getElementById(`arena-pet-${team}-${slot.slot}`);
+          if (pcv) {
+            const pctx = pcv.getContext('2d');
+            pctx.clearRect(0, 0, pcv.width, pcv.height);
+            window.PetConfig.drawPet(pctx, slot.deployed_pet, 20, 22, 34, { row: 0, col: 0 });
+          }
+        }
+      });
+    });
+
+    const readyBtn = document.getElementById('arena-ready-btn');
+    const startBtn = document.getElementById('arena-start-btn');
+    const mySlot = state.my_slot;
+    let myReady = false;
+    if (mySlot && state.teams[mySlot.team]) {
+      const sl = state.teams[mySlot.team].find((x) => Number(x.slot) === Number(mySlot.slot));
+      myReady = Boolean(sl && sl.ready);
+    }
+    if (readyBtn) {
+      readyBtn.textContent = myReady ? 'ยกเลิกพร้อม (CANCEL)' : 'พร้อมรบ (READY)';
+      readyBtn.classList.toggle('is-on', myReady);
+    }
+    if (startBtn) startBtn.style.display = state.is_leader ? 'inline-flex' : 'none';
+    ['red', 'blue'].forEach((t) => {
+      const b = document.getElementById(`arena-addbot-${t}`);
+      if (b) b.style.display = state.is_leader ? 'inline-flex' : 'none';
+    });
+    renderArenaChat();
+  }
+
+  async function arenaSendChat() {
+    const input = document.getElementById('arena-chat-input');
+    const body = (input?.value || '').trim();
+    if (!body || !ArenaState.roomId) return;
+    input.value = '';
+    try {
+      await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'chat', room_id: ArenaState.roomId, body }) });
+      await arenaPoll();
+    } catch (err) {
+      showRpgAlert('ส่งข้อความไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaThrow(item) {
+    if (!ArenaState.roomId || !ArenaState.state) return;
+    let tgt = ArenaState.throwTarget;
+    if (!tgt) {
+      const myTeam = ArenaState.state.my_slot ? ArenaState.state.my_slot.team : 'red';
+      const oppTeam = myTeam === 'red' ? 'blue' : 'red';
+      const cand = (ArenaState.state.teams[oppTeam] || []).find((s) => s.kind !== 'empty')
+        || (ArenaState.state.teams[myTeam] || []).find((s) => s.kind !== 'empty' && !s.is_me);
+      if (!cand) return;
+      tgt = { team: oppTeam, slot: Number(cand.slot), name: cand.name || 'เป้าหมาย' };
+    }
+    try {
+      await apiFetch('api/arena.php', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'throw',
+          room_id: ArenaState.roomId,
+          item,
+          target_team: tgt.team,
+          target_slot: tgt.slot,
+          target: tgt.name,
+        }),
+      });
+      await arenaPoll();
+    } catch (_) {}
+  }
+
+  async function arenaSwitchTeam(team) {
+    if (!ArenaState.roomId) return;
+    try {
+      const data = await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'switch_team', room_id: ArenaState.roomId, team }) });
+      ArenaState.state = data.state;
+      renderArenaRoom(data.state);
+    } catch (err) {
+      showRpgAlert('ย้ายทีมไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaAddBot(team) {
+    if (!ArenaState.roomId) return;
+    try {
+      const data = await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'add_bot', room_id: ArenaState.roomId, team }) });
+      ArenaState.state = data.state;
+      renderArenaRoom(data.state);
+      await arenaPoll();
+    } catch (err) {
+      showRpgAlert('เพิ่มบอทไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaRemoveBot(team, slot) {
+    if (!ArenaState.roomId) return;
+    try {
+      const data = await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'remove_bot', room_id: ArenaState.roomId, team, slot }) });
+      ArenaState.state = data.state;
+      renderArenaRoom(data.state);
+    } catch (err) {
+      showRpgAlert('เอาบอทออกไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaToggleReady() {
+    if (!ArenaState.roomId) return;
+    try {
+      const data = await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'ready', room_id: ArenaState.roomId }) });
+      ArenaState.state = data.state;
+      renderArenaRoom(data.state);
+    } catch (err) {
+      showRpgAlert('อัปเดตสถานะไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaStartBattle() {
+    if (!ArenaState.roomId) return;
+    const ok = await showRpgConfirm('เริ่มการต่อสู้แบบทีม', 'หัวหน้าห้องจะเริ่มแมตช์ทันที ระบบจะเติมบอทในช่องว่างให้ครบทีม');
+    if (!ok) return;
+    try {
+      const data = await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'start', room_id: ArenaState.roomId }) });
+      ArenaState.state = data.state;
+      arenaStopPoll();
+      arenaLaunchBattle(data.state);
+    } catch (err) {
+      showRpgAlert('เริ่มการต่อสู้ไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function arenaLeaveRoom() {
+    if (ArenaState.roomId) {
+      try { await apiFetch('api/arena.php', { method: 'POST', body: JSON.stringify({ action: 'leave', room_id: ArenaState.roomId }) }); } catch (_) {}
+    }
+    arenaStopPoll();
+    ArenaState.roomId = 0;
+    ArenaState.state = null;
+    document.getElementById('arena-room').hidden = true;
+    document.getElementById('arena-browser').hidden = false;
+    await arenaLoadRooms();
+  }
+
+  function arenaTeamPower(team) {
+    return (team || []).reduce((sum, s) => sum + (s.kind === 'empty' ? 0 : Number(s.combat_power || 0)), 0);
+  }
+
+  function arenaLaunchBattle(state) {
+    closeModal('modal-arena');
+    const red = (state.teams.red || []).filter((s) => s.kind !== 'empty');
+    const blue = (state.teams.blue || []).filter((s) => s.kind !== 'empty');
+    const redPower = arenaTeamPower(red);
+    const bluePower = arenaTeamPower(blue);
+    const all = red.concat(blue);
+    const mvp = all.slice().sort((a, b) => Number(b.combat_power || 0) - Number(a.combat_power || 0))[0];
+    if (typeof window.startTeamBattle === 'function') {
+      showScreen('screen-game');
+      window.startTeamBattle({
+        mode: state.room.mode || '2v2',
+        mapId: state.room.map_id || 'grassland',
+        battleRoomId: state.room.id,
+        teams: { blue, red },
+        myId: LobbyState.character ? Number(LobbyState.character.id) : 0,
+        onMatchEnd: (res) => {
+          const redWin = res ? res.winnerTeam === 'red' : false;
+          showScreen('screen-lobby');
+          arenaShowResult(state, redWin, red, blue, redPower, bluePower, mvp);
+        },
+      });
+      return;
+    }
+    const roll = 0.85 + Math.random() * 0.3;
+    const redWin = redPower * roll >= bluePower;
+    arenaShowResult(state, redWin, red, blue, redPower, bluePower, mvp);
+  }
+
+  function arenaShowResult(state, redWin, red, blue, redPower, bluePower, mvp) {
+    const winTeam = redWin ? red : blue;
+    const mySlot = state.my_slot;
+    const iWon = mySlot ? (redWin ? mySlot.team === 'red' : mySlot.team === 'blue') : false;
+    const gold = iWon ? 1200 + winTeam.length * 250 : 350;
+    const prev = document.getElementById('arena-result-modal');
+    if (prev) prev.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'arena-result-modal';
+    wrap.className = 'modal-overlay';
+    wrap.style.display = 'flex';
+    wrap.innerHTML = `
+      <div class="rpg-panel modal-box lg" style="max-width:720px;">
+        <div class="modal-header">
+          <div class="modal-title"><img src="assets/ui/arena/arena_banner_pvp.png" alt="" style="height:28px;image-rendering:pixelated;"> สรุปผล Team Battle</div>
+          <button class="modal-close" onclick="document.getElementById('arena-result-modal').remove()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="arena-result-head ${redWin ? 'win' : 'lose'}">
+            <div class="arena-result-title">${iWon ? 'Victory! ทีมของคุณชนะ' : (redWin ? 'ทีมแดงชนะ' : 'ทีมน้ำเงินชนะ')}</div>
+            <div class="arena-result-score">
+              <span class="score-red">${redPower.toLocaleString()}</span>
+              <span class="score-vs">VS</span>
+              <span class="score-blue">${bluePower.toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="arena-result-grid">
+            <div><span>โหมด</span><strong>${escapeHtml(state.room.mode)}</strong></div>
+            <div><span>MVP</span><strong>${escapeHtml(mvp ? mvp.name : '-')} · FC ${Number(mvp ? mvp.combat_power : 0).toLocaleString()}</strong></div>
+            <div><span>รางวัล</span><strong>${gold.toLocaleString()} เหรียญทอง</strong></div>
+            <div><span>ผลรวมทีมแดง</span><strong>${red.length} คน</strong></div>
+          </div>
+          <div class="arena-result-note">โหมด Team Battle นี้ตัดสินผลจากพลังรวมของทั้งสองทีม และแสดงอันดับ MVP ตามพลังรบจริงของผู้เล่นบนเวที</div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+            <button type="button" class="rpg-btn rpg-btn-ghost" onclick="document.getElementById('arena-result-modal').remove(); openArenaModal();">กลับโถงประลอง</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
   }
 
   function selectBattleSkill(skillKey) {
@@ -2771,56 +4068,563 @@
      11. CITY BUILDING MODALS (PET, GUILD, MARRIAGE, RANKING, SPA, SETTINGS)
      ========================================================================= */
 
-  function openPetModal() {
-    openModal('modal-pet');
-    const pets = getAllOwnedItems().filter((i) => String(i.slot_type || i.type || '').toLowerCase().includes('pet'));
+  let petAnimRaf = null;
+  let petPanelState = { pets: [], selectedId: null, petBonus: null };
+
+  function petSpeciesOf(pet) {
+    if (!pet || !window.PetConfig) return null;
+    return window.PetConfig.getSpeciesByCode(pet.pet_code || pet.code || '');
+  }
+
+  function petDisplayName(pet) {
+    const sp = petSpeciesOf(pet);
+    const stage = Math.max(1, Math.min(2, Number(pet.evolution_stage || 1)));
+    const speciesName = sp ? (stage === 2 ? sp.nameT2 : sp.nameT1) : (pet.pet_name || pet.name || 'สัตว์เลี้ยง');
+    return pet.nickname || speciesName;
+  }
+
+  function petStarsText(pet) {
+    const n = Math.max(1, Math.min(5, Number(pet.stars || 1)));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function petBagItems(filterFn) {
+    return (LobbyState.bag || []).filter(filterFn);
+  }
+
+  function petItemCode(item) {
+    return String(item.code || '').toLowerCase();
+  }
+
+  function petItemQty(item) {
+    return Math.max(1, Number(item.quantity || item.count || 1));
+  }
+
+  function renderPetModal() {
     const body = document.getElementById('pet-modal-body');
-    const activePet = LobbyState.equipped.pet_slot;
+    if (!body) return;
+    const pets = petPanelState.pets || [];
+    const selected = pets.find((p) => Number(p.id) === Number(petPanelState.selectedId)) || pets.find((p) => Number(p.is_deployed) === 1) || pets[0] || null;
+    if (selected) petPanelState.selectedId = selected.id;
+    const sp = petSpeciesOf(selected);
+    const stage = selected ? Math.max(1, Math.min(2, Number(selected.evolution_stage || 1))) : 1;
+    const bonus = selected ? (selected.bonus || {}) : {};
+    const expNext = Math.max(1, Number(selected ? selected.exp_next : 1));
+    const expPct = selected ? Math.min(100, Math.round((Number(selected.exp || 0) / expNext) * 100)) : 0;
+    const canEvolve = Boolean(selected && stage < 2 && Number(selected.level || 0) >= 15);
+    const evoStone = petBagItems((i) => petItemCode(i) === 'pet_evo_stone').reduce((s, i) => s + petItemQty(i), 0);
+    const passive = sp ? sp.passive : { name: '-', desc: '' };
+    const activeDesc = sp && selected ? (stage === 2 ? sp.active.descT2 : sp.active.descT1) : '';
+    const gearRows = [
+      { slot: 'claw', label: 'กรงเล็บ', code: 'pet_gear_claw', equipKey: 'equip_claw', bonus: '+ATK' },
+      { slot: 'armor', label: 'เกราะ', code: 'pet_gear_armor', equipKey: 'equip_armor', bonus: '+HP / +DEF' },
+      { slot: 'collar', label: 'ปลอกคอ', code: 'pet_gear_collar', equipKey: 'equip_collar', bonus: '+AGI / +LUK' },
+    ];
+    const foodItems = petBagItems((i) => /^pet_food_/.test(petItemCode(i)));
+    const gearItems = petBagItems((i) => /^pet_gear_/.test(petItemCode(i)));
+    const gearSlotForCode = (code) => (code.indexOf('pet_gear_claw') === 0 ? 'claw' : (code.indexOf('pet_gear_armor') === 0 ? 'armor' : 'collar'));
 
     body.innerHTML = `
-      <div style="display:grid; grid-template-columns:180px 1fr; gap:16px; align-items:center;">
-        <div style="background:#100d1b; border:2px solid var(--border-gold); border-radius:8px; padding:14px; text-align:center;">
-          <canvas id="pet-preview-cv" width="112" height="112"></canvas>
-          <div style="font-weight:700; color:var(--text-gold); margin-top:6px;">${activePet ? escapeHtml(activePet.name) : 'ยังไม่ได้สวมใส่สัตว์เลี้ยง'}</div>
+      <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+        <div class="ddt-card">
+          <div class="ddt-card-title">สล็อตสัตว์เลี้ยง (สูงสุด 4 ตัว)</div>
+          <div class="ddt-pet-slots">
+            ${pets.slice(0, 4).map((p) => `
+              <button type="button" class="ddt-pet-slot ${Number(p.id) === Number(petPanelState.selectedId) ? 'active' : ''}" onclick="petSelectSlot(${Number(p.id)})">
+                ${escapeHtml(petDisplayName(p))} Lv.${Number(p.level || 1)}
+                ${Number(p.is_deployed) === 1 ? '<span class="deployed">ออกรบ (DEPLOYED)</span>' : ''}
+              </button>`).join('') || '<span style="color:var(--text-muted); font-size:12px;">ยังไม่มีสัตว์เลี้ยง</span>'}
+          </div>
         </div>
-        <div>
-          <h4 style="margin:0 0 8px; color:var(--text-gold);">สัตว์เลี้ยงในครอบครอง (${pets.length})</h4>
-          <div style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;">
-            ${pets.length === 0 ? '<div style="color:var(--text-muted);">ยังไม่มีสัตว์เลี้ยง สามารถหาซื้อได้ที่ร้านค้าพ่อค้าหรือทำภารกิจ!</div>' : ''}
-            ${pets.map((p) => `
-              <div style="display:flex; justify-content:space-between; align-items:center; background:#141022; border:1px solid var(--border-iron); padding:8px 12px; border-radius:6px;">
-                <span>${iconImg('icon_pet.png')} <strong>${escapeHtml(p.name)}</strong></span>
-                <button type="button" class="rpg-btn rpg-btn-emerald" style="padding:4px 10px;" onclick="handleBagItemClick({id:${p.id}, slot_type:'pet_slot', name:'${escapeHtml(p.name)}'}); closeModal('modal-pet');">
-                  ${Number(p.is_equipped) === 1 ? 'ออกรบอยู่' : 'นำออกรบ'}
-                </button>
-              </div>
-            `).join('')}
+        <div class="ddt-pet-grid">
+          <div style="background:#100d1b; border:2px solid var(--border-gold); border-radius:8px; padding:10px; text-align:center; min-width:0;">
+            <canvas id="pet-preview-cv" width="128" height="128" style="width:128px; height:128px; image-rendering:pixelated;"></canvas>
+            <div style="display:flex; gap:6px; align-items:center; justify-content:center; margin-top:6px; flex-wrap:wrap;">
+              <strong style="color:var(--text-gold);">${selected ? escapeHtml(petDisplayName(selected)) : 'ยังไม่มีสัตว์เลี้ยง'}</strong>
+              ${selected ? `<button type="button" class="rpg-btn" style="padding:2px 7px; font-size:11px;" onclick="petRename(${Number(selected.id)})">แก้ชื่อ</button>` : ''}
+            </div>
+            <div style="color:#facc15; font-size:14px; margin-top:2px;">${selected ? petStarsText(selected) : ''}</div>
+            <div style="height:8px; background:#241b3a; border:1px solid var(--border-iron); border-radius:99px; overflow:hidden; margin-top:6px;">
+              <div style="height:100%; width:${expPct}%; background:linear-gradient(90deg,#38bdf8,#a855f7);"></div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">EXP ${selected ? Number(selected.exp || 0) : 0} / ${expNext} · Lv.${selected ? Number(selected.level || 0) : 0}</div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px;">
+              ${gearRows.map((g) => {
+                const equipped = selected && Number(selected[g.equipKey] || 0) > 0;
+                return `<button type="button" class="rpg-btn" style="padding:6px 4px; font-size:11px; ${equipped ? 'border-color:#facc15; color:#fde68a;' : ''}" onclick="petEquipGear('${g.slot}', ${selected ? Number(selected.id) : 0}, ${equipped ? 'true' : 'false'})" title="${g.label} ${g.bonus}">${g.label}<br><span style="color:var(--text-muted); font-size:10px;">${equipped ? 'สวมอยู่' : g.bonus}</span></button>`;
+              }).join('')}
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="button" class="rpg-btn ${selected && Number(selected.is_deployed) === 1 ? 'rpg-btn-gold' : 'rpg-btn-emerald'}" style="flex:1;" ${selected ? '' : 'disabled'} onclick="petDeploy(${selected ? Number(selected.id) : 0})">${selected && Number(selected.is_deployed) === 1 ? 'พักผ่อน' : 'ออกรบ'}</button>
+              <button type="button" class="rpg-btn" style="flex:1; ${canEvolve ? 'border-color:#facc15; color:#fde68a;' : 'opacity:0.55;'}" ${selected ? '' : 'disabled'} onclick="petEvolve(${selected ? Number(selected.id) : 0})">วิวัฒนาการ${stage >= 2 ? ' (MAX)' : ''}</button>
+            </div>
+            <div style="text-align:left; margin-top:10px; background:#141022; border:1px solid var(--border-iron); border-radius:6px; padding:8px;">
+              <div style="font-size:11px; color:var(--text-muted);">สกิลติดตัว (Passive)</div>
+              <div style="font-weight:700; color:#fde68a;">${escapeHtml(passive.name)}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(passive.desc || '')}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:7px;">สกิลกดใช้ในฉากสู้ (Active)</div>
+              <div style="font-weight:700; color:#a5b4fc;">${sp ? escapeHtml(sp.active.name) : '-'}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(activeDesc || '')}</div>
+            </div>
+          </div>
+          <div style="background:#141022; border:1px solid var(--border-iron); border-radius:8px; padding:10px; min-width:0;">
+            <div style="font-weight:800; color:var(--text-gold); margin-bottom:8px;">พลังที่มอบให้ตัวละครหลัก</div>
+            ${['hp', 'atk', 'def', 'agi', 'luk'].map((k) => `
+              <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #241b3a;">
+                <span style="color:var(--text-muted);">${k.toUpperCase()}</span><strong style="color:#f8fafc;">+${Number(bonus[k] || 0)}</strong>
+              </div>`).join('')}
+            <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">LUK รวมไม่เกินเพดาน 1,000</div>
+            <button type="button" class="rpg-btn" style="width:100%; margin-top:10px; padding:10px; background:linear-gradient(180deg,#b91c1c,#7f1d1d); border-color:#facc15; color:#fff7ed; font-weight:800;" ${selected ? '' : 'disabled'} onclick="petFeedSelected()">ให้อาหาร (Feed)</button>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.5;">เบอร์รี่ +100 EXP · น้ำผึ้ง +300 · เค้ก +800 · น้ำอมฤต +2,500<br>วิวัฒนาการใช้ Lv.15+ และหินวิวัฒนาการ มีในกระเป๋า: ${evoStone}</div>
+          </div>
+          <div class="ddt-card ddt-pet-right">
+            <div class="ddt-card-title">คลังอาหาร &amp; อุปกรณ์สัตว์เลี้ยง</div>
+            <div style="display:flex; flex-direction:column; gap:6px; max-height:330px; overflow-y:auto;">
+              ${foodItems.length ? foodItems.map((i) => `
+                <button type="button" class="rpg-btn rpg-btn-emerald" style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px;" onclick="petFeed(${selected ? Number(selected.id) : 0}, '${escapeHtml(petItemCode(i))}')">
+                  <span>${escapeHtml(i.name || petItemCode(i))} ×${petItemQty(i)}</span><span style="color:#fde68a;">Feed</span>
+                </button>`).join('') : '<div style="color:var(--text-muted); font-size:12px;">ไม่มีอาหารสัตว์เลี้ยงในกระเป๋า</div>'}
+              ${gearItems.length ? gearItems.map((i) => `
+                <button type="button" class="rpg-btn" style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px;" onclick="petEquipGear('${gearSlotForCode(petItemCode(i))}', ${selected ? Number(selected.id) : 0}, false)">
+                  <span>${escapeHtml(i.name || petItemCode(i))} ×${petItemQty(i)}</span><span style="color:#fde68a;">สวมใส่</span>
+                </button>`).join('') : '<div style="color:var(--text-muted); font-size:12px;">ไม่มีอุปกรณ์สัตว์เลี้ยงในกระเป๋า</div>'}
+              ${evoStone > 0 ? `<div style="font-size:12px; color:#fde68a;">หินวิวัฒนาการ ×${evoStone} พร้อมใช้เมื่อ Lv.15+</div>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="ddt-card" style="margin-top:10px;">
+          <div class="ddt-card-title">แคตตาล็อกสัตว์เลี้ยง 16 สายพันธุ์ (32 ร่าง)</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:8px; max-height:230px; overflow-y:auto;">
+            ${Object.values((window.PetConfig && window.PetConfig.SPECIES) || {}).filter((x) => x.sheet).map((x) => `
+              <div style="background:#141022; border:1px solid var(--border-iron); border-radius:8px; padding:7px;">
+                <div style="font-size:12px; font-weight:700; color:${x.color};">${escapeHtml(x.nameT1)}</div>
+                <div style="font-size:11px; color:#fde68a;">→ ${escapeHtml(x.nameT2)}</div>
+                <div style="font-size:10px; color:var(--text-muted); margin-top:3px;">${escapeHtml(x.active.name)}</div>
+                <div style="font-size:10px; color:var(--text-muted); line-height:1.35;">${escapeHtml(x.active.descT1 || '')}</div>
+              </div>`).join('')}
           </div>
         </div>
       </div>
     `;
-    const pCv = document.getElementById('pet-preview-cv');
-    if (pCv && activePet) renderItemPixelIcon(pCv, activePet);
+
+    const cv = document.getElementById('pet-preview-cv');
+    if (cv && selected && window.PetConfig) {
+      if (petAnimRaf) cancelAnimationFrame(petAnimRaf);
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const draw = () => {
+        if (!document.getElementById('pet-preview-cv')) return;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#241b3a';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        const bob = Math.round(Math.sin(performance.now() / 280) * 2);
+        window.PetConfig.drawPet(ctx, selected, 64, 112 + bob, 112, {
+          flip: false,
+        });
+        petAnimRaf = requestAnimationFrame(draw);
+      };
+      draw();
+    }
   }
+
+  async function loadPets(forceRender = true) {
+    const data = await apiFetch('api/pet.php?action=get_pets');
+    const pets = Array.isArray(data.pets) ? data.pets : [];
+    petPanelState.pets = pets;
+    petPanelState.petBonus = data.pet_bonus || null;
+    LobbyState.pets = pets;
+    const active = pets.find((p) => Number(p.is_deployed) === 1) || null;
+    LobbyState.activePet = active;
+    LobbyState.deployed_pet = active;
+    if (active) LobbyState.selectedPetId = active.id;
+    if (forceRender) renderPetModal();
+    return data;
+  }
+
+  async function petAction(action, payload, successText) {
+    try {
+      const data = await apiFetch(`api/pet.php?action=${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {}),
+      });
+      if (successText || data.message) showRpgAlert('สัตว์เลี้ยง', successText || data.message, 'images/icon_pet.png');
+      await refreshCharacterHUD();
+      await loadPets(true);
+      return data;
+    } catch (e) {
+      showRpgAlert('สัตว์เลี้ยง', e.message || 'ทำรายการสัตว์เลี้ยงไม่สำเร็จ', 'images/icon_alert.png');
+      return null;
+    }
+  }
+
+  function petSelectSlot(petId) {
+    petPanelState.selectedId = petId;
+    LobbyState.selectedPetId = petId;
+    renderPetModal();
+  }
+
+  function petFeedSelected() {
+    const pet = (petPanelState.pets || []).find((p) => Number(p.id) === Number(petPanelState.selectedId));
+    if (!pet) return;
+    const berry = petBagItems((i) => petItemCode(i) === 'pet_food_berry')[0];
+    const cake = petBagItems((i) => petItemCode(i) === 'pet_food_cake')[0];
+    const code = berry ? 'pet_food_berry' : (cake ? 'pet_food_cake' : '');
+    if (!code) {
+      showRpgAlert('สัตว์เลี้ยง', 'ไม่มีอาหารสัตว์เลี้ยงในกระเป๋า', 'images/icon_alert.png');
+      return;
+    }
+    petFeed(pet.id, code);
+  }
+
+  function petFeed(petId, foodCode) {
+    return petAction('feed_pet', { pet_id: petId, char_pet_id: petId, food_code: foodCode, qty: 1 }, 'ให้อาหารสัตว์เลี้ยงสำเร็จ');
+  }
+
+  function petDeploy(petId) {
+    const pet = (petPanelState.pets || []).find((p) => Number(p.id) === Number(petId));
+    if (!pet) return;
+    const undeploy = Number(pet.is_deployed) === 1;
+    return petAction('deploy_pet', { pet_id: petId, char_pet_id: petId, undeploy: undeploy ? 1 : 0 }, undeploy ? 'พักสัตว์เลี้ยงเรียบร้อย' : 'นำสัตว์เลี้ยงออกรบเรียบร้อย');
+  }
+
+  function petEvolve(petId) {
+    return petAction('evolve_pet', { pet_id: petId, char_pet_id: petId }, 'วิวัฒนาการสัตว์เลี้ยงสำเร็จ');
+  }
+
+  function petEquipGear(slot, petId, unequip) {
+    if (!petId) {
+      showRpgAlert('สัตว์เลี้ยง', 'กรุณาเลือกสัตว์เลี้ยงก่อนสวมอุปกรณ์', 'images/icon_alert.png');
+      return null;
+    }
+    return petAction('equip_pet_gear', { pet_id: petId, char_pet_id: petId, slot, unequip: unequip ? 1 : 0 }, unequip ? 'ถอดอุปกรณ์สัตว์เลี้ยงเรียบร้อย' : 'สวมอุปกรณ์สัตว์เลี้ยงเรียบร้อย');
+  }
+
+  async function petRename(petId) {
+    const pet = (petPanelState.pets || []).find((p) => Number(p.id) === Number(petId));
+    if (!pet) return;
+    const name = window.prompt('ชื่อเล่นสัตว์เลี้ยง', pet.nickname || petDisplayName(pet));
+    if (!name || !String(name).trim()) return;
+    await petAction('rename_pet', { pet_id: petId, char_pet_id: petId, nickname: String(name).trim() }, 'เปลี่ยนชื่อสัตว์เลี้ยงเรียบร้อย');
+  }
+
+  function selectPetSkill() {
+    const eng = window.BoomZGame;
+    let skillId = null;
+    if (eng) {
+      const me = typeof eng._me === 'function' ? eng._me() : null;
+      if (me && typeof eng._activePetSkillId === 'function') skillId = eng._activePetSkillId(me);
+      if (!skillId && me && me.deployed_pet && window.PetConfig) {
+        const sp = window.PetConfig.getSpeciesByCode(me.deployed_pet.pet_code || me.deployed_pet.code || '');
+        skillId = sp && sp.active ? sp.active.id : null;
+      }
+    }
+    if (!skillId) {
+      if (typeof window.showRpgAlert === 'function') showRpgAlert('สัตว์เลี้ยง', 'ยังไม่มีสัตว์เลี้ยงออกรบ กรุณาตั้งค่าสัตว์เลี้ยงในบ้านสัตว์เลี้ยงก่อน', 'images/icon_alert.png');
+      return;
+    }
+    if (typeof window.activateBattleSkill === 'function') window.activateBattleSkill(skillId);
+  }
+
+  async function openPetModal() {
+    openModal('modal-pet');
+    const body = document.getElementById('pet-modal-body');
+    if (body) body.innerHTML = '<div style="color:var(--text-muted); padding:16px;">กำลังโหลดสัตว์เลี้ยง…</div>';
+    try {
+      await loadPets(true);
+    } catch (e) {
+      if (body) body.innerHTML = `<div style="color:#fca5a5; padding:16px;">${escapeHtml(e.message || 'โหลดข้อมูลสัตว์เลี้ยงไม่สำเร็จ')}</div>`;
+    }
+  }
+
+
+  const GuildHallState = { data: null, tab: 'info' };
 
   async function openGuildModal() {
     openModal('modal-guild');
+    await loadGuildHall();
+  }
+
+  async function loadGuildHall() {
     const body = document.getElementById('guild-modal-body');
-    body.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <div class="stat-tile">
-          <span>${iconImg('icon_guild.png')} กิลด์ปัจจุบัน</span>
-          <strong style="color:var(--text-gold);">${escapeHtml(LobbyState.character.guild_name || 'ยังไม่มีสังกัดกิลด์')}</strong>
+    if (!body) return;
+    body.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">กำลังโหลดหอเกียรติยศกิลด์...</div>';
+    try {
+      GuildHallState.data = await apiFetch('api/guild.php?action=overview');
+      renderGuildHall();
+    } catch (err) {
+      body.innerHTML = `<div style="text-align:center; padding:24px; color:#ff8c9a;">โหลดข้อมูลกิลด์ไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function guildSwitchTab(tab) {
+    GuildHallState.tab = tab;
+    renderGuildHall();
+  }
+
+  function renderGuildHall() {
+    const body = document.getElementById('guild-modal-body');
+    const d = GuildHallState.data;
+    if (!body || !d) return;
+
+    if (!d.guild) {
+      const invitesHtml = (d.my_invites || []).length ? `
+        <div class="guild-section-title" style="margin-top:14px;">คำเชิญเข้ากิลด์ถึงคุณ</div>
+        <div class="guild-member-list">${(d.my_invites || []).map((inv) => `
+          <div class="guild-member-row">
+            <span class="gm-name">${escapeHtml(inv.guild_name)} [${escapeHtml(inv.tag)}]</span>
+            <span class="gm-meta">Lv.${inv.level} · เชิญโดย ${escapeHtml(inv.inviter_name)}</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="rpg-btn rpg-btn-emerald" style="padding:3px 10px; font-size:11px;" onclick="guildRespondInvite(${inv.id}, true)">ตอบรับ</button>
+              <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:3px 10px; font-size:11px;" onclick="guildRespondInvite(${inv.id}, false)">ปฏิเสธ</button>
+            </div>
+          </div>`).join('')}</div>` : '';
+
+      const publicHtml = (d.public_guilds || []).map((pg) => `
+        <div class="guild-member-row">
+          <img src="${pg.emblem}" alt="" class="gwr-emblem" style="width:28px;height:28px;">
+          <span class="gm-name">${escapeHtml(pg.name)} <span class="guild-tag">[${escapeHtml(pg.tag)}]</span></span>
+          <span class="gm-meta">Lv.${pg.level} · สมาชิก ${pg.member_count}</span>
+          <button type="button" class="rpg-btn ${pg.applied ? 'rpg-btn-ghost' : 'rpg-btn-azure'}" style="padding:4px 10px; font-size:11px;" ${pg.applied ? 'disabled' : `onclick="guildApply(${pg.id})"`}>
+            ${pg.applied ? 'ส่งคำขอแล้ว' : 'สมัครเข้ากิลด์ (Apply)'}
+          </button>
+        </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีกิลด์ในเซิร์ฟเวอร์</div>';
+
+      body.innerHTML = `
+        <div class="guild-empty">
+          <div class="guild-empty-title">คุณยังไม่มีสังกัดกิลด์</div>
+          <div class="guild-empty-sub">ก่อตั้งกิลด์ใหม่ด้วย 2,000 เหรียญทอง หรือเลือกสมัครเข้ากิลด์ด้านล่าง</div>
+          <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
+            <input id="guild-create-name" type="text" class="rpg-input" maxlength="40" placeholder="ตั้งชื่อกิลด์ใหม่" style="max-width:260px;">
+            <button type="button" class="rpg-btn rpg-btn-gold" onclick="createOrJoinGuild()">ก่อตั้งกิลด์</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <input id="guild-create-name" type="text" class="rpg-input" placeholder="ตั้งชื่อกิลด์ใหม่ (ใช้ 2,000 เหรียญทอง)" />
-          <button type="button" class="rpg-btn rpg-btn-gold" style="white-space:nowrap;" onclick="createOrJoinGuild()">ก่อตั้งกิลด์</button>
+        ${invitesHtml}
+        <div class="guild-section-title" style="margin-top:14px;">รายชื่อกิลด์เปิดรับสมัคร</div>
+        <div class="guild-member-list" style="max-height:220px; overflow-y:auto;">${publicHtml}</div>`;
+      return;
+    }
+
+    const g = d.guild;
+    const isManager = g.is_leader || g.my_role === 'officer';
+    const tabs = [
+      { key: 'info', label: 'ข้อมูลกิลด์ & สมาชิก', icon: 'images/icon_guild.png' },
+      { key: 'war', label: 'ปาร์ตี้ & สงครามกิลด์', icon: 'images/icon_battle.png' },
+      ...(isManager ? [{ key: 'recruit', label: `คำขอ / เชิญ (${(d.applications || []).length})`, icon: 'images/icon_chat.png' }] : []),
+      { key: 'shop', label: 'ร้านค้ากิลด์', icon: 'images/icon_shop.png' },
+    ];
+    const tabBar = `<div class="guild-tabs">${tabs.map((t) => `
+      <button type="button" class="guild-tab ${GuildHallState.tab === t.key ? 'active' : ''}" onclick="guildSwitchTab('${t.key}')">
+        <img src="${t.icon}" alt="" class="guild-tab-ico"> ${t.label}
+      </button>`).join('')}</div>`;
+
+    const pct = Math.min(100, Math.round((g.exp % g.exp_next) / g.exp_next * 100));
+    const tokenBar = `<div class="guild-token-bar">
+      <span>เหรียญตราเกียรติยศกิลด์</span>
+      <strong><img src="images/icon_trophy.png" alt="" class="guild-token-ico"> ${Number(d.tokens).toLocaleString()}</strong>
+    </div>`;
+
+    let content = '';
+    if (GuildHallState.tab === 'info') {
+      const members = (d.members || []).map((m) => `
+        <div class="guild-member-row">
+          <span class="gm-name">${escapeHtml(m.name)}</span>
+          <span class="gm-role role-${m.role}">${m.role === 'leader' ? 'หัวหน้ากิลด์' : (m.role === 'officer' ? 'รองหัวหน้า' : 'สมาชิก')}</span>
+          <span class="gm-meta">Lv.${m.level} · FC ${m.fc.toLocaleString()}</span>
+          <span class="gm-contrib">${Number(m.contribution).toLocaleString()} ทอง</span>
+        </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีสมาชิก</div>';
+      const emblemPicker = isManager ? `
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:8px 0;">
+          <span style="font-size:11px; color:#94a3b8;">เปลี่ยนตรากิลด์:</span>
+          ${[1,2,3,4,5,6,7,8].map((eid) => `
+            <button type="button" onclick="guildSetEmblem(${eid})" style="padding:2px; border-radius:6px; cursor:pointer; background:${Number(g.emblem_id) === eid ? '#facc15' : '#1e1b2e'}; border:1px solid #475569;">
+              <img src="assets/ui/arena/guild_emblem_${eid}.png" alt="#${eid}" style="width:26px;height:26px;image-rendering:pixelated;display:block;">
+            </button>`).join('')}
+        </div>` : '';
+
+      content = `
+        <div class="guild-info-head">
+          <img src="${g.emblem}" alt="" class="guild-emblem">
+          <div class="guild-info-main">
+            <div class="guild-name">${escapeHtml(g.name)} <span class="guild-tag">[${escapeHtml(g.tag)}]</span></div>
+            <div class="guild-sub">เลเวลกิลด์ ${g.level} · อันดับสงครามสัปดาห์นี้ ${g.rank ? '#' + g.rank : 'ยังไม่ติดอันดับ'}</div>
+            <div class="guild-exp-bar"><span style="width:${pct}%"></span></div>
+            <div class="guild-exp-text">EXP กิลด์ ${Number(g.exp).toLocaleString()} / ${Number(g.exp_next).toLocaleString()}</div>
+          </div>
+          <div class="guild-funds">
+            <div class="guild-funds-label">กองทุนกิลด์</div>
+            <div class="guild-funds-value"><img src="images/icon_coin.png" alt="" class="guild-token-ico"> ${Number(g.funds_gold).toLocaleString()}</div>
+          </div>
         </div>
-        <div style="background:#110e1c; border:1px solid var(--border-iron); border-radius:6px; padding:12px; font-size:13px; color:var(--text-muted);">
-          โบนัสกิลด์: สมาชิกกิลด์จะได้รับพลังโจมตี +5% และค่าประสบการณ์โบนัส +10% ในสนามประลอง PvP
+        ${emblemPicker}
+        <div class="guild-notice" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span>${escapeHtml(g.notice || 'ยินดีต้อนรับสู่กิลด์!')}</span>
+          ${isManager ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:3px 8px; font-size:11px;" onclick="guildEditNotice()">แก้ไขประกาศ</button>` : ''}
         </div>
-      </div>
-    `;
+        <div class="guild-actions-row" style="flex-wrap:wrap; align-items:center;">
+          <input id="guild-donate-amount" type="number" class="rpg-input" value="1000" min="100" max="1000000" step="100" style="width:120px;">
+          <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('guild-donate-amount').value=1000">1,000</button>
+          <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('guild-donate-amount').value=10000">10,000</button>
+          <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('guild-donate-amount').value=100000">100,000</button>
+          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildDonate()">บริจาคทอง</button>
+          ${g.is_leader ? `<button type="button" class="rpg-btn rpg-btn-ghost" onclick="guildRename()">ใช้บัตรเปลี่ยนชื่อกิลด์</button>` : ''}
+          <button type="button" class="rpg-btn rpg-btn-azure" onclick="loadGuildHall()">รีเฟรช</button>
+        </div>
+        <div class="guild-section-title">สมาชิกกิลด์ (${(d.members || []).length})</div>
+        <div class="guild-member-list">${members}</div>`;
+    } else if (GuildHallState.tab === 'war') {
+      const party = d.party || [];
+      const inParty = LobbyState.character && party.some((p) => Number(p.char_id) === Number(LobbyState.character.id));
+      const partyHtml = party.map((p) => `
+        <div class="guild-member-row">
+          <span class="gm-name">${escapeHtml(p.name)}</span>
+          <span class="gm-meta">โหมด ${escapeHtml(p.mode)} · Lv.${p.level} · FC ${Number(p.power_rating || 0).toLocaleString()}</span>
+        </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีสมาชิกในปาร์ตี้ — กดเข้าร่วมปาร์ตี้เพื่อรอสมาชิกกิลด์</div>';
+      const lb = (d.leaderboard || []).map((r) => `
+        <div class="guild-war-row ${r.is_mine ? 'mine' : ''}">
+          <span class="gwr-rank">#${r.rank}</span>
+          <img src="${r.emblem}" alt="" class="gwr-emblem">
+          <span class="gwr-name">${escapeHtml(r.name)} <span class="guild-tag">[${escapeHtml(r.tag)}]</span></span>
+          <span class="gwr-meta">Lv.${r.level} · ${r.wins}W/${r.losses}L</span>
+          <span class="gwr-points">${r.points.toLocaleString()}</span>
+        </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีกิลด์ลงสนามสัปดาห์นี้</div>';
+      const recent = (d.recent || []).map((m) => `
+        <div class="guild-war-log ${m.result}">
+          <span>${m.result === 'win' ? 'ชนะ' : 'แพ้'}</span>
+          <span>${escapeHtml(m.mode)} vs ${escapeHtml(m.opponent_name)}</span>
+          <span>+${Number(m.points)} แต้ม · +${Number(m.tokens)} เหรียญตรา</span>
+        </div>`).join('') || '';
+      content = `
+        <div class="guild-section-title">ปาร์ตี้สงครามกิลด์ (Guild War Party)</div>
+        <div class="guild-actions-row" style="flex-wrap:wrap;">
+          <button type="button" class="rpg-btn rpg-btn-emerald" onclick="guildPartyJoin('2v2')">เข้าร่วมปาร์ตี้ 2v2</button>
+          <button type="button" class="rpg-btn rpg-btn-emerald" onclick="guildPartyJoin('3v3')">เข้าร่วมปาร์ตี้ 3v3</button>
+          ${inParty ? `<button type="button" class="rpg-btn rpg-btn-ghost" onclick="guildPartyLeave()">ออกจากปาร์ตี้</button>` : ''}
+        </div>
+        <div class="guild-member-list" style="margin-bottom:10px;">${partyHtml}</div>
+        <div class="guild-actions-row">
+          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildWarBattle('2v2')">⚔️ ออกรบสงครามกิลด์จริง (2v2)</button>
+          <button type="button" class="rpg-btn rpg-btn-azure" onclick="guildWarBattle('3v3')">⚔️ ออกรบสงครามกิลด์จริง (3v3)</button>
+          <button type="button" class="rpg-btn rpg-btn-ghost" onclick="loadGuildHall()">รีเฟรช</button>
+        </div>
+        <div class="guild-section-title">ตารางอันดับสงครามกิลด์สัปดาห์นี้ (Top 20)</div>
+        <div class="guild-war-list">${lb}</div>
+        ${recent ? `<div class="guild-section-title">ผลการรบล่าสุด</div><div class="guild-war-logs">${recent}</div>` : ''}`;
+    } else if (GuildHallState.tab === 'recruit') {
+      const apps = (d.applications || []).map((a) => `
+        <div class="guild-member-row">
+          <span class="gm-name">${escapeHtml(a.name)}</span>
+          <span class="gm-meta">Lv.${a.level} · FC ${Number(a.power_rating || 0).toLocaleString()}</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="rpg-btn rpg-btn-emerald" style="padding:3px 10px; font-size:11px;" onclick="guildHandleApplication(${a.id}, 'accept')">อนุมัติ</button>
+            <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:3px 10px; font-size:11px;" onclick="guildHandleApplication(${a.id}, 'reject')">ปฏิเสธ</button>
+          </div>
+        </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีคำขอเข้าร่วมกิลด์</div>';
+      content = `
+        <div class="guild-section-title">เชิญผู้เล่นเข้ากิลด์</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input id="guild-invite-name" type="text" class="rpg-input" placeholder="กรอกชื่อตัวละครที่ต้องการเชิญ...">
+          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildInvitePlayer()">ส่งคำเชิญ</button>
+        </div>
+        <div class="guild-section-title">คำขอเข้าร่วมกิลด์ (${(d.applications || []).length})</div>
+        <div class="guild-member-list">${apps}</div>`;
+    } else {
+      const shop = (d.shop || []).map((it) => `
+        <div class="guild-shop-card">
+          <img src="${it.icon}" alt="" class="guild-shop-ico">
+          <div class="guild-shop-main">
+            <div class="guild-shop-name">${escapeHtml(it.name)}</div>
+            <div class="guild-shop-desc">${escapeHtml(it.description)}</div>
+            <div class="guild-shop-price"><img src="images/icon_trophy.png" alt="" class="guild-token-ico"> ${it.cost} เหรียญตรา</div>
+          </div>
+          <button type="button" class="rpg-btn rpg-btn-gold" onclick="guildBuy(${it.id})">แลกซื้อ</button>
+        </div>`).join('') || '<div class="guild-empty-sub">ร้านค้าว่าง</div>';
+      content = `<div class="guild-shop-grid">${shop}</div>`;
+    }
+
+    body.innerHTML = tabBar + tokenBar + content;
+  }
+
+  async function guildApply(guildId) {
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'apply_guild', guild_id: guildId }) });
+      showRpgAlert('สมัครเข้ากิลด์', data.message, 'images/icon_guild.png');
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('สมัครไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildRespondInvite(inviteId, accept) {
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'respond_invite', invite_id: inviteId, accept }) });
+      showRpgAlert('คำเชิญกิลด์', data.message, 'images/icon_guild.png');
+      await refreshCharacterHUD();
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('ดำเนินการไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildHandleApplication(appId, decision) {
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'handle_application', application_id: appId, decision }) });
+      showRpgAlert('จัดการคำขอ', data.message, 'images/icon_guild.png');
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('ดำเนินการไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildInvitePlayer() {
+    const name = (document.getElementById('guild-invite-name')?.value || '').trim();
+    if (!name) return;
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'invite_player', name }) });
+      showRpgAlert('เชิญผู้เล่น', data.message, 'images/icon_guild.png');
+      document.getElementById('guild-invite-name').value = '';
+    } catch (err) {
+      showRpgAlert('เชิญไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildSetEmblem(emblemId) {
+    try {
+      await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'set_emblem', emblem_id: emblemId }) });
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('เปลี่ยนตรากิลด์ไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildEditNotice() {
+    const cur = GuildHallState.data?.guild?.notice || '';
+    const notice = window.prompt('แก้ไขประกาศกิลด์:', cur);
+    if (notice === null) return;
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'update_notice', notice }) });
+      showRpgAlert('ประกาศกิลด์', data.message, 'images/icon_guild.png');
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('แก้ไขประกาศไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildPartyJoin(mode) {
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'party_join', mode }) });
+      showRpgAlert('ปาร์ตี้กิลด์', data.message, 'images/icon_battle.png');
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('เข้าปาร์ตี้ไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildPartyLeave() {
+    try {
+      await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'party_leave' }) });
+      await loadGuildHall();
+    } catch (_) {}
   }
 
   async function createOrJoinGuild() {
@@ -2836,9 +4640,86 @@
       });
       await refreshCharacterHUD();
       showRpgAlert('ก่อตั้งกิลด์สำเร็จ!', data.message || `ยินดีต้อนรับสู่กิลด์ ${name}`, 'images/icon_guild.png');
-      openGuildModal();
+      await loadGuildHall();
     } catch (err) {
       showRpgAlert('แจ้งเตือนกิลด์', err.message, 'images/icon_guild.png');
+    }
+  }
+
+  async function guildDonate() {
+    const rawAmt = Number(document.getElementById('guild-donate-amount')?.value || 1000);
+    const amount = Math.max(100, Math.min(1000000, Math.round(rawAmt || 1000)));
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'donate', amount }) });
+      showRpgAlert('บริจาคกิลด์', data.message || 'บริจาคสำเร็จ', 'images/icon_coin.png');
+      await refreshCharacterHUD();
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('บริจาคไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildRename() {
+    const current = GuildHallState.data && GuildHallState.data.guild ? GuildHallState.data.guild.name : '';
+    const name = window.prompt('ชื่อกิลด์ใหม่ (ต้องมีบัตรเปลี่ยนชื่อกิลด์ item_rename_guild อย่างน้อย 1 ใบ)', current) || '';
+    if (!name.trim()) return;
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'rename_guild', name: name.trim() }) });
+      showRpgAlert('เปลี่ยนชื่อกิลด์', data.message || 'สำเร็จ', 'images/icon_guild.png');
+      await refreshCharacterHUD();
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('เปลี่ยนชื่อไม่สำเร็จ', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildWarBattle(mode) {
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'party_start', mode }) });
+      if (typeof window.startTeamBattle === 'function' && data.teams) {
+        closeModal('modal-guild');
+        showScreen('screen-game');
+        window.startTeamBattle({
+          mode: data.mode || mode,
+          mapId: 'grassland',
+          teams: data.teams,
+          myId: LobbyState.character ? Number(LobbyState.character.id) : 0,
+          onMatchEnd: async (res) => {
+            const win = Boolean(res && res.winnerTeam === 'blue');
+            showScreen('screen-lobby');
+            try {
+              const fin = await apiFetch('api/guild.php', {
+                method: 'POST',
+                body: JSON.stringify({ action: 'battle_finish', mode: data.mode || mode, opponent: data.opponent, win }),
+              });
+              showRpgAlert(
+                win ? `ชนะสงครามกิลด์ ${mode}!` : `แพ้สงครามกิลด์ ${mode}`,
+                fin.message || (win ? 'ได้รับแต้มกิลด์และเหรียญตรา!' : 'ได้รับเหรียญตราปลอบใจ'),
+                'images/icon_battle.png'
+              );
+              await refreshCharacterHUD();
+              await openGuildModal();
+            } catch (e) {
+              showRpgAlert('บันทึกผลไม่สำเร็จ', e.message, 'images/icon_alert.png');
+            }
+          },
+        });
+        return;
+      }
+      showRpgAlert('เข้าสงครามกิลด์ไม่ได้', 'ไม่พบระบบต่อสู้แบบทีม', 'images/icon_alert.png');
+    } catch (err) {
+      showRpgAlert('เข้าสงครามกิลด์ไม่ได้', err.message, 'images/icon_alert.png');
+    }
+  }
+
+  async function guildBuy(shopId) {
+    try {
+      const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'buy', shop_id: shopId }) });
+      showRpgAlert('แลกซื้อสำเร็จ', data.message || 'ได้รับไอเทมแล้ว', 'images/icon_trophy.png');
+      await refreshCharacterHUD();
+      await loadGuildHall();
+    } catch (err) {
+      showRpgAlert('แลกซื้อไม่ได้', err.message, 'images/icon_alert.png');
     }
   }
 
@@ -2882,33 +4763,220 @@
     }
   }
 
+  let hofRows = [];
+  let hofTab = 'fc';
+  let hofSelectedId = 0;
+  const charAnimLoops = { shop: null, hof: null };
+
+  function startCharAnim(key, canvasId, getChar, getEq) {
+    stopCharAnim(key);
+    const step = () => {
+      const cv = document.getElementById(canvasId);
+      if (!cv) { charAnimLoops[key] = null; return; }
+      renderCharacterSprite(cv, getChar() || {}, getEq() || {}, { timeSec: performance.now() / 1000 });
+      charAnimLoops[key] = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  function stopCharAnim(key) {
+    if (charAnimLoops[key]) cancelAnimationFrame(charAnimLoops[key]);
+    charAnimLoops[key] = null;
+  }
+
+  function stopAllCharAnims() {
+    Object.keys(charAnimLoops).forEach(stopCharAnim);
+  }
+
   async function openRankingModal() {
     openModal('modal-ranking');
-    const body = document.getElementById('ranking-modal-body');
-    body.innerHTML = '<div style="text-align:center; padding:24px;">กำลังโหลดอันดับผู้กล้า...</div>';
+    const list = document.getElementById('hof-table');
+    if (list) list.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">กำลังโหลดอันดับผู้กล้า...</div>';
+    await loadHofRows();
+    renderHofTable();
+  }
+
+  async function loadHofRows() {
     try {
-      const data = await apiFetch('api/lobby.php?action=ranking');
-      const rows = data.ranking || [];
-      if (rows.length === 0) throw new Error('empty');
-      body.innerHTML = rows
-        .map(
-          (r, i) => `
-          <div class="stat-tile" style="margin-bottom:8px;">
-            <span><strong>#${i + 1}</strong> ${escapeHtml(r.name)} (Lv.${r.level})</span>
-            <strong style="color:#ff9aa6;">${iconImg('icon_battle.png')} ${Number(r.combat_power || r.power || 0).toLocaleString()}</strong>
-          </div>
-        `
-        )
-        .join('');
-    } catch (e) {
-      const c = LobbyState.character;
-      body.innerHTML = `
-        <div class="stat-tile" style="margin-bottom:8px; border-color:var(--border-gold);">
-          <span><strong>#1</strong> ${escapeHtml(c.name || 'คุณ')} (Lv.${c.level || 1})</span>
-          <strong style="color:#ff9aa6;">${iconImg('icon_battle.png')} ${Number(LobbyState.stats.combat_power || 100).toLocaleString()}</strong>
-        </div>
-      `;
+      const data = await apiFetch(`api/hof.php?action=list&tab=${encodeURIComponent(hofTab)}`);
+      hofRows = Array.isArray(data.ranking) ? data.ranking : [];
+      LobbyState.hofMyRank = data.my_rank || null;
+    } catch (_) {
+      hofRows = [];
     }
+    if (!hofRows.length) {
+      const c = LobbyState.character || {};
+      hofRows = [{
+        id: c.id,
+        name: c.name || 'คุณ',
+        level: c.level || 1,
+        combat_power: Number((LobbyState.stats || {}).combat_power || 0),
+        guild_name: c.guild_name || null,
+        wins: Number(c.wins || 0),
+        losses: Number(c.losses || 0),
+        equipped: LobbyState.equipped || {},
+        class_type: c.class_type,
+        gender: c.gender,
+      }];
+    }
+    if (!hofRows.some((r) => Number(r.id) === Number(hofSelectedId))) {
+      hofSelectedId = Number(hofRows[0].id);
+    }
+  }
+
+  async function switchHofTab(tab, btn) {
+    hofTab = tab;
+    document.querySelectorAll('[data-hof-tab]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-hof-tab') === tab);
+    });
+    if (btn) btn.classList.add('active');
+    const list = document.getElementById('hof-table');
+    if (list) list.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">กำลังโหลดอันดับ...</div>';
+    await loadHofRows();
+    renderHofTable();
+  }
+
+  function hofSelectedRow() {
+    return hofRows.find((r) => Number(r.id) === Number(hofSelectedId)) || hofRows[0] || null;
+  }
+
+  function hofSelect(id) {
+    hofSelectedId = Number(id);
+    renderHofTable();
+  }
+
+  function hofRankLabel(rank) {
+    if (rank === 1) return '1st PLACE';
+    if (rank === 2) return '2nd PLACE';
+    if (rank === 3) return '3rd PLACE';
+    return `#${rank} RANK`;
+  }
+
+  function renderHofTable() {
+    const list = document.getElementById('hof-table');
+    if (!list) return;
+    const sel = hofSelectedRow();
+    const rank = sel ? Number(sel.rank || (hofRows.indexOf(sel) + 1)) : 0;
+
+    const badge = document.querySelector('.ddt-hall-badge');
+    if (badge) badge.textContent = hofRankLabel(rank);
+    const topName = document.getElementById('hof-top-name');
+    const topMeta = document.getElementById('hof-top-meta');
+    if (topName) topName.textContent = sel ? sel.name : '—';
+    if (topMeta) {
+      topMeta.textContent = sel
+        ? `FC ${Number(sel.combat_power || 0).toLocaleString()} · Lv.${Number(sel.level || 1)} · กิลด์ ${sel.guild_name || 'ไม่มีสังกัด'}`
+        : 'FC 0 · กิลด์ —';
+    }
+
+    const cv = document.getElementById('hof-stage-canvas');
+    if (cv) {
+      const charData = sel ? {
+        skin_color: sel.skin_color,
+        hair_color: sel.hair_color,
+        hair_style: sel.hair_style,
+        gender: sel.gender,
+        class_type: sel.class_type,
+        fashion_body: sel.fashion_body,
+        fashion_head: sel.fashion_head,
+        fashion_weapon: sel.fashion_weapon,
+      } : (LobbyState.character || {});
+      const eq = sel ? (sel.equipped || {}) : (LobbyState.equipped || {});
+      startCharAnim('hof', 'hof-stage-canvas', () => charData, () => eq);
+    }
+
+    list.innerHTML = hofRows.length
+      ? hofRows.map((r, i) => {
+        const rk = Number(r.rank || i + 1);
+        const cls = rk === 1 ? 'gold' : (rk === 2 ? 'silver' : (rk === 3 ? 'bronze' : ''));
+        const active = Number(r.id) === Number(hofSelectedId) ? ' active' : '';
+        const sub = hofTab === 'guild'
+          ? `${escapeHtml(r.guild_name || 'ไม่มีสังกัด')} · Lv.${Number(r.guild_level || 0)}`
+          : `Lv.${Number(r.level || 1)}${r.guild_name ? ` · ${escapeHtml(r.guild_name)}` : ''}`;
+        const val = hofTab === 'level' ? Number(r.level || 0)
+          : (hofTab === 'charm' ? Number(r.charm || r.wins || 0) : Number(r.combat_power || 0));
+        return `<div class="ddt-rank-row ${cls}${active}" onclick="hofSelect(${Number(r.id)})" style="cursor:pointer;">
+          <span class="rk">${rk === 1 ? '1st' : `#${rk}`}</span>
+          <span class="nm"><strong>${escapeHtml(r.name)}</strong><br><span style="font-size:10px; color:var(--text-muted);">${sub}</span></span>
+          <span class="val">${iconImg('icon_battle.png')} ${val.toLocaleString()}</span>
+        </div>`;
+      }).join('')
+      : '<div style="text-align:center; padding:24px; color:var(--text-muted);">ยังไม่มีข้อมูลอันดับ</div>';
+
+    const mine = document.getElementById('hof-my-rank');
+    if (mine) {
+      const c = LobbyState.character || {};
+      const myRank = LobbyState.hofMyRank;
+      const myVal = hofTab === 'level' ? `Lv.${c.level || 1}`
+        : (hofTab === 'charm' ? `${Number(c.wins || 0)} ชนะ` : `FC ${Number((LobbyState.stats || {}).combat_power || 0).toLocaleString()}`);
+      mine.innerHTML = `<span>อันดับของฉัน (My Ranking)</span>
+        <span style="color:#ffe083;">${myRank ? `#${myRank}` : 'ยังไม่ติดอันดับ'} · ${myVal}</span>`;
+    }
+  }
+
+  function openHofTopEquip() {
+    const sel = hofSelectedRow();
+    if (!sel) return;
+    const eq = sel.equipped || {};
+    const st = sel.stats || {};
+    const hp = Number(st.hp || sel.hp || sel.max_hp || 0);
+    const atk = Number(st.atk || sel.atk || 0);
+    const def = Number(st.def || sel.def || 0);
+    const agi = Number(st.agi || sel.agi || 0);
+    const luk = Number(st.luck || st.luk || sel.luck || 0);
+    const crit = Number(st.crit_rate || (5 + Math.min(200, luk) * 0.12)).toFixed(1);
+    const fc = Number(st.combat_power || sel.combat_power || 0);
+
+    const statBar = `
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;background:rgba(15,12,26,0.85);padding:8px;border-radius:6px;border:1px solid #463c63;font-size:11px;">
+        <div><span style="color:#94a3b8;">HP:</span> <strong style="color:#4ade80;">${hp.toLocaleString()}</strong></div>
+        <div><span style="color:#94a3b8;">ATK:</span> <strong style="color:#f87171;">${atk.toLocaleString()}</strong></div>
+        <div><span style="color:#94a3b8;">DEF:</span> <strong style="color:#60a5fa;">${def.toLocaleString()}</strong></div>
+        <div><span style="color:#94a3b8;">AGI:</span> <strong style="color:#38bdf8;">${agi.toLocaleString()}</strong></div>
+        <div><span style="color:#94a3b8;">LUK:</span> <strong style="color:#fde047;">${luk.toLocaleString()}</strong></div>
+        <div><span style="color:#94a3b8;">Crit:</span> <strong style="color:#fb923c;">${crit}%</strong></div>
+        <div style="grid-column:span 2;"><span style="color:#94a3b8;">FC:</span> <strong style="color:#facc15;">${fc.toLocaleString()}</strong></div>
+      </div>`;
+
+    const slots = ['weapon', 'helmet', 'armor', 'wings', 'necklace', 'gloves', 'ring1', 'ring2', 'bubble', 'wedding'];
+    const labels = { weapon: 'อาวุธ', helmet: 'หมวก', armor: 'เสื้อผ้า', wings: 'ปีก', necklace: 'สร้อยคอ', gloves: 'กำไล', ring1: 'แหวน 1', ring2: 'แหวน 2', bubble: 'ฟองแชท', wedding: 'แหวนแต่งงาน' };
+    const rows = slots.map((k) => {
+      const it = eq[k];
+      if (!it) return `<div class="hof-inspect-row"><span>${labels[k]}</span><span style="color:#6b7280;">— ว่าง —</span></div>`;
+      const enh = Number(it.enhance_level || 0);
+      const statTags = [];
+      if (Number(it.base_hp || 0) > 0) statTags.push(`HP+${it.base_hp}`);
+      if (Number(it.base_atk || 0) > 0) statTags.push(`ATK+${it.base_atk}`);
+      if (Number(it.base_def || 0) > 0) statTags.push(`DEF+${it.base_def}`);
+      if (Number(it.base_agi || 0) > 0) statTags.push(`AGI+${it.base_agi}`);
+      if (Number(it.base_luk || 0) > 0) statTags.push(`LUK+${it.base_luk}`);
+      return `<div class="hof-inspect-row" style="flex-direction:column;align-items:stretch;gap:2px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span>${labels[k]}</span>
+          <span style="color:${getRarityColor(it.rarity)};font-weight:700;">${escapeHtml(it.name)}${enh > 0 ? ` +${enh}` : ''}</span>
+        </div>
+        ${statTags.length ? `<div style="font-size:10px;color:#94a3b8;text-align:right;">${statTags.join(' · ')}</div>` : ''}
+      </div>`;
+    }).join('');
+    let old = document.getElementById('hof-inspect-modal');
+    if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'hof-inspect-modal';
+    wrap.className = 'modal-overlay';
+    wrap.style.display = 'flex';
+    wrap.innerHTML = `
+      <div class="rpg-panel modal-box md" style="max-width:560px;">
+        <div class="modal-header">
+          <div class="modal-title"><img src="images/icon_ranking.png" class="ui-icon" alt=""> อุปกรณ์และสเตตัสของ ${escapeHtml(sel.name)}</div>
+          <button class="modal-close" onclick="document.getElementById('hof-inspect-modal').remove()">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Lv.${Number(sel.level || 1)} · กิลด์ ${escapeHtml(sel.guild_name || 'ไม่มีสังกัด')}</div>
+          ${statBar}
+          ${rows}
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
   }
 
   function openSpaModal() {
@@ -3137,7 +5205,10 @@
 
     if (LobbyState.chatPollTimer) clearInterval(LobbyState.chatPollTimer);
     try {
-      if (localStorage.getItem('plo_chat_minimized') === '1') {
+      const savedChatState = localStorage.getItem('plo_chat_minimized');
+      // On phone-sized screens start collapsed so the city map stays clear.
+      const startMinimized = savedChatState === '1' || (savedChatState === null && window.innerWidth <= 1100);
+      if (startMinimized) {
         const box = document.getElementById('lobby-chat-box');
         const btn = document.getElementById('btn-toggle-chat');
         if (box) box.classList.add('minimized');
@@ -3179,6 +5250,9 @@
     saveWardrobeFashion,
     openInventoryModal,
     filterInventoryCategory,
+    toggleHideFashion,
+    toggleBagSellMode,
+    sellBagItem,
     handleEquipSlotClick,
     handleBagItemClick,
     sortInventoryBag,
@@ -3186,10 +5260,18 @@
     cleanupExpiredInventory,
     openShop,
     filterShopCategory,
+    shopTryOn,
+    shopTryOnByIndex,
+    resetShopTryOn,
+    toggleShopAuraPreview,
+    renderShopPreview,
+    renderShopHotList,
     openForgeModal,
     openForgeModalWithTab,
     switchForgeTab,
     toggleForgeFlag,
+    renderForgeStoneStrip,
+    selectForgeStone,
     executeForgeEnhance,
     toggleAutoEnhance,
     executeForgeRefine,
@@ -3201,6 +5283,17 @@
     openQuestModal,
     switchQuestTab,
     claimQuestReward,
+    refreshMailBadge,
+    checkUnreadMailsRealtime,
+    startMailRealtimePolling,
+    openMailModal,
+    selectMailItem,
+    claimSingleMail,
+    claimAllMails,
+    deleteSingleMail,
+    deleteReadMails,
+    openShopGiftModal,
+    submitShopGift,
     openGameHallModal,
     loadRoomList,
     openCreateRoomModal,
@@ -3212,6 +5305,17 @@
     startMatch,
     startSandboxGame,
     selectBattleSkill,
+    selectPetSkill,
+    petSelectSlot,
+    petFeed,
+    petFeedSelected,
+    petDeploy,
+    petEvolve,
+    petEquipGear,
+    petRename,
+    petAction,
+    loadPets,
+    renderPetModal,
     confirmExitBattle,
     showBattleOverScreen,
     updateBattleOverRewards,
@@ -3222,9 +5326,41 @@
     openPetModal,
     openGuildModal,
     createOrJoinGuild,
+    guildSwitchTab,
+    loadGuildHall,
+    guildDonate,
+    guildRename,
+    guildWarBattle,
+    guildBuy,
+    guildApply,
+    guildRespondInvite,
+    guildHandleApplication,
+    guildInvitePlayer,
+    guildSetEmblem,
+    guildEditNotice,
+    guildPartyJoin,
+    guildPartyLeave,
     openMarriageModal,
     proposeMarriage,
     openRankingModal,
+    switchHofTab,
+    hofSelect,
+    openArenaModal,
+    arenaSelectThrowTarget,
+    arenaToggleCreate,
+    arenaLoadRooms,
+    arenaCreateRoom,
+    arenaQuickMatch,
+    arenaJoinRoom,
+    arenaSendChat,
+    arenaThrow,
+    arenaSwitchTeam,
+    arenaAddBot,
+    arenaRemoveBot,
+    arenaToggleReady,
+    arenaStartBattle,
+    arenaLeaveRoom,
+    openHofTopEquip,
     openSpaModal,
     soakInSpa,
     openSettingsModal,

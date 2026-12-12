@@ -94,6 +94,10 @@ try {
                     }
                 }
 
+                if ($totalGoldCost > 0) {
+                    ploTrackQuestProgress($pdo, $charId, 'SPEND_GOLD', $totalGoldCost);
+                }
+
                 $pdo->commit();
                 jsonResponse([
                     'ok' => true,

@@ -3,10 +3,20 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/db.php';
 
+function ploEquipSlotForItem(string $category, string $code = ''): string
+{
+    $c = strtolower($code);
+    if (str_starts_with($c, 'bubble_')) return 'bubble';
+    if ($c === 'item_proposal_ring') return 'wedding';
+    return ploMapCategoryToSlot($category);
+}
+
 function ploMapCategoryToSlot(string $category): string
 {
     return match (strtolower($category)) {
         'weapon' => 'weapon',
+        'bubble' => 'bubble',
+        'wedding' => 'wedding',
         'hat', 'helmet' => 'helmet',
         'cloth', 'armor' => 'armor',
         'bracelet', 'gloves' => 'gloves',
@@ -136,6 +146,9 @@ function ploFormatItemRow(array $row, array $multMap = [], array $stoneMap = [])
         'wing', 'eye', 'face', 'necklace', 'ring', 'pet_egg' => 'fashion',
         default => $category,
     };
+    if (str_starts_with(strtolower($code), 'pet_')) {
+        $shopCat = 'pet';
+    }
 
     return [
         'id' => (int)$row['id'],
@@ -174,6 +187,7 @@ function ploFormatItemRow(array $row, array $multMap = [], array $stoneMap = [])
         'pixel_sprite' => $row['pixel_sprite'] ?? null,
         'wear_sprite' => $row['wear_sprite'] ?? null,
         'weapon_config' => !empty($row['weapon_config']) ? (json_decode((string)$row['weapon_config'], true) ?: null) : null,
+        'evolution_stages' => !empty($row['evolution_stages']) ? (json_decode((string)$row['evolution_stages'], true) ?: null) : null,
         'max_buy_per_tx' => max(1, (int)($row['max_buy_per_tx'] ?? 99)),
         'refine' => $refine,
         'sockets' => $sockets,
@@ -190,6 +204,18 @@ function ploFormatItemRow(array $row, array $multMap = [], array $stoneMap = [])
 
 function ploBuildCharacterBundle(PDO $pdo, array $char): array
 {
+    ploEnsurePetSchema($pdo);
+    $curLvl = max(1, (int)($char['level'] ?? 1));
+    $curExp = max(0, (int)($char['exp'] ?? 0));
+    if ($curLvl < 999 && function_exists('applyCharacterExpGain') && $curExp >= expRequiredForLevel($curLvl)) {
+        applyCharacterExpGain($pdo, $char, 0);
+        $rStmt = $pdo->prepare('SELECT * FROM characters WHERE id = ? LIMIT 1');
+        $rStmt->execute([(int)$char['id']]);
+        $reloaded = $rStmt->fetch();
+        if ($reloaded) {
+            $char = $reloaded;
+        }
+    }
     $charId = (int)$char['id'];
     $fullStats = computeCharacterFullStats($pdo, $char);
     $multMap = ploGetEnhanceMultipliers($pdo);
@@ -257,6 +283,7 @@ function ploBuildCharacterBundle(PDO $pdo, array $char): array
         'combat_power' => (int)$fullStats['power_rating'],
         'power' => (int)$fullStats['power_rating'],
         'guild_name' => $guildName,
+        'active_pet' => $fullStats['active_pet'] ?? null,
         'exp_next' => expRequiredForLevel((int)$char['level']),
     ]);
 
@@ -265,9 +292,11 @@ function ploBuildCharacterBundle(PDO $pdo, array $char): array
         'atk' => $fullStats['total_atk'],
         'def' => $fullStats['total_def'],
         'agi' => $fullStats['total_agi'],
-        'luk' => $fullStats['total_luk'],
+        'luk' => min(1000, max(0, (int)$fullStats['total_luk'])),
+        'raw_luk' => (int)($fullStats['raw_luk'] ?? $fullStats['total_luk']),
         'crit' => $fullStats['crit_rate'],
         'combat_power' => $fullStats['power_rating'],
+        'pet_bonus' => $fullStats['pet_bonus'] ?? null,
     ]);
 
     return [
@@ -281,4 +310,182 @@ function ploBuildCharacterBundle(PDO $pdo, array $char): array
             'max' => max(20, (int)($char['bag_slots'] ?? 40)),
         ],
     ];
+}
+
+function ploEnsureQuestSchema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+
+    $cols = [];
+    foreach ($pdo->query("SHOW COLUMNS FROM quests")->fetchAll() as $r) {
+        $cols[strtolower((string)$r['Field'])] = (string)$r['Type'];
+    }
+    if (isset($cols['quest_type']) && str_starts_with(strtolower($cols['quest_type']), 'enum')) {
+        $pdo->exec("ALTER TABLE quests MODIFY COLUMN quest_type VARCHAR(40) NOT NULL DEFAULT 'KILL_MONSTER'");
+    }
+    if (!isset($cols['category'])) {
+        $pdo->exec("ALTER TABLE quests ADD COLUMN category VARCHAR(24) NOT NULL DEFAULT 'DAILY' AFTER description");
+        $pdo->exec("UPDATE quests SET category = IF(is_daily = 1, 'DAILY', 'MAIN')");
+    }
+    if (!isset($cols['condition_type'])) {
+        $pdo->exec("ALTER TABLE quests ADD COLUMN condition_type VARCHAR(40) NOT NULL DEFAULT 'KILL_MONSTER' AFTER category");
+        $pdo->exec("UPDATE quests SET condition_type = CASE quest_type WHEN 'pve_clear' THEN 'CLEAR_DUNGEON' WHEN 'battle_win' THEN 'WIN_PVP' WHEN 'enhance' THEN 'ENHANCE_ATTEMPT' ELSE UPPER(quest_type) END");
+    }
+    if (!isset($cols['target_id'])) {
+        $pdo->exec("ALTER TABLE quests ADD COLUMN target_id VARCHAR(64) NULL AFTER target_count");
+    }
+    if (!isset($cols['rewards_json'])) {
+        $pdo->exec("ALTER TABLE quests ADD COLUMN rewards_json LONGTEXT NULL AFTER target_id");
+    }
+
+    $cqCols = [];
+    foreach ($pdo->query("SHOW COLUMNS FROM character_quests")->fetchAll() as $r) {
+        $cqCols[strtolower((string)$r['Field'])] = true;
+    }
+    if (!isset($cqCols['last_reset_date'])) {
+        $pdo->exec("ALTER TABLE character_quests ADD COLUMN last_reset_date DATE NULL AFTER is_claimed");
+    }
+}
+
+function ploResetDailyQuests(PDO $pdo, int $charId): void
+{
+    ploEnsureQuestSchema($pdo);
+    $pdo->prepare("
+        UPDATE character_quests cq
+        JOIN quests q ON q.id = cq.quest_id
+        SET cq.progress = 0,
+            cq.is_completed = 0,
+            cq.is_claimed = 0,
+            cq.last_reset_date = CURDATE()
+        WHERE cq.character_id = ?
+          AND (UPPER(q.category) = 'DAILY' OR q.is_daily = 1)
+          AND (cq.last_reset_date IS NULL OR cq.last_reset_date < CURDATE())
+    ")->execute([$charId]);
+}
+
+function ploTrackQuestProgress(PDO $pdo, int $charId, string $conditionType, int $amount = 1, ?string $targetId = null): void
+{
+    $cond = strtoupper(trim($conditionType));
+    if ($cond === '' || $charId <= 0) return;
+    $amt = max(1, $amount);
+
+    ploEnsureQuestSchema($pdo);
+    ploResetDailyQuests($pdo, $charId);
+
+    $aliases = match ($cond) {
+        'CLEAR_DUNGEON', 'PVE_CLEAR' => ['CLEAR_DUNGEON', 'PVE_CLEAR', 'pve_clear'],
+        'WIN_PVP', 'BATTLE_WIN'      => ['WIN_PVP', 'BATTLE_WIN', 'battle_win'],
+        'ENHANCE_ATTEMPT', 'ENHANCE' => ['ENHANCE_ATTEMPT', 'ENHANCE', 'enhance'],
+        default                      => [$cond, strtolower($cond)],
+    };
+    $ph = implode(',', array_fill(0, count($aliases), '?'));
+    $stmt = $pdo->prepare("SELECT id, target_count, target_id FROM quests WHERE is_active = 1 AND (condition_type IN ({$ph}) OR quest_type IN ({$ph}))");
+    $stmt->execute(array_merge($aliases, $aliases));
+
+    $tgtNorm = $targetId !== null ? trim($targetId) : '';
+    foreach ($stmt->fetchAll() as $q) {
+        $qTargetId = trim((string)($q['target_id'] ?? ''));
+        if ($qTargetId !== '' && strcasecmp($qTargetId, $tgtNorm) !== 0) {
+            continue;
+        }
+        $qid = (int)$q['id'];
+        $target = max(1, (int)$q['target_count']);
+        $pdo->prepare("INSERT IGNORE INTO character_quests (character_id, quest_id, progress, is_completed, is_claimed, last_reset_date) VALUES (?, ?, 0, 0, 0, CURDATE())")
+            ->execute([$charId, $qid]);
+        $pdo->prepare("
+            UPDATE character_quests
+            SET progress = LEAST(?, progress + ?),
+                is_completed = IF(progress + ? >= ?, 1, is_completed),
+                last_reset_date = COALESCE(last_reset_date, CURDATE())
+            WHERE character_id = ? AND quest_id = ? AND is_claimed = 0
+        ")->execute([$target, $amt, $amt, $target, $charId, $qid]);
+    }
+}
+
+function ploEnsurePetSchema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+
+    try {
+        $cols = [];
+        foreach ($pdo->query("SHOW COLUMNS FROM pets")->fetchAll() as $r) {
+            $cols[] = strtolower((string)$r['Field']);
+        }
+        if (!in_array('pixel_sprite', $cols, true)) {
+            $pdo->exec("ALTER TABLE pets ADD COLUMN pixel_sprite MEDIUMTEXT NULL AFTER icon_color");
+        }
+        if (!in_array('wear_sprite', $cols, true)) {
+            $pdo->exec("ALTER TABLE pets ADD COLUMN wear_sprite MEDIUMTEXT NULL AFTER pixel_sprite");
+        }
+        if (!in_array('is_active', $cols, true)) {
+            $pdo->exec("ALTER TABLE pets ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER wear_sprite");
+        }
+        $pdo->exec("ALTER TABLE pets MODIFY COLUMN rarity ENUM('common','uncommon','rare','epic','legendary','ancient') NOT NULL DEFAULT 'common'");
+
+        $cpCols = [];
+        foreach ($pdo->query("SHOW COLUMNS FROM character_pets")->fetchAll() as $r) {
+            $cpCols[] = strtolower((string)$r['Field']);
+        }
+        if (!in_array('evolution_stage', $cpCols, true)) {
+            $pdo->exec("ALTER TABLE character_pets ADD COLUMN evolution_stage TINYINT NOT NULL DEFAULT 1");
+        }
+        if (!in_array('stars', $cpCols, true)) {
+            $pdo->exec("ALTER TABLE character_pets ADD COLUMN stars TINYINT NOT NULL DEFAULT 1");
+        }
+        if (!in_array('equip_claw', $cpCols, true)) {
+            $pdo->exec("ALTER TABLE character_pets ADD COLUMN equip_claw INT NOT NULL DEFAULT 0");
+        }
+        if (!in_array('equip_armor', $cpCols, true)) {
+            $pdo->exec("ALTER TABLE character_pets ADD COLUMN equip_armor INT NOT NULL DEFAULT 0");
+        }
+        if (!in_array('equip_collar', $cpCols, true)) {
+            $pdo->exec("ALTER TABLE character_pets ADD COLUMN equip_collar INT NOT NULL DEFAULT 0");
+        }
+        if (!in_array('is_deployed', $cpCols, true)) {
+            $pdo->exec("ALTER TABLE character_pets ADD COLUMN is_deployed TINYINT(1) NOT NULL DEFAULT 0");
+        }
+    } catch (Throwable $e) {
+        // Ignore non-fatal schema drift
+    }
+}
+
+function ploEnsureMailSchema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS mails (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            recipient_id INT NOT NULL DEFAULT 0,
+            sender_name VARCHAR(60) NOT NULL DEFAULT 'ระบบ',
+            title VARCHAR(140) NOT NULL,
+            content TEXT NOT NULL,
+            attachments LONGTEXT NULL,
+            is_read TINYINT(1) NOT NULL DEFAULT 0,
+            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
+            expires_at DATETIME NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_mails_recipient (recipient_id, expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS mail_broadcast_states (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            mail_id INT NOT NULL,
+            character_id INT NOT NULL,
+            is_read TINYINT(1) NOT NULL DEFAULT 0,
+            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
+            is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_mbc (mail_id, character_id),
+            CONSTRAINT fk_mbc_mail FOREIGN KEY (mail_id) REFERENCES mails(id) ON DELETE CASCADE,
+            CONSTRAINT fk_mbc_char FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
 }

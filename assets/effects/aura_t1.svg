@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220">
+  <defs>
+    <linearGradient id="a1Grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="a1Base" cx="50%" cy="85%" r="48%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="90" cy="190" rx="70" ry="22" fill="url(#a1Base)"/>
+  <path d="M40 200 Q30 140 58 96 Q48 150 66 196 Z" fill="url(#a1Grad)"/>
+  <path d="M140 200 Q150 140 122 96 Q132 150 114 196 Z" fill="url(#a1Grad)"/>
+  <path d="M72 204 Q66 135 90 78 Q114 135 108 204 Z" fill="url(#a1Grad)" opacity="0.65"/>
+</svg>

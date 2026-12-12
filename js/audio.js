@@ -47,6 +47,15 @@
     sfxVolume: readStoredVolume(STORAGE_SFX_KEY, 0.7),
     bgmVolume: readStoredVolume(STORAGE_BGM_KEY, 0.4),
     muted: false,
+    sfxPaths: {
+      click: 'sfx/click.wav?v=1',
+      enhance_success: 'sfx/enhance_success.wav?v=1',
+      enhance_fail: 'sfx/enhance_fail.wav?v=1',
+    },
+    sfxRawBytes: {},
+    sfxBuffers: {},
+    sfxDecoding: {},
+    _lastUiClickAt: 0,
     bgmTimer: null,
     bgmStep: 0,
     bgmMode: 'lobby',
@@ -86,7 +95,116 @@
         this.ctx.resume().catch(() => {});
       }
       this.unlocked = true;
+      this._preloadSfxBuffers();
       return this.ctx;
+    },
+
+    _prefetchRawSfx() {
+      if (typeof global.fetch !== 'function') return;
+      Object.keys(this.sfxPaths).forEach((key) => {
+        if (this.sfxRawBytes[key]) return;
+        global.fetch(this.sfxPaths[key], { cache: 'force-cache' })
+          .then((res) => (res.ok ? res.arrayBuffer() : null))
+          .then((buf) => {
+            if (buf) {
+              this.sfxRawBytes[key] = buf;
+              if (this.ctx) this._loadSfxBuffer(key);
+            }
+          })
+          .catch(() => {});
+      });
+    },
+
+    _preloadSfxBuffers() {
+      Object.keys(this.sfxPaths).forEach((key) => {
+        this._loadSfxBuffer(key);
+      });
+    },
+
+    _loadSfxBuffer(key) {
+      if (!this.ctx || this.sfxBuffers[key] || this.sfxDecoding[key]) return;
+      const url = this.sfxPaths[key];
+      if (!url) return;
+      this.sfxDecoding[key] = true;
+
+      const decode = (arrBuf) => {
+        if (!arrBuf || !this.ctx) {
+          this.sfxDecoding[key] = false;
+          return;
+        }
+        // Copy buffer so decodeAudioData detaching does not wipe cache
+        const copy = arrBuf.slice(0);
+        this.ctx.decodeAudioData(
+          copy,
+          (audioBuf) => {
+            this.sfxBuffers[key] = audioBuf;
+            this.sfxDecoding[key] = false;
+          },
+          () => {
+            this.sfxDecoding[key] = false;
+          }
+        );
+      };
+
+      if (this.sfxRawBytes[key]) {
+        decode(this.sfxRawBytes[key]);
+      } else if (typeof global.fetch === 'function') {
+        global.fetch(url, { cache: 'force-cache' })
+          .then((res) => (res.ok ? res.arrayBuffer() : null))
+          .then((buf) => {
+            if (buf) {
+              this.sfxRawBytes[key] = buf;
+              decode(buf);
+            } else {
+              this.sfxDecoding[key] = false;
+            }
+          })
+          .catch(() => {
+            this.sfxDecoding[key] = false;
+          });
+      } else {
+        this.sfxDecoding[key] = false;
+      }
+    },
+
+    _playSfxSample(key, gainScale = 1.0, playbackRate = 1.0) {
+      if (this.muted || this.sfxVolume <= 0.01) return true;
+      const ctx = this._ensureContext();
+      const buf = this.sfxBuffers[key];
+      if (ctx && buf) {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        if (playbackRate !== 1.0) {
+          src.playbackRate.setValueAtTime(playbackRate, ctx.currentTime);
+        }
+        if (Math.abs(gainScale - 1.0) > 0.01) {
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(Math.max(0, gainScale), ctx.currentTime);
+          src.connect(g);
+          g.connect(this.sfxGain);
+        } else {
+          src.connect(this.sfxGain);
+        }
+        src.start(0);
+        return true;
+      }
+
+      if (ctx && !this.sfxDecoding[key]) {
+        this._loadSfxBuffer(key);
+      }
+
+      // Immediate zero-dependency recorded WAV element fallback before buffer finishes decoding
+      const path = this.sfxPaths[key];
+      if (path && typeof global.Audio === 'function') {
+        try {
+          const el = new global.Audio(path);
+          el.volume = clamp01(this.sfxVolume * gainScale, 0.7);
+          if (playbackRate !== 1.0) el.playbackRate = playbackRate;
+          el.play().catch(() => {});
+          return true;
+        } catch (_) {}
+      }
+      return false;
     },
 
     _ensureContext() {
@@ -231,25 +349,11 @@
     },
 
     /**
-     * Tactile wooden/metallic RPG UI click
+     * Tactile wooden-stone RPG UI click (real recorded foley sample)
      */
     playClick() {
-      this._playTone({
-        type: 'triangle',
-        freqStart: 780,
-        freqEnd: 420,
-        duration: 0.055,
-        gain: 0.22,
-        attack: 0.002
-      });
-      this._playTone({
-        type: 'sine',
-        freqStart: 1240,
-        freqEnd: 920,
-        duration: 0.035,
-        gain: 0.12,
-        attack: 0.002
-      });
+      const rate = 0.97 + Math.random() * 0.06;
+      if (this._playSfxSample('click', 0.85, rate)) return;
     },
 
     /**
@@ -320,61 +424,28 @@
     },
 
     /**
-     * Blacksmith enhancement SFX (Fanfare on success, anvil clank/fizzle on failure)
+     * Blacksmith enhancement SFX (Real steel anvil + crystal temper chime / damped iron dud)
      * @param {boolean} success
      */
     playEnhance(success) {
-      if (success) {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          this._playTone({
-            type: 'triangle',
-            freqStart: freq,
-            freqEnd: freq,
-            duration: idx === notes.length - 1 ? 0.42 : 0.16,
-            delay: idx * 0.085,
-            gain: 0.28,
-            attack: 0.008
-          });
-          this._playTone({
-            type: 'sine',
-            freqStart: freq * 2,
-            freqEnd: freq * 2,
-            duration: idx === notes.length - 1 ? 0.36 : 0.12,
-            delay: idx * 0.085,
-            gain: 0.1,
-            attack: 0.005
-          });
-        });
-      } else {
-        // Metallic anvil clank + descending failure tone
-        this._playNoise({
-          duration: 0.18,
-          filterType: 'bandpass',
-          freqStart: 1100,
-          freqEnd: 260,
-          gain: 0.24,
-          q: 3.5
-        });
-        this._playTone({
-          type: 'sawtooth',
-          freqStart: 311.13,
-          freqEnd: 155.56,
-          duration: 0.28,
-          delay: 0.04,
-          gain: 0.24,
-          attack: 0.005
-        });
-        this._playTone({
-          type: 'sawtooth',
-          freqStart: 233.08,
-          freqEnd: 116.54,
-          duration: 0.34,
-          delay: 0.18,
-          gain: 0.22,
-          attack: 0.005
-        });
-      }
+      this._playSfxSample(success ? 'enhance_success' : 'enhance_fail', 1.0, 1.0);
+    },
+
+    /**
+     * Unified cue helper used by battle skills & reward drawers
+     */
+    play(cue) {
+      const k = String(cue || '').toLowerCase();
+      if (k === 'click' || k === 'ui') return this.playClick();
+      if (k === 'enhance' || k === 'enhance_success' || k === 'success') return this.playEnhance(true);
+      if (k === 'enhance_fail' || k === 'fail') return this.playEnhance(false);
+      if (k === 'error') return this.playError();
+      if (k === 'coin') return this.playCoin();
+      if (k === 'skill') return this.playSkill();
+      if (k === 'shoot' || k === 'fire') return this.playShoot();
+      if (k === 'explosion') return this.playExplosion();
+      if (k === 'levelup') return this.playLevelUp();
+      if (k === 'victory') return this.playVictory(true);
     },
 
     /**
@@ -631,6 +702,22 @@
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('pointerdown', unlockHandler, { passive: true });
     global.addEventListener('keydown', unlockHandler, { passive: true });
+  }
+
+  // Prefetch recorded SFX bytes cleanly on load & attach global tactile UI click SFX
+  AudioEngine._prefetchRawSfx();
+  if (typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', function (ev) {
+      const target = ev && ev.target && ev.target.closest
+        ? ev.target.closest('button, .rpg-btn, .dock-btn, .activity-pill, .rpg-tab, .city-building, .slot-box, .bag-item, .nav-item, .modal-close, .mail-item, .go-luck-card, [role="button"]')
+        : null;
+      if (!target) return;
+      if (target.disabled || target.getAttribute('aria-disabled') === 'true' || target.classList.contains('disabled')) return;
+      const now = Date.now();
+      if (now - AudioEngine._lastUiClickAt < 45) return;
+      AudioEngine._lastUiClickAt = now;
+      AudioEngine.playClick();
+    }, { capture: true, passive: true });
   }
 
   global.AudioEngine = AudioEngine;

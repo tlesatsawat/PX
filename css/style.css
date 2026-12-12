@@ -2232,3 +2232,125 @@ body {
     display: flex;
   }
 }
+
+/* ==========================================================================
+   Real-Time Mailbox Attention Animations & Toast Notifications
+   ========================================================================== */
+
+@keyframes mailGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.45), 0 0 18px rgba(168, 85, 247, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.2);
+    border-color: #ffd700;
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.92), 0 0 30px rgba(168, 85, 247, 0.65), inset 0 0 16px rgba(255, 215, 0, 0.42);
+    border-color: #fff3b0;
+  }
+}
+
+@keyframes mailIconWiggle {
+  0%, 62%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  68% {
+    transform: rotate(-8deg) translateY(-4px);
+  }
+  74% {
+    transform: rotate(8deg) translateY(-4px);
+  }
+  80% {
+    transform: rotate(-6deg) translateY(-2px);
+  }
+  86% {
+    transform: rotate(6deg) translateY(-2px);
+  }
+  92% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes mailBadgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.8), 0 0 0 1px #ffd700;
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.95), 0 0 0 1.5px #ffd700;
+  }
+}
+
+.dock-btn.has-new-mail,
+.activity-pill.has-new-mail {
+  border-color: #ffd700 !important;
+  animation: mailGlowPulse 1.8s ease-in-out infinite;
+}
+
+.dock-btn.has-new-mail img,
+.activity-pill.has-new-mail img {
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.85)) drop-shadow(0 0 10px rgba(168, 85, 247, 0.6));
+  animation: mailIconWiggle 2.5s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.dock-btn.has-new-mail #mail-dock-badge,
+.activity-pill.has-new-mail #mail-notify-badge {
+  background: #ef4444 !important;
+  border: 1.5px solid #ffd700 !important;
+  color: #fff !important;
+  animation: mailBadgePulse 1.2s ease-in-out infinite;
+}
+
+#mail-toast-container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: min(360px, calc(100vw - 28px));
+}
+
+.mail-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, rgba(44, 24, 72, 0.97), rgba(18, 12, 32, 0.98));
+  border: 2px solid #ffd700;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 215, 0, 0.35);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.mail-toast.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.mail-toast-icon {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.75));
+}
+
+.mail-toast-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fde047;
+  line-height: 1.3;
+}
+
+.mail-toast-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}

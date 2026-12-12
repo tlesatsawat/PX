@@ -1,0 +1,445 @@
+/* ==========================================================================
+   Pixel Legends Online - Hi-Bit Pixel UI Frame, Button, Slot & Stage System
+   Theme: Royal Dark Purple (#181029), Engraved Gold (#facc15), Sapphire (#38bdf8)
+   Automatically upgrades elements via body.has-ui-* when assets/ui/*.png exist.
+   ========================================================================== */
+
+.rpg-panel,
+.rpg-btn,
+.rpg-tab,
+.modal-header,
+.modal-close,
+.inv-slot,
+.dock-btn img,
+.activity-pill img,
+.ui-icon,
+.hof-stage-wrap,
+.forge-anvil-box {
+  image-rendering: pixelated;
+}
+
+/* Base Hi-Bit Royal Dark Purple & Sapphire Accent Fallback (before PNG drop-in) */
+body:not(.has-ui-modal-frame) .rpg-panel.modal-box {
+  background: linear-gradient(180deg, #21163b 0%, #140d24 100%);
+  border: 2px solid #d99b26;
+  box-shadow: 0 0 0 2px #16111d, inset 0 0 0 1px rgba(250, 204, 21, 0.25), 0 16px 42px rgba(0, 0, 0, 0.85);
+}
+
+body:not(.has-ui-header-banner) .modal-header {
+  background: linear-gradient(90deg, #1b1233 0%, #2a1d4d 50%, #1b1233 100%);
+  border-bottom: 2px solid #d99b26;
+}
+
+/* Progressive 9-Slice & Sprite Hooks (Activated dynamically when assets/ui/*.png exist) */
+body.has-ui-modal-frame .rpg-panel.modal-box {
+  border-style: solid;
+  border-width: 22px;
+  border-color: transparent;
+  border-image-source: var(--ui-modal-frame-img);
+  border-image-slice: 24 fill;
+  border-image-width: 22px;
+  border-image-repeat: stretch;
+  background: transparent;
+}
+
+body.has-ui-header-banner .modal-header {
+  background-image: var(--ui-header-banner-img);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-bottom: none;
+}
+
+body.has-ui-btn-gold .rpg-btn-gold,
+body.has-ui-btn-gold .rpg-btn-primary {
+  background-image: var(--ui-btn-gold-img);
+  background-size: 100% 100%;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+body.has-ui-btn-gold-hover .rpg-btn-gold:hover:not(:disabled),
+body.has-ui-btn-gold-hover .rpg-btn-primary:hover:not(:disabled) {
+  background-image: var(--ui-btn-gold-hover-img);
+}
+
+body.has-ui-btn-crimson .rpg-btn-danger {
+  background-image: var(--ui-btn-crimson-img);
+  background-size: 100% 100%;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+body.has-ui-btn-close .modal-close {
+  background-image: var(--ui-btn-close-img);
+  background-size: 100% 100%;
+  background-color: transparent;
+  border: none;
+  color: transparent;
+}
+
+body.has-ui-tab-inactive .rpg-tab {
+  background-image: var(--ui-tab-inactive-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+
+body.has-ui-tab-active .rpg-tab.active {
+  background-image: var(--ui-tab-active-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+
+body.has-ui-gauge .power-bar-track,
+body.has-ui-gauge .hud-bar-track {
+  background-image: var(--ui-gauge-bar-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+
+/* Item Slots by Rarity */
+body.has-ui-slot-common .inv-slot {
+  background-image: var(--ui-slot-common-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+body.has-ui-slot-rare .inv-slot.rarity-rare,
+body.has-ui-slot-rare .inv-slot.rarity-uncommon {
+  background-image: var(--ui-slot-rare-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+body.has-ui-slot-epic .inv-slot.rarity-epic {
+  background-image: var(--ui-slot-epic-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+body.has-ui-slot-legendary .inv-slot.rarity-legendary,
+body.has-ui-slot-legendary .inv-slot.rarity-mythic {
+  background-image: var(--ui-slot-legendary-img);
+  background-size: 100% 100%;
+  border-color: transparent;
+}
+
+/* Forge Pedestal & Rune Stone Connector */
+.forge-anvil-box {
+  position: relative;
+}
+body.has-ui-anvil-pedestal .forge-anvil-box {
+  background-image: var(--ui-anvil-pedestal-img);
+  background-size: cover;
+  background-position: center;
+}
+.forge-rune-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.forge-rune-node {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.5px solid #f59e0b;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32), rgba(15, 23, 42, 0.95));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fde047;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+.forge-rune-wire {
+  width: 22px;
+  height: 2px;
+  background: linear-gradient(90deg, #38bdf8, #facc15, #38bdf8);
+}
+
+/* Hall of Fame 3-Step Royal Podium Stage */
+.hof-stage-wrap {
+  position: relative;
+  border-radius: 10px;
+  padding: 16px 12px 14px;
+  margin-bottom: 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(250, 204, 21, 0.28) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 72%),
+    linear-gradient(180deg, #2b0f26 0%, #170b22 70%, #2a0a10 100%);
+  border: 2px solid #d99b26;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+body.has-ui-hof-stage .hof-stage-wrap {
+  background-image: var(--ui-hof-stage-img);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.hof-podium-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: end;
+  gap: 10px;
+}
+.hof-podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.hof-step {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  padding: 8px 6px;
+  background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%);
+  border: 2px solid #f59e0b;
+  box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.45), 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+.hof-step.rank-1 { min-height: 92px; border-color: #fde047; }
+.hof-step.rank-2 { min-height: 68px; border-color: #cbd5e1; }
+.hof-step.rank-3 { min-height: 54px; border-color: #d97706; }
+.hof-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #facc15;
+  color: #fde047;
+  margin-bottom: 4px;
+}
+
+/* Real-Time Mailbox Glow, Wiggle & Floating Toast */
+@keyframes mailGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.45), 0 0 18px rgba(168, 85, 247, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.2);
+    border-color: #ffd700;
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.92), 0 0 30px rgba(168, 85, 247, 0.65), inset 0 0 16px rgba(255, 215, 0, 0.42);
+    border-color: #fff3b0;
+  }
+}
+
+@keyframes mailIconWiggle {
+  0%, 62%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  68% {
+    transform: rotate(-8deg) translateY(-4px);
+  }
+  74% {
+    transform: rotate(8deg) translateY(-4px);
+  }
+  80% {
+    transform: rotate(-6deg) translateY(-2px);
+  }
+  86% {
+    transform: rotate(6deg) translateY(-2px);
+  }
+  92% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes mailBadgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.8), 0 0 0 1px #ffd700;
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.95), 0 0 0 1.5px #ffd700;
+  }
+}
+
+.dock-btn.has-new-mail,
+.activity-pill.has-new-mail {
+  border-color: #ffd700 !important;
+  animation: mailGlowPulse 1.8s ease-in-out infinite;
+}
+
+.dock-btn.has-new-mail img,
+.activity-pill.has-new-mail img {
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.85)) drop-shadow(0 0 10px rgba(168, 85, 247, 0.6));
+  animation: mailIconWiggle 2.5s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.dock-btn.has-new-mail #mail-dock-badge,
+.activity-pill.has-new-mail #mail-notify-badge {
+  background: #ef4444 !important;
+  border: 1.5px solid #ffd700 !important;
+  color: #fff !important;
+  animation: mailBadgePulse 1.2s ease-in-out infinite;
+}
+
+#mail-toast-container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: min(360px, calc(100vw - 28px));
+}
+
+.mail-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, rgba(44, 24, 72, 0.97), rgba(18, 12, 32, 0.98));
+  border: 2px solid #ffd700;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 215, 0, 0.35);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.mail-toast.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.mail-toast-icon {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.75));
+}
+
+.mail-toast-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fde047;
+  line-height: 1.3;
+}
+
+.mail-toast-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+/* Hall of Fame Full List & Clickable Player Inspect */
+.hof-step.clickable {
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.hof-step.clickable:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.7), 0 0 16px rgba(250, 204, 21, 0.45);
+}
+.hof-rank-count {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin: 4px 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hof-rank-list {
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hof-player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(28, 21, 48, 0.9), rgba(18, 13, 32, 0.94));
+  border: 1.5px solid #463c63;
+  color: #f3ecda;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.hof-player-row:hover {
+  border-color: #ffd700;
+  background: linear-gradient(90deg, rgba(56, 39, 96, 0.92), rgba(29, 20, 52, 0.96));
+  transform: translateX(2px);
+}
+.hof-player-row.top1 {
+  border-color: #eab308;
+}
+.hof-player-name-link {
+  color: #fde047;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: rgba(253, 224, 71, 0.45);
+  text-underline-offset: 2px;
+}
+.inspect-layout {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 14px;
+}
+.inspect-avatar-card {
+  background: linear-gradient(180deg, rgba(27, 20, 46, 0.95), rgba(14, 10, 24, 0.98));
+  border: 2px solid var(--border-gold, #c9973e);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.inspect-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.inspect-stat-box {
+  background: #140f24;
+  border: 1px solid #463c63;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.inspect-gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.inspect-gear-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #140f24;
+  border: 1.5px solid #4c3b73;
+  border-radius: 6px;
+  padding: 7px 8px;
+}
+.inspect-gear-card.filled {
+  border-color: #eab308;
+  background: rgba(34, 24, 58, 0.85);
+}
+@media (max-width: 720px) {
+  .inspect-layout { grid-template-columns: 1fr; }
+  .inspect-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

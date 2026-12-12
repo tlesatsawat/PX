@@ -283,6 +283,7 @@ function getPlayerTotalStats(PDO $pdo, int $userId): ?array
             'power' => (int)$full['power_rating'],
             'weapon_name' => $weaponName,
             'equipped' => $equippedMap,
+            'active_pet' => $full['active_pet'] ?? null,
             'avatar' => 'default',
             'max_hp' => max(500, (int)$full['total_hp']),
             'atk' => max(10, (int)$full['total_atk']),

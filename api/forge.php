@@ -145,8 +145,7 @@ try {
                 }
 
                 $pdo->prepare('UPDATE character_items SET enhance_level = ? WHERE id = ?')->execute([$newLvl, $invId]);
-                $pdo->prepare("UPDATE character_quests cq JOIN quests q ON q.id = cq.quest_id SET cq.progress = LEAST(q.target_count, cq.progress + 1), cq.is_completed = IF(cq.progress + 1 >= q.target_count, 1, cq.is_completed) WHERE cq.character_id = ? AND q.quest_type = 'enhance' AND cq.is_claimed = 0")
-                    ->execute([$charId]);
+                ploTrackQuestProgress($pdo, $charId, 'ENHANCE_ATTEMPT', 1);
 
                 $pdo->commit();
                 computeCharacterFullStats($pdo, $lockedChar);

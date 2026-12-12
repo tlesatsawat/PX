@@ -61,30 +61,104 @@ try {
 
         case 'ranking': {
             $stmt = $pdo->query("
-                SELECT c.id, c.name, c.level, c.class_type, c.power_rating, c.wins, c.losses, g.name AS guild_name
+                SELECT c.*, g.name AS guild_name
                 FROM characters c
                 LEFT JOIN guilds g ON g.id = c.guild_id
                 ORDER BY c.power_rating DESC, c.level DESC, c.id ASC
-                LIMIT 25
+                LIMIT 500
             ");
+            $rawRows = $stmt->fetchAll();
             $rows = [];
-            foreach ($stmt->fetchAll() as $r) {
-                $rows[] = [
+            foreach ($rawRows as $idx => $r) {
+                $item = [
                     'id' => (int)$r['id'],
                     'name' => (string)$r['name'],
                     'level' => (int)$r['level'],
                     'class_type' => (string)$r['class_type'],
+                    'gender' => (string)($r['gender'] ?? 'male'),
+                    'skin_color' => (string)($r['skin_color'] ?? '#f1c27d'),
+                    'hair_style' => (int)($r['hair_style'] ?? 1),
+                    'hair_color' => (string)($r['hair_color'] ?? '#3b2f2f'),
+                    'fashion_body' => (string)($r['fashion_body'] ?? 'body_villager'),
+                    'fashion_head' => (string)($r['fashion_head'] ?? 'head_hero'),
+                    'fashion_weapon' => (string)($r['fashion_weapon'] ?? 'cannon'),
                     'combat_power' => (int)$r['power_rating'],
                     'power' => (int)$r['power_rating'],
                     'wins' => (int)$r['wins'],
                     'losses' => (int)$r['losses'],
                     'guild_name' => $r['guild_name'],
                 ];
+                // Attach #1 Champion equipped gear so Podium renders accurate weapon & aura
+                if ($idx === 0) {
+                    $champBundle = ploBuildCharacterBundle($pdo, $r);
+                    $item['equipped'] = $champBundle['equipped'] ?? [];
+                    $item['active_pet'] = $champBundle['character']['active_pet'] ?? null;
+                    $item['combat_power'] = (int)($champBundle['character']['combat_power'] ?? $item['combat_power']);
+                    $item['power'] = $item['combat_power'];
+                }
+                $rows[] = $item;
             }
             jsonResponse([
                 'ok' => true,
                 'success' => true,
+                'total' => count($rows),
                 'ranking' => $rows,
+            ]);
+        }
+
+        case 'player_profile': {
+            $targetCharId = (int)($_GET['char_id'] ?? $_POST['char_id'] ?? 0);
+            $targetName = trim((string)($_GET['name'] ?? $_POST['name'] ?? ''));
+            if ($targetCharId > 0) {
+                $tStmt = $pdo->prepare("SELECT * FROM characters WHERE id = ? LIMIT 1");
+                $tStmt->execute([$targetCharId]);
+            } elseif ($targetName !== '') {
+                $tStmt = $pdo->prepare("SELECT * FROM characters WHERE name = ? LIMIT 1");
+                $tStmt->execute([$targetName]);
+            } else {
+                jsonResponse(['success' => false, 'error' => 'กรุณาระบุผู้เล่นที่ต้องการดูข้อมูล'], 400);
+            }
+            $targetChar = $tStmt->fetch();
+            if (!$targetChar) {
+                jsonResponse(['success' => false, 'error' => 'ไม่พบข้อมูลตัวละครนี้'], 404);
+            }
+
+            $bundle = ploBuildCharacterBundle($pdo, $targetChar);
+            $fc = $bundle['character'];
+            $fs = $bundle['stats'];
+            jsonResponse([
+                'ok' => true,
+                'success' => true,
+                'profile' => [
+                    'character' => [
+                        'id' => (int)$fc['id'],
+                        'name' => (string)$fc['name'],
+                        'level' => (int)$fc['level'],
+                        'class_type' => (string)$fc['class_type'],
+                        'gender' => (string)($fc['gender'] ?? 'male'),
+                        'skin_color' => (string)($fc['skin_color'] ?? '#f1c27d'),
+                        'hair_style' => (int)($fc['hair_style'] ?? 1),
+                        'hair_color' => (string)($fc['hair_color'] ?? '#3b2f2f'),
+                        'fashion_body' => (string)($fc['fashion_body'] ?? 'body_villager'),
+                        'fashion_head' => (string)($fc['fashion_head'] ?? 'head_hero'),
+                        'fashion_weapon' => (string)($fc['fashion_weapon'] ?? 'cannon'),
+                        'active_pet' => $fc['active_pet'] ?? null,
+                        'wins' => (int)($fc['wins'] ?? 0),
+                        'losses' => (int)($fc['losses'] ?? 0),
+                        'guild_name' => $fc['guild_name'] ?? null,
+                        'combat_power' => (int)($fc['combat_power'] ?? 0),
+                    ],
+                    'stats' => [
+                        'hp' => (int)($fs['hp'] ?? $fs['total_hp'] ?? 0),
+                        'atk' => (int)($fs['atk'] ?? $fs['total_atk'] ?? 0),
+                        'def' => (int)($fs['def'] ?? $fs['total_def'] ?? 0),
+                        'agi' => (int)($fs['agi'] ?? $fs['total_agi'] ?? 0),
+                        'luk' => (int)($fs['luk'] ?? $fs['total_luk'] ?? 0),
+                        'crit' => (float)($fs['crit'] ?? $fs['crit_rate'] ?? 5),
+                        'combat_power' => (int)($fs['combat_power'] ?? $fs['power_rating'] ?? 0),
+                    ],
+                    'equipped' => $bundle['equipped'] ?? [],
+                ],
             ]);
         }
 
@@ -128,12 +202,49 @@ try {
                     ->execute([$goldCost, $gemCost, $charId]);
                 $pdo->prepare('INSERT INTO character_items (character_id, item_id, quantity, is_equipped) VALUES (?, ?, ?, 0)')
                     ->execute([$charId, $itemId, $qty]);
+                if ($goldCost > 0) {
+                    ploTrackQuestProgress($pdo, $charId, 'SPEND_GOLD', $goldCost);
+                }
                 $pdo->commit();
                 jsonResponse(['ok' => true, 'success' => true, 'message' => "ซื้อ {$item['name']} สำเร็จ!"]);
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 throw $e;
             }
+        }
+
+        case 'feed_pet': {
+            ploEnsurePetSchema($pdo);
+            ploTrackQuestProgress($pdo, $charId, 'FEED_PET', 1);
+            $activePetId = (int)($char['active_pet_id'] ?? 0);
+            if ($activePetId > 0) {
+                $cpStmt = $pdo->prepare('SELECT cp.*, p.name FROM character_pets cp JOIN pets p ON p.id = cp.pet_id WHERE cp.id = ? AND cp.character_id = ? LIMIT 1');
+                $cpStmt->execute([$activePetId, $charId]);
+                $cp = $cpStmt->fetch();
+                if ($cp) {
+                    $lvl = max(1, (int)$cp['level']);
+                    $exp = max(0, (int)$cp['exp']) + 35;
+                    $leveled = false;
+                    while ($lvl < 99 && $exp >= max(100, $lvl * 100)) {
+                        $exp -= max(100, $lvl * 100);
+                        $lvl++;
+                        $leveled = true;
+                    }
+                    $pdo->prepare('UPDATE character_pets SET level = ?, exp = ? WHERE id = ?')->execute([$lvl, $exp, $activePetId]);
+                    applyCharacterExpGain($pdo, $char, 15);
+                    computeCharacterFullStats($pdo, $charId);
+                    $msg = "ให้อาหาร {$cp['name']} สำเร็จ (+35 Pet EXP" . ($leveled ? " • เลเวลอัปเป็น Lv.{$lvl}!" : ')');
+                    jsonResponse(['ok' => true, 'success' => true, 'pet_level' => $lvl, 'pet_exp' => $exp, 'message' => $msg]);
+                }
+            }
+            $expRes = applyCharacterExpGain($pdo, $char, 15);
+            jsonResponse([
+                'ok' => true,
+                'success' => true,
+                'level' => $expRes['level'],
+                'exp' => $expRes['exp'],
+                'message' => 'ให้อาหารสัตว์เลี้ยงเรียบร้อย (+15 EXP' . ($expRes['leveled_up'] ? " • เลเวลอัปเป็น Lv.{$expRes['level']}!" : ', นับความคืบหน้าภารกิจแล้ว') . ')',
+            ]);
         }
 
         case 'create_guild': {
@@ -195,13 +306,16 @@ try {
             $maxEnergy = max(100, (int)($char['max_energy'] ?? 100));
             $curEnergy = (int)($char['energy'] ?? 100);
             $newEnergy = min($maxEnergy, $curEnergy + 20);
-            $pdo->prepare('UPDATE characters SET energy = ?, exp = exp + 15 WHERE id = ?')
+            $pdo->prepare('UPDATE characters SET energy = ? WHERE id = ?')
                 ->execute([$newEnergy, $charId]);
+            $expRes = applyCharacterExpGain($pdo, $char, 15);
             jsonResponse([
                 'ok' => true,
                 'success' => true,
                 'energy' => $newEnergy,
-                'message' => "แช่น้ำพุร้อนเรียบร้อย! พลังงานฟื้นฟูเป็น {$newEnergy}/{$maxEnergy} และได้รับ +15 EXP",
+                'level' => $expRes['level'],
+                'exp' => $expRes['exp'],
+                'message' => "แช่น้ำพุร้อนเรียบร้อย! พลังงานฟื้นฟูเป็น {$newEnergy}/{$maxEnergy} และได้รับ +15 EXP" . ($expRes['leveled_up'] ? " (เลเวลอัปเป็น Lv.{$expRes['level']}!)" : ''),
             ]);
         }
 
@@ -233,15 +347,135 @@ try {
         }
 
         case 'pet_list': {
-            $allPets = $pdo->query('SELECT * FROM pets ORDER BY id ASC')->fetchAll();
-            $ownedStmt = $pdo->prepare('SELECT cp.*, p.name, p.element, p.rarity, p.bonus_hp, p.bonus_atk, p.bonus_def, p.bonus_agi, p.bonus_luk, p.skill_name, p.skill_desc, p.icon_color FROM character_pets cp JOIN pets p ON p.id = cp.pet_id WHERE cp.character_id = ?');
+            ploEnsurePetSchema($pdo);
+            $shopStmt = $pdo->prepare('SELECT * FROM pets WHERE is_active = 1 OR id IN (SELECT pet_id FROM character_pets WHERE character_id = ?) ORDER BY id ASC');
+            $shopStmt->execute([$charId]);
+            $allPets = $shopStmt->fetchAll();
+
+            $ownedStmt = $pdo->prepare('
+                SELECT cp.*, p.code, p.name, p.element, p.rarity,
+                       p.bonus_hp, p.bonus_atk, p.bonus_def, p.bonus_agi, p.bonus_luk,
+                       p.skill_name, p.skill_desc, p.icon_color, p.pixel_sprite, p.wear_sprite, p.is_active
+                FROM character_pets cp
+                JOIN pets p ON p.id = cp.pet_id
+                WHERE cp.character_id = ?
+                ORDER BY cp.level DESC, cp.id ASC
+            ');
             $ownedStmt->execute([$charId]);
+            $owned = $ownedStmt->fetchAll();
+            foreach ($owned as &$ow) {
+                $ow['exp_next'] = expRequiredForLevel(max(1, (int)$ow['level']));
+            }
+            unset($ow);
+
             jsonResponse([
                 'ok' => true,
                 'success' => true,
                 'pets' => $allPets,
-                'owned' => $ownedStmt->fetchAll(),
+                'owned' => $owned,
                 'active_pet_id' => $char['active_pet_id'] ? (int)$char['active_pet_id'] : null,
+                'gold' => (int)($char['gold'] ?? 0),
+                'gems' => (int)($char['gems'] ?? 0),
+            ]);
+        }
+
+        case 'buy_pet': {
+            ploEnsurePetSchema($pdo);
+            $input = readJsonInput();
+            $petId = (int)($input['pet_id'] ?? 0);
+            if ($petId <= 0) {
+                jsonResponse(['success' => false, 'error' => 'ไม่พบรหัสสัตว์เลี้ยงที่ต้องการซื้อ'], 400);
+            }
+
+            $pdo->beginTransaction();
+            try {
+                $pStmt = $pdo->prepare('SELECT * FROM pets WHERE id = ? AND is_active = 1 LIMIT 1');
+                $pStmt->execute([$petId]);
+                $pet = $pStmt->fetch();
+                if (!$pet) {
+                    $pdo->rollBack();
+                    jsonResponse(['success' => false, 'error' => 'ไม่พบสัตว์เลี้ยงนี้ในร้านค้า'], 404);
+                }
+
+                $costGold = max(0, (int)$pet['buy_gold']);
+                $costGems = max(0, (int)$pet['buy_gems']);
+                if ($costGold <= 0 && $costGems <= 0) {
+                    $pdo->rollBack();
+                    jsonResponse(['success' => false, 'error' => 'สัตว์เลี้ยงนี้ไม่มีวางขายในร้าน (ต้องหาจากกิจกรรมหรือดันเจี้ยน)'], 400);
+                }
+
+                $ownCheck = $pdo->prepare('SELECT id FROM character_pets WHERE character_id = ? AND pet_id = ? LIMIT 1');
+                $ownCheck->execute([$charId, $petId]);
+                if ($ownCheck->fetch()) {
+                    $pdo->rollBack();
+                    jsonResponse(['success' => false, 'error' => 'คุณมีสัตว์เลี้ยงตัวนี้อยู่แล้ว!'], 400);
+                }
+
+                $cLock = $pdo->prepare('SELECT id, gold, gems, active_pet_id FROM characters WHERE id = ? LIMIT 1 FOR UPDATE');
+                $cLock->execute([$charId]);
+                $cRow = $cLock->fetch();
+                if ((int)$cRow['gold'] < $costGold) {
+                    $pdo->rollBack();
+                    jsonResponse(['success' => false, 'error' => "เหรียญทองไม่เพียงพอ (ต้องการ {$costGold} Gold)"], 400);
+                }
+                if ((int)$cRow['gems'] < $costGems) {
+                    $pdo->rollBack();
+                    jsonResponse(['success' => false, 'error' => "เพชรไม่เพียงพอ (ต้องการ {$costGems} Diamond)"], 400);
+                }
+
+                $pdo->prepare('UPDATE characters SET gold = gold - ?, gems = gems - ? WHERE id = ?')->execute([$costGold, $costGems, $charId]);
+                $shouldDeploy = empty($cRow['active_pet_id']) ? 1 : 0;
+                $pdo->prepare('INSERT INTO character_pets (character_id, pet_id, nickname, level, exp, evolution_stage, stars, is_deployed) VALUES (?, ?, NULL, 1, 0, 1, 1, ?)')
+                    ->execute([$charId, $petId, $shouldDeploy]);
+                $newCharPetId = (int)$pdo->lastInsertId();
+
+                if ($shouldDeploy === 1) {
+                    $pdo->prepare('UPDATE characters SET active_pet_id = ? WHERE id = ?')->execute([$newCharPetId, $charId]);
+                }
+
+                computeCharacterFullStats($pdo, $charId);
+                $pdo->commit();
+                if ($costGold > 0) ploTrackQuestProgress($pdo, $charId, 'SPEND_GOLD', $costGold);
+
+                jsonResponse([
+                    'ok' => true,
+                    'success' => true,
+                    'character_pet_id' => $newCharPetId,
+                    'message' => "รับเลี้ยง {$pet['name']} เข้าร่วมทีมสำเร็จ!",
+                ]);
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $e;
+            }
+        }
+
+        case 'equip_pet': {
+            ploEnsurePetSchema($pdo);
+            $input = readJsonInput();
+            $charPetId = (int)($input['character_pet_id'] ?? 0);
+            if ($charPetId <= 0) {
+                $pdo->prepare('UPDATE character_pets SET is_deployed = 0 WHERE character_id = ?')->execute([$charId]);
+                $pdo->prepare('UPDATE characters SET active_pet_id = NULL WHERE id = ?')->execute([$charId]);
+                computeCharacterFullStats($pdo, $charId);
+                jsonResponse(['ok' => true, 'success' => true, 'message' => 'เก็บสัตว์เลี้ยงคู่ใจชั่วคราวแล้ว']);
+            }
+
+            $check = $pdo->prepare('SELECT cp.id, p.name FROM character_pets cp JOIN pets p ON p.id = cp.pet_id WHERE cp.id = ? AND cp.character_id = ? LIMIT 1');
+            $check->execute([$charPetId, $charId]);
+            $ownedPet = $check->fetch();
+            if (!$ownedPet) {
+                jsonResponse(['success' => false, 'error' => 'ไม่พบสัตว์เลี้ยงนี้ในครอบครองของคุณ'], 404);
+            }
+
+            $pdo->prepare('UPDATE character_pets SET is_deployed = 0 WHERE character_id = ?')->execute([$charId]);
+            $pdo->prepare('UPDATE character_pets SET is_deployed = 1 WHERE id = ?')->execute([$charPetId]);
+            $pdo->prepare('UPDATE characters SET active_pet_id = ? WHERE id = ?')->execute([$charPetId, $charId]);
+            computeCharacterFullStats($pdo, $charId);
+            jsonResponse([
+                'ok' => true,
+                'success' => true,
+                'active_pet_id' => $charPetId,
+                'message' => "พา {$ownedPet['name']} ออกรบพร้อมกันแล้ว!",
             ]);
         }
 

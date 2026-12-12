@@ -174,62 +174,39 @@
   }
 
   /* =========================================================================
-     3. VICTORY LOOT CHEST REWARDS
+     3. UNIFIED DUNGEON VICTORY REWARD CLAIM (NO OVERLAY MODAL)
      ========================================================================= */
-  async function showDungeonVictoryLoot(dungeon, diff) {
+  async function claimDungeonVictoryReward(dungeon, diff) {
     const ds = global.DungeonDataStore;
     const loot = ds ? ds.getLootPreview(dungeon, diff) : { goldMin: 200, goldMax: 400, stoneLv: 1, stoneQty: 2, drops: [] };
-    const headEl = document.getElementById('dungeon-loot-header');
-    const listEl = document.getElementById('dungeon-loot-items');
-    if (headEl) headEl.textContent = `${dungeon.name} [${String(diff).toUpperCase()}]`;
-    if (listEl) listEl.innerHTML = '<div style="color:var(--text-muted);">กำลังเปิดหีบสมบัติและส่งไอเทมเข้าคลัง...</div>';
-    if (typeof global.openModal === 'function') global.openModal('modal-dungeon-loot');
-
+    const headers = { 'Content-Type': 'application/json' };
     try {
-      const headers = { 'Content-Type': 'application/json' };
-      try {
-        const tok = localStorage.getItem('pl_auth_token');
-        if (tok) headers['Authorization'] = 'Bearer ' + tok;
-      } catch (_) {}
-      const res = await fetch('api/dungeon.php?action=claim_reward', {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-        body: JSON.stringify({ dungeon_id: dungeon.id, difficulty: diff, loot }),
-      });
-      const data = await res.json();
-      if (listEl && data && data.success) {
-        const rows = [
-          `<div style="display:flex;justify-content:space-between;background:#1a142a;padding:8px 12px;border-radius:6px;border:1px solid #fbbf24;">
-            <span style="display:inline-flex;align-items:center;gap:6px;"><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> เหรียญทอง</span>
-            <strong style="color:#fde047;">+${Number(data.gold_gained).toLocaleString()}</strong>
-          </div>`,
-          `<div style="display:flex;justify-content:space-between;background:#1a142a;padding:8px 12px;border-radius:6px;border:1px solid #38bdf8;">
-            <span>EXP</span>
-            <strong style="color:#7dd3fc;">+${Number(data.exp_gained).toLocaleString()} (Lv.${data.level})</strong>
-          </div>`,
-        ];
-        (data.dropped_items || []).forEach((it) => {
-          rows.push(`
-            <div style="display:flex;justify-content:space-between;align-items:center;background:#231638;padding:8px 12px;border-radius:6px;border:1px solid #a855f7;">
-              <span style="display:inline-flex;align-items:center;gap:8px;">
-                <img src="${esc(it.pixel_sprite || 'assets/sprites/items/stone_enhance_basic.png')}" style="width:28px;height:28px;image-rendering:pixelated;" alt="">
-                <strong style="color:#facc15;">${esc(it.name)}</strong>
-              </span>
-              <span style="color:#4ade80;">x${it.quantity || 1} (เข้ากระเป๋าแล้ว)</span>
-            </div>
-          `);
-        });
-        listEl.innerHTML = rows.join('');
-        if (typeof global.refreshCharacterHUD === 'function') global.refreshCharacterHUD();
-      }
-    } catch (_) {
-      if (listEl) listEl.innerHTML = '<div style="color:#fbbf24;">พิชิตบอสสำเร็จ! (โหมดออฟไลน์)</div>';
+      const tok = localStorage.getItem('pl_auth_token');
+      if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    } catch (_) {}
+    const res = await fetch('api/dungeon.php?action=claim_reward', {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({ dungeon_id: dungeon.id, difficulty: diff, loot }),
+    });
+    const data = await res.json();
+    if (data && data.success && typeof global.refreshCharacterHUD === 'function') {
+      global.refreshCharacterHUD();
     }
+    return data;
+  }
+
+  // Legacy hook disabled so Victory Loot Chest never stacks over #screen-game-over
+  function showDungeonVictoryLoot() {
+    return Promise.resolve(null);
   }
 
   function closeDungeonLootToLobby() {
-    if (typeof global.closeModal === 'function') global.closeModal('modal-dungeon-loot');
+    if (typeof global.exitBattleOverToLobby === 'function') {
+      global.exitBattleOverToLobby();
+      return;
+    }
     if (typeof global.stopBattle === 'function') global.stopBattle();
     if (typeof global.showScreen === 'function') global.showScreen('screen-lobby');
     if (typeof global.refreshCharacterHUD === 'function') global.refreshCharacterHUD();
@@ -644,7 +621,7 @@
       const randCard = `
         <div id="room-stage-card-random" class="dungeon-card ${randActive ? 'active' : ''}" style="padding:8px; cursor:pointer; border-color:${randActive ? '#facc15' : ''};" onclick="selectRoomStage('random')">
           <div style="position:relative; height:68px; border-radius:6px; overflow:hidden; margin-bottom:6px; border:1px solid rgba(250,204,21,0.4);">
-            <img src="assets/pve_stages/random_stage.png" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated;">
+            <img src="assets/pve_stages/random_stage.png?v=4" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated;">
           </div>
           <div style="font-size:12px; font-weight:800; color:#fde047;">สุ่มด่าน (Random)</div>
           <div style="font-size:10px; color:var(--text-muted);">สุ่มจากด่านที่เล่นได้ในระดับ ${RoomStageState.selectedDiff.toUpperCase()}</div>
@@ -659,8 +636,8 @@
         return `
           <div id="room-stage-card-${d.id}" class="dungeon-card ${active ? 'active' : ''}" style="padding:8px; cursor:pointer; opacity:${unlocked ? '1' : '0.45'};" onclick="selectRoomStage('${d.id}')">
             <div style="position:relative; height:68px; border-radius:6px; overflow:hidden; margin-bottom:6px; background:#0f172a;">
-              <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated;">
-              <img src="${boss.sprite || 'assets/sprites/dungeons/boss_king_slime.png'}" style="position:absolute; right:4px; bottom:2px; width:46px; height:46px; image-rendering:pixelated; filter:drop-shadow(0 2px 4px #000);">
+              <img src="${bgUrl}?v=4" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated;">
+              <img src="${boss.sprite || 'assets/sprites/dungeons/boss_king_slime.png'}?v=4" style="position:absolute; right:4px; bottom:2px; width:46px; height:46px; image-rendering:pixelated; filter:drop-shadow(0 2px 4px #000);">
               <span style="position:absolute; left:4px; top:4px; font-size:9px; font-weight:800; background:rgba(15,23,42,0.85); color:#fde047; padding:1px 5px; border-radius:4px;">${d.badge || 'STAGE'}</span>
               ${!unlocked ? `<span style="position:absolute; left:4px; bottom:4px; font-size:9px; background:rgba(220,38,38,0.9); color:#fff; padding:1px 5px; border-radius:4px;">ขั้นต่ำ ${(d.minDifficulty || 'easy').toUpperCase()}</span>` : ''}
             </div>
@@ -822,7 +799,6 @@
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
     deferredInstallPrompt = e;
     const wrap = document.getElementById('pwa-native-install-wrap');
     if (wrap) wrap.style.display = 'block';
@@ -845,6 +821,7 @@
     selectDungeonCard,
     selectDungeonDiff,
     launchSelectedDungeon,
+    claimDungeonVictoryReward,
     showDungeonVictoryLoot,
     closeDungeonLootToLobby,
     openDungeonAdminPin,

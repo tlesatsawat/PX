@@ -178,3 +178,40 @@ Gorgeous ultra-detailed 16-bit fantasy RPG pixel art boss sprite of a Lava Demon
 11. **สวนลอยฟ้าเอลฟ์โบราณ:** `16-bit pixel art ancient elven floating sky garden islands with cascading waterfalls into clouds and glowing sakura-green trees, side-scrolling RPG battle background.`
 12. **ป้อมปราการจอมมารอเวจี:** `16-bit pixel art dark obsidian demon citadel under a blood-red sky with gothic spires and glowing crimson runes, side-scrolling RPG battle background.`
 13. **มิติแห่งกาลเวลาและดวงดาว:** `16-bit pixel art astral cosmos nebula dimension with floating crystal platforms, golden zodiac rings, and distant galaxies, side-scrolling RPG battle background.`
+
+
+---
+
+## 8. องค์ประกอบ UI ทั้งเกม (`assets/ui/` — 31 ไฟล์ Hi-Bit Style ตามโลโก้)
+
+> เมื่อนำไฟล์ด้านล่างมาวางในโฟลเดอร์ `assets/ui/` (เช่น `assets/ui/ui_modal_frame.png`) ระบบ `js/uiTheme.js` จะโหลด `?v=ui_hibit` มาใช้งานแทนสไตล์ CSS อัตโนมัติทันที
+
+### หมวด A: กรอบหน้าต่างและแท่นแสดงผล
+- **`ui_modal_frame.png`:**
+  `Masterpiece 32-bit hi-bit fantasy RPG pixel art 9-slice square UI modal frame matching Pixel Legends Online logo, ornate engraved metallic gold beveled border with a glowing faceted sapphire blue gem in all 4 corners, dark royal purple (#1a102b) interior, clean #16111d pixel outline, flat front-facing, NO text, isolated on solid #FFFFFF background.`
+- **`ui_header_banner.png`:**
+  `32-bit hi-bit pixel art fantasy golden ribbon header banner with deep sapphire blue trim and small white angel wings on both left and right ends, horizontal symmetrical UI plaque, NO text, isolated on solid #FFFFFF background.`
+- **`ui_hof_stage.png`:**
+  `32-bit hi-bit pixel art Hall of Fame 3-step royal red carpet podium stage with gold trim, dark crimson velvet curtains on both sides, glowing golden spotlight beam in center, MapleStory & DDTank inspired, NO characters, NO text.`
+- **`ui_anvil_pedestal.png`:**
+  `32-bit hi-bit pixel art enchanted blacksmith anvil pedestal with glowing blue-gold arcane rune lines radiating toward 3 empty gem sockets, matching Pixel Legends Online logo style, NO text.`
+
+### หมวด B: ปุ่มกด, แท็บ และหลอดพลัง
+- **`btn_gold_primary.png` & `btn_gold_hover.png`:**
+  `32-bit hi-bit pixel art 3D engraved metallic gold horizontal RPG UI button with beveled highlights and clean dark outline, NO text, isolated on #FFFFFF background.` *(สำหรับ hover ให้เติม `glowing bright sunny radiance`)*
+- **`btn_crimson_action.png`:**
+  `32-bit hi-bit pixel art ruby-crimson horizontal RPG UI action button with ornate gold border, NO text, isolated on #FFFFFF background.`
+- **`btn_close_x.png`:**
+  `32-bit hi-bit pixel art square gold-framed crimson close button with raised metallic gold X cross symbol in center, isolated on #FFFFFF background.`
+- **`ui_tab_active.png` & `ui_tab_inactive.png`:**
+  `32-bit hi-bit pixel art RPG UI category tab plaque (active: gleaming gold & sapphire trim; inactive: dark slate iron & bronze trim), NO text, isolated on #FFFFFF background.`
+- **`ui_gauge_bar.png`:**
+  `32-bit hi-bit pixel art horizontal hollow RPG gauge frame with engraved gold trim and sapphire crystals on left and right caps, dark empty middle, isolated on #FFFFFF background.`
+
+### หมวด C: ช่องสล็อต ไอคอนเมนู 10 ชิ้น และสกุลเงิน (`128x128` / `64x64`)
+- **Rarity Slots (`slot_common.png`, `slot_rare.png`, `slot_epic.png`, `slot_legendary.png`):**
+  `32-bit hi-bit pixel art 128x128 square RPG inventory slot box, dark velvet interior with [silver / sky-cyan / amethyst-purple / radiant gold] engraved metal frame, NO item inside, isolated on #FFFFFF background.`
+- **10 Menu Icons (`icon_bag`, `icon_blacksmith`, `icon_shop`, `icon_quest`, `icon_pet`, `icon_guild`, `icon_hof`, `icon_pvp`, `icon_dungeon`, `icon_settings`):**
+  `Masterpiece 32-bit hi-bit fantasy RPG pixel art 128x128 dock icon of [adventurer gold-trimmed leather backpack / flaming forging hammer and anvil / golden treasure chest / wax-sealed quest scroll / golden dragon pet egg / royal guild shield emblem / golden crown trophy cup / crossed swords & blazing cannon / glowing sapphire portal gate / ornate golden gear], clean #16111d dark outline, isolated on #FFFFFF background.`
+- **Currency & Ranks (`currency_gold`, `currency_diamond`, `currency_stamina`, `rank_1st`, `rank_2nd`, `rank_3rd`):**
+  `32-bit hi-bit pixel art 64x64 icon of [crowned gold coin / faceted sapphire crystal diamond / golden lightning bolt / 1st gold medal / 2nd silver medal / 3rd bronze medal], clean #16111d outline, isolated on #FFFFFF background.`

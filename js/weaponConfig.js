@@ -6,9 +6,23 @@
 (function (global) {
   'use strict';
 
-  const SPRITE_VERSION = '1';
+  const SPRITE_VERSION = '128';
 
   const BODIES = [
+    {
+      id: 'body_legend_boy',
+      name: 'ชุดฮีโร่แห่งตำนาน (ชาย)',
+      desc: 'เกราะแดงขลิบทอง ผ้าคลุมแดงสด (สไตล์โลโก้)',
+      src: 'assets/sprites/body/body_legend_boy.png',
+      femaleSrc: 'assets/sprites/body/body_legend_girl.png',
+    },
+    {
+      id: 'body_legend_girl',
+      name: 'ชุดวัลคีรีแห่งตำนาน (หญิง)',
+      desc: 'ชุดนักรบเวทม่วง-ขาวขลิบทอง (สไตล์โลโก้)',
+      src: 'assets/sprites/body/body_legend_girl.png',
+      femaleSrc: 'assets/sprites/body/body_legend_girl.png',
+    },
     {
       id: 'body_villager',
       name: 'ชุดนักผจญภัย',
@@ -33,6 +47,20 @@
   ];
 
   const HEADS = [
+    {
+      id: 'head_legend_boy',
+      name: 'หัวฮีโร่แห่งตำนาน (ชาย)',
+      desc: 'ผมตั้งสีน้ำตาลทอง ตาสีฟ้าสดใส (สไตล์โลโก้)',
+      src: 'assets/sprites/head/head_legend_boy.png',
+      blinkSrc: 'assets/sprites/head/head_legend_boy_blink.png',
+    },
+    {
+      id: 'head_legend_girl',
+      name: 'หัววัลคีรีแห่งตำนาน (หญิง)',
+      desc: 'ผมมัดจุกหางม้าสีชมพูแดง ตากลมโตสดใส',
+      src: 'assets/sprites/head/head_legend_girl.png',
+      blinkSrc: 'assets/sprites/head/head_legend_girl_blink.png',
+    },
     {
       id: 'head_hero',
       name: 'หัวฮีโร่ผมตั้ง',
@@ -146,9 +174,14 @@
       getSpriteImage(b.src);
       if (b.femaleSrc) getSpriteImage(b.femaleSrc);
     });
-    HEADS.forEach((h) => getSpriteImage(h.src));
+    HEADS.forEach((h) => {
+      getSpriteImage(h.src);
+      if (h.blinkSrc) getSpriteImage(h.blinkSrc);
+    });
     getSpriteImage('assets/sprites/head/head_base_m.png');
     getSpriteImage('assets/sprites/head/head_base_f.png');
+    getSpriteImage('assets/sprites/head/head_base_m_blink.png');
+    getSpriteImage('assets/sprites/head/head_base_f_blink.png');
     for (let i = 1; i <= 6; i++) {
       getSpriteImage(`assets/sprites/hair/hair_${i}.png`);
     }
@@ -247,6 +280,60 @@
     }
   }
 
+  // Rim light: one warm pixel on the top/left silhouette edge of every layer.
+  // It separates the chibi from the background, as the art bible asks.
+  const rimCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  function getRimSprite(img) {
+    if (!img || !rimCache) return null;
+    const cached = rimCache.get(img);
+    if (cached !== undefined) return cached;
+    if (typeof document === 'undefined') return null;
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d');
+    if (!octx) return null;
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(img, 0, 0);
+    let rim = null;
+    try {
+      const src = octx.getImageData(0, 0, w, h);
+      const d = src.data;
+      rim = octx.createImageData(w, h);
+      const o = rim.data;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const a = d[i + 3];
+          if (a < 40) continue;
+          const upA = y > 0 ? d[i - w * 4 + 3] : 0;
+          const leftA = x > 0 ? d[i - 4 + 3] : 0;
+          if (upA >= 40 && leftA >= 40) continue;
+          o[i] = 255;
+          o[i + 1] = 240;
+          o[i + 2] = 208;
+          o[i + 3] = Math.round(a * 0.42);
+        }
+      }
+      octx.putImageData(rim, 0, 0);
+    } catch (_) {
+      return null;
+    }
+    rimCache.set(img, off);
+    return off;
+  }
+
+  function drawLayer(ctx, img, x, y, w, h) {
+    if (!img) return;
+    ctx.drawImage(img, x, y, w, h);
+    const rim = getRimSprite(img);
+    if (rim) ctx.drawImage(rim, x, y, w, h);
+  }
+
   function classToDefaults(classType) {
     const cls = String(classType || 'gunner').toLowerCase();
     if (cls === 'warrior') return { body: 'body_knight', head: 'head_knight', weapon: 'axe' };
@@ -293,10 +380,14 @@
   function drawPaperDoll(ctx, cx, cy, scale, opts = {}, tick = 0) {
     const s = scale || 2;
     const step = tick > 0 ? (Math.sin(tick * 0.08) > 0 ? 1 : 0) : 0;
-    const bobOffset = step ? -1 * s : 0;
     const facing = opts.facing === -1 ? -1 : 1;
     const eq = opts.equipped || {};
     const timeSec = opts.timeSec !== undefined ? Number(opts.timeSec) : (performance.now() / 1000);
+    // Pixel nod: breathe while idle, quick two-frame hop while walking
+    const breath = Math.sin(timeSec * 2.1);
+    const bobOffset = opts.moving
+        ? (Math.sin(timeSec * 13) > 0 ? -2 : 0) * s * 0.5
+        : (breath > 0.3 ? -1 : 0) * s;
     const loadout = resolveLoadout(opts);
 
     // Layer 0 (Behind): Weapon Enhancement Magic Ring
@@ -334,50 +425,80 @@
     const armorItem = eq.armor || eq.cloth || opts.armor_item || null;
     const helmetItem = eq.helmet || eq.hat || opts.helmet_item || null;
     const weaponItem = eq.weapon || opts.weapon_item || null;
+    const petObj = opts.active_pet || eq.pet_slot || opts.pet_item || null;
+
+    // Layer 0.35: Active Companion Pet hovering behind/beside the hero (skipped in battle when _drawDeployedPet handles it)
+    if (!opts.noPetOverlay && petObj && (petObj.wear_sprite || petObj.pixel_sprite)) {
+      const petDrawSize = Math.max(12, Math.round(drawSize * 0.52));
+      const petX = Math.round(drawX - petDrawSize * 0.42);
+      const petFloat = Math.round(Math.sin(timeSec * 3.2) * 1.4 * s);
+      const petY = Math.round(drawY + drawSize * 0.34 + petFloat);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.fillRect(
+        petX + Math.round(petDrawSize * 0.18),
+        Math.round(8.5 * s - bobOffset),
+        Math.round(petDrawSize * 0.64),
+        Math.max(2, Math.round(1.5 * s))
+      );
+      const petImg = getSpriteImage(petObj.wear_sprite || petObj.pixel_sprite);
+      drawLayer(ctx, petImg, petX, petY, petDrawSize, petDrawSize);
+    }
 
     // Layer 0.5: Custom Equipped Wings (behind body)
     if (wingsItem && wingsItem.wear_sprite) {
       const wingsImg = getSpriteImage(wingsItem.wear_sprite);
-      if (wingsImg) ctx.drawImage(wingsImg, drawX, drawY, drawSize, drawSize);
+      drawLayer(ctx, wingsImg, drawX, drawY, drawSize, drawSize);
     }
 
-    // Layer 1: Body (Custom Equipped Armor wear_sprite OR Fashion Body)
+    // Layer 1: Body, then the equipped armor overlay on top of it
+    const bodySrc = (gender === 'female' && loadout.bodyDef.femaleSrc) ? loadout.bodyDef.femaleSrc : loadout.bodyDef.src;
+    const bodyImg = getTintedSprite(bodySrc, skinHex, null);
+    drawLayer(ctx, bodyImg, drawX, drawY, drawSize, drawSize);
+
     if (armorItem && armorItem.wear_sprite) {
       const customBodyImg = getSpriteImage(armorItem.wear_sprite);
-      if (customBodyImg) ctx.drawImage(customBodyImg, drawX, drawY, drawSize, drawSize);
-    } else {
-      const bodySrc = (gender === 'female' && loadout.bodyDef.femaleSrc) ? loadout.bodyDef.femaleSrc : loadout.bodyDef.src;
-      const bodyImg = getTintedSprite(bodySrc, skinHex, null);
-      if (bodyImg) ctx.drawImage(bodyImg, drawX, drawY, drawSize, drawSize);
+      drawLayer(ctx, customBodyImg, drawX, drawY, drawSize, drawSize);
+    }
+
+    // Layer 1.5: Weapon in Hand, behind the head so the face stays readable
+    if (!opts.hideWeaponHand) {
+      if (weaponItem && weaponItem.wear_sprite) {
+        const customWepImg = getSpriteImage(weaponItem.wear_sprite);
+        drawLayer(ctx, customWepImg, drawX, drawY, drawSize, drawSize);
+      } else {
+        const wepImg = getTintedSprite(loadout.weaponDef.handSrc, skinHex, null);
+        drawLayer(ctx, wepImg, drawX, drawY, drawSize, drawSize);
+      }
     }
 
     // Layer 2: Head / Helmet + Custom Hair Style & Color + Custom Equipped Helmet Overlay
-    if (loadout.head === 'head_hero' || (helmetItem && helmetItem.wear_sprite)) {
-      const faceSrc = gender === 'female' ? 'assets/sprites/head/head_base_f.png' : 'assets/sprites/head/head_base_m.png';
-      const faceImg = getTintedSprite(faceSrc, skinHex, null);
-      if (faceImg) ctx.drawImage(faceImg, drawX, drawY, drawSize, drawSize);
+    // Layer 2: Head. Two baked frames: open eyes and blink eyes.
+    const usesBaseFace = loadout.head === 'head_hero' || Boolean(helmetItem && helmetItem.wear_sprite);
+    const seed = Math.abs(Number(opts.blinkSeed || 0));
+    const period = 3.4 + (seed % 41) / 18;
+    const phase = timeSec % period;
+    const blinking = usesBaseFace && !opts.noEnhanceEffects && phase > period - 0.16;
+
+    if (usesBaseFace) {
+      const openSrc = gender === 'female' ? 'assets/sprites/head/head_base_f.png' : 'assets/sprites/head/head_base_m.png';
+      const blinkSrc = gender === 'female' ? 'assets/sprites/head/head_base_f_blink.png' : 'assets/sprites/head/head_base_m_blink.png';
+      let faceImg = blinking ? getTintedSprite(blinkSrc, skinHex, null) : null;
+      if (!faceImg) faceImg = getTintedSprite(openSrc, skinHex, null);
+      drawLayer(ctx, faceImg, drawX, drawY, drawSize, drawSize);
 
       const hairImg = getTintedSprite(`assets/sprites/hair/hair_${hairStyle}.png`, null, hairHex);
-      if (hairImg) ctx.drawImage(hairImg, drawX, drawY, drawSize, drawSize);
+      drawLayer(ctx, hairImg, drawX, drawY, drawSize, drawSize);
     } else {
-      const headImg = getTintedSprite(loadout.headDef.src, skinHex, null);
-      if (headImg) ctx.drawImage(headImg, drawX, drawY, drawSize, drawSize);
+      const customHeadBlink = (loadout.headDef && loadout.headDef.blinkSrc && !opts.noEnhanceEffects && phase > period - 0.16)
+        ? getSpriteImage(loadout.headDef.blinkSrc)
+        : null;
+      const headImg = customHeadBlink || getTintedSprite(loadout.headDef.src, skinHex, null);
+      drawLayer(ctx, headImg, drawX, drawY, drawSize, drawSize);
     }
 
     if (helmetItem && helmetItem.wear_sprite) {
       const customHelmImg = getSpriteImage(helmetItem.wear_sprite);
-      if (customHelmImg) ctx.drawImage(customHelmImg, drawX, drawY, drawSize, drawSize);
-    }
-
-    // Layer 3: Weapon in Hand (hidden temporarily while Battle Axe is airborne!)
-    if (!opts.hideWeaponHand) {
-      if (weaponItem && weaponItem.wear_sprite) {
-        const customWepImg = getSpriteImage(weaponItem.wear_sprite);
-        if (customWepImg) ctx.drawImage(customWepImg, drawX, drawY, drawSize, drawSize);
-      } else {
-        const wepImg = getTintedSprite(loadout.weaponDef.handSrc, skinHex, null);
-        if (wepImg) ctx.drawImage(wepImg, drawX, drawY, drawSize, drawSize);
-      }
+      drawLayer(ctx, customHelmImg, drawX, drawY, drawSize, drawSize);
     }
 
     ctx.restore();
@@ -408,9 +529,13 @@
 
     const wDef = WEAPON_MAP[weaponId] || WEAPON_MAP.cannon;
     const img = getSpriteImage(wDef.handSrc);
-    if (img) {
-      // Crop closer around weapon quadrant (x:24..64, y:8..56) so it fills the icon nicely
-      ctx.drawImage(img, 22, 6, 42, 46, 2, 2, canvas.width - 4, canvas.height - 4);
+    if (img && img.width && img.height) {
+      // Crop proportionally around weapon quadrant so both 64x64 and 128x128 fill the icon nicely
+      const sx = Math.round(img.width * (22 / 64));
+      const sy = Math.round(img.height * (6 / 64));
+      const sw = Math.round(img.width * (42 / 64));
+      const sh = Math.round(img.height * (46 / 64));
+      ctx.drawImage(img, sx, sy, sw, sh, 2, 2, canvas.width - 4, canvas.height - 4);
     }
   }
 

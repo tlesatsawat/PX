@@ -813,6 +813,15 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 <button type="button" class="nav-item" data-tab="dungeons">
                     <span class="nav-icon">&#128506;</span> ดันเจี้ยน &amp; บอส PVE
                 </button>
+                <button type="button" class="nav-item" data-tab="quests">
+                    <span class="nav-icon">&#128220;</span> จัดการภารกิจ (Quests)
+                </button>
+                <button type="button" class="nav-item" data-tab="mail">
+                    <img src="../images/icon_mail.png" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;margin-right:4px;" alt=""> ส่งจดหมาย / แจกของ (Mail)
+                </button>
+                <button type="button" class="nav-item" data-tab="pets">
+                    <img src="../images/icon_pet.png" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;margin-right:4px;" alt=""> จัดการสัตว์เลี้ยง (Pets)
+                </button>
                 <button type="button" class="nav-item" data-tab="system">
                     <span class="nav-icon">&#9881;</span> ตั้งค่าเซิร์ฟเวอร์ &amp; Logs
                 </button>
@@ -991,6 +1000,8 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                             <select id="pixelGridSize" style="width:auto;padding:5px 10px;">
                                 <option value="16">16 × 16 px</option>
                                 <option value="32">32 × 32 px</option>
+                                <option value="64">64 × 64 px</option>
+                                <option value="128" selected>128 × 128 px (Hi-Bit)</option>
                             </select>
                         </div>
 
@@ -1014,6 +1025,14 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                                 <button type="button" class="tool-btn" id="pixelClearBtn">&#128465; ล้างกระดาน</button>
                                 <label class="tool-btn" for="pixelImportInput" style="margin:0;">&#128247; นำเข้ารูปภาพ</label>
                                 <input type="file" id="pixelImportInput" accept="image/*" class="hidden">
+                                <button type="button" class="tool-btn" id="pixelAssetBrowserBtn">คลังสไปรท์ 128×128</button>
+                            </div>
+                            <div id="pixelAssetBrowserDrawer" class="hidden" style="background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px;margin-top:4px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                    <span style="font-size:11.5px;font-weight:700;color:#7dd3fc;">เลือกไฟล์ Pixel Art ในเกมมาโหลดลง Canvas</span>
+                                    <button type="button" class="tool-btn" id="pixelAssetCloseBtn" style="padding:2px 8px;font-size:11px;">ปิด</button>
+                                </div>
+                                <div id="pixelAssetGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(60px, 1fr));gap:6px;max-height:175px;overflow-y:auto;"></div>
                             </div>
 
                             <div class="palette-bar" id="pixelPaletteBar">
@@ -1035,23 +1054,26 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                                 </div>
                             </div>
 
-                            <!-- Wearable Overlay Editor (64x64 Paper Doll Placement) -->
+                            <!-- Wearable Overlay Editor (128x128 Hi-Bit Paper Doll Placement) -->
                             <div id="wearableEditorSection" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2);">
-                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                                    <span style="font-size:12px;font-weight:700;color:#fbbf24;">มุมมองตอนสวมใส่ (Wearable View 64×64)</span>
-                                    <button type="button" class="tool-btn active" id="wearGuideToggleBtn" style="padding:3px 8px;font-size:11px;">แสดงตัวละครตัวอย่าง</button>
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                                    <span style="font-size:12px;font-weight:700;color:#fbbf24;">มุมมองตอนสวมใส่ (Wearable View 128×128 Hi-Bit)</span>
+                                    <div style="display:flex;gap:4px;">
+                                        <button type="button" class="tool-btn" id="wearGuidePresetBtn" style="padding:3px 8px;font-size:11px;">หุ่น: Legend (ช)</button>
+                                        <button type="button" class="tool-btn active" id="wearGuideToggleBtn" style="padding:3px 8px;font-size:11px;">แสดงตัวละครตัวอย่าง</button>
+                                    </div>
                                 </div>
                                 <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
-                                    <canvas id="wearPreviewCanvas" width="192" height="192" title="คลิกลากเพื่อย้ายตำแหน่ง • เลื่อนลูกกลิ้งเมาส์เพื่อย่อ/ขยาย" style="width:192px;height:192px;image-rendering:pixelated;background:radial-gradient(circle at 50% 50%, #1e293b 0%, #090d16 85%);border:1.5px solid #475569;border-radius:8px;flex-shrink:0;cursor:grab;touch-action:none;"></canvas>
+                                    <canvas id="wearPreviewCanvas" width="256" height="256" title="คลิกลากเพื่อย้ายตำแหน่ง • เลื่อนลูกกลิ้งเมาส์เพื่อย่อ/ขยาย" style="width:192px;height:192px;image-rendering:pixelated;background:radial-gradient(circle at 50% 50%, #1e293b 0%, #090d16 85%);border:1.5px solid #475569;border-radius:8px;flex-shrink:0;cursor:grab;touch-action:none;"></canvas>
                                     <div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px;">
                                         <button type="button" class="tool-btn" id="wearCopyFromIconBtn" style="justify-content:center;">ดึงรูปจากไอคอนมาสวมใส่</button>
-                                        <label class="tool-btn" for="wearImportInput" style="margin:0;justify-content:center;">นำเข้ารูปสวมใส่ (64×64)</label>
+                                        <label class="tool-btn" for="wearImportInput" style="margin:0;justify-content:center;">นำเข้ารูปสวมใส่ (128×128)</label>
                                         <input type="file" id="wearImportInput" accept="image/*" class="hidden">
                                         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
-                                            <button type="button" class="tool-btn" data-wear-move="-2,0">←</button>
-                                            <button type="button" class="tool-btn" data-wear-move="0,-2">↑</button>
-                                            <button type="button" class="tool-btn" data-wear-move="0,2">↓</button>
-                                            <button type="button" class="tool-btn" data-wear-move="2,0">→</button>
+                                            <button type="button" class="tool-btn" data-wear-move="-4,0">←</button>
+                                            <button type="button" class="tool-btn" data-wear-move="0,-4">↑</button>
+                                            <button type="button" class="tool-btn" data-wear-move="0,4">↓</button>
+                                            <button type="button" class="tool-btn" data-wear-move="4,0">→</button>
                                         </div>
                                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
                                             <button type="button" class="tool-btn" id="wearScaleDownBtn">เล็กลง (-)</button>
@@ -1088,12 +1110,20 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                                         <label for="itemType">ประเภท (Type)</label>
                                         <select id="itemType">
                                             <option value="weapon">Weapon (อาวุธ)</option>
-                                            <option value="armor">Armor (เกราะ)</option>
+                                            <option value="armor">Armor (เสื้อผ้า/เกราะ)</option>
                                             <option value="helmet">Helmet (หมวก)</option>
                                             <option value="boots">Boots (รองเท้า)</option>
                                             <option value="wings">Wings (ปีก)</option>
-                                            <option value="accessory">Accessory (เครื่องประดับ)</option>
-                                            <option value="consumable">Consumable (ยา/ของใช้)</option>
+                                            <option value="eye">Eye (ดวงตา/แว่น)</option>
+                                            <option value="face">Face (ใบหน้า/หน้ากาก)</option>
+                                            <option value="necklace">Necklace (สร้อยคอ)</option>
+                                            <option value="bracelet">Bracelet (กำไลข้อมือ)</option>
+                                            <option value="ring">Ring (แหวน)</option>
+                                            <option value="accessory">Accessory (เครื่องประดับทั่วไป)</option>
+                                            <option value="stone_enhance">Enhance Stone (หินตีบวก)</option>
+                                            <option value="stone_socket">Socket Gem (รูน/อัญมณีหลอม)</option>
+                                            <option value="pet_egg">Pet / Pet Egg (สัตว์เลี้ยง/ไข่)</option>
+                                            <option value="consumable">Consumable (ยา/ยันต์กันแตก)</option>
                                             <option value="material">Material (วัตถุดิบ)</option>
                                         </select>
                                     </div>
@@ -1242,11 +1272,20 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                         <input type="text" id="itemSearchInput" class="search-box" placeholder="ค้นหาชื่อไอเทมหรือคำอธิบาย...">
                         <select id="itemFilterType" class="filter-select">
                             <option value="">ทุกประเภท</option>
-                            <option value="weapon">Weapon</option>
-                            <option value="armor">Armor</option>
-                            <option value="helmet">Helmet</option>
-                            <option value="boots">Boots</option>
+                            <option value="weapon">Weapon (อาวุธ)</option>
+                            <option value="armor">Armor (เกราะ/ชุด)</option>
+                            <option value="helmet">Helmet (หมวก)</option>
+                            <option value="boots">Boots (รองเท้า)</option>
+                            <option value="wings">Wings (ปีก)</option>
+                            <option value="eye">Eye (แว่น/ตา)</option>
+                            <option value="face">Face (หน้ากาก)</option>
+                            <option value="necklace">Necklace (สร้อยคอ)</option>
+                            <option value="bracelet">Bracelet (กำไล)</option>
+                            <option value="ring">Ring (แหวน)</option>
                             <option value="accessory">Accessory</option>
+                            <option value="stone_enhance">หินตีบวก (Enhance)</option>
+                            <option value="stone_socket">อัญมณี (Gem/Socket)</option>
+                            <option value="pet_egg">สัตว์เลี้ยง (Pet Slot)</option>
                             <option value="consumable">Consumable</option>
                             <option value="material">Material</option>
                         </select>
@@ -1529,6 +1568,39 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 </div>
                 <div id="dungeonAdminMount"></div>
             </section>
+
+            <!-- Tab: Dynamic Quest Manager -->
+            <section id="tab-quests" class="tab-panel hidden">
+                <div class="topbar">
+                    <div>
+                        <h1>จัดการภารกิจ &amp; รางวัล (Dynamic Quest CMS)</h1>
+                        <p>เพิ่ม แก้ไข เปิด/ปิดภารกิจรายวัน ภารกิจหลัก และกิจกรรม พร้อมระบบสุ่มไอเทมรางวัล</p>
+                    </div>
+                </div>
+                <div id="questAdminMount"></div>
+            </section>
+
+            <!-- Tab: Mail Broadcast -->
+            <section id="tab-mail" class="tab-panel hidden">
+                <div class="topbar">
+                    <div>
+                        <h1>ส่งจดหมาย / แจกของรางวัล (Mail Broadcast)</h1>
+                        <p>ส่งจดหมายชดเชยหรือแจก Gold / Diamond / ไอเทมตีบวก ให้ผู้เล่นรายบุคคลหรือทั้งเซิร์ฟเวอร์</p>
+                    </div>
+                </div>
+                <div id="mailAdminMount"></div>
+            </section>
+
+            <!-- Tab: Pet & Companion Pixel Art Manager -->
+            <section id="tab-pets" class="tab-panel hidden">
+                <div class="topbar">
+                    <div>
+                        <h1>จัดการสัตว์เลี้ยง &amp; Pixel Art คู่หู (Pet Manager)</h1>
+                        <p>อัปโหลดหรือผูกไฟล์สไปรท์ 128×128 จาก Free Buff ใน assets/sprites/pets/ และตั้งค่าสเตตัส/ราคาขายในเกม</p>
+                    </div>
+                </div>
+                <div id="petAdminMount"></div>
+            </section>
         </main>
     </div>
 
@@ -1544,9 +1616,22 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                     <input type="hidden" id="editCharId">
                     <div class="grid-3">
                         <div class="form-group">
-                            <label for="editCharLevel">Level</label>
+                            <label for="editCharLevel">Level เป้าหมาย</label>
                             <input type="number" id="editCharLevel" min="1" max="999" required>
                         </div>
+                        <div class="form-group">
+                            <label for="editCharExp">EXP ปัจจุบัน</label>
+                            <input type="number" id="editCharExp" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="editCharAddExp">+เติม EXP เพิ่ม</label>
+                            <input type="number" id="editCharAddExp" min="0" value="0" placeholder="เช่น 5000">
+                        </div>
+                    </div>
+                    <div id="editCharExpHint" style="font-size:11.5px;color:#7dd3fc;background:rgba(14,165,233,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:6px;padding:6px 10px;margin:-4px 0 10px;">
+                        เมื่อเพิ่ม Level ระบบจะคำนวณและเติม EXP ให้เลื่อนระดับถึงเลเวลที่กำหนดอัตโนมัติ (หรือกรอก "+เติม EXP เพิ่ม" เพื่อให้เลเวลอัปตามจริง)
+                    </div>
+                    <div class="grid-2">
                         <div class="form-group">
                             <label for="editCharHp">HP</label>
                             <input type="number" id="editCharHp" min="0" required>
@@ -1718,6 +1803,9 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
 
     <script src="../js/dungeonConfig.js?v=2"></script>
     <script src="js/dungeons_admin.js?v=1"></script>
-    <script src="js/admin.js?v=7"></script>
+    <script src="js/quests_admin.js?v=1"></script>
+    <script src="js/mail_admin.js?v=2"></script>
+    <script src="js/pets_admin.js?v=2"></script>
+    <script src="js/admin.js?v=11"></script>
 </body>
 </html>

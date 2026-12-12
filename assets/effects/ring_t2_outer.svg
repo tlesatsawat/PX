@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <filter id="glowPurple" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="pgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#glowPurple)">
+    <circle cx="128" cy="128" r="116" fill="none" stroke="url(#pgGrad)" stroke-width="4"/>
+    <circle cx="128" cy="128" r="102" fill="none" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="16 6 4 6"/>
+    <circle cx="128" cy="128" r="94" fill="none" stroke="#a855f7" stroke-width="2.5" opacity="0.85"/>
+    <!-- Rune Ring Markers -->
+    <g fill="none" stroke="#fde047" stroke-width="2" opacity="0.9">
+      <path d="M128 10 L132 22 M124 15 L132 15"/>
+      <path d="M246 128 L234 132 M241 124 L241 132"/>
+      <path d="M128 246 L124 234 M124 241 L132 241"/>
+      <path d="M10 128 L22 124 M15 124 L15 132"/>
+      <polygon points="128,16 135,28 121,28" transform="rotate(45 128 128)"/>
+      <polygon points="128,16 135,28 121,28" transform="rotate(135 128 128)"/>
+      <polygon points="128,16 135,28 121,28" transform="rotate(225 128 128)"/>
+      <polygon points="128,16 135,28 121,28" transform="rotate(315 128 128)"/>
+    </g>
+  </g>
+</svg>

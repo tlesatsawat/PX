@@ -7,7 +7,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
 
-const ITEM_ALLOWED_TYPES = ['weapon', 'armor', 'helmet', 'boots', 'wings', 'accessory', 'consumable', 'material'];
+const ITEM_ALLOWED_TYPES = [
+    'weapon', 'armor', 'helmet', 'boots', 'wings', 'accessory',
+    'eye', 'face', 'necklace', 'bracelet', 'ring',
+    'stone_enhance', 'stone_socket', 'consumable', 'material', 'pet_egg',
+];
 const ITEM_ALLOWED_RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'ancient'];
 
 /**
@@ -22,8 +26,8 @@ function itemsSanitizeSprite(?string $raw): ?string
     if ($trimmed === '') {
         return null;
     }
-    if (strlen($trimmed) > 524288) {
-        throw new InvalidArgumentException('ข้อมูลรูปภาพ Pixel Art มีขนาดใหญ่เกินไป (สูงสุด 512KB)');
+    if (strlen($trimmed) > 1572864) {
+        throw new InvalidArgumentException('ข้อมูลรูปภาพ Pixel Art มีขนาดใหญ่เกินไป (สูงสุด 1.5MB)');
     }
     if (preg_match('/^data:image\/(png|webp|gif);base64,[A-Za-z0-9+\/=]+$/', $trimmed)) {
         return $trimmed;
@@ -239,14 +243,22 @@ function itemsBuildProcedural(string $requestedType = '', string $requestedRarit
     ];
 
     $bases = [
-        'weapon'     => ['ดาบยาว', 'เคียวพิฆาต', 'คทาเวท', 'ธนูพายุ', 'หอกมังกร'],
-        'armor'      => ['เกราะอก', 'เสื้อคลุมเวท', 'เกราะเกล็ด', 'ชุดนักรบ'],
-        'helmet'     => ['หมวกเกราะ', 'มงกุฎนักปราชญ์', 'หน้ากากเงา', 'หมวกปีก'],
-        'boots'      => ['รองเท้าบูท', 'เกราะขา', 'รองเท้าสายลม', 'สนับแข้ง'],
-        'wings'      => ['ปีกขนนก', 'ปีกเทวทูต', 'ปีกมังกร', 'ปีกแสงดาว'],
-        'accessory'  => ['แหวนพลัง', 'สร้อยคอศิลา', 'เครื่องราง', 'ต่างหูเวท'],
-        'consumable' => ['น้ำยาฟื้นฟู', 'ยาชูกำลัง', 'เอลิกเซอร์', 'โอสถศักดิ์สิทธิ์'],
-        'material'   => ['ผลึกเวทมนตร์', 'แร่มิธริล', 'แกนพลังงาน', 'หินตีบวก'],
+        'weapon'        => ['ดาบยาว', 'เคียวพิฆาต', 'คทาเวท', 'ธนูพายุ', 'หอกมังกร'],
+        'armor'         => ['เกราะอก', 'เสื้อคลุมเวท', 'เกราะเกล็ด', 'ชุดนักรบ'],
+        'helmet'        => ['หมวกเกราะ', 'มงกุฎนักปราชญ์', 'หน้ากากเงา', 'หมวกปีก'],
+        'boots'         => ['รองเท้าบูท', 'เกราะขา', 'รองเท้าสายลม', 'สนับแข้ง'],
+        'wings'         => ['ปีกขนนก', 'ปีกเทวทูต', 'ปีกมังกร', 'ปีกแสงดาว'],
+        'accessory'     => ['แหวนพลัง', 'สร้อยคอศิลา', 'เครื่องราง', 'ต่างหูเวท'],
+        'eye'           => ['แว่นตานักสืบ', 'โมโนเคิล', 'แว่นอัศวิน'],
+        'face'          => ['หน้ากากโอนิ', 'ผ้าปิดหน้าเงา', 'หน้ากากเหล็ก'],
+        'necklace'      => ['สร้อยคอกล้า', 'จี้ทับทิม', 'สร้อยเวท'],
+        'bracelet'      => ['กำไลเหล็ก', 'กำไลสายฟ้า', 'กำไลมังกร'],
+        'ring'          => ['แหวนนำโชค', 'แหวนจักรพรรดิ', 'แหวนศิลา'],
+        'stone_enhance' => ['หินตีบวก', 'ศิลาเสริมแกร่ง', 'หินอสูรตีเหล็ก'],
+        'stone_socket'  => ['อัญมณีเจาะรู', 'พลอยเสริมพลัง', 'คริสตัลธาตุ'],
+        'consumable'    => ['น้ำยาฟื้นฟู', 'ยาชูกำลัง', 'เอลิกเซอร์', 'โอสถศักดิ์สิทธิ์'],
+        'material'      => ['ผลึกเวทมนตร์', 'แร่มิธริล', 'แกนพลังงาน', 'เศษศิลาโบราณ'],
+        'pet_egg'       => ['ไข่สัตว์เลี้ยง', 'ศิลาอัญเชิญสหาย', 'ไข่มังกรน้อย'],
     ];
 
     $suffixes = [
@@ -427,7 +439,14 @@ function itemsMapRowToAdminFormat(array $row): array
         'cloth', 'armor' => 'armor',
         'hat', 'helmet' => 'helmet',
         'wing', 'wings' => 'wings',
-        'ring', 'necklace', 'bracelet', 'eye', 'face', 'accessory' => 'accessory',
+        'eye' => 'eye',
+        'face' => 'face',
+        'necklace' => 'necklace',
+        'bracelet' => 'bracelet',
+        'ring', 'accessory' => 'ring',
+        'stone_enhance' => 'stone_enhance',
+        'stone_socket' => 'stone_socket',
+        'pet_egg', 'pet', 'pet_slot' => 'pet_egg',
         'consumable' => 'consumable',
         'weapon' => 'weapon',
         'boots' => 'boots',
@@ -465,11 +484,17 @@ function itemsMapAdminTypeToDbCategory(string $type): string
 {
     return match ($type) {
         'weapon' => 'weapon',
-        'armor' => 'cloth',
+        'armor', 'boots' => 'cloth',
         'helmet' => 'hat',
-        'boots' => 'cloth',
         'wings' => 'wing',
-        'accessory' => 'ring',
+        'eye' => 'eye',
+        'face' => 'face',
+        'necklace' => 'necklace',
+        'bracelet' => 'bracelet',
+        'ring', 'accessory' => 'ring',
+        'stone_enhance' => 'stone_enhance',
+        'stone_socket' => 'stone_socket',
+        'pet_egg' => 'pet_egg',
         'consumable' => 'consumable',
         default => 'material',
     };
@@ -560,12 +585,20 @@ try {
             if ($isDbPhpSchema) {
                 $catList = match ($type) {
                     'weapon' => ['weapon'],
-                    'armor' => ['cloth'],
+                    'armor', 'boots' => ['cloth'],
                     'helmet' => ['hat'],
-                    'boots' => ['cloth'],
-                    'accessory' => ['ring', 'necklace', 'bracelet', 'eye', 'face', 'wing'],
+                    'wings' => ['wing'],
+                    'eye' => ['eye'],
+                    'face' => ['face'],
+                    'necklace' => ['necklace'],
+                    'bracelet' => ['bracelet'],
+                    'ring' => ['ring'],
+                    'accessory' => ['ring', 'necklace', 'bracelet', 'eye', 'face'],
+                    'stone_enhance' => ['stone_enhance'],
+                    'stone_socket' => ['stone_socket'],
+                    'pet_egg' => ['pet_egg'],
                     'consumable' => ['consumable'],
-                    'material' => ['material', 'stone_enhance', 'stone_socket', 'pet_egg'],
+                    'material' => ['material'],
                     default => [$type],
                 };
                 $ph = implode(',', array_fill(0, count($catList), '?'));
@@ -589,6 +622,29 @@ try {
         adminJsonResponse([
             'success' => true,
             'items' => $mapped,
+        ]);
+    }
+
+    if ($action === 'asset_list' && $method === 'GET') {
+        $rootDir = dirname(__DIR__, 2);
+        $folders = ['items', 'weapons', 'pets', 'body', 'head'];
+        $assets = [];
+        foreach ($folders as $sub) {
+            $dir = $rootDir . '/assets/sprites/' . $sub;
+            if (!is_dir($dir)) continue;
+            $files = @scandir($dir) ?: [];
+            foreach ($files as $f) {
+                if ($f === '.' || $f === '..' || !preg_match('/\.(png|webp|gif)$/i', $f)) continue;
+                $assets[] = [
+                    'group' => $sub,
+                    'name' => $f,
+                    'path' => 'assets/sprites/' . $sub . '/' . $f,
+                ];
+            }
+        }
+        adminJsonResponse([
+            'success' => true,
+            'assets' => $assets,
         ]);
     }
 

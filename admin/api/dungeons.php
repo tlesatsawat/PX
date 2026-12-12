@@ -9,6 +9,7 @@ require_once __DIR__ . '/auth.php';
 $action = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? 'cms_get')));
 
 try {
+    adminStartSession();
     $pdo = adminGetPdo();
 
     if ($action === 'cms_get') {

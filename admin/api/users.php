@@ -288,6 +288,12 @@ try {
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $rows = $stmt->fetchAll();
+        foreach ($rows as &$r) {
+            $lvl = max(1, (int) ($r['level'] ?? 1));
+            $r['exp'] = max(0, (int) ($r['exp'] ?? 0));
+            $r['exp_next'] = function_exists('expRequiredForLevel') ? expRequiredForLevel($lvl) : ($lvl * 100);
+        }
+        unset($r);
 
         adminJsonResponse([
             'success' => true,
@@ -324,7 +330,7 @@ try {
 
         $stmt = $pdo->prepare(
             "SELECT u.id AS user_id, u.username, u.email, {$bannedExpr} AS is_banned, {$reasonExpr} AS ban_reason,
-                    c.id AS character_id, c.`{$charNameCol}` AS char_name, c.level, c.hp, c.`{$maxHpCol}` AS max_hp,
+                    c.id AS character_id, c.`{$charNameCol}` AS char_name, c.level, COALESCE(c.exp, 0) AS exp, c.hp, c.`{$maxHpCol}` AS max_hp,
                     c.atk, c.def, c.agi, c.luk, c.`{$coinsCol}` AS coins, c.`{$gemsCol}` AS gems
              FROM users u
              LEFT JOIN characters c ON c.user_id = u.id
@@ -458,9 +464,13 @@ try {
         $maxHpCol = $map['char_max_hp_col'] ?? 'hp';
         $hasMaxHpCol = ($maxHpCol === 'max_hp');
 
+        $charCols = adminGetColumns($pdo, 'characters');
+        $hasStatPtsCol = in_array('stat_points', $charCols, true);
+        $statPtsExpr = $hasStatPtsCol ? ', COALESCE(stat_points, 0) AS stat_points' : '';
+
         $beforeStmt = $pdo->prepare(
-            "SELECT id, `{$charNameCol}` AS char_name, level, hp, `{$maxHpCol}` AS max_hp, atk, def, agi, luk,
-                    `{$coinsCol}` AS coins, `{$gemsCol}` AS gems
+            "SELECT id, `{$charNameCol}` AS char_name, level, COALESCE(exp, 0) AS exp, hp, `{$maxHpCol}` AS max_hp, atk, def, agi, luk,
+                    `{$coinsCol}` AS coins, `{$gemsCol}` AS gems {$statPtsExpr}
              FROM characters WHERE id = ? LIMIT 1"
         );
         $beforeStmt->execute([$characterId]);
@@ -469,35 +479,115 @@ try {
             adminJsonResponse(['success' => false, 'error' => 'ไม่พบตัวละครที่ต้องการแก้ไข'], 404);
         }
 
-        $level = max(1, min(999, (int) ($input['level'] ?? $before['level'])));
-        $maxHp = max(1, (int) ($input['max_hp'] ?? $before['max_hp']));
-        $hp = $hasMaxHpCol ? max(0, min($maxHp, (int) ($input['hp'] ?? $maxHp))) : max(1, (int) ($input['hp'] ?? $maxHp));
-        $atk = max(0, (int) ($input['atk'] ?? $before['atk']));
-        $def = max(0, (int) ($input['def'] ?? $before['def']));
-        $agi = max(0, (int) ($input['agi'] ?? $before['agi']));
-        $luk = max(0, (int) ($input['luk'] ?? $before['luk']));
+        $beforeLevel = max(1, (int) $before['level']);
+        $beforeExp = max(0, (int) ($before['exp'] ?? 0));
+        $targetLevel = max(1, min(999, (int) ($input['level'] ?? $beforeLevel)));
+        $addExp = max(0, (int) ($input['add_exp'] ?? 0));
+        $expProvided = array_key_exists('exp', $input) && $input['exp'] !== '' && $input['exp'] !== null;
+        $rawInputExp = $expProvided ? max(0, (int) $input['exp']) : $beforeExp;
+
+        $expGrantedForLevel = 0;
+        $curLevel = $beforeLevel;
+        $curExp = $beforeExp;
+        $levelsGained = 0;
+
+        if ($targetLevel > $beforeLevel) {
+            // Convert target level increase into real cumulative EXP progression
+            $expGrantedForLevel = function_exists('expCumulativeToReachLevel')
+                ? expCumulativeToReachLevel($beforeLevel, $beforeExp, $targetLevel)
+                : 0;
+            $curExp = $beforeExp + $expGrantedForLevel + $addExp;
+            while ($curLevel < 999) {
+                $need = function_exists('expRequiredForLevel') ? expRequiredForLevel($curLevel) : ($curLevel * 100);
+                if ($curExp < $need) {
+                    break;
+                }
+                $curExp -= $need;
+                $curLevel++;
+                $levelsGained++;
+            }
+        } elseif ($targetLevel < $beforeLevel) {
+            $curLevel = $targetLevel;
+            $curExp = ($rawInputExp !== $beforeExp ? $rawInputExp : 0) + $addExp;
+            while ($curLevel < 999) {
+                $need = function_exists('expRequiredForLevel') ? expRequiredForLevel($curLevel) : ($curLevel * 100);
+                if ($curExp < $need) {
+                    break;
+                }
+                $curExp -= $need;
+                $curLevel++;
+                $levelsGained++;
+            }
+        } else {
+            // Same target level: allow setting EXP directly or adding EXP, rolling over into level ups cleanly!
+            $curLevel = $beforeLevel;
+            $curExp = $rawInputExp + $addExp;
+            while ($curLevel < 999) {
+                $need = function_exists('expRequiredForLevel') ? expRequiredForLevel($curLevel) : ($curLevel * 100);
+                if ($curExp < $need) {
+                    break;
+                }
+                $curExp -= $need;
+                $curLevel++;
+                $levelsGained++;
+            }
+        }
+        if ($curLevel >= 999) {
+            $curLevel = 999;
+            $curExp = 0;
+        }
+        $level = $curLevel;
+        $exp = $curExp;
+
+        // If levels were gained via EXP progression, award standard stat growth unless Admin explicitly edited those stats
+        $reqMaxHp = max(1, (int) ($input['max_hp'] ?? $before['max_hp']));
+        $reqHp = $hasMaxHpCol ? max(0, min($reqMaxHp, (int) ($input['hp'] ?? $reqMaxHp))) : max(1, (int) ($input['hp'] ?? $reqMaxHp));
+        $reqAtk = max(0, (int) ($input['atk'] ?? $before['atk']));
+        $reqDef = max(0, (int) ($input['def'] ?? $before['def']));
+        $reqAgi = max(0, (int) ($input['agi'] ?? $before['agi']));
+        $reqLuk = max(0, (int) ($input['luk'] ?? $before['luk']));
+
+        $autoHp = $levelsGained * 80;
+        $autoStat = $levelsGained * 5;
+        $maxHp = ($levelsGained > 0 && $reqMaxHp === (int) $before['max_hp']) ? ($reqMaxHp + $autoHp) : $reqMaxHp;
+        $hp = ($levelsGained > 0 && $reqHp === (int) $before['hp']) ? ($reqHp + $autoHp) : $reqHp;
+        $atk = ($levelsGained > 0 && $reqAtk === (int) $before['atk']) ? ($reqAtk + $autoStat) : $reqAtk;
+        $def = ($levelsGained > 0 && $reqDef === (int) $before['def']) ? ($reqDef + $autoStat) : $reqDef;
+        $agi = ($levelsGained > 0 && $reqAgi === (int) $before['agi']) ? ($reqAgi + $autoStat) : $reqAgi;
+        $luk = ($levelsGained > 0 && $reqLuk === (int) $before['luk']) ? ($reqLuk + $autoStat) : $reqLuk;
+        $statPoints = $hasStatPtsCol ? max(0, (int) ($before['stat_points'] ?? 0) + ($levelsGained * 5)) : 0;
+
         $coins = max(0, (int) ($input['coins'] ?? $before['coins']));
         $gems = max(0, (int) ($input['gems'] ?? $before['gems']));
 
         $updatedClause = $map['char_updated_col'] ? ", `{$map['char_updated_col']}` = CURRENT_TIMESTAMP" : '';
+        $statPtsSet = $hasStatPtsCol ? ', stat_points = ?' : '';
         if ($hasMaxHpCol) {
             $updSql = "UPDATE characters
-                       SET level = ?, hp = ?, max_hp = ?, atk = ?, def = ?, agi = ?, luk = ?,
-                           `{$coinsCol}` = ?, `{$gemsCol}` = ? {$updatedClause}
+                       SET level = ?, exp = ?, hp = ?, max_hp = ?, atk = ?, def = ?, agi = ?, luk = ?,
+                           `{$coinsCol}` = ?, `{$gemsCol}` = ? {$statPtsSet} {$updatedClause}
                        WHERE id = ?";
-            $pdo->prepare($updSql)->execute([$level, $hp, $maxHp, $atk, $def, $agi, $luk, $coins, $gems, $characterId]);
+            $execArgs = [$level, $exp, $hp, $maxHp, $atk, $def, $agi, $luk, $coins, $gems];
+            if ($hasStatPtsCol) $execArgs[] = $statPoints;
+            $execArgs[] = $characterId;
+            $pdo->prepare($updSql)->execute($execArgs);
         } else {
             $updSql = "UPDATE characters
-                       SET level = ?, hp = ?, atk = ?, def = ?, agi = ?, luk = ?,
-                           `{$coinsCol}` = ?, `{$gemsCol}` = ? {$updatedClause}
+                       SET level = ?, exp = ?, hp = ?, atk = ?, def = ?, agi = ?, luk = ?,
+                           `{$coinsCol}` = ?, `{$gemsCol}` = ? {$statPtsSet} {$updatedClause}
                        WHERE id = ?";
-            $pdo->prepare($updSql)->execute([$level, $hp, $atk, $def, $agi, $luk, $coins, $gems, $characterId]);
+            $execArgs = [$level, $exp, $hp, $atk, $def, $agi, $luk, $coins, $gems];
+            if ($hasStatPtsCol) $execArgs[] = $statPoints;
+            $execArgs[] = $characterId;
+            $pdo->prepare($updSql)->execute($execArgs);
         }
 
+        $totalExpGiven = $expGrantedForLevel + $addExp;
         adminLogAction($pdo, $admin['id'], $admin['username'], 'update_character', 'character', (string) $characterId, [
             'char_name' => $before['char_name'],
             'before' => [
-                'level' => (int) $before['level'],
+                'level' => $beforeLevel,
+                'exp' => $beforeExp,
                 'hp' => (int) $before['hp'],
                 'max_hp' => (int) $before['max_hp'],
                 'atk' => (int) $before['atk'],
@@ -507,12 +597,19 @@ try {
                 'coins' => (int) $before['coins'],
                 'gems' => (int) $before['gems'],
             ],
-            'after' => compact('level', 'hp', 'maxHp', 'atk', 'def', 'agi', 'luk', 'coins', 'gems'),
+            'after' => compact('level', 'exp', 'hp', 'maxHp', 'atk', 'def', 'agi', 'luk', 'coins', 'gems'),
+            'exp_added_total' => $totalExpGiven,
         ]);
 
+        $msg = 'อัปเดตข้อมูลตัวละคร ' . $before['char_name'] . ' สำเร็จ';
+        if ($levelsGained > 0 || $totalExpGiven > 0) {
+            $msg .= " (Lv.{$beforeLevel} → Lv.{$level}" . ($totalExpGiven > 0 ? ', เติม +' . number_format($totalExpGiven) . ' EXP' : '') . ", EXP คงเหลือ {$exp})";
+        }
         adminJsonResponse([
             'success' => true,
-            'message' => 'อัปเดตข้อมูลตัวละคร ' . $before['char_name'] . ' สำเร็จ',
+            'message' => $msg,
+            'level' => $level,
+            'exp' => $exp,
         ]);
     }
 

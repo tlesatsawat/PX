@@ -120,6 +120,7 @@ try {
                 }
             }
 
+            ploTrackQuestProgress($pdo, $charId, 'CLEAR_DUNGEON', 1, $dungeonId);
             $pdo->commit();
             jsonResponse([
                 'ok' => true,

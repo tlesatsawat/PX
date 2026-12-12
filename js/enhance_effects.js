@@ -7,6 +7,7 @@
   'use strict';
 
   const ASSET_BASE = 'assets/effects/';
+  const ASSET_VERSION = '3';
   const ASSET_FILES = [
     'ring_starter',
     'ring_t1_outer',
@@ -31,7 +32,7 @@
       if (imageCache[key]) return;
       const img = new Image();
       img.decoding = 'async';
-      img.src = ASSET_BASE + key + '.png';
+      img.src = ASSET_BASE + key + '.png?v=' + ASSET_VERSION;
       imageCache[key] = img;
     });
   }

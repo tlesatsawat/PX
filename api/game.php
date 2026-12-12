@@ -253,6 +253,52 @@ function findGroundY(string $mapId, float $x, float $startY, array $carves): flo
 }
 
 /**
+ * Deployed pet info for battle rendering (one deployed/active pet per character).
+ */
+function gameDeployedPetForCharacter(PDO $pdo, int $charId, int $activePetId = 0): ?array
+{
+    try {
+        $stmt = $pdo->prepare("
+            SELECT cp.id, cp.nickname, cp.level, cp.exp, cp.evolution_stage, cp.stars,
+                   cp.equip_claw, cp.equip_armor, cp.equip_collar, cp.is_deployed,
+                   p.code, p.name AS species_name, p.element, p.rarity, p.pixel_sprite, p.wear_sprite
+            FROM character_pets cp
+            JOIN pets p ON p.id = cp.pet_id
+            WHERE cp.character_id = ? AND (cp.is_deployed = 1 OR (? > 0 AND cp.id = ?))
+            ORDER BY cp.is_deployed DESC, cp.id ASC
+            LIMIT 1
+        ");
+        $stmt->execute([$charId, $activePetId, $activePetId]);
+        $pet = $stmt->fetch();
+        if (!$pet) {
+            return null;
+        }
+        return [
+            'id' => (int)$pet['id'],
+            'nickname' => $pet['nickname'] ?? null,
+            'pet_code' => (string)$pet['code'],
+            'code' => (string)$pet['code'],
+            'species_name' => (string)$pet['species_name'],
+            'element' => (string)$pet['element'],
+            'rarity' => (string)$pet['rarity'],
+            'level' => max(1, (int)$pet['level']),
+            'pet_level' => max(1, (int)$pet['level']),
+            'exp' => (int)$pet['exp'],
+            'evolution_stage' => max(1, min(2, (int)($pet['evolution_stage'] ?? 1))),
+            'stars' => max(1, min(5, (int)($pet['stars'] ?? 1))),
+            'is_deployed' => 1,
+            'equip_claw' => (int)($pet['equip_claw'] ?? 0),
+            'equip_armor' => (int)($pet['equip_armor'] ?? 0),
+            'equip_collar' => (int)($pet['equip_collar'] ?? 0),
+            'pixel_sprite' => $pet['pixel_sprite'] ?? null,
+            'wear_sprite' => $pet['wear_sprite'] ?? null,
+        ];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/**
  * Aggregate player total combat stats (base + equipped items).
  */
 function getPlayerCombatStats(PDO $pdo, int $userId): array
@@ -282,17 +328,19 @@ function getPlayerCombatStats(PDO $pdo, int $userId): array
             'fashion_head' => (string)($char['fashion_head'] ?? 'head_hero'),
             'fashion_weapon' => (string)($char['fashion_weapon'] ?? 'cannon'),
             'equipped' => $equippedMap,
+            'active_pet' => $full['active_pet'] ?? null,
             'level' => max(1, (int)$char['level']),
             'avatar' => 'default',
             'max_hp' => max(500, (int)$full['total_hp']),
             'atk' => max(10, (int)$full['total_atk']),
             'def' => max(0, (int)$full['total_def']),
             'agi' => max(0, (int)$full['total_agi']),
-            'luck' => max(0, (int)$full['total_luk']),
+            'luck' => min(1000, max(0, (int)$full['total_luk'])),
             'crit_rate' => (float)$full['crit_rate'],
             'dodge_rate' => (float)$full['dodge_rate'],
             'penetration' => 0.0,
             'lifesteal' => (float)$full['lifesteal_rate'],
+            'deployed_pet' => gameDeployedPetForCharacter($pdo, (int)$char['id'], (int)($char['active_pet_id'] ?? 0)),
         ];
     }
 
@@ -424,17 +472,18 @@ function grantPlayerRewards(PDO $pdo, int $userId, int $expGain, int $coinGain, 
     $exp = max(0, (int)$char['exp']) + $expGain;
     $gold = (int)$char['gold'] + $coinGain;
 
-    $leveledUp = false;
+    $levelsGained = 0;
     $need = function_exists('expRequiredForLevel') ? expRequiredForLevel($level) : ($level * 100);
-    while ($exp >= $need) {
+    while ($exp >= $need && $level < 999) {
         $exp -= $need;
         $level++;
-        $leveledUp = true;
+        $levelsGained++;
         $need = function_exists('expRequiredForLevel') ? expRequiredForLevel($level) : ($level * 100);
     }
 
-    $addHp = $leveledUp ? 80 : 0;
-    $addStat = $leveledUp ? 5 : 0;
+    $addHp = $levelsGained * 80;
+    $addStat = $levelsGained * 5;
+    $addStatPts = $levelsGained * 5;
     $addWins = $isWin ? 1 : 0;
     $addLosses = $isWin ? 0 : 1;
 
@@ -442,9 +491,10 @@ function grantPlayerRewards(PDO $pdo, int $userId, int $expGain, int $coinGain, 
         UPDATE `characters`
         SET `exp` = ?, `level` = ?, `gold` = ?,
             `hp` = `hp` + ?, `atk` = `atk` + ?, `def` = `def` + ?, `agi` = `agi` + ?, `luk` = `luk` + ?,
+            `stat_points` = `stat_points` + ?,
             `wins` = `wins` + ?, `losses` = `losses` + ?
         WHERE `id` = ?
-    ")->execute([$exp, $level, $gold, $addHp, $addStat, $addStat, $addStat, $addStat, $addWins, $addLosses, (int)$char['id']]);
+    ")->execute([$exp, $level, $gold, $addHp, $addStat, $addStat, $addStat, $addStat, $addStatPts, $addWins, $addLosses, (int)$char['id']]);
 
     return [
         'exp_gained' => $expGain,
@@ -452,7 +502,7 @@ function grantPlayerRewards(PDO $pdo, int $userId, int $expGain, int $coinGain, 
         'new_exp' => $exp,
         'new_coins' => $gold,
         'level' => $level,
-        'leveled_up' => $leveledUp,
+        'leveled_up' => $levelsGained > 0,
     ];
 }
 
@@ -558,7 +608,9 @@ function calculateHitDamage(
     array $attackerStats,
     array $targetStats,
     float $dmgMult,
-    float $falloff
+    float $falloff,
+    bool $forceCrit = false,
+    bool $ignoreDef = false
 ): array {
     $dodgeChance = max(0.02, min(0.45, ($targetStats['dodge_rate'] - $attackerStats['penetration'] * 0.25) / 100.0));
     if ((random_int(1, 10000) / 10000.0) <= $dodgeChance) {
@@ -571,14 +623,15 @@ function calculateHitDamage(
     }
 
     $penRatio = min(0.75, max(0.0, $attackerStats['penetration'] / 100.0));
-    $effectiveDef = max(0.0, $targetStats['def'] * (1.0 - $penRatio));
+    $effectiveDef = $ignoreDef ? 0.0 : max(0.0, $targetStats['def'] * (1.0 - $penRatio));
     $mitigation = 100.0 / (100.0 + $effectiveDef * 0.85);
     $variance = random_int(95, 105) / 100.0;
 
     $rawDmg = $attackerStats['atk'] * $dmgMult * $falloff * $mitigation * $variance;
 
-    $critChance = max(0.05, min(0.65, ($attackerStats['crit_rate'] + $attackerStats['luck'] * 0.12) / 100.0));
-    $isCrit = (random_int(1, 10000) / 10000.0) <= $critChance;
+    $effectiveLuk = min(1000, max(0, (int)($attackerStats['luck'] ?? 0)));
+    $critChance = max(0.05, min(0.65, ($attackerStats['crit_rate'] + $effectiveLuk * 0.12) / 100.0));
+    $isCrit = $forceCrit ? true : ((random_int(1, 10000) / 10000.0) <= $critChance);
     if ($isCrit) {
         $rawDmg *= 1.55;
     }
@@ -601,9 +654,11 @@ function calculateHitDamage(
 function gameDefaultPlayerSkillState(): array
 {
     $ids = [
-        'plus_one_attack', 'three_way_split', 'damage_boost_50',
+        'plus_two_attack', 'plus_one_attack', 'three_way_split',
+        'damage_boost_50', 'damage_boost_40', 'damage_boost_30', 'damage_boost_20', 'damage_boost_10',
         'crater_bomb', 'teleport_shot', 'freeze_trap',
-        'emergency_heal', 'pow_ultimate',
+        'emergency_heal', 'stealth_cloak', 'prop_stealth_team', 'prop_heal_team', 'pow_ultimate',
+        'pet_chick_fire', 'pet_slime_heal', 'pet_dragon_blast', 'pet_monkey_smash',
     ];
     $skills = [];
     foreach ($ids as $id) {
@@ -612,6 +667,7 @@ function gameDefaultPlayerSkillState(): array
     return [
         'rage' => 0,
         'frozenTurns' => 0,
+        'burnTurns' => 0,
         'skills' => $skills,
     ];
 }
@@ -628,20 +684,44 @@ function gameLoadSkillsState(array $session, int $hostId, int $guestId): array
     if (empty($decoded[(string)$guestId])) {
         $decoded[(string)$guestId] = gameDefaultPlayerSkillState();
     }
+    $defaultSkills = gameDefaultPlayerSkillState()['skills'];
+    foreach ([$hostId, $guestId] as $pid) {
+        $key = (string)$pid;
+        if (!isset($decoded[$key]['burnTurns'])) {
+            $decoded[$key]['burnTurns'] = 0;
+        }
+        foreach ($defaultSkills as $sid => $sd) {
+            if (!isset($decoded[$key]['skills'][$sid])) {
+                $decoded[$key]['skills'][$sid] = $sd;
+            }
+        }
+    }
     return $decoded;
 }
 
 function gameSkillCatalogRules(): array
 {
     return [
+        'plus_two_attack' => ['category' => 'BASIC', 'mana' => 55, 'rage' => 0, 'max' => null, 'cd' => 1, 'instant' => false, 'exclusive' => false],
         'plus_one_attack' => ['category' => 'BASIC', 'mana' => 35, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
         'three_way_split' => ['category' => 'BASIC', 'mana' => 40, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
         'damage_boost_50' => ['category' => 'BASIC', 'mana' => 30, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
+        'damage_boost_40' => ['category' => 'BASIC', 'mana' => 25, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
+        'damage_boost_30' => ['category' => 'BASIC', 'mana' => 20, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
+        'damage_boost_20' => ['category' => 'BASIC', 'mana' => 15, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
+        'damage_boost_10' => ['category' => 'BASIC', 'mana' => 10, 'rage' => 0, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => false],
         'crater_bomb'     => ['category' => 'CONSUMABLE', 'mana' => 35, 'rage' => 0, 'max' => 3, 'cd' => 1, 'instant' => false, 'exclusive' => false],
         'teleport_shot'   => ['category' => 'CONSUMABLE', 'mana' => 50, 'rage' => 0, 'max' => 2, 'cd' => 2, 'instant' => false, 'exclusive' => true],
         'freeze_trap'     => ['category' => 'CONSUMABLE', 'mana' => 60, 'rage' => 0, 'max' => 1, 'cd' => 0, 'instant' => false, 'exclusive' => true],
-        'emergency_heal'  => ['category' => 'CONSUMABLE', 'mana' => 30, 'rage' => 0, 'max' => 1, 'cd' => 0, 'instant' => true, 'exclusive' => false],
-        'pow_ultimate'    => ['category' => 'ULTIMATE', 'mana' => 0, 'rage' => 100, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => true],
+        'emergency_heal'    => ['category' => 'CONSUMABLE', 'mana' => 30, 'rage' => 0, 'max' => 1, 'cd' => 0, 'instant' => true, 'exclusive' => false],
+        'stealth_cloak'     => ['category' => 'CONSUMABLE', 'mana' => 30, 'rage' => 0, 'max' => 2, 'cd' => 2, 'instant' => true, 'exclusive' => false],
+        'prop_stealth_team' => ['category' => 'SUPPORT', 'mana' => 45, 'rage' => 0, 'max' => 2, 'cd' => 3, 'instant' => true, 'exclusive' => false],
+        'prop_heal_team'    => ['category' => 'SUPPORT', 'mana' => 50, 'rage' => 0, 'max' => 2, 'cd' => 3, 'instant' => true, 'exclusive' => false],
+        'pow_ultimate'      => ['category' => 'ULTIMATE', 'mana' => 0, 'rage' => 100, 'max' => null, 'cd' => 0, 'instant' => false, 'exclusive' => true],
+        'pet_chick_fire'   => ['category' => 'PET', 'mana' => 25, 'rage' => 0, 'max' => null, 'cd' => 2, 'instant' => false, 'exclusive' => false],
+        'pet_slime_heal'   => ['category' => 'PET', 'mana' => 25, 'rage' => 0, 'max' => null, 'cd' => 2, 'instant' => true, 'exclusive' => false],
+        'pet_dragon_blast' => ['category' => 'PET', 'mana' => 25, 'rage' => 0, 'max' => null, 'cd' => 2, 'instant' => false, 'exclusive' => false],
+        'pet_monkey_smash' => ['category' => 'PET', 'mana' => 25, 'rage' => 0, 'max' => null, 'cd' => 2, 'instant' => false, 'exclusive' => false],
     ];
 }
 
@@ -699,6 +779,7 @@ function buildSessionStatePayload(PDO $pdo, array $session): array
                 'fashion_head' => $hostStats['fashion_head'] ?? 'head_hero',
                 'fashion_weapon' => $hostStats['fashion_weapon'] ?? 'cannon',
                 'equipped' => $hostStats['equipped'] ?? [],
+                'active_pet' => $hostStats['active_pet'] ?? null,
                 'level' => $hostStats['level'],
                 'avatar' => $hostStats['avatar'],
                 'hp' => (int)$session['host_hp'],
@@ -708,6 +789,7 @@ function buildSessionStatePayload(PDO $pdo, array $session): array
                 'facing' => (int)$session['host_facing'] >= 0 ? 1 : -1,
                 'delay' => (int)$session['host_delay'],
                 'move_used' => (float)$session['host_move_used'],
+                'deployed_pet' => $hostStats['deployed_pet'] ?? null,
                 'stats' => $hostStats,
             ],
             'guest' => [
@@ -724,6 +806,7 @@ function buildSessionStatePayload(PDO $pdo, array $session): array
                 'fashion_head' => $guestStats['fashion_head'] ?? 'head_hero',
                 'fashion_weapon' => $guestStats['fashion_weapon'] ?? 'cannon',
                 'equipped' => $guestStats['equipped'] ?? [],
+                'active_pet' => $guestStats['active_pet'] ?? null,
                 'level' => $guestStats['level'],
                 'avatar' => $guestStats['avatar'],
                 'hp' => (int)$session['guest_hp'],
@@ -733,6 +816,7 @@ function buildSessionStatePayload(PDO $pdo, array $session): array
                 'facing' => (int)$session['guest_facing'] >= 0 ? 1 : -1,
                 'delay' => (int)$session['guest_delay'],
                 'move_used' => (float)$session['guest_move_used'],
+                'deployed_pet' => $guestStats['deployed_pet'] ?? null,
                 'stats' => $guestStats,
             ],
         ],
@@ -773,6 +857,38 @@ function loadAuthorizedSession(PDO $pdo, array $req, int $userId, bool $forUpdat
 
 try {
     $pdo = getGamePdo();
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `battle_rooms` (
+            `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `room_code` VARCHAR(32) NOT NULL UNIQUE,
+            `mode` VARCHAR(24) NOT NULL DEFAULT 'team',
+            `map_id` VARCHAR(40) NOT NULL DEFAULT 'green_valley',
+            `status` VARCHAR(20) NOT NULL DEFAULT 'active',
+            `current_turn_user_id` BIGINT NOT NULL DEFAULT 0,
+            `turn_number` INT NOT NULL DEFAULT 1,
+            `wind_speed` DECIMAL(4,1) NOT NULL DEFAULT 0.0,
+            `wind_direction` TINYINT NOT NULL DEFAULT 1,
+            `units_json` LONGTEXT NOT NULL,
+            `terrain_carves_json` LONGTEXT NULL,
+            `winner_team` VARCHAR(16) NULL,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `battle_actions` (
+            `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `battle_room_id` BIGINT UNSIGNED NOT NULL,
+            `turn_number` INT NOT NULL DEFAULT 1,
+            `actor_user_id` BIGINT NOT NULL,
+            `action_type` VARCHAR(24) NOT NULL,
+            `payload_json` LONGTEXT NULL,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_ba_room (battle_room_id, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ");
+
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS `game_sessions` (
             `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -907,7 +1023,8 @@ try {
                     jsonResponse(['success' => false, 'message' => 'ไม่สามารถใช้สกิลนอกเทิร์นของคุณ'], 403);
                 }
                 $skillId = trim((string)($req['skill_id'] ?? 'emergency_heal'));
-                if ($skillId !== 'emergency_heal') {
+                $allowedInstant = ['emergency_heal', 'pet_slime_heal', 'stealth_cloak', 'prop_stealth_team', 'prop_heal_team'];
+                if (!in_array($skillId, $allowedInstant, true)) {
                     $pdo->rollBack();
                     jsonResponse(['success' => false, 'message' => 'ไม่รองรับสกิลกดใช้งานทันทีนี้'], 400);
                 }
@@ -916,19 +1033,70 @@ try {
                 $isHost = ($hostId === $userId);
                 $skillsState = gameLoadSkillsState($session, $hostId, $guestId);
                 $pState = &$skillsState[(string)$userId];
-                $usedCount = (int)($pState['skills']['emergency_heal']['usedCount'] ?? 0);
-                if ($usedCount >= 1) {
-                    $pdo->rollBack();
-                    jsonResponse(['success' => false, 'message' => 'ใช้สกิล Emergency Heal ครบโควตาแล้ว'], 400);
-                }
+                $isPetSlime = ($skillId === 'pet_slime_heal');
                 $hpCol = $isHost ? 'host_hp' : 'guest_hp';
                 $maxHpCol = $isHost ? 'host_max_hp' : 'guest_max_hp';
                 $curHp = (int)$session[$hpCol];
                 $maxHp = max(1, (int)$session[$maxHpCol]);
-                $healAmt = max(1, (int)round($maxHp * 0.25));
-                $newHp = min($maxHp, $curHp + $healAmt);
+                $newHp = $curHp;
 
-                $pState['skills']['emergency_heal']['usedCount'] = $usedCount + 1;
+                if ($isPetSlime) {
+                    $charRow = function_exists('getCharacterByUserId') ? getCharacterByUserId($pdo, $userId) : null;
+                    $petNow = $charRow ? gameDeployedPetForCharacter($pdo, (int)$charRow['id'], (int)($charRow['active_pet_id'] ?? 0)) : null;
+                    if (!$petNow || ($petNow['pet_code'] ?? '') !== 'pet_slime_emerald') {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'message' => 'ต้องมีภูตสไลม์มรกตออกรบจึงจะใช้สกิลนี้ได้'], 400);
+                    }
+                    $petCd = (int)($pState['skills']['pet_slime_heal']['currentCooldown'] ?? 0);
+                    if ($petCd > 0) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'message' => 'สกิลสัตว์เลี้ยงยังติดคูลดาวน์'], 400);
+                    }
+                    $healAmt = max(1, (int)round($maxHp * 0.20));
+                    $newHp = min($maxHp, $curHp + $healAmt);
+                    $pState['skills']['pet_slime_heal']['usedCount'] = (int)($pState['skills']['pet_slime_heal']['usedCount'] ?? 0) + 1;
+                    $pState['skills']['pet_slime_heal']['currentCooldown'] = 2;
+                    $pState['frozenTurns'] = 0;
+                    $pState['burnTurns'] = 0;
+                } elseif ($skillId === 'emergency_heal') {
+                    $usedCount = (int)($pState['skills']['emergency_heal']['usedCount'] ?? 0);
+                    if ($usedCount >= 1) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'message' => 'ใช้สกิล Emergency Heal ครบโควตาแล้ว'], 400);
+                    }
+                    $healAmt = max(1, (int)round($maxHp * 0.25));
+                    $newHp = min($maxHp, $curHp + $healAmt);
+                    $pState['skills']['emergency_heal']['usedCount'] = $usedCount + 1;
+                } elseif ($skillId === 'stealth_cloak') {
+                    $usedCount = (int)($pState['skills']['stealth_cloak']['usedCount'] ?? 0);
+                    if ($usedCount >= 2) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'message' => 'ใช้สกิล Stealth Cloak ครบโควตาแล้ว'], 400);
+                    }
+                    $pState['skills']['stealth_cloak']['usedCount'] = $usedCount + 1;
+                    $pState['stealthTurns'] = 2;
+                } elseif ($skillId === 'prop_stealth_team') {
+                    $usedCount = (int)($pState['skills']['prop_stealth_team']['usedCount'] ?? 0);
+                    $cd = (int)($pState['skills']['prop_stealth_team']['currentCooldown'] ?? 0);
+                    if ($usedCount >= 2 || $cd > 0) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'message' => 'สกิลม่านหมอกล่องหนทีมยังไม่พร้อมใช้งาน'], 400);
+                    }
+                    $pState['skills']['prop_stealth_team']['usedCount'] = $usedCount + 1;
+                    $pState['skills']['prop_stealth_team']['currentCooldown'] = 3;
+                    $pState['stealthTurns'] = 2;
+                } elseif ($skillId === 'prop_heal_team') {
+                    $usedCount = (int)($pState['skills']['prop_heal_team']['usedCount'] ?? 0);
+                    $cd = (int)($pState['skills']['prop_heal_team']['currentCooldown'] ?? 0);
+                    if ($usedCount >= 2 || $cd > 0) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'message' => 'สกิลคฑาฟื้นพลังหมู่ยังไม่พร้อมใช้งาน'], 400);
+                    }
+                    $healAmt = max(1, (int)round($maxHp * 0.20));
+                    $newHp = min($maxHp, $curHp + $healAmt);
+                    $pState['skills']['prop_heal_team']['usedCount'] = $usedCount + 1;
+                    $pState['skills']['prop_heal_team']['currentCooldown'] = 3;
+                }
                 $encodedSkills = json_encode($skillsState, JSON_UNESCAPED_UNICODE);
                 $pdo->prepare("UPDATE `game_sessions` SET `{$hpCol}` = ?, `skills_state` = ? WHERE `id` = ?")
                     ->execute([$newHp, $encodedSkills, (int)$session['id']]);
@@ -1082,6 +1250,9 @@ try {
                 $projScale = 1.0;
                 $effectType = 'NORMAL';
                 $itemDelay = 0;
+                $petForceCrit = false;
+                $petIgnoreDef = false;
+                $petBurnTurns = 0;
 
                 $castThisTurn = [];
                 foreach ($requestedSkills as $sid) {
@@ -1093,7 +1264,11 @@ try {
                             $castThisTurn[$sid] = true;
                         }
                     }
-                    if ($sid === 'plus_one_attack') {
+                    if ($sid === 'plus_two_attack') {
+                        $burstCount = 3;
+                        $dmgMult *= 0.75;
+                        $itemDelay += 200;
+                    } elseif ($sid === 'plus_one_attack') {
                         $burstCount = 2;
                         $itemDelay += 150;
                     } elseif ($sid === 'three_way_split') {
@@ -1103,6 +1278,18 @@ try {
                     } elseif ($sid === 'damage_boost_50') {
                         $dmgMult *= 1.5;
                         $itemDelay += 120;
+                    } elseif ($sid === 'damage_boost_40') {
+                        $dmgMult *= 1.4;
+                        $itemDelay += 100;
+                    } elseif ($sid === 'damage_boost_30') {
+                        $dmgMult *= 1.3;
+                        $itemDelay += 80;
+                    } elseif ($sid === 'damage_boost_20') {
+                        $dmgMult *= 1.2;
+                        $itemDelay += 60;
+                    } elseif ($sid === 'damage_boost_10') {
+                        $dmgMult *= 1.1;
+                        $itemDelay += 40;
                     } elseif ($sid === 'crater_bomb') {
                         $dmgMult *= 0.3;
                         $radiusMult *= 2.5;
@@ -1115,6 +1302,33 @@ try {
                     } elseif ($sid === 'freeze_trap') {
                         $effectType = 'FREEZE';
                         $itemDelay += 160;
+                    } elseif ($sid === 'pet_chick_fire') {
+                        $petNow = $statsByUser[$userId]['deployed_pet'] ?? null;
+                        if (($petNow['pet_code'] ?? '') !== 'pet_chick_sun') {
+                            $pdo->rollBack();
+                            jsonResponse(['success' => false, 'message' => 'ต้องมีลูกเจี๊ยบสุริยันออกรบจึงจะใช้สกิลนี้ได้'], 400);
+                        }
+                        $dmgMult *= 1.35;
+                        $petBurnTurns = (int)($petNow['evolution_stage'] ?? 1) >= 2 ? 2 : 1;
+                        $itemDelay += 120;
+                    } elseif ($sid === 'pet_dragon_blast') {
+                        $petNow = $statsByUser[$userId]['deployed_pet'] ?? null;
+                        if (($petNow['pet_code'] ?? '') !== 'pet_dragon_crimson') {
+                            $pdo->rollBack();
+                            jsonResponse(['success' => false, 'message' => 'ต้องมีลูกมังกรอเวจีออกรบจึงจะใช้สกิลนี้ได้'], 400);
+                        }
+                        $dmgMult *= 1.25;
+                        $radiusMult *= 1.6;
+                        $itemDelay += 160;
+                    } elseif ($sid === 'pet_monkey_smash') {
+                        $petNow = $statsByUser[$userId]['deployed_pet'] ?? null;
+                        if (($petNow['pet_code'] ?? '') !== 'pet_monkey_fire') {
+                            $pdo->rollBack();
+                            jsonResponse(['success' => false, 'message' => 'ต้องมีวานรเทพอัคคีออกรบจึงจะใช้สกิลนี้ได้'], 400);
+                        }
+                        $petForceCrit = true;
+                        $petIgnoreDef = true;
+                        $itemDelay += 140;
                     } elseif ($sid === 'pow_ultimate') {
                         $skillsState[$shooterKey]['rage'] = max(0, (int)$skillsState[$shooterKey]['rage'] - 100);
                         $projScale = 2.0;
@@ -1124,14 +1338,25 @@ try {
                     }
                 }
 
-                // Resolve Active Weapon Modifiers (Custom Admin weapon_config OR Battle Axe / Heavy Cannon / Arcane Staff)
+                // Resolve Active Weapon Modifiers (Custom Admin weapon_config OR Battle Axe / Heavy Cannon / Arcane Staff) + evolution_stages multiplier
                 $eqWeapon = $statsByUser[$userId]['equipped']['weapon'] ?? null;
-                $eqWepCfg = (!empty($eqWeapon['weapon_config'])) ? (json_decode((string)$eqWeapon['weapon_config'], true) ?: null) : null;
+                $eqWepCfg = (!empty($eqWeapon['weapon_config'])) ? (is_array($eqWeapon['weapon_config']) ? $eqWeapon['weapon_config'] : (json_decode((string)$eqWeapon['weapon_config'], true) ?: null)) : null;
+                $evoMult = 1.0;
+                if ($eqWeapon && !empty($eqWeapon['evolution_stages'])) {
+                    $evoList = is_array($eqWeapon['evolution_stages']) ? $eqWeapon['evolution_stages'] : (json_decode((string)$eqWeapon['evolution_stages'], true) ?: []);
+                    $enhLv = (int)($eqWeapon['refine']['level'] ?? ($eqWeapon['enhance_level'] ?? 0));
+                    foreach ($evoList as $st) {
+                        if ($enhLv >= (int)($st['min_enhance'] ?? 0) && !empty($st['damage_multiplier'])) {
+                            $evoMult = max($evoMult, (float)$st['damage_multiplier']);
+                        }
+                    }
+                }
                 $reqWeaponId = strtolower(trim((string)($req['weapon_id'] ?? ($statsByUser[$userId]['fashion_weapon'] ?? 'cannon'))));
                 if (!in_array($reqWeaponId, ['axe', 'cannon', 'staff'], true)) {
                     $reqWeaponId = 'cannon';
                 }
                 if ($effectType !== 'TELEPORT') {
+                    $dmgMult *= $evoMult;
                     if ($eqWepCfg && !empty($eqWepCfg['impact_effect'])) {
                         $imp = (string)$eqWepCfg['impact_effect'];
                         if ($imp === 'heavy_crater') {
@@ -1356,7 +1581,9 @@ try {
                                                 $statsByUser[$userId],
                                                 $statsByUser[$pid],
                                                 $dmgMult,
-                                                $falloff
+                                                $falloff,
+                                                $petForceCrit,
+                                                $petIgnoreDef
                                             );
 
                                             // Frozen targets take 50% reduced damage
@@ -1387,6 +1614,10 @@ try {
                                                         }
                                                     }
                                                 }
+                                            }
+
+                                            if ($petBurnTurns > 0 && $pid !== $userId && !$dmgResult['is_dodge'] && $dmgResult['damage'] > 0) {
+                                                $skillsState[(string)$pid]['burnTurns'] = max((int)($skillsState[(string)$pid]['burnTurns'] ?? 0), $petBurnTurns);
                                             }
 
                                             if ($effectType === 'FREEZE' && $pid !== $userId) {
@@ -1610,9 +1841,24 @@ try {
                 $hostId = (int)$session['host_id'];
                 $guestId = (int)$session['guest_id'];
                 $isHost = ($hostId === $userId);
+                $opponentId = $isHost ? $guestId : $hostId;
                 $stats = getPlayerCombatStats($pdo, $userId);
 
                 $skillsState = gameLoadSkillsState($session, $hostId, $guestId);
+                $oppBurnKey = (string)$opponentId;
+                $burnsOut = [];
+                $hpsNow = [$hostId => (int)$session['host_hp'], $guestId => (int)$session['guest_hp']];
+                $maxHpsNow = [$hostId => (int)$session['host_max_hp'], $guestId => (int)$session['guest_max_hp']];
+                if ((int)($skillsState[$oppBurnKey]['burnTurns'] ?? 0) > 0 && $hpsNow[$opponentId] > 0) {
+                    $burnDmg = max(1, (int)round($maxHpsNow[$opponentId] * 0.05));
+                    $hpsNow[$opponentId] = max(0, $hpsNow[$opponentId] - $burnDmg);
+                    $skillsState[$oppBurnKey]['burnTurns'] = max(0, (int)$skillsState[$oppBurnKey]['burnTurns'] - 1);
+                    $burnsOut[] = [
+                        'user_id' => $opponentId,
+                        'damage' => $burnDmg,
+                        'new_hp' => $hpsNow[$opponentId],
+                    ];
+                }
                 $userKey = (string)$userId;
                 $fromFreeze = !empty($req['from_freeze']);
                 if ($fromFreeze && (int)($skillsState[$userKey]['frozenTurns'] ?? 0) > 0) {
@@ -1645,6 +1891,12 @@ try {
                 $newWindSpeed = round(abs($newWindTenths) / 10.0, 1);
                 $nextTurnNumber = (int)$session['turn_number'] + 1;
 
+                $burnWinnerId = null;
+                if ($hpsNow[$hostId] <= 0 && $hpsNow[$guestId] <= 0) $burnWinnerId = $opponentId;
+                elseif ($hpsNow[$guestId] <= 0) $burnWinnerId = $hostId;
+                elseif ($hpsNow[$hostId] <= 0) $burnWinnerId = $guestId;
+                $burnStatus = $burnWinnerId ? 'finished' : 'active';
+
                 $simulation = [
                     'turn_number' => (int)$session['turn_number'],
                     'shooter_id' => $userId,
@@ -1655,12 +1907,13 @@ try {
                     'falls' => [],
                     'teleports' => [],
                     'freezes' => [],
+                    'burns' => $burnsOut,
                     'skills_state' => $skillsState,
                     'hp_updates' => [
-                        'host' => (int)$session['host_hp'],
-                        'guest' => (int)$session['guest_hp'],
-                        (string)$hostId => (int)$session['host_hp'],
-                        (string)$guestId => (int)$session['guest_hp'],
+                        'host' => $hpsNow[$hostId],
+                        'guest' => $hpsNow[$guestId],
+                        (string)$hostId => $hpsNow[$hostId],
+                        (string)$guestId => $hpsNow[$guestId],
                     ],
                     'delays' => [
                         'host' => $hostDelay,
@@ -1673,22 +1926,26 @@ try {
                         'direction' => $newWindDir,
                         'value' => round($newWindSpeed * $newWindDir, 1),
                     ],
-                    'winner_id' => null,
+                    'winner_id' => $burnWinnerId,
                 ];
 
                 $stmtUpdate = $pdo->prepare("
                     UPDATE `game_sessions` SET
+                        `host_hp` = ?, `guest_hp` = ?,
                         `host_delay` = ?, `guest_delay` = ?,
                         `host_move_used` = 0, `guest_move_used` = 0,
                         `current_turn_user_id` = ?, `turn_number` = ?,
                         `wind_speed` = ?, `wind_direction` = ?,
+                        `status` = ?, `winner_id` = ?,
                         `last_simulation` = ?, `skills_state` = ?
                     WHERE `id` = ?
                 ");
                 $stmtUpdate->execute([
+                    $hpsNow[$hostId], $hpsNow[$guestId],
                     $hostDelay, $guestDelay,
                     $nextTurnUserId, $nextTurnNumber,
                     $newWindSpeed, $newWindDir,
+                    $burnStatus, $burnWinnerId,
                     json_encode($simulation, JSON_UNESCAPED_UNICODE),
                     json_encode($skillsState, JSON_UNESCAPED_UNICODE),
                     (int)$session['id'],
@@ -1732,20 +1989,11 @@ try {
                     $cid = (int)$char['id'];
                     $trackList = ['battle_play' => 1];
                     if ($isWin) {
-                        $trackList['battle_win'] = 1;
-                        $trackList['pve_clear'] = 1;
+                        ploTrackQuestProgress($pdo, $cid, 'WIN_PVP', 1);
                     }
+                    ploTrackQuestProgress($pdo, $cid, 'battle_play', 1);
                     if ($damageDealt > 0) {
-                        $trackList['damage_dealt'] = $damageDealt;
-                    }
-                    foreach ($trackList as $qt => $amt) {
-                        $pdo->prepare("
-                            UPDATE character_quests cq
-                            JOIN quests q ON q.id = cq.quest_id
-                            SET cq.progress = LEAST(q.target_count, cq.progress + ?),
-                                cq.is_completed = IF(cq.progress + ? >= q.target_count, 1, cq.is_completed)
-                            WHERE cq.character_id = ? AND q.quest_type = ? AND cq.is_claimed = 0
-                        ")->execute([$amt, $amt, $cid, $qt]);
+                        ploTrackQuestProgress($pdo, $cid, 'damage_dealt', (int)$damageDealt);
                     }
                 }
 
@@ -1836,6 +2084,127 @@ try {
                 'all_cards' => $deck,
                 'is_win' => $isWin,
             ]);
+        }
+
+        case 'team_create': {
+            $roomCode = trim((string)($req['room_code'] ?? ('TEAM_' . strtoupper(bin2hex(random_bytes(4))))));
+            $mode = strtolower(trim((string)($req['mode'] ?? 'team')));
+            $mapId = trim((string)($req['map_id'] ?? 'green_valley'));
+            $units = is_array($req['units'] ?? null) ? $req['units'] : [];
+            $firstTurnId = (int)($req['current_turn_user_id'] ?? ($units[0]['user_id'] ?? $userId));
+            $windSpeed = round((float)($req['wind_speed'] ?? 0.0), 1);
+            $windDir = (int)($req['wind_direction'] ?? 1) >= 0 ? 1 : -1;
+
+            $ex = $pdo->prepare('SELECT * FROM battle_rooms WHERE room_code = ? LIMIT 1');
+            $ex->execute([$roomCode]);
+            $existing = $ex->fetch();
+            if ($existing) {
+                $existing['units'] = json_decode((string)$existing['units_json'], true) ?: [];
+                $existing['terrain_carves'] = json_decode((string)($existing['terrain_carves_json'] ?: '[]'), true) ?: [];
+                jsonResponse(['success' => true, 'battle_room' => $existing]);
+            }
+
+            $ins = $pdo->prepare('
+                INSERT INTO battle_rooms (room_code, mode, map_id, status, current_turn_user_id, turn_number, wind_speed, wind_direction, units_json, terrain_carves_json)
+                VALUES (?, ?, ?, "active", ?, 1, ?, ?, ?, "[]")
+            ');
+            $ins->execute([
+                $roomCode,
+                $mode,
+                $mapId,
+                $firstTurnId,
+                $windSpeed,
+                $windDir,
+                json_encode($units, JSON_UNESCAPED_UNICODE),
+            ]);
+            $brId = (int)$pdo->lastInsertId();
+            $st = $pdo->prepare('SELECT * FROM battle_rooms WHERE id = ? LIMIT 1');
+            $st->execute([$brId]);
+            $room = $st->fetch();
+            $room['units'] = json_decode((string)$room['units_json'], true) ?: [];
+            $room['terrain_carves'] = [];
+            jsonResponse(['success' => true, 'battle_room_id' => $brId, 'battle_room' => $room]);
+        }
+
+        case 'team_state': {
+            $brId = (int)($req['battle_room_id'] ?? ($_GET['battle_room_id'] ?? 0));
+            $roomCode = trim((string)($req['room_code'] ?? ($_GET['room_code'] ?? '')));
+            $afterId = (int)($req['after_action_id'] ?? ($_GET['after_action_id'] ?? 0));
+            if ($brId > 0) {
+                $st = $pdo->prepare('SELECT * FROM battle_rooms WHERE id = ? LIMIT 1');
+                $st->execute([$brId]);
+            } else {
+                $st = $pdo->prepare('SELECT * FROM battle_rooms WHERE room_code = ? LIMIT 1');
+                $st->execute([$roomCode]);
+            }
+            $room = $st->fetch();
+            if (!$room) {
+                jsonResponse(['success' => false, 'message' => 'ไม่พบห้องต่อสู้ทีม'], 404);
+            }
+            $aStmt = $pdo->prepare('SELECT id, turn_number, actor_user_id, action_type, payload_json, created_at FROM battle_actions WHERE battle_room_id = ? AND id > ? ORDER BY id ASC LIMIT 50');
+            $aStmt->execute([(int)$room['id'], $afterId]);
+            $actions = [];
+            foreach ($aStmt->fetchAll() as $row) {
+                $actions[] = [
+                    'id' => (int)$row['id'],
+                    'turn_number' => (int)$row['turn_number'],
+                    'actor_user_id' => (int)$row['actor_user_id'],
+                    'action_type' => $row['action_type'],
+                    'payload' => json_decode((string)($row['payload_json'] ?: '{}'), true) ?: [],
+                    'created_at' => $row['created_at'],
+                ];
+            }
+            $room['units'] = json_decode((string)$room['units_json'], true) ?: [];
+            $room['terrain_carves'] = json_decode((string)($room['terrain_carves_json'] ?: '[]'), true) ?: [];
+            jsonResponse([
+                'success' => true,
+                'battle_room' => $room,
+                'actions' => $actions,
+            ]);
+        }
+
+        case 'team_action': {
+            $brId = (int)($req['battle_room_id'] ?? 0);
+            $actionType = trim((string)($req['action_type'] ?? 'state_sync'));
+            $payload = is_array($req['payload'] ?? null) ? $req['payload'] : [];
+            if ($brId <= 0) {
+                jsonResponse(['success' => false, 'message' => 'ไม่พบรหัส battle_room_id'], 400);
+            }
+            $pdo->beginTransaction();
+            try {
+                $st = $pdo->prepare('SELECT * FROM battle_rooms WHERE id = ? LIMIT 1 FOR UPDATE');
+                $st->execute([$brId]);
+                $room = $st->fetch();
+                if (!$room) {
+                    $pdo->rollBack();
+                    jsonResponse(['success' => false, 'message' => 'ไม่พบห้องต่อสู้ทีม'], 404);
+                }
+                $turnNo = (int)($req['turn_number'] ?? $room['turn_number']);
+                $insAct = $pdo->prepare('INSERT INTO battle_actions (battle_room_id, turn_number, actor_user_id, action_type, payload_json) VALUES (?, ?, ?, ?, ?)');
+                $insAct->execute([$brId, $turnNo, $userId, $actionType, json_encode($payload, JSON_UNESCAPED_UNICODE)]);
+                $actId = (int)$pdo->lastInsertId();
+
+                $nextTurnId = isset($req['next_turn_user_id']) ? (int)$req['next_turn_user_id'] : (int)$room['current_turn_user_id'];
+                $newTurnNo = isset($req['next_turn_number']) ? (int)$req['next_turn_number'] : $turnNo;
+                $windSpd = isset($req['wind_speed']) ? round((float)$req['wind_speed'], 1) : (float)$room['wind_speed'];
+                $windDir = isset($req['wind_direction']) ? ((int)$req['wind_direction'] >= 0 ? 1 : -1) : (int)$room['wind_direction'];
+                $unitsJson = isset($req['units']) ? json_encode($req['units'], JSON_UNESCAPED_UNICODE) : $room['units_json'];
+                $carvesJson = isset($req['terrain_carves']) ? json_encode($req['terrain_carves'], JSON_UNESCAPED_UNICODE) : $room['terrain_carves_json'];
+                $winnerTeam = isset($req['winner_team']) ? ($req['winner_team'] ?: null) : $room['winner_team'];
+                $status = $winnerTeam ? 'finished' : (string)($req['status'] ?? $room['status']);
+
+                $upd = $pdo->prepare('
+                    UPDATE battle_rooms
+                    SET current_turn_user_id = ?, turn_number = ?, wind_speed = ?, wind_direction = ?, units_json = ?, terrain_carves_json = ?, winner_team = ?, status = ?
+                    WHERE id = ?
+                ');
+                $upd->execute([$nextTurnId, $newTurnNo, $windSpd, $windDir, $unitsJson, $carvesJson, $winnerTeam, $status, $brId]);
+                $pdo->commit();
+                jsonResponse(['success' => true, 'action_id' => $actId, 'status' => $status, 'winner_team' => $winnerTeam]);
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $e;
+            }
         }
 
         default:

@@ -52,6 +52,7 @@
             setTimeout(() => toast.remove(), 220);
         }, 3400);
     }
+    window.AdminToast = showToast;
 
     async function apiFetch(url, options = {}) {
         const method = (options.method || 'GET').toUpperCase();
@@ -144,6 +145,21 @@
         else if (tabName === 'dungeons') {
             if (window.DungeonAdminPanel && typeof window.DungeonAdminPanel.init === 'function') {
                 window.DungeonAdminPanel.init();
+            }
+        }
+        else if (tabName === 'quests') {
+            if (window.QuestAdminPanel && typeof window.QuestAdminPanel.init === 'function') {
+                window.QuestAdminPanel.init();
+            }
+        }
+        else if (tabName === 'mail') {
+            if (window.MailAdminPanel && typeof window.MailAdminPanel.init === 'function') {
+                window.MailAdminPanel.init();
+            }
+        }
+        else if (tabName === 'pets') {
+            if (window.PetAdminPanel && typeof window.PetAdminPanel.init === 'function') {
+                window.PetAdminPanel.init();
             }
         }
         else if (tabName === 'system') {
@@ -288,10 +304,55 @@
         }
     }
 
+    function expReqForLevel(lvl) {
+        return Math.floor(100 * Math.pow(Math.max(1, Number(lvl || 1)), 1.55));
+    }
+
+    function updateEditCharExpHint() {
+        const hintEl = $('editCharExpHint');
+        if (!hintEl) return;
+        const baseLvl = Math.max(1, Number(hintEl.dataset.baseLevel || 1));
+        const baseExp = Math.max(0, Number(hintEl.dataset.baseExp || 0));
+        const targetLvl = Math.max(1, Math.min(999, Number($('editCharLevel')?.value || 1)));
+        let expInput = Math.max(0, Number($('editCharExp')?.value || 0));
+        const addExp = Math.max(0, Number($('editCharAddExp')?.value || 0));
+
+        if (targetLvl > baseLvl) {
+            let needed = 0;
+            for (let l = baseLvl; l < targetLvl; l++) {
+                const req = expReqForLevel(l);
+                needed += (l === baseLvl) ? Math.max(0, req - baseExp) : req;
+            }
+            const totalGrant = needed + addExp;
+            let simLvl = baseLvl;
+            let simExp = baseExp + totalGrant;
+            while (simLvl < 999 && simExp >= expReqForLevel(simLvl)) {
+                simExp -= expReqForLevel(simLvl);
+                simLvl++;
+            }
+            hintEl.textContent = `เพิ่มเลเวล Lv.${baseLvl} → Lv.${simLvl} จะเติมให้ +${formatNumber(totalGrant)} EXP (เหลือ ${formatNumber(simExp)} / ${formatNumber(expReqForLevel(simLvl))} EXP)`;
+            return;
+        }
+        let simLvl = targetLvl;
+        let simExp = (targetLvl < baseLvl && expInput === baseExp ? 0 : expInput) + addExp;
+        while (simLvl < 999 && simExp >= expReqForLevel(simLvl)) {
+            simExp -= expReqForLevel(simLvl);
+            simLvl++;
+        }
+        hintEl.textContent = `EXP หลังบันทึก: ${formatNumber(simExp)} / ${formatNumber(expReqForLevel(simLvl))} (Lv.${simLvl})`;
+    }
+
     function openEditCharModal(user) {
         $('editCharId').value = user.character_id;
         $('editCharTitleName').textContent = user.char_name || user.username;
         $('editCharLevel').value = user.level ?? 1;
+        if ($('editCharExp')) $('editCharExp').value = user.exp ?? 0;
+        if ($('editCharAddExp')) $('editCharAddExp').value = 0;
+        const hintEl = $('editCharExpHint');
+        if (hintEl) {
+            hintEl.dataset.baseLevel = String(user.level ?? 1);
+            hintEl.dataset.baseExp = String(user.exp ?? 0);
+        }
         $('editCharHp').value = user.hp ?? 100;
         $('editCharMaxHp').value = user.max_hp ?? 100;
         $('editCharAtk').value = user.atk ?? 10;
@@ -300,6 +361,7 @@
         $('editCharLuk').value = user.luk ?? 5;
         $('editCharCoins').value = user.coins ?? 0;
         $('editCharGems').value = user.gems ?? 0;
+        updateEditCharExpHint();
         openModal('editCharModal');
     }
 
@@ -364,7 +426,7 @@
             this.drawCtx = this.drawCanvas.getContext('2d', { willReadFrequently: true });
             this.gridCtx = this.gridCanvas.getContext('2d');
 
-            this.size = 16;
+            this.size = 128;
             this.tool = 'pencil';
             this.color = '#f59e0b';
             this.mirrorX = false;
@@ -373,10 +435,13 @@
             this.lastCell = null;
             this.undoStack = [];
             this.maxUndo = 30;
+            this.externalAssetPath = '';
 
             this.initPalette();
             this.bindEvents();
-            this.setGridSize(16, false);
+            const selSize = Number($('pixelGridSize')?.value || 128);
+            const initSize = [16, 32, 64, 128].includes(selSize) ? selSize : 128;
+            this.setGridSize(initSize, false);
             this.drawGridOverlay();
             this.updatePreviews();
         }
@@ -417,6 +482,7 @@
         }
 
         pushUndo() {
+            this.externalAssetPath = '';
             const snap = this.drawCtx.getImageData(0, 0, this.size, this.size);
             this.undoStack.push(snap);
             if (this.undoStack.length > this.maxUndo) {
@@ -440,18 +506,22 @@
 
         clear(saveUndo = true) {
             if (saveUndo) this.pushUndo();
+            this.externalAssetPath = '';
             this.drawCtx.clearRect(0, 0, this.size, this.size);
             this.updatePreviews();
         }
 
         setGridSize(newSize, preserveArtwork = true) {
-            const targetSize = newSize === 32 ? 32 : 16;
+            const allowed = [16, 32, 64, 128];
+            const targetSize = allowed.includes(Number(newSize)) ? Number(newSize) : 128;
             let backupCanvas = null;
-            if (preserveArtwork && this.drawCanvas.width > 0) {
+            if (preserveArtwork && this.drawCanvas.width > 0 && this.hasAnyPixel()) {
                 backupCanvas = document.createElement('canvas');
                 backupCanvas.width = this.drawCanvas.width;
                 backupCanvas.height = this.drawCanvas.height;
-                backupCanvas.getContext('2d').drawImage(this.drawCanvas, 0, 0);
+                const bctx = backupCanvas.getContext('2d');
+                bctx.imageSmoothingEnabled = false;
+                bctx.drawImage(this.drawCanvas, 0, 0);
             }
 
             this.size = targetSize;
@@ -463,6 +533,7 @@
                 this.drawCtx.clearRect(0, 0, targetSize, targetSize);
                 this.drawCtx.drawImage(backupCanvas, 0, 0, targetSize, targetSize);
             }
+            if ($('pixelGridSize')) $('pixelGridSize').value = String(targetSize);
             this.undoStack = [];
             this.drawGridOverlay();
             this.updatePreviews();
@@ -476,10 +547,11 @@
             if (!this.showGrid) return;
 
             const step = w / this.size;
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            const cellStride = this.size >= 128 ? 8 : (this.size >= 64 ? 4 : 1);
+            ctx.strokeStyle = this.size >= 64 ? 'rgba(148, 163, 184, 0.24)' : 'rgba(148, 163, 184, 0.22)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            for (let i = 1; i < this.size; i++) {
+            for (let i = cellStride; i < this.size; i += cellStride) {
                 const pos = Math.round(i * step) + 0.5;
                 ctx.moveTo(pos, 0);
                 ctx.lineTo(pos, h);
@@ -487,6 +559,16 @@
                 ctx.lineTo(w, pos);
             }
             ctx.stroke();
+
+            if (this.size >= 64) {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+                ctx.beginPath();
+                ctx.moveTo(Math.round(w / 2) + 0.5, 0);
+                ctx.lineTo(Math.round(w / 2) + 0.5, h);
+                ctx.moveTo(0, Math.round(h / 2) + 0.5);
+                ctx.lineTo(w, Math.round(h / 2) + 0.5);
+                ctx.stroke();
+            }
         }
 
         getCellFromPointer(evt) {
@@ -612,7 +694,14 @@
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
+                    const maxDim = Math.max(img.width, img.height);
+                    if (maxDim >= 96 && this.size < 128) {
+                        this.setGridSize(128, false);
+                    } else if (maxDim >= 48 && this.size < 64) {
+                        this.setGridSize(64, false);
+                    }
                     this.pushUndo();
+                    this.externalAssetPath = '';
                     this.drawCtx.clearRect(0, 0, this.size, this.size);
                     this.drawCtx.imageSmoothingEnabled = false;
 
@@ -625,7 +714,7 @@
 
                     this.drawCtx.drawImage(img, dx, dy, dw, dh);
                     this.updatePreviews();
-                    showToast(`แปลงรูปภาพเป็น Pixel Art ${this.size}×${this.size} สำเร็จ`, 'success');
+                    showToast(`นำเข้าสไปรท์ Pixel Art ${this.size}×${this.size} สำเร็จ`, 'success');
                 };
                 img.src = e.target.result;
             };
@@ -637,14 +726,16 @@
                 this.clear(false);
                 return;
             }
+            const isPath = !dataUrl.startsWith('data:') && !dataUrl.startsWith('http');
             const resolved = (!dataUrl.startsWith('data:') && !dataUrl.startsWith('http') && !dataUrl.startsWith('../') && !dataUrl.startsWith('/'))
                 ? ('../' + dataUrl)
                 : dataUrl;
             const img = new Image();
             img.onload = () => {
-                const targetSize = (img.width >= 24 || img.height >= 24) ? 32 : 16;
-                $('pixelGridSize').value = String(targetSize);
+                const maxDim = Math.max(img.width, img.height);
+                const targetSize = maxDim >= 96 ? 128 : (maxDim >= 48 ? 64 : (maxDim >= 24 ? 32 : 16));
                 this.setGridSize(targetSize, false);
+                this.externalAssetPath = isPath ? dataUrl.replace(/^\.\.\//, '') : '';
                 this.drawCtx.clearRect(0, 0, this.size, this.size);
                 this.drawCtx.imageSmoothingEnabled = false;
                 this.drawCtx.drawImage(img, 0, 0, this.size, this.size);
@@ -687,6 +778,7 @@
         }
 
         exportDataUrl() {
+            if (this.externalAssetPath) return this.externalAssetPath;
             if (!this.hasAnyPixel()) return '';
             return this.drawCanvas.toDataURL('image/png');
         }
@@ -696,7 +788,8 @@
             $('pixelPreviewLg').src = url;
             $('pixelPreviewSm').src = url;
             const bytes = Math.round((url.length * 3) / 4);
-            $('pixelMetaText').textContent = `${this.size}×${this.size} PNG • ${(bytes / 1024).toFixed(1)} KB`;
+            const pathTag = this.externalAssetPath ? ` • ${this.externalAssetPath}` : '';
+            $('pixelMetaText').textContent = `${this.size}×${this.size} PNG • ${(bytes / 1024).toFixed(1)} KB${pathTag}`;
         }
 
         bindEvents() {
@@ -777,11 +870,13 @@
             this.canvas = $('wearPreviewCanvas');
             this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
             this.guideEnabled = true;
+            this.guidePreset = 'legend_boy';
             this.rawImg = null;
+            this.externalWearPath = '';
             this.bakedDataUrl = '';
-            this.offsetX = 18;
-            this.offsetY = 18;
-            this.drawSize = 28;
+            this.offsetX = 36;
+            this.offsetY = 36;
+            this.drawSize = 56;
             this.rotationDeg = 0;
 
             this.isDragging = false;
@@ -796,14 +891,39 @@
             this.guideBody.onload = () => this.render();
             this.guideHead.onload = () => this.render();
             this.guideHair.onload = () => this.render();
-            this.guideBody.src = '../assets/sprites/body/body_villager.png';
-            this.guideHead.src = '../assets/sprites/head/head_base_m.png';
-            this.guideHair.src = '../assets/sprites/hair/hair_1.png';
+            this._applyGuidePreset('legend_boy');
 
             this.bind();
         }
 
+        _applyGuidePreset(preset) {
+            this.guidePreset = preset;
+            const btn = $('wearGuidePresetBtn');
+            if (preset === 'legend_girl') {
+                this.guideBody.src = '../assets/sprites/body/body_legend_girl.png';
+                this.guideHead.src = '../assets/sprites/head/head_legend_girl.png';
+                this.guideHair.removeAttribute('src');
+                if (btn) btn.textContent = 'หุ่น: Legend (ญ)';
+            } else if (preset === 'classic') {
+                this.guideBody.src = '../assets/sprites/body/body_villager.png';
+                this.guideHead.src = '../assets/sprites/head/head_base_m.png';
+                this.guideHair.src = '../assets/sprites/hair/hair_1.png';
+                if (btn) btn.textContent = 'หุ่น: Classic 128px';
+            } else {
+                this.guideBody.src = '../assets/sprites/body/body_legend_boy.png';
+                this.guideHead.src = '../assets/sprites/head/head_legend_boy.png';
+                this.guideHair.removeAttribute('src');
+                if (btn) btn.textContent = 'หุ่น: Legend (ช)';
+            }
+        }
+
         bind() {
+            $('wearGuidePresetBtn')?.addEventListener('click', () => {
+                const order = ['legend_boy', 'legend_girl', 'classic'];
+                const next = order[(order.indexOf(this.guidePreset) + 1) % order.length];
+                this._applyGuidePreset(next);
+                this.render();
+            });
             $('wearGuideToggleBtn')?.addEventListener('click', (e) => {
                 this.guideEnabled = !this.guideEnabled;
                 e.currentTarget.classList.toggle('active', this.guideEnabled);
@@ -811,7 +931,8 @@
             });
             $('wearCopyFromIconBtn')?.addEventListener('click', () => {
                 if (!pixelEditor) return;
-                const url = pixelEditor.exportDataUrl();
+                const url = pixelEditor.drawCanvas.toDataURL('image/png');
+                this.externalWearPath = '';
                 this.setSourceFromIcon(url, $('itemType')?.value || 'weapon');
             });
             $('wearImportInput')?.addEventListener('change', (e) => {
@@ -819,6 +940,7 @@
                 if (!f) return;
                 const r = new FileReader();
                 r.onload = (ev) => {
+                    this.externalWearPath = '';
                     this.loadBakedDataUrl(ev.target.result);
                 };
                 r.readAsDataURL(f);
@@ -828,6 +950,7 @@
                 btn.addEventListener('click', () => {
                     const [dx, dy] = btn.dataset.wearMove.split(',').map(Number);
                     if (!this.rawImg) return;
+                    this.externalWearPath = '';
                     this.offsetX += dx;
                     this.offsetY += dy;
                     this.rebakeFromRaw();
@@ -835,21 +958,25 @@
             });
             $('wearScaleDownBtn')?.addEventListener('click', () => {
                 if (!this.rawImg) return;
-                this.drawSize = Math.max(8, this.drawSize - 4);
+                this.externalWearPath = '';
+                this.drawSize = Math.max(12, this.drawSize - 8);
                 this.rebakeFromRaw();
             });
             $('wearScaleUpBtn')?.addEventListener('click', () => {
                 if (!this.rawImg) return;
-                this.drawSize = Math.min(64, this.drawSize + 4);
+                this.externalWearPath = '';
+                this.drawSize = Math.min(144, this.drawSize + 8);
                 this.rebakeFromRaw();
             });
             $('wearRotLeftBtn')?.addEventListener('click', () => {
                 if (!this.rawImg) return;
+                this.externalWearPath = '';
                 this.rotationDeg = (this.rotationDeg - 15) % 360;
                 this.rebakeFromRaw();
             });
             $('wearRotRightBtn')?.addEventListener('click', () => {
                 if (!this.rawImg) return;
+                this.externalWearPath = '';
                 this.rotationDeg = (this.rotationDeg + 15) % 360;
                 this.rebakeFromRaw();
             });
@@ -865,6 +992,7 @@
                 this.canvas.addEventListener('pointerdown', (e) => {
                     if (!this.rawImg) return;
                     this.isDragging = true;
+                    this.externalWearPath = '';
                     this.dragStartClientX = e.clientX;
                     this.dragStartClientY = e.clientY;
                     this.dragStartOffX = this.offsetX;
@@ -879,11 +1007,11 @@
                 this.canvas.addEventListener('pointermove', (e) => {
                     if (!this.isDragging || !this.rawImg) return;
                     const rect = this.canvas.getBoundingClientRect();
-                    const scaleTo64 = 64 / Math.max(1, rect.width);
-                    const dx = Math.round((e.clientX - this.dragStartClientX) * scaleTo64);
-                    const dy = Math.round((e.clientY - this.dragStartClientY) * scaleTo64);
-                    this.offsetX = Math.max(-32, Math.min(64, this.dragStartOffX + dx));
-                    this.offsetY = Math.max(-32, Math.min(64, this.dragStartOffY + dy));
+                    const scaleTo128 = 128 / Math.max(1, rect.width);
+                    const dx = Math.round((e.clientX - this.dragStartClientX) * scaleTo128);
+                    const dy = Math.round((e.clientY - this.dragStartClientY) * scaleTo128);
+                    this.offsetX = Math.max(-48, Math.min(128, this.dragStartOffX + dx));
+                    this.offsetY = Math.max(-48, Math.min(128, this.dragStartOffY + dy));
                     this.render();
                 });
 
@@ -902,8 +1030,9 @@
                 this.canvas.addEventListener('wheel', (e) => {
                     if (!this.rawImg) return;
                     e.preventDefault();
-                    const delta = e.deltaY < 0 ? 2 : -2;
-                    this.drawSize = Math.max(8, Math.min(64, this.drawSize + delta));
+                    this.externalWearPath = '';
+                    const delta = e.deltaY < 0 ? 4 : -4;
+                    this.drawSize = Math.max(12, Math.min(144, this.drawSize + delta));
                     this.rebakeFromRaw();
                 }, { passive: false });
             }
@@ -915,17 +1044,27 @@
             const sec = $('wearableEditorSection');
             if (!sec) return;
             const t = $('itemType')?.value || 'weapon';
-            const wearable = ['weapon', 'armor', 'helmet', 'wings', 'accessory'].includes(t);
+            const wearable = [
+                'weapon', 'armor', 'helmet', 'wings',
+                'accessory', 'eye', 'face', 'necklace', 'bracelet', 'ring', 'pet_egg'
+            ].includes(t);
             sec.style.display = wearable ? 'block' : 'none';
         }
 
         defaultAnchorForType(type) {
             switch (type) {
-                case 'helmet': return { x: 18, y: 4, size: 28 };
-                case 'armor': return { x: 18, y: 28, size: 28 };
-                case 'wings': return { x: 4, y: 24, size: 28 };
+                case 'helmet': return { x: 32, y: 10, size: 64 };
+                case 'eye':
+                case 'face': return { x: 36, y: 26, size: 56 };
+                case 'armor': return { x: 30, y: 52, size: 68 };
+                case 'wings': return { x: 10, y: 38, size: 76 };
+                case 'necklace':
+                case 'bracelet':
+                case 'ring':
+                case 'accessory':
+                case 'pet_egg': return { x: 20, y: 66, size: 48 };
                 case 'weapon':
-                default: return { x: 32, y: 16, size: 28 };
+                default: return { x: 58, y: 34, size: 64 };
             }
         }
 
@@ -934,6 +1073,7 @@
             const img = new Image();
             img.onload = () => {
                 this.rawImg = img;
+                this.externalWearPath = '';
                 const anc = this.defaultAnchorForType(type);
                 this.offsetX = anc.x;
                 this.offsetY = anc.y;
@@ -949,15 +1089,17 @@
                 this.clear();
                 return;
             }
+            const isPath = !dataUrl.startsWith('data:') && !dataUrl.startsWith('http');
             const resolved = (!dataUrl.startsWith('data:') && !dataUrl.startsWith('http') && !dataUrl.startsWith('../') && !dataUrl.startsWith('/'))
                 ? ('../' + dataUrl)
                 : dataUrl;
             const img = new Image();
             img.onload = () => {
                 this.rawImg = img;
+                this.externalWearPath = isPath ? dataUrl.replace(/^\.\.\//, '') : '';
                 this.offsetX = 0;
                 this.offsetY = 0;
-                this.drawSize = 64;
+                this.drawSize = 128;
                 this.rotationDeg = 0;
                 this.rebakeFromRaw();
             };
@@ -988,11 +1130,11 @@
                 return;
             }
             const off = document.createElement('canvas');
-            off.width = 64;
-            off.height = 64;
+            off.width = 128;
+            off.height = 128;
             const octx = off.getContext('2d');
             octx.imageSmoothingEnabled = false;
-            octx.clearRect(0, 0, 64, 64);
+            octx.clearRect(0, 0, 128, 128);
             this._drawRawTransformed(octx, 1);
             this.bakedDataUrl = off.toDataURL('image/png');
             this.render();
@@ -1000,12 +1142,14 @@
 
         clear() {
             this.rawImg = null;
+            this.externalWearPath = '';
             this.bakedDataUrl = '';
             this.rotationDeg = 0;
             this.render();
         }
 
         exportDataUrl() {
+            if (this.externalWearPath) return this.externalWearPath;
             return this.bakedDataUrl || '';
         }
 
@@ -1013,14 +1157,14 @@
             const st = $('wearStatusText');
             if (st) {
                 st.textContent = this.rawImg
-                    ? `ตำแหน่ง (${this.offsetX}, ${this.offsetY}) • ขนาด ${this.drawSize}px • หมุน ${this.rotationDeg}° (ลากบนภาพได้เลย)`
+                    ? `กรอบ 128×128: (${this.offsetX}, ${this.offsetY}) • ขนาด ${this.drawSize}px • หมุน ${this.rotationDeg}°`
                     : 'กด "ดึงรูปจากไอคอนมาสวมใส่" แล้วลากจัดตำแหน่งบนตัวละครได้เลย';
             }
             if (!this.ctx || !this.canvas) return;
             const ctx = this.ctx;
             const w = this.canvas.width;
             const h = this.canvas.height;
-            const mult = w / 64;
+            const mult = w / 128;
             ctx.imageSmoothingEnabled = false;
             ctx.clearRect(0, 0, w, h);
 
@@ -1032,10 +1176,12 @@
 
             if (this.guideEnabled) {
                 ctx.save();
-                ctx.globalAlpha = 0.55;
+                ctx.globalAlpha = 0.6;
                 if (this.guideBody.complete && this.guideBody.naturalWidth > 0) ctx.drawImage(this.guideBody, 0, 0, w, h);
                 if (this.guideHead.complete && this.guideHead.naturalWidth > 0) ctx.drawImage(this.guideHead, 0, 0, w, h);
-                if (this.guideHair.complete && this.guideHair.naturalWidth > 0) ctx.drawImage(this.guideHair, 0, 0, w, h);
+                if (this.guidePreset === 'classic' && this.guideHair.complete && this.guideHair.naturalWidth > 0) {
+                    ctx.drawImage(this.guideHair, 0, 0, w, h);
+                }
                 ctx.restore();
             }
 
@@ -1720,6 +1866,10 @@
         });
 
         // Edit Character Form
+        ['editCharLevel', 'editCharExp', 'editCharAddExp'].forEach((id) => {
+            $(id)?.addEventListener('input', updateEditCharExpHint);
+        });
+
         $('editCharForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             try {
@@ -1728,6 +1878,8 @@
                     body: {
                         character_id: Number($('editCharId').value),
                         level: Number($('editCharLevel').value),
+                        exp: Number($('editCharExp')?.value || 0),
+                        add_exp: Number($('editCharAddExp')?.value || 0),
                         hp: Number($('editCharHp').value),
                         max_hp: Number($('editCharMaxHp').value),
                         atk: Number($('editCharAtk').value),
@@ -2114,6 +2266,46 @@
             customBulletDataUrl = '';
             updateBulletPreviewImg();
         });
+
+        // In-Game 128x128 Asset Browser inside Item Studio
+        $('pixelAssetBrowserBtn')?.addEventListener('click', async () => {
+            const drawer = $('pixelAssetBrowserDrawer');
+            const grid = $('pixelAssetGrid');
+            if (!drawer || !grid) return;
+            drawer.classList.toggle('hidden');
+            if (drawer.classList.contains('hidden')) return;
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:11px;color:var(--text-muted);padding:8px;">กำลังโหลดคลังสไปรท์...</div>';
+            try {
+                const data = await apiFetch('api/items.php?action=asset_list');
+                const assets = data.assets || [];
+                if (!assets.length) {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:11px;color:var(--text-muted);">ไม่พบไฟล์ภาพ</div>';
+                    return;
+                }
+                grid.innerHTML = assets.map((a) => `
+                    <button type="button" data-pick-asset="${escapeHtml(a.path)}" title="${escapeHtml(a.path)}"
+                        style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.28);border-radius:6px;cursor:pointer;color:#cbd5e1;">
+                        <img src="../${escapeHtml(a.path)}" alt="${escapeHtml(a.name)}" style="width:40px;height:40px;object-fit:contain;image-rendering:pixelated;">
+                        <span style="font-size:9px;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.name)}</span>
+                    </button>
+                `).join('');
+                grid.querySelectorAll('[data-pick-asset]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const p = btn.getAttribute('data-pick-asset');
+                        if (pixelEditor && p) {
+                            pixelEditor.loadFromDataUrl(p);
+                            showToast(`โหลด ${p} เข้า Canvas แล้ว`, 'success');
+                        }
+                    });
+                });
+            } catch (err) {
+                grid.innerHTML = `<div style="grid-column:1/-1;color:#f87171;font-size:11px;">${escapeHtml(err.message)}</div>`;
+            }
+        });
+        $('pixelAssetCloseBtn')?.addEventListener('click', () => {
+            $('pixelAssetBrowserDrawer')?.classList.add('hidden');
+        });
+
         bindGlobalEvents();
         checkSession();
     });
