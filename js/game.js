@@ -397,7 +397,7 @@
     class BoomZGameEngine {
         constructor(options = {}) {
             this.options = options;
-            this.mode = 'pvp'; // 'pvp' | 'sandbox'
+            this.mode = options.mode || 'pvp'; // 'pvp' | 'sandbox' | 'team'
             this.useHtmlHud = Boolean(typeof document !== 'undefined' && document.getElementById('screen-game'));
             this.apiUrl = options.apiUrl || 'api/game.php';
             this.roomId = options.roomId || null;
@@ -1207,17 +1207,39 @@
             const clampedPower = clamp(Math.round(finalPower), 1, 100);
             this.prevPower = clampedPower;
             this.power = 0;
+            this.isCharging = false;
+            this.fireBtnHeld = false;
+            const pwFillReset = document.getElementById('power-bar-fill');
+            if (pwFillReset) pwFillReset.style.width = '0%';
+            const pwValReset = document.getElementById('hud-power-val');
+            if (pwValReset) pwValReset.textContent = '0%';
+            const fireBtnReset = document.getElementById('btn-giant-fire');
+            if (fireBtnReset) fireBtnReset.classList.remove('charging');
 
             const mods = (me.skillRuntime && me.skillRuntime.activeTurnModifiers)
                 ? Object.assign({}, me.skillRuntime.activeTurnModifiers)
                 : (global.SkillConfig ? global.SkillConfig.getDefaultModifiers() : { burstCount: 1, splitWays: 1, damageMultiplier: 1, radiusMultiplier: 1, projectileScale: 1, effectType: 'NORMAL', skillsUsed: [] });
 
             if (this.mode === 'team') {
-                this._runTeamSkip(this._me(), fromFreeze);
+                try {
+                    this._runTeamShot(me, this.angle, clampedPower, mods, me.facing);
+                } catch (err) {
+                    console.error('Fire Error (team):', err);
+                    this.isCharging = false;
+                    this.fireBtnHeld = false;
+                    this.isAnimating = false;
+                }
                 return;
             }
             if (this.mode === 'sandbox') {
-                this._runSandboxShot(this.myRole, this.angle, clampedPower, mods, me.facing);
+                try {
+                    this._runSandboxShot(this.myRole, this.angle, clampedPower, mods, me.facing);
+                } catch (err) {
+                    console.error('Fire Error (sandbox):', err);
+                    this.isCharging = false;
+                    this.fireBtnHeld = false;
+                    this.isAnimating = false;
+                }
                 return;
             }
 
@@ -5741,6 +5763,15 @@
             if (this._lastHudTurnId !== turnKey) {
                 this._lastHudTurnId = turnKey;
                 this.turnStartMs = performance.now();
+                this.isCharging = false;
+                this.fireBtnHeld = false;
+                this.power = 0;
+                const pf = document.getElementById('power-bar-fill');
+                if (pf) pf.style.width = '0%';
+                const pv = document.getElementById('hud-power-val');
+                if (pv) pv.textContent = '0%';
+                const fb = document.getElementById('btn-giant-fire');
+                if (fb) fb.classList.remove('charging');
                 if (activeP) {
                     this._appendBattleLog(`เทิร์น ${this.turnNumber}: ${activeP.display_name || activeP.username || 'Unit'}`, 'sys');
                 }
@@ -6264,7 +6295,11 @@
             roomCode: config.roomCode || null,
             onMatchEnd: config.onMatchEnd || null,
         });
+        engine.mode = 'team';
         engine.myCharId = myCharId;
+        engine.battleRoomId = config.battleRoomId || null;
+        engine.roomCode = config.roomCode || null;
+        engine.onTeamMatchEnd = config.onMatchEnd || null;
         global.BoomZGame = engine;
         engine._victoryBgmPlayed = false;
         engine._setupCanvas();
