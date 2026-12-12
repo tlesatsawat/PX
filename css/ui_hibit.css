@@ -2962,3 +2962,101 @@ body.has-ui-hof-stage .hof-stage-wrap {
   #modal-forge #forge-tab-details { min-height: 62px !important; padding: 4px 6px !important; font-size: 10.5px !important; }
   #modal-forge #forge-item-picker { max-height: 140px !important; }
 }
+
+/* ==================== SHOP MOBILE-FIRST 9-SLICE SUITE (assets/ui/shop/) ==================== */
+#modal-shop .modal-box {
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/shop/shop_frame_9slice.png?v=1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-shop .modal-header {
+  flex-shrink: 0 !important;
+  border-style: solid !important;
+  border-width: 8px 20px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/shop/shop_ribbon_header.png?v=1') !important;
+  border-image-slice: 16 40 fill !important;
+  border-image-width: 8px 20px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-shop .modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 6px 8px !important;
+}
+#modal-shop #shop-items-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+#modal-shop .shop-card,
+#modal-shop .shop-item-card {
+  border-style: solid !important;
+  border-width: 8px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/shop/product_card_9slice.png?v=1') !important;
+  border-image-slice: 18 fill !important;
+  border-image-width: 8px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+  padding: 6px !important;
+}
+#modal-shop .shop-card .rpg-btn-emerald,
+#modal-shop .shop-item-card .rpg-btn-emerald {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/shop/btn_tryon_emerald.png?v=1') !important;
+  border-image-slice: 12 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-shop .shop-card .rpg-btn-gold,
+#modal-shop .shop-item-card .rpg-btn-gold {
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/shop/btn_buy_gold.png?v=1') !important;
+  border-image-slice: 12 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-shop .inv-stats-box {
+  background-image: url('../assets/ui/shop/dressing_stage_bg.png?v=1') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  border: 1.5px solid #d4af37 !important;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  #modal-shop .shop-cat-btn {
+    padding: 4px 6px !important;
+    font-size: 10.5px !important;
+  }
+  #modal-shop .shop-card img,
+  #modal-shop .shop-item-card img {
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: contain !important;
+    image-rendering: pixelated !important;
+  }
+}
