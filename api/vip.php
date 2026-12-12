@@ -118,7 +118,8 @@ function vipBuildPayload(PDO $pdo, array $char): array
         'days_left' => $daysLeft,
         'daily_claimed' => $dailyClaimed,
         'claimed_chests' => array_values(array_unique($claimedChests)),
-        'diamond' => (int) ($char['diamond'] ?? 0),
+        'diamond' => (int) ($char['gems'] ?? 0),
+        'gems' => (int) ($char['gems'] ?? 0),
         'gold' => (int) ($char['gold'] ?? 0),
         'active_bonus' => $isActive ? ($tiers[max(1, min(12, $vipLevel))] ?? null) : null,
         'tiers' => array_values($tiers),
@@ -168,7 +169,7 @@ try {
                 jsonError('แพ็กเกจ VIP ไม่ถูกต้อง (เลือก 30 / 90 / 180 วัน)', 400);
             }
             $pkg = $packages[$days];
-            $diamond = (int) ($char['diamond'] ?? 0);
+            $diamond = (int) ($char['gems'] ?? 0);
             if ($diamond < $pkg['cost']) {
                 jsonError('เพชรไม่เพียงพอ (ต้องใช้ ' . number_format($pkg['cost']) . ' เพชร)', 400);
             }
@@ -180,7 +181,7 @@ try {
             $newExp = (int) ($char['vip_exp'] ?? 0) + $pkg['exp'];
             $newLv = max(1, max((int) ($char['vip_level'] ?? 0), vipLevelFromExp($newExp)));
 
-            $pdo->prepare('UPDATE characters SET diamond = diamond - ?, vip_exp=?, vip_level=?, vip_expire_at=? WHERE id=?')
+            $pdo->prepare('UPDATE characters SET gems = gems - ?, vip_exp=?, vip_level=?, vip_expire_at=? WHERE id=?')
                 ->execute([$pkg['cost'], $newExp, $newLv, $newExpire, $cid]);
             $pdo->prepare('INSERT INTO vip_logs (character_id, action_type, tier, days, exp_delta, note) VALUES (?,?,?,?,?,?)')
                 ->execute([$cid, 'purchase', $newLv, $days, $pkg['exp'], 'ซื้อแพ็กเกจ VIP ' . $days . ' วัน']);
@@ -232,11 +233,11 @@ try {
                 jsonError('คุณซื้อหีบ VIP Lv.' . $tier . ' ไปแล้ว', 400);
             }
             $cost = $tiers[$tier]['chest_cost'];
-            if ((int) ($char['diamond'] ?? 0) < $cost) {
+            if ((int) ($char['gems'] ?? 0) < $cost) {
                 jsonError('เพชรไม่เพียงพอ (ต้องใช้ ' . number_format($cost) . ' เพชร)', 400);
             }
             $bonusGold = $tiers[$tier]['daily_gold'] * 5;
-            $pdo->prepare('UPDATE characters SET diamond = diamond - ?, gold = gold + ? WHERE id=?')
+            $pdo->prepare('UPDATE characters SET gems = gems - ?, gold = gold + ? WHERE id=?')
                 ->execute([$cost, $bonusGold, $cid]);
             $pdo->prepare('INSERT INTO vip_logs (character_id, action_type, tier, note) VALUES (?,?,?,?)')
                 ->execute([$cid, 'buy_chest', $tier, 'ซื้อหีบ VIP Lv.' . $tier]);
