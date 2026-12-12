@@ -19,7 +19,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/ui_hibit.css?v=ui_hibit6" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=ui_hibit8" />
   <style>
     :root {
       --bg-void: #09080f;
@@ -5188,9 +5188,10 @@
         </div>
       </div>
 
-      <!-- ZONE 1: Top-Left Avatar, Deployed Pet & Transparent Battle Chat -->
+      <!-- ZONE 1: Top-Left Team Blue Roster (Local + Allies) & Transparent Battle Chat -->
       <div id="hud-zone-top-left">
-        <div class="sb-avatar-card">
+        <div id="hud-roster-blue" class="hud-team-roster roster-blue" aria-label="Team Blue"></div>
+        <div class="sb-avatar-card" id="hud-single-avatar-card">
           <div class="sb-avatar-ring">
             <canvas id="hud-avatar-canvas" width="128" height="128"></canvas>
             <div class="sb-pet-ring">
@@ -5204,6 +5205,20 @@
           </div>
         </div>
         <div id="battle-hud-chat-log" aria-live="polite"></div>
+      </div>
+
+      <!-- ZONE 1B: Top-Right-of-Compass Team Red Roster (Enemies / PvE Boss) -->
+      <div id="hud-roster-red" class="hud-team-roster roster-red" aria-label="Team Red"></div>
+
+      <!-- Battle Player Detail / Inspect Modal (Non-Blocking) -->
+      <div id="modal-battle-inspect" class="bi-backdrop" onclick="if(event.target===this) closeBattleUnitInspect()" aria-hidden="true">
+        <div class="bi-card rpg-panel modal-box">
+          <div class="modal-header bi-header">
+            <div class="modal-title"><img src="images/icon_profile.png" class="ui-icon ui-icon-sm" alt=""> ข้อมูลผู้เล่น (Player Detail)</div>
+            <button type="button" class="modal-close" onclick="closeBattleUnitInspect()" aria-label="ปิด">×</button>
+          </div>
+          <div id="bi-modal-body" class="bi-body"></div>
+        </div>
       </div>
 
       <!-- ZONE 2: Top-Center Turn Portrait, Wind Compass, Timer & PASS -->
@@ -6421,7 +6436,7 @@
   <script src="js/dungeonUI.js?v=130"></script>
   <script src="js/weaponConfig.js?v=130"></script>
   <script src="js/auth.js?v=9"></script>
-  <script src="js/game.js?v=146"></script>
+  <script src="js/game.js?v=147"></script>
   <script src="js/lobby.js?v=149"></script>
   <script src="js/uiTheme.js?v=ui_hibit"></script>
 </body>

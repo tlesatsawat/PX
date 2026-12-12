@@ -6088,7 +6088,8 @@
                         const isCur = Number(u.user_id) === Number(this.currentTurnUserId) || idx === 0;
                         const borderCol = u.team === 'red' ? '#ff4d4d' : '#38bdf8';
                         const nm = String(u.display_name || u.username || 'U').slice(0, 5);
-                        return `<span class="hud-tq-chip ${isCur ? 'active' : ''}" style="border-color:${borderCol};color:${borderCol};">${u.isGhost ? '👻' : ''}${nm}</span>`;
+                        const gIco = u.isGhost ? '<img src="assets/sprites/ghost_spirit.png" alt="" style="width:12px;height:12px;vertical-align:middle;image-rendering:pixelated;margin-right:2px;">' : '';
+                        return `<span class="hud-tq-chip ${isCur ? 'active' : ''}" style="border-color:${borderCol};color:${borderCol};">${gIco}${nm}</span>`;
                     }).join('');
                 } else {
                     tqEl.style.display = 'none';
@@ -6096,6 +6097,119 @@
             }
                 }
             }
+            this._updateTeamRosterHud();
+        }
+
+        _getRosterTeams() {
+            const me = this._me();
+            if (Array.isArray(this.teamUnits) && this.teamUnits.length > 0) {
+                const myTeam = me && me.team === 'red' ? 'red' : 'blue';
+                const left = this.teamUnits.filter((u) => u && u.team === myTeam).slice(0, 4);
+                const right = this.teamUnits.filter((u) => u && u.team !== myTeam).slice(0, 4);
+                left.sort((a, b) => (a.isLocalPlayer ? -1 : 0) - (b.isLocalPlayer ? -1 : 0));
+                return { left, right };
+            }
+            const left = [];
+            const right = [];
+            if (this.players.host) left.push(this.players.host);
+            if (this.dungeonMode && Array.isArray(this.dungeonEnemies) && this.dungeonEnemies.length > 0) {
+                this.dungeonEnemies.slice(0, 4).forEach((en) => { if (en) right.push(en); });
+            } else if (this.players.guest) {
+                right.push(this.players.guest);
+            }
+            return { left, right };
+        }
+
+        _drawUnitAvatarCanvas(canvas, unit, size = 64) {
+            if (!canvas || !unit) return;
+            const c = canvas.getContext('2d');
+            if (!c) return;
+            c.clearRect(0, 0, canvas.width, canvas.height);
+            c.imageSmoothingEnabled = false;
+            if (global.CharacterRenderer && typeof global.CharacterRenderer.drawCharacter === 'function') {
+                const scale = size >= 96 ? 1.55 : 0.9;
+                global.CharacterRenderer.drawCharacter(c, unit, Math.round(canvas.width / 2), Math.round(canvas.height * 0.88), {
+                    scale,
+                    facing: 1,
+                    hideAura: size < 80,
+                });
+            }
+        }
+
+        _updateTeamRosterHud() {
+            const blueEl = document.getElementById('hud-roster-blue');
+            const redEl = document.getElementById('hud-roster-red');
+            const screenEl = document.getElementById('screen-game');
+            if (!blueEl || !redEl) return;
+            const { left, right } = this._getRosterTeams();
+            if (!left.length && !right.length) {
+                blueEl.classList.remove('has-units');
+                redEl.classList.remove('has-units');
+                if (screenEl) screenEl.classList.remove('has-roster-hud');
+                return;
+            }
+            blueEl.classList.add('has-units');
+            redEl.classList.add('has-units');
+            if (screenEl) screenEl.classList.add('has-roster-hud');
+
+            const me = this._me();
+            const myUid = me ? Number(me.user_id) : -99999;
+            const sig = [
+                ...left.map((u) => `L:${u.user_id}:${u.display_name || u.username}:${u.level || 1}:${u.isBoss ? 1 : 0}`),
+                ...right.map((u) => `R:${u.user_id}:${u.display_name || u.username}:${u.level || 1}:${u.isBoss ? 1 : 0}`),
+            ].join('|');
+
+            const renderSide = (container, units, teamClass) => {
+                container.innerHTML = units.map((u) => {
+                    const uid = Number(u.user_id || 0);
+                    const isLocal = Boolean(u.isLocalPlayer || uid === myUid);
+                    const nm = String(u.display_name || u.username || 'Hero');
+                    const lv = Number(u.level || 1);
+                    const avatarHtml = (u.isBoss || u.dungeonSprite)
+                        ? `<img src="${u.dungeonSprite || 'assets/sprites/dungeons/slime_boss.png'}" class="roster-boss-img" alt="">`
+                        : `<canvas class="roster-cv" data-uid="${uid}" width="64" height="64"></canvas>`;
+                    return `<button type="button" class="roster-chip ${teamClass} ${isLocal ? 'is-local' : ''}" data-uid="${uid}" onclick="openBattleUnitInspect(${uid})" title="${nm} (Lv.${lv})">
+                        <div class="roster-avatar-ring">
+                            ${avatarHtml}
+                            ${isLocal ? `<span class="roster-lv-pill">Lv.${lv}</span>` : ''}
+                            <span class="roster-ghost-badge" style="display:none;"><img src="assets/sprites/ghost_spirit.png" alt=""></span>
+                        </div>
+                        <div class="roster-hp-track"><div class="roster-hp-fill" style="width:100%;"></div></div>
+                        <span class="roster-name">${nm.slice(0, 7)}</span>
+                    </button>`;
+                }).join('');
+                container.querySelectorAll('canvas.roster-cv').forEach((cv) => {
+                    const uid = Number(cv.dataset.uid);
+                    const u = units.find((x) => Number(x.user_id || 0) === uid);
+                    if (u) this._drawUnitAvatarCanvas(cv, u, 64);
+                });
+            };
+
+            if (this._rosterSig !== sig) {
+                this._rosterSig = sig;
+                renderSide(blueEl, left, 'team-blue');
+                renderSide(redEl, right, 'team-red');
+            }
+
+            // Live status update (Turn glow, HP bar, Dead/Ghost overlay)
+            const curUid = Number(this.currentTurnUserId || 0);
+            const allMap = new Map([...left, ...right].map((u) => [Number(u.user_id || 0), u]));
+            [blueEl, redEl].forEach((container) => {
+                container.querySelectorAll('.roster-chip').forEach((chip) => {
+                    const uid = Number(chip.dataset.uid || 0);
+                    const u = allMap.get(uid);
+                    if (!u) return;
+                    const maxHp = Math.max(1, Number(u.max_hp || 100));
+                    const curHp = Math.max(0, Number(u.hp ?? maxHp));
+                    const isDead = curHp <= 0 || Boolean(u.isGhost);
+                    chip.classList.toggle('is-turn', uid === curUid && this.status === 'active');
+                    chip.classList.toggle('is-dead', isDead);
+                    const fill = chip.querySelector('.roster-hp-fill');
+                    if (fill) fill.style.width = `${Math.round((curHp / maxHp) * 100)}%`;
+                    const ghost = chip.querySelector('.roster-ghost-badge');
+                    if (ghost) ghost.style.display = isDead ? 'flex' : 'none';
+                });
+            });
         }
     }
 
@@ -6536,6 +6650,89 @@
             eng._triggerPowCutin();
         }
         return ok;
+    };
+
+    global.openBattleUnitInspect = function (unitId) {
+        const eng = global.BoomZGame;
+        const modal = document.getElementById('modal-battle-inspect');
+        const body = document.getElementById('bi-modal-body');
+        if (!eng || !modal || !body) return;
+        const { left, right } = eng._getRosterTeams();
+        const u = [...left, ...right].find((x) => Number(x.user_id || 0) === Number(unitId));
+        if (!u) return;
+
+        const maxHp = Math.max(1, Number(u.max_hp || 1000));
+        const curHp = Math.max(0, Math.min(maxHp, Number(u.hp ?? maxHp)));
+        const mana = Math.max(0, Math.min(100, Number(u.skillRuntime?.currentMana ?? 100)));
+        const st = u.stats || {};
+        const atk = Math.round(Number(st.atk ?? u.atk ?? 120));
+        const def = Math.round(Number(st.def ?? u.def ?? 50));
+        const agi = Math.round(Number(st.agi ?? u.agi ?? 25));
+        const luk = Math.round(Number(st.luck ?? st.luk ?? u.luk ?? 15));
+        const fc = Number(u.combat_power || 0) || Math.round(maxHp * 0.4 + atk * 2.8 + def * 2.1 + agi * 1.8 + luk * 1.5);
+        const eq = u.equipped || {};
+        const fmtItem = (slot, fallbackName, icon) => {
+            const it = eq[slot];
+            if (!it) return `<div class="bi-gear-item"><img src="${icon}" alt=""><span class="bi-gear-text" style="color:#64748b;">${fallbackName}: ว่าง</span></div>`;
+            const enh = Number(it.enhance_level || 0);
+            const nm = String(it.name || it.item_name || fallbackName);
+            const ico = it.icon || it.pixel_sprite || icon;
+            return `<div class="bi-gear-item"><img src="${ico}" alt=""><span class="bi-gear-text">${nm}${enh > 0 ? ` <strong style="color:#fde047;">+${enh}</strong>` : ''}</span></div>`;
+        };
+        const pet = u.deployed_pet || u.active_pet || null;
+        const petHtml = pet
+            ? `<div class="bi-gear-item"><img src="images/icon_pet.png" alt=""><span class="bi-gear-text">${String(pet.nickname || pet.name || 'Pet')} Lv.${Number(pet.level || 1)}</span></div>`
+            : `<div class="bi-gear-item"><img src="images/icon_pet.png" alt=""><span class="bi-gear-text" style="color:#64748b;">สัตว์เลี้ยง: ไม่มี</span></div>`;
+
+        const stageInner = (u.isBoss || u.dungeonSprite)
+            ? `<img src="${u.dungeonSprite || 'assets/sprites/dungeons/slime_boss.png'}" alt="">`
+            : `<canvas id="bi-avatar-canvas" width="128" height="128"></canvas>`;
+
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        body.innerHTML = `
+          <div class="bi-layout">
+            <div class="bi-left">
+              <div class="bi-avatar-stage">${stageInner}</div>
+              <div class="bi-name">${esc(u.display_name || u.username || 'Hero')}</div>
+              <div class="bi-sub">Lv.${Number(u.level || 1)}${u.guild_name ? ` • ${esc(u.guild_name)}` : ''}</div>
+              <div class="bi-fc-pill">FC: ${fc.toLocaleString()}</div>
+            </div>
+            <div class="bi-right">
+              <div class="bi-bar-row">
+                <div class="bi-bar-label"><span>HP</span><span>${curHp.toLocaleString()} / ${maxHp.toLocaleString()}</span></div>
+                <div class="bi-bar-track"><div class="bi-bar-fill hp" style="width:${Math.round((curHp / maxHp) * 100)}%;"></div></div>
+              </div>
+              <div class="bi-bar-row">
+                <div class="bi-bar-label"><span>Energy</span><span>${Math.round(mana)} / 100</span></div>
+                <div class="bi-bar-track"><div class="bi-bar-fill en" style="width:${Math.round(mana)}%;"></div></div>
+              </div>
+              <div class="bi-stat-grid">
+                <div class="bi-stat-cell"><div class="bi-stat-k">ATK</div><div class="bi-stat-v">${atk}</div></div>
+                <div class="bi-stat-cell"><div class="bi-stat-k">DEF</div><div class="bi-stat-v">${def}</div></div>
+                <div class="bi-stat-cell"><div class="bi-stat-k">AGI</div><div class="bi-stat-v">${agi}</div></div>
+                <div class="bi-stat-cell"><div class="bi-stat-k">LUK</div><div class="bi-stat-v">${luk}</div></div>
+              </div>
+              <div class="bi-gear-list">
+                ${fmtItem('weapon', 'อาวุธ', 'images/icon_battle.png')}
+                ${fmtItem('body', 'ชุด', 'images/icon_armor.png')}
+                ${fmtItem('head', 'หมวก', 'images/icon_hat.png')}
+                ${fmtItem('ring', 'เครื่องประดับ', 'images/icon_ring.png')}
+                ${petHtml}
+              </div>
+            </div>
+          </div>`;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        const cv = document.getElementById('bi-avatar-canvas');
+        if (cv) eng._drawUnitAvatarCanvas(cv, u, 128);
+    };
+
+    global.closeBattleUnitInspect = function () {
+        const modal = document.getElementById('modal-battle-inspect');
+        if (modal) {
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+        }
     };
 
     global.setBattleSkill = function (skillKey) {
