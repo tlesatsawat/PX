@@ -39,13 +39,8 @@ function mmEnsureTable(PDO $pdo): void
 
 mmEnsureTable($pdo);
 
-$user = requireAuth();
-$char = getCharacter($user['id']);
-if (!$char) {
-    jsonError('Character not found', 404);
-}
-
-$input = getJsonInput();
+$char = requireCharacter($pdo);
+$input = readJsonInput();
 $action = (string)($input['action'] ?? $_GET['action'] ?? 'poll');
 $mode = in_array(($input['mode'] ?? $_GET['mode'] ?? '2v2'), ['1v1', '2v2', '3v3', '4v4'], true)
     ? (string)($input['mode'] ?? $_GET['mode'] ?? '2v2')
@@ -54,7 +49,7 @@ $mode = in_array(($input['mode'] ?? $_GET['mode'] ?? '2v2'), ['1v1', '2v2', '3v3
 $teamSize = max(1, min(4, (int)$mode[0]));
 $totalNeeded = $teamSize * 2;
 $charId = (int)$char['id'];
-$charName = (string)($char['name'] ?? $user['username'] ?? 'Player');
+$charName = (string)($char['name'] ?? 'Player');
 $charLevel = max(1, (int)($char['level'] ?? 1));
 $charPower = max(1000, (int)($char['power'] ?? $char['combat_power'] ?? ($charLevel * 4500)));
 
