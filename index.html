@@ -739,13 +739,14 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="css/login_hibit.css?v=login_news_128bit_v2">
 </head>
-<body>
+<body class="login-page-body">
   <canvas id="bgSkyCanvas"></canvas>
 
   <div class="stage-wrapper">
     <!-- Header -->
-    <header class="brand-bar">
+    <header class="brand-bar hidden">
       <div class="brand-title">
         <img src="Pixel Legend Online Logo.png" alt="Pixel Legends Online" class="brand-logo-img">
         <div class="brand-text">
@@ -765,116 +766,102 @@
       </div>
     </header>
 
-    <!-- View 1: Auth (Login / Register) + Server Info -->
-    <section id="authView" class="main-grid">
-      <div class="pixel-panel gold-frame">
-        <div class="panel-heading">
-          <span style="display:inline-flex; align-items:center; gap:8px;">
-            <img src="images/icon_battle.png" class="ui-icon" alt=""> ประตูสู่นครแห่งตำนาน
-          </span>
-          <span style="font-size:12px; color:#9ca3af;">Season I Online</span>
-        </div>
-
-        <div class="tab-row">
-          <button type="button" class="tab-btn active" id="tabLoginBtn">เข้าสู่ระบบ</button>
-          <button type="button" class="tab-btn" id="tabRegisterBtn">สมัครสมาชิกใหม่</button>
-        </div>
-
-        <div id="authAlert" class="alert-box"></div>
-
-        <!-- Login Form -->
-        <form id="loginForm">
-          <div class="form-group">
-            <label for="loginUsername">ชื่อผู้ใช้ (Username)</label>
-            <input id="loginUsername" class="pixel-input" type="text" placeholder="เช่น hero99" autocomplete="username" required>
-          </div>
-          <div class="form-group">
-            <label for="loginPassword">รหัสผ่าน (Password)</label>
-            <input id="loginPassword" class="pixel-input" type="password" placeholder="••••••••" autocomplete="current-password" required>
-          </div>
-          <button type="submit" class="pixel-btn" id="loginSubmitBtn">เข้าสู่เกม (Login)</button>
-        </form>
-
-        <!-- Register Form -->
-        <form id="registerForm" class="hidden">
-          <div class="form-group">
-            <label for="regUsername">ชื่อผู้ใช้ (ภาษาอังกฤษ/ตัวเลข 3-24 ตัว)</label>
-            <input id="regUsername" class="pixel-input" type="text" placeholder="player_01" autocomplete="username" required>
-          </div>
-          <div class="form-group">
-            <label for="regEmail">อีเมล (ไม่บังคับ)</label>
-            <input id="regEmail" class="pixel-input" type="email" placeholder="hero@example.com" autocomplete="email">
-          </div>
-          <div class="form-group">
-            <label for="regPassword">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
-            <input id="regPassword" class="pixel-input" type="password" placeholder="••••••" autocomplete="new-password" required>
-          </div>
-          <div class="form-group">
-            <label for="regConfirm">ยืนยันรหัสผ่าน</label>
-            <input id="regConfirm" class="pixel-input" type="password" placeholder="••••••" autocomplete="new-password" required>
-          </div>
-          <button type="submit" class="pixel-btn emerald" id="registerSubmitBtn">สร้างบัญชีนักรบ</button>
-        </form>
-      </div>
-
-      <!-- Right Column: News Box + Game Features & Hall of Fame -->
-      <div class="right-col-stack">
-        <div class="pixel-panel gold-frame" style="padding:16px 20px;">
-          <div class="panel-heading" style="margin-bottom:10px; padding-bottom:8px;">
-            <span style="display:inline-flex; align-items:center; gap:8px;">
-              <img src="images/icon_mail.png" class="ui-icon" alt=""> ข่าวสาร &amp; ประกาศ (News Box)
-            </span>
-            <a href="board.html" style="font-size:12px; color:#22d3ee; text-decoration:none; font-weight:600;">เว็บบอร์ด &rarr;</a>
-          </div>
-          <ul id="newsBoxList" class="news-headline-list">
-            <li style="color:#9ca3af; font-size:13px; padding:6px 4px;">กำลังโหลดหัวข้อข่าว...</li>
-          </ul>
-        </div>
-
-        <div class="pixel-panel">
-          <div class="panel-heading">
-            <span style="display:inline-flex; align-items:center; gap:8px;">
-              <img src="images/icon_guild.png" class="ui-icon" alt=""> จุดเด่นของเกม &amp; ทำเนียบยอดฝีมือ
-            </span>
+    <!-- View 1: Mobile-First Landscape 128-Bit Login + News Box + Webboard -->
+    <section id="authView" class="login-auth-shell" style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%;">
+      <div id="login-main-grid">
+        <!-- Left Column: Webboard + Logo + Server ONLINE + News Box -->
+        <div class="login-left-col">
+          <div class="login-top-bar">
+            <a href="board.html" class="login-webboard-btn">
+              <img src="assets/icons/login/icon_webboard_forum.png?v=login_news_128bit_v2" alt="">
+              <span>เว็บบอร์ด (Webboard)</span>
+            </a>
+            <span class="login-ver-badge">v2.5 Hi-Bit Edition</span>
           </div>
 
-        <div class="feature-list">
-          <div class="feature-card">
-            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_target.png" class="ui-icon ui-icon-sm" alt=""> ฟิสิกส์ Artillery 100%</strong>
-            <span>คำนวณองศา แรงลม Power 0-100 พร้อมขีดมาร์คเทิร์นก่อนหน้า</span>
+          <div class="login-logo-zone">
+            <img src="assets/ui/login/logo_pixel_legends_128bit.png?v=login_news_128bit_v2" alt="Pixel Legends Online" class="login-logo-img">
+            <div class="login-server-ribbon">
+              <img src="assets/icons/login/icon_server_gem.png?v=login_news_128bit_v2" alt="">
+              <span>S1: อาณาจักรแห่งแสง • <strong class="srv-online">ONLINE</strong></span>
+            </div>
           </div>
-          <div class="feature-card">
-            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_stat_atk.png" class="ui-icon ui-icon-sm" alt=""> เจาะพื้น &amp; แรงโน้มถ่วง</strong>
-            <span>ระเบิดทำลายฉากเป็นหลุมจริง ตกเหวตายทันทีทั้ง PvP &amp; PvE</span>
-          </div>
-          <div class="feature-card">
-            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ระบบ Delay Turn</strong>
-            <span>คิดเทิร์นตามค่า AGI และสกิล [1]-[5] ไม่ใช่แค่สลับเทิร์นธรรมดา</span>
-          </div>
-          <div class="feature-card">
-            <strong style="display:flex; align-items:center; gap:6px;"><img src="images/icon_forge.png" class="ui-icon ui-icon-sm" alt=""> โรงตีเหล็ก +0 ถึง +15</strong>
-            <span>สวมใส่ 11 ช่อง ฝังหิน ขัดเกลา โอนย้าย และสัตว์เลี้ยงคู่ใจ</span>
+
+          <div class="login-news-box">
+            <div class="login-news-head">
+              <span>
+                <img src="assets/icons/login/icon_news_megaphone.png?v=login_news_128bit_v2" alt="">
+                ประกาศและข่าวสาร (NEWS &amp; UPDATES)
+              </span>
+              <a href="board.html">ดูทั้งหมด &rarr;</a>
+            </div>
+            <ul id="newsBoxList" class="login-news-list">
+              <li><img class="news-badge" src="assets/icons/login/badge_event_tag.png?v=login_news_128bit_v2" alt=""><a href="board.html">ศึกชิงเจ้ายุทธภพ 2v2 เปิดสนามแล้ว! รับปีกมังกรทอง</a></li>
+              <li><img class="news-badge" src="assets/icons/login/badge_patch_tag.png?v=login_news_128bit_v2" alt=""><a href="board.html">อัปเดตระบบ VIP 1-12 และโรงตีเหล็ก 128-Bit ใหม่</a></li>
+              <li><img class="news-badge" src="assets/icons/login/badge_event_tag.png?v=login_news_128bit_v2" alt=""><a href="board.html">ล็อกอินครบ 7 วัน รับปืนใหญ่ราชันย์มังกรฟรี</a></li>
+            </ul>
           </div>
         </div>
 
-        <div style="font-size:13px; font-weight:700; color:#fbbf24; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-          <img src="images/icon_trophy.png" class="ui-icon ui-icon-sm" alt=""> อันดับพลังรบสูงสุด (Top 5)
+        <!-- Right Column: 9-Slice Auth Card -->
+        <div class="login-right-col">
+          <div class="login-auth-card">
+            <div class="login-card-ribbon">เข้าสู่ระบบ • LOGIN</div>
+
+            <div class="tab-row">
+              <button type="button" class="tab-btn active" id="tabLoginBtn">เข้าสู่ระบบ (LOGIN)</button>
+              <button type="button" class="tab-btn" id="tabRegisterBtn">สมัครสมาชิก (REGISTER)</button>
+            </div>
+
+            <div id="authAlert" class="alert-box"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+              <div class="login-input-wrap">
+                <img class="in-icon" src="assets/icons/login/icon_user_knight.png?v=login_news_128bit_v2" alt="">
+                <input id="loginUsername" type="text" placeholder="ชื่อผู้ใช้ / Username" autocomplete="username" required>
+              </div>
+              <div class="login-input-wrap">
+                <img class="in-icon" src="assets/icons/login/icon_lock_gold.png?v=login_news_128bit_v2" alt="">
+                <input id="loginPassword" type="password" placeholder="รหัสผ่าน / Password" autocomplete="current-password" required>
+                <button type="button" class="login-eye-btn" id="loginTogglePwd" aria-label="Toggle password">
+                  <img id="loginEyeImg" src="assets/icons/login/icon_eye_open.png?v=login_news_128bit_v2" alt="">
+                </button>
+              </div>
+              <div class="login-options-row">
+                <label><input type="checkbox" id="loginRememberMe"> จดจำรหัสผ่าน (Remember Me)</label>
+                <a href="board.html" onclick="return false;">ลืมรหัสผ่าน? (Forgot?)</a>
+              </div>
+              <button type="submit" class="login-btn-start" id="loginSubmitBtn">เข้าสู่เกม (START GAME)</button>
+              <button type="button" class="login-btn-guest" id="guestPlayBtn">
+                <img src="assets/icons/login/icon_lightning_gold.png?v=login_news_128bit_v2" alt="">
+                <span>ทดลองเล่นด่วน (GUEST PLAY)</span>
+              </button>
+              <div class="login-hint-foot">สมัครสมาชิกใหม่ • สร้างตัวละครเริ่มต้นได้ทันที</div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="hidden">
+              <div class="login-input-wrap">
+                <img class="in-icon" src="assets/icons/login/icon_user_knight.png?v=login_news_128bit_v2" alt="">
+                <input id="regUsername" type="text" placeholder="ชื่อผู้ใช้ (อังกฤษ/ตัวเลข 3-24 ตัว)" autocomplete="username" required>
+              </div>
+              <div class="login-input-wrap">
+                <img class="in-icon" src="assets/icons/login/icon_news_megaphone.png?v=login_news_128bit_v2" alt="">
+                <input id="regEmail" type="email" placeholder="อีเมล (ไม่บังคับ)" autocomplete="email">
+              </div>
+              <div class="login-input-wrap">
+                <img class="in-icon" src="assets/icons/login/icon_lock_gold.png?v=login_news_128bit_v2" alt="">
+                <input id="regPassword" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" autocomplete="new-password" required>
+              </div>
+              <div class="login-input-wrap">
+                <img class="in-icon" src="assets/icons/login/icon_lock_gold.png?v=login_news_128bit_v2" alt="">
+                <input id="regConfirm" type="password" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password" required>
+              </div>
+              <button type="submit" class="login-btn-emerald" id="registerSubmitBtn">สร้างตัวละคร &amp; เข้าเกม (CREATE &amp; PLAY)</button>
+            </form>
+          </div>
         </div>
-        <table class="leaderboard-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>ตัวละคร</th>
-              <th>อาชีพ</th>
-              <th>Lv.</th>
-              <th>พลังรบ</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboardBody">
-            <tr><td colspan="5" style="color:#9ca3af; text-align:center;">กำลังโหลดอันดับ...</td></tr>
-          </tbody>
-        </table>
-      </div>
       </div>
     </section>
 
@@ -984,6 +971,47 @@
 
   <script src="js/audio.js?v=8"></script>
   <script src="js/weaponConfig.js?v=3"></script>
-  <script src="js/auth.js?v=9"></script>
+  <script src="js/auth.js?v=login_news_128bit_v2"></script>
+  <script>
+    (function () {
+      var eyeBtn = document.getElementById('loginTogglePwd');
+      var pwdInput = document.getElementById('loginPassword');
+      var eyeImg = document.getElementById('loginEyeImg');
+      var userInput = document.getElementById('loginUsername');
+      var remChk = document.getElementById('loginRememberMe');
+      var guestBtn = document.getElementById('guestPlayBtn');
+      try {
+        var saved = localStorage.getItem('plo_saved_user');
+        if (saved && userInput) { userInput.value = saved; if (remChk) remChk.checked = true; }
+      } catch (_) {}
+      if (eyeBtn && pwdInput && eyeImg) {
+        eyeBtn.addEventListener('click', function () {
+          var show = pwdInput.type === 'password';
+          pwdInput.type = show ? 'text' : 'password';
+          eyeImg.src = show
+            ? 'assets/icons/login/icon_eye_closed.png?v=login_news_128bit_v2'
+            : 'assets/icons/login/icon_eye_open.png?v=login_news_128bit_v2';
+        });
+      }
+      var lf = document.getElementById('loginForm');
+      if (lf && remChk && userInput) {
+        lf.addEventListener('submit', function () {
+          try {
+            if (remChk.checked) localStorage.setItem('plo_saved_user', userInput.value.trim());
+            else localStorage.removeItem('plo_saved_user');
+          } catch (_) {}
+        });
+      }
+      if (guestBtn) {
+        guestBtn.addEventListener('click', function () {
+          var regTab = document.getElementById('tabRegisterBtn');
+          if (regTab) regTab.click();
+          var ru = document.getElementById('regUsername');
+          if (ru && !ru.value) ru.value = 'guest_' + Math.floor(1000 + Math.random() * 9000);
+          ru && ru.focus();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
