@@ -3123,3 +3123,63 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-image-repeat: stretch !important;
   background: transparent !important;
 }
+
+/* ==================== BATTLE ROOM MOBILE-FIRST 9-SLICE SUITE (assets/ui/room/) ==================== */
+#modal-arena .modal-box,
+#screen-room .room-wrapper {
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/room/room_frame_9slice.png?v=1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-arena .modal-header,
+#screen-room .room-header {
+  border-style: solid !important;
+  border-width: 8px 20px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/room/room_ribbon_header.png?v=1') !important;
+  border-image-slice: 16 40 fill !important;
+  border-image-width: 8px 20px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-arena .arena-team.blue .arena-slot,
+#screen-room .room-player-card.team-blue {
+  border-style: solid !important;
+  border-width: 10px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/room/card_team_blue_9slice.png?v=1') !important;
+  border-image-slice: 20 fill !important;
+  border-image-width: 10px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-arena .arena-team.red .arena-slot,
+#screen-room .room-player-card.team-red {
+  border-style: solid !important;
+  border-width: 10px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/room/card_team_red_9slice.png?v=1') !important;
+  border-image-slice: 20 fill !important;
+  border-image-width: 10px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-arena .arena-start-btn,
+#screen-room .rpg-btn-danger {
+  border-style: solid !important;
+  border-width: 6px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/room/btn_start_crimson.png?v=1') !important;
+  border-image-slice: 16 32 fill !important;
+  border-image-width: 6px 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
+}
