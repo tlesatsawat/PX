@@ -224,6 +224,34 @@
     }
   }
 
+  function showCombatPowerDelta(oldFC, newFC) {
+    const diff = Math.round(Number(newFC || 0) - Number(oldFC || 0));
+    if (!Number.isFinite(diff) || diff === 0) return;
+    const isUp = diff > 0;
+    const text = isUp ? `▲ +${diff.toLocaleString()}` : `▼ ${diff.toLocaleString()}`;
+
+    const spawnAt = (anchorEl, offsetY = -12) => {
+      if (!anchorEl) return;
+      const r = anchorEl.getBoundingClientRect();
+      if (!r || (!r.width && !r.height)) return;
+      const pop = document.createElement('div');
+      pop.className = `fc-delta-popup ${isUp ? 'is-up' : 'is-down'}`;
+      pop.textContent = text;
+      pop.style.left = `${Math.round(r.left + r.width / 2)}px`;
+      pop.style.top = `${Math.round(r.top + offsetY)}px`;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 1450);
+    };
+
+    const invModal = document.getElementById('modal-inventory');
+    if (invModal && invModal.classList.contains('active')) {
+      const charCv = document.getElementById('inv-char-canvas') || document.getElementById('inv-stat-power');
+      spawnAt(charCv, 8);
+    }
+    const hudPower = document.getElementById('lobby-power');
+    if (hudPower) spawnAt(hudPower, -4);
+  }
+
   function openModal(modalId) {
     const el = document.getElementById(modalId);
     if (el) el.classList.add('active');
@@ -681,7 +709,16 @@
       }
       if (data.equipped) LobbyState.equipped = data.equipped;
       if (Array.isArray(data.bag)) LobbyState.bag = data.bag;
-      if (data.stats) LobbyState.stats = data.stats;
+      if (data.stats) {
+        const oldFC = Number(LobbyState.lastCombatPower || 0);
+        const newFC = Number(data.stats.combat_power || 0);
+        LobbyState.stats = data.stats;
+        if (LobbyState.hasFcBaseline && oldFC !== newFC && newFC > 0) {
+          showCombatPowerDelta(oldFC, newFC);
+        }
+        LobbyState.lastCombatPower = newFC;
+        LobbyState.hasFcBaseline = true;
+      }
       if (data.capacity) LobbyState.bagCapacity = data.capacity;
       window.currentCharacter = LobbyState.character;
       updateLobbyHudUI();
@@ -3680,75 +3717,49 @@
       ctx.restore();
     };
 
+    const victoryPodiumImg = new Image();
+    victoryPodiumImg.src = 'assets/ui/victory/victory_podium.png?v=1';
+    const victoryPropsImg = new Image();
+    victoryPropsImg.src = 'assets/ui/victory/victory_celebration_props.png?v=1';
+    const defeatPodiumImg = new Image();
+    defeatPodiumImg.src = 'assets/ui/victory/defeat_podium.png?v=1';
+
     function renderFrame() {
       tick++;
       ctx.clearRect(0, 0, W, H);
+      ctx.imageSmoothingEnabled = false;
 
       if (isWin) {
-        // Fireworks / celebration sparkles
+        // Real Hi-Bit Celebration Props (banners + fireworks)
+        if (victoryPropsImg.complete && victoryPropsImg.naturalWidth > 0) {
+          const pw = W * 0.96;
+          const ph = Math.min(H * 0.92, pw * (victoryPropsImg.naturalHeight / victoryPropsImg.naturalWidth));
+          ctx.drawImage(victoryPropsImg, (W - pw) / 2, Math.max(0, (H - ph) / 2 - 4), pw, ph);
+        }
+
+        // Real Hi-Bit Royal Podium centered under character
+        if (victoryPodiumImg.complete && victoryPodiumImg.naturalWidth > 0) {
+          const podH = Math.round(H * 0.72);
+          const podW = Math.round(podH * (victoryPodiumImg.naturalWidth / victoryPodiumImg.naturalHeight));
+          ctx.drawImage(victoryPodiumImg, Math.round((W - podW) / 2), Math.round(H - podH - 2), podW, podH);
+        }
+
+        // Subtle pixel sparkles
         BattleOverState.sparks.forEach((sp) => {
           sp.x += sp.vx;
           sp.y += sp.vy;
-          if (sp.x < 95 || sp.x > 315 || sp.y < 6 || sp.y > 74) {
-            sp.x = 195 + (Math.random() - 0.5) * 35;
-            sp.y = 32 + (Math.random() - 0.5) * 20;
+          if (sp.x < 80 || sp.x > W - 80 || sp.y < 6 || sp.y > H - 40) {
+            sp.x = W / 2 + (Math.random() - 0.5) * 180;
+            sp.y = 40 + Math.random() * 40;
           }
           ctx.fillStyle = sp.color;
           ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.r, sp.r);
         });
 
-        // Balloons
-        const balloons = [
-          { x: 122, y: 34, c: '#60a5fa' },
-          { x: 138, y: 26, c: '#c084fc' },
-          { x: 268, y: 28, c: '#a78bfa' },
-          { x: 282, y: 38, c: '#fbbf24' },
-        ];
-        balloons.forEach((b, i) => {
-          const by = b.y + Math.sin(tick * 0.05 + i) * 3;
-          ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-          ctx.beginPath();
-          ctx.moveTo(b.x, by + 10);
-          ctx.lineTo(b.x, by + 26);
-          ctx.stroke();
-          ctx.fillStyle = b.c;
-          ctx.beginPath();
-          ctx.ellipse(b.x, by, 8, 10, 0, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // WINNER Banner Ribbon
-        ctx.fillStyle = '#fef3c7';
-        ctx.strokeStyle = '#92400e';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(132, 22, 138, 28, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#b45309';
-        ctx.font = 'bold 16px "Chakra Petch", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('WINNER', 201, 42);
-
-        // Wooden Winner Podium
-        ctx.fillStyle = '#9a3412';
-        ctx.strokeStyle = '#451a03';
-        ctx.lineWidth = 2;
-        ctx.fillRect(102, 130, 198, 20);
-        ctx.strokeRect(102, 130, 198, 20);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(102, 126, 198, 6);
-
-        // Flowers left & right of podium
-        drawFlower(88, 130, '#f43f5e');
-        drawFlower(102, 133, '#fbbf24');
-        drawFlower(300, 133, '#fbbf24');
-        drawFlower(314, 130, '#f472b6');
-
-        // Player Avatar celebrating on Podium
+        // Player Avatar celebrating on Podium center
         if (window.PixelAuth && typeof window.PixelAuth.drawPixelAvatar === 'function') {
           const me = summary.me || {};
-          window.PixelAuth.drawPixelAvatar(ctx, 201, 100, 2.55, {
+          window.PixelAuth.drawPixelAvatar(ctx, Math.round(W / 2), Math.round(H * 0.44), 2.55, {
             skin_color: me.skin_color || '#f1c27d',
             hair_color: me.hair_color || '#3b2f2f',
             hair_style: Number(me.hair_style || 1),
@@ -3761,38 +3772,14 @@
             equipped: me.equipped || {},
           }, tick * 1.4);
         }
-
-        // Defeated Enemy Slimes + White Flag + Smoke on Right Side
-        for (let s = 0; s < 3; s++) {
-          const sy = 115 - ((tick * 0.4 + s * 16) % 45);
-          const alpha = Math.max(0, 0.35 - (115 - sy) * 0.007);
-          ctx.fillStyle = `rgba(55, 65, 81, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(415 + s * 42, sy, 14, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // White surrender flag
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(465, 142);
-        ctx.lineTo(454, 88);
-        ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.moveTo(454, 88);
-        ctx.lineTo(484, 94 + Math.sin(tick * 0.08) * 3);
-        ctx.lineTo(457, 108);
-        ctx.closePath();
-        ctx.fill();
-
-        drawSlime(435, 138, '#f87171', '#b91c1c', 0);
-        drawSlime(488, 139, '#60a5fa', '#1d4ed8', 0);
       } else {
-        // SAD / DEFEAT ATMOSPHERE: Dark storm cloud, rain, cracked grey floor, surrender flag
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(60, 134, 480, 18);
-        ctx.strokeStyle = '#475569';
+        // Real Hi-Bit Defeat Podium centered
+        if (defeatPodiumImg.complete && defeatPodiumImg.naturalWidth > 0) {
+          const podH = Math.round(H * 0.72);
+          const podW = Math.round(podH * (defeatPodiumImg.naturalWidth / defeatPodiumImg.naturalHeight));
+          ctx.drawImage(defeatPodiumImg, Math.round((W - podW) / 2), Math.round(H - podH - 2), podW, podH);
+        }
+        // Subtle rain drops
         ctx.lineWidth = 2;
         ctx.strokeRect(60, 134, 480, 18);
 
@@ -5323,6 +5310,7 @@
     openModal,
     closeModal,
     showRpgAlert,
+    showCombatPowerDelta,
     closeRpgAlert,
     showRpgConfirm,
     resolveRpgConfirm,
