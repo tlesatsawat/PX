@@ -115,7 +115,7 @@ function ensureSchemaAndSeeds(PDO $pdo): void
             code VARCHAR(50) NOT NULL UNIQUE,
             name VARCHAR(80) NOT NULL,
             element ENUM('fire','water','earth','wind','light','dark') NOT NULL DEFAULT 'fire',
-            rarity ENUM('common','uncommon','rare','epic','legendary','ancient') NOT NULL DEFAULT 'common',
+            rarity ENUM('common','rare','epic','legendary') NOT NULL DEFAULT 'common',
             bonus_hp INT NOT NULL DEFAULT 0,
             bonus_atk INT NOT NULL DEFAULT 0,
             bonus_def INT NOT NULL DEFAULT 0,
@@ -126,9 +126,7 @@ function ensureSchemaAndSeeds(PDO $pdo): void
             buy_gold INT NOT NULL DEFAULT 0,
             buy_gems INT NOT NULL DEFAULT 0,
             icon_color VARCHAR(20) NOT NULL DEFAULT '#f97316',
-            pixel_sprite MEDIUMTEXT NULL,
-            wear_sprite MEDIUMTEXT NULL,
-            is_active TINYINT(1) NOT NULL DEFAULT 1
+            pet_evolution_stages TEXT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 
         "CREATE TABLE IF NOT EXISTS characters (
@@ -168,16 +166,27 @@ function ensureSchemaAndSeeds(PDO $pdo): void
             nickname VARCHAR(40) NULL,
             level INT NOT NULL DEFAULT 1,
             exp INT NOT NULL DEFAULT 0,
-            evolution_stage TINYINT NOT NULL DEFAULT 1,
-            stars TINYINT NOT NULL DEFAULT 1,
-            equip_claw INT NOT NULL DEFAULT 0,
-            equip_armor INT NOT NULL DEFAULT 0,
-            equip_collar INT NOT NULL DEFAULT 0,
-            is_deployed TINYINT(1) NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_char_pets_char (character_id),
             CONSTRAINT fk_char_pets_char FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE,
             CONSTRAINT fk_char_pets_pet FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+
+        "CREATE TABLE IF NOT EXISTS player_mails (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            character_id INT NOT NULL,
+            sender_name VARCHAR(80) NOT NULL DEFAULT 'ระบบเกม',
+            title VARCHAR(150) NOT NULL,
+            body TEXT NULL,
+            attachment_type ENUM('none','gold','gems','item','pet','gold_item') NOT NULL DEFAULT 'none',
+            attachment_data TEXT NULL,
+            is_read TINYINT(1) NOT NULL DEFAULT 0,
+            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
+            expires_at DATETIME NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            claimed_at DATETIME NULL,
+            INDEX idx_mail_char (character_id, is_claimed),
+            CONSTRAINT fk_mail_char FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 
         "CREATE TABLE IF NOT EXISTS guild_members (
@@ -213,6 +222,7 @@ function ensureSchemaAndSeeds(PDO $pdo): void
             pixel_sprite MEDIUMTEXT NULL,
             wear_sprite MEDIUMTEXT NULL,
             weapon_config TEXT NULL,
+            evolution_stages TEXT NULL,
             max_buy_per_tx INT NOT NULL DEFAULT 99,
             icon_color VARCHAR(20) NOT NULL DEFAULT '#f59e0b',
             min_level INT NOT NULL DEFAULT 1,
@@ -255,12 +265,8 @@ function ensureSchemaAndSeeds(PDO $pdo): void
             code VARCHAR(60) NOT NULL UNIQUE,
             title VARCHAR(120) NOT NULL,
             description VARCHAR(255) NOT NULL,
-            category VARCHAR(24) NOT NULL DEFAULT 'DAILY',
-            condition_type VARCHAR(40) NOT NULL DEFAULT 'KILL_MONSTER',
-            quest_type VARCHAR(40) NOT NULL DEFAULT 'KILL_MONSTER',
+            quest_type ENUM('battle_play','battle_win','pve_clear','enhance','damage_dealt') NOT NULL,
             target_count INT NOT NULL DEFAULT 1,
-            target_id VARCHAR(64) NULL,
-            rewards_json LONGTEXT NULL,
             reward_gold INT NOT NULL DEFAULT 0,
             reward_gems INT NOT NULL DEFAULT 0,
             reward_exp INT NOT NULL DEFAULT 0,
@@ -277,7 +283,6 @@ function ensureSchemaAndSeeds(PDO $pdo): void
             progress INT NOT NULL DEFAULT 0,
             is_completed TINYINT(1) NOT NULL DEFAULT 0,
             is_claimed TINYINT(1) NOT NULL DEFAULT 0,
-            last_reset_date DATE NULL,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             UNIQUE KEY uq_char_quest (character_id, quest_id),
             CONSTRAINT fk_cq_char FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE,
@@ -346,40 +351,9 @@ function ensureSchemaAndSeeds(PDO $pdo): void
 
         "CREATE TABLE IF NOT EXISTS server_settings (
             setting_key VARCHAR(60) PRIMARY KEY,
-            setting_value VARCHAR(255) NOT NULL,
+            setting_value LONGTEXT NOT NULL,
             description VARCHAR(255) NULL,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-
-        "CREATE TABLE IF NOT EXISTS mails (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            recipient_id INT NOT NULL DEFAULT 0,
-            sender_id INT NOT NULL DEFAULT 0,
-            sender_name VARCHAR(60) NOT NULL DEFAULT 'GM System',
-            mail_type VARCHAR(20) NOT NULL DEFAULT 'SYSTEM',
-            title VARCHAR(140) NOT NULL,
-            content TEXT NOT NULL,
-            gold_amount INT NOT NULL DEFAULT 0,
-            diamond_amount INT NOT NULL DEFAULT 0,
-            attachments LONGTEXT NULL,
-            is_read TINYINT(1) NOT NULL DEFAULT 0,
-            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
-            expires_at DATETIME NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_mails_recipient (recipient_id, expires_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-
-        "CREATE TABLE IF NOT EXISTS mail_broadcast_states (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            mail_id INT NOT NULL,
-            character_id INT NOT NULL,
-            is_read TINYINT(1) NOT NULL DEFAULT 0,
-            is_claimed TINYINT(1) NOT NULL DEFAULT 0,
-            is_deleted TINYINT(1) NOT NULL DEFAULT 0,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_mbc (mail_id, character_id),
-            CONSTRAINT fk_mbc_mail FOREIGN KEY (mail_id) REFERENCES mails(id) ON DELETE CASCADE,
-            CONSTRAINT fk_mbc_char FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     ];
 
@@ -396,6 +370,32 @@ function ensureSchemaAndSeeds(PDO $pdo): void
  */
 function ensureExtraColumns(PDO $pdo): void
 {
+    // Settings can hold JSON blobs (dungeon CMS). VARCHAR(255) truncates them.
+    try {
+        $col = $pdo->query("SHOW COLUMNS FROM server_settings LIKE 'setting_value'")->fetch();
+        if ($col && stripos((string)($col['Type'] ?? ''), 'text') === false) {
+            $pdo->exec("ALTER TABLE server_settings MODIFY setting_value LONGTEXT NOT NULL");
+        }
+    } catch (Throwable $e) {
+        // Ignore: table may not exist yet on a fresh install.
+    }
+
+    // Multi-stage evolution columns (items + pets)
+    try {
+        $itemCols = [];
+        foreach ($pdo->query('SHOW COLUMNS FROM items')->fetchAll() as $c) { $itemCols[$c['Field']] = true; }
+        if (!isset($itemCols['evolution_stages'])) {
+            $pdo->exec('ALTER TABLE items ADD COLUMN evolution_stages TEXT NULL');
+        }
+    } catch (Throwable $e) {}
+    try {
+        $petCols = [];
+        foreach ($pdo->query('SHOW COLUMNS FROM pets')->fetchAll() as $c) { $petCols[$c['Field']] = true; }
+        if (!isset($petCols['pet_evolution_stages'])) {
+            $pdo->exec('ALTER TABLE pets ADD COLUMN pet_evolution_stages TEXT NULL');
+        }
+    } catch (Throwable $e) {}
+
     $charCols = [];
     foreach ($pdo->query("SHOW COLUMNS FROM characters")->fetchAll() as $c) {
         $charCols[$c['Field']] = true;
@@ -427,11 +427,12 @@ function ensureExtraColumns(PDO $pdo): void
         $pdo->exec("ALTER TABLE character_items ADD COLUMN expires_at DATETIME NULL");
     }
 
-    // Pet System columns on character_pets (evolution, stars, pet gear, deployed flag)
+    // Pet System columns (kept on the legacy character_pets table so the
+    // existing active-pet bonus pipeline keeps working without a migration).
     try {
         $cpCols = [];
         foreach ($pdo->query("SHOW COLUMNS FROM character_pets")->fetchAll() as $c) {
-            $cpCols[strtolower((string)$c['Field'])] = true;
+            $cpCols[$c['Field']] = true;
         }
         if (!isset($cpCols['evolution_stage'])) {
             $pdo->exec("ALTER TABLE character_pets ADD COLUMN evolution_stage TINYINT NOT NULL DEFAULT 1");
@@ -452,7 +453,7 @@ function ensureExtraColumns(PDO $pdo): void
             $pdo->exec("ALTER TABLE character_pets ADD COLUMN is_deployed TINYINT(1) NOT NULL DEFAULT 0");
         }
     } catch (Throwable $e) {
-        // Ignore if table doesn't exist yet
+        // character_pets may not exist yet on a fresh install; CREATE TABLE covers it.
     }
 }
 
@@ -590,6 +591,227 @@ function seedInitialData(PDO $pdo): void
         }
     }
 
+    // 4a2. Seed 52 DDTank main weapons from data/weapons_arsenal.json (idempotent)
+    try {
+        $arsenalPath = __DIR__ . '/data/weapons_arsenal.json';
+        if (is_file($arsenalPath)) {
+            $arsenal = json_decode((string)file_get_contents($arsenalPath), true);
+            if (is_array($arsenal) && count($arsenal) > 0) {
+                $arsStmt = $pdo->prepare("
+                    INSERT INTO items (
+                        code, name, description, category, rarity,
+                        base_atk, base_def, base_agi, base_luk, base_hp,
+                        crit_rate, dodge_rate, lifesteal_rate,
+                        buy_gold, buy_gems, sell_gold, is_shop,
+                        pixel_sprite, icon_color, min_level, weapon_config
+                    ) VALUES (?, ?, ?, 'weapon', ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?, 1, ?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                        name = VALUES(name), description = VALUES(description), rarity = VALUES(rarity),
+                        base_atk = VALUES(base_atk), base_def = VALUES(base_def),
+                        base_agi = VALUES(base_agi), base_luk = VALUES(base_luk), base_hp = VALUES(base_hp),
+                        buy_gold = VALUES(buy_gold), is_shop = 1,
+                        pixel_sprite = VALUES(pixel_sprite), weapon_config = VALUES(weapon_config)
+                ");
+                foreach ($arsenal as $aw) {
+                    $code = (string)($aw['code'] ?? '');
+                    if ($code === '') continue;
+                    $cfg = [
+                        'arsenal_id' => $aw['id'] ?? '',
+                        'max_form_threshold' => (int)($aw['max_form_threshold'] ?? 12),
+                        'max_name' => $aw['max_name'] ?? '',
+                        'max_stats' => [
+                            'atk' => (int)($aw['atk'] ?? 0),
+                            'def' => (int)($aw['def'] ?? 0),
+                            'agi' => (int)($aw['agi'] ?? 0),
+                            'luk' => (int)($aw['luk'] ?? 0),
+                            'hp' => (int)($aw['hp'] ?? 0),
+                        ],
+                        'projectile_behavior' => $aw['behavior'] ?? 'heavy_arc',
+                        'min_angle' => (int)($aw['min_angle'] ?? -80),
+                        'max_angle' => (int)($aw['max_angle'] ?? 80),
+                        'passive' => $aw['passive'] ?? '',
+                        'hand_base' => "assets/sprites/weapons/{$code}_hand_base.png",
+                        'hand_max' => "assets/sprites/weapons/{$code}_hand_max.png",
+                        'bullet_base' => "assets/sprites/weapons/{$code}_bullet_base.png",
+                        'bullet_max' => "assets/sprites/weapons/{$code}_bullet_max.png",
+                    ];
+                    $arsStmt->execute([
+                        $code,
+                        $aw['name'] ?? $code,
+                        ($aw['passive'] ?? '') . ' • ร่างสูงสุดที่ +' . (int)($aw['max_form_threshold'] ?? 12),
+                        $aw['rarity'] ?? 'rare',
+                        (int)($aw['base_atk'] ?? 0),
+                        (int)($aw['base_def'] ?? 0),
+                        (int)($aw['base_agi'] ?? 0),
+                        (int)($aw['base_luk'] ?? 0),
+                        (int)($aw['base_hp'] ?? 0),
+                        (int)($aw['price_gold'] ?? 1000),
+                        (int)($aw['price_gems'] ?? 0),
+                        (int)round(((int)($aw['price_gold'] ?? 1000)) * 0.3),
+                        "assets/sprites/weapons/{$code}_hand_base.png",
+                        $aw['icon_color'] ?? '#f59e0b',
+                        (int)($aw['min_level'] ?? 1),
+                        json_encode($cfg, JSON_UNESCAPED_UNICODE),
+                    ]);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        // keep booting even if the arsenal seed fails
+    }
+
+    // 4a3. Seed 66 DDTank classic items (props, stones, accessories, cards, social) from data/classic_items.json
+    try {
+        $classicPath = __DIR__ . '/data/classic_items.json';
+        if (is_file($classicPath)) {
+            $classic = json_decode((string)file_get_contents($classicPath), true);
+            if (is_array($classic) && count($classic) > 0) {
+                $cStmt = $pdo->prepare("
+                    INSERT INTO items (
+                        code, name, description, category, rarity,
+                        base_atk, base_def, base_agi, base_luk, base_hp,
+                        crit_rate, dodge_rate, lifesteal_rate,
+                        buy_gold, buy_gems, sell_gold, is_shop,
+                        pixel_sprite, icon_color, min_level, weapon_config
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                        name = VALUES(name), description = VALUES(description), rarity = VALUES(rarity),
+                        base_atk = VALUES(base_atk), base_def = VALUES(base_def),
+                        base_agi = VALUES(base_agi), base_luk = VALUES(base_luk), base_hp = VALUES(base_hp),
+                        crit_rate = VALUES(crit_rate), dodge_rate = VALUES(dodge_rate),
+                        buy_gold = VALUES(buy_gold), buy_gems = VALUES(buy_gems), sell_gold = VALUES(sell_gold),
+                        pixel_sprite = VALUES(pixel_sprite), icon_color = VALUES(icon_color),
+                        min_level = VALUES(min_level), weapon_config = VALUES(weapon_config)
+                ");
+                foreach ($classic as $ci) {
+                    $ccode = (string)($ci['code'] ?? '');
+                    if ($ccode === '') continue;
+                    $meta = ['group' => $ci['group'] ?? 'misc'];
+                    foreach (['effect', 'mana', 'beast', 'max_level', 'enhance_level', 'bubble', 'wedding'] as $mk) {
+                        if (isset($ci[$mk])) $meta[$mk] = $ci[$mk];
+                    }
+                    $cStmt->execute([
+                        $ccode,
+                        $ci['name'] ?? $ccode,
+                        $ci['desc'] ?? '',
+                        $ci['category'] ?? 'consumable',
+                        $ci['rarity'] ?? 'common',
+                        (int)($ci['atk'] ?? 0),
+                        (int)($ci['def'] ?? 0),
+                        (int)($ci['agi'] ?? 0),
+                        (int)($ci['luk'] ?? 0),
+                        (int)($ci['hp'] ?? 0),
+                        (float)($ci['crit'] ?? 0),
+                        (float)($ci['dodge'] ?? 0),
+                        (float)($ci['lifesteal'] ?? 0),
+                        (int)($ci['buy_gold'] ?? 0),
+                        (int)($ci['buy_gems'] ?? 0),
+                        (int)($ci['sell'] ?? 0),
+                        (int)($ci['shop'] ?? 1),
+                        $ci['sprite'] ?? '',
+                        $ci['color'] ?? '#f59e0b',
+                        (int)($ci['min_level'] ?? 1),
+                        json_encode($meta, JSON_UNESCAPED_UNICODE),
+                    ]);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        // boot continues even if the classic item seed fails
+    }
+
+    // 4a3b. Seed 16 DDTank pets + pet eggs, food, evolution stones and gear
+    try {
+        $petsPath = __DIR__ . '/data/pets_classic.json';
+        if (is_file($petsPath)) {
+            $petsJson = json_decode((string)file_get_contents($petsPath), true);
+            if (is_array($petsJson) && count($petsJson) > 0) {
+                $petStmt = $pdo->prepare("
+                    INSERT INTO pets (code, name, element, rarity, bonus_hp, bonus_atk, bonus_def, bonus_agi, bonus_luk, skill_name, skill_desc, buy_gold, buy_gems, icon_color)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)
+                    ON DUPLICATE KEY UPDATE
+                        name = VALUES(name), element = VALUES(element), rarity = VALUES(rarity),
+                        bonus_hp = VALUES(bonus_hp), bonus_atk = VALUES(bonus_atk), bonus_def = VALUES(bonus_def),
+                        bonus_agi = VALUES(bonus_agi), bonus_luk = VALUES(bonus_luk),
+                        skill_name = VALUES(skill_name), skill_desc = VALUES(skill_desc), icon_color = VALUES(icon_color)
+                ");
+                foreach ($petsJson as $pj) {
+                    $petStmt->execute([
+                        $pj['code'],
+                        $pj['name_t1'],
+                        $pj['element'] ?? 'fire',
+                        $pj['rarity'] ?? 'rare',
+                        (int)($pj['hp'] ?? 0),
+                        (int)($pj['atk'] ?? 0),
+                        (int)($pj['def'] ?? 0),
+                        (int)($pj['agi'] ?? 0),
+                        (int)($pj['luk'] ?? 0),
+                        $pj['skill_name'] ?? '',
+                        $pj['skill_desc'] ?? '',
+                        $pj['color'] ?? '#f97316',
+                    ]);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        // boot continues even if the pet seed fails
+    }
+
+    try {
+        $petItems = [
+            ['egg_common', 'ไข่สัตว์เลี้ยงธรรมดา', 'กดเปิดเพื่อสุ่มสัตว์เลี้ยงเข้าคลัง', 'consumable', 'rare', 120, 0, 60, '#9ca3af'],
+            ['egg_rare', 'ไข่สัตว์เลี้ยงหายาก', 'กดเปิดเพื่อสุ่มสัตว์เลี้ยงระดับหายาก', 'consumable', 'rare', 0, 40, 120, '#38bdf8'],
+            ['egg_epic', 'ไข่สัตว์เลี้ยงมหากาพย์', 'กดเปิดเพื่อสุ่มสัตว์เลี้ยงระดับมหากาพย์', 'consumable', 'epic', 0, 90, 240, '#a855f7'],
+            ['egg_legendary', 'ไข่สัตว์เลี้ยงตำนาน', 'กดเปิดเพื่อสุ่มสัตว์เลี้ยงระดับตำนาน', 'consumable', 'legendary', 0, 180, 480, '#fbbf24'],
+            ['pet_food_berry', 'ผลเบอร์รี่เวทมนตร์', 'อาหารสัตว์เลี้ยง +100 EXP', 'consumable', 'common', 120, 0, 40, '#ef4444'],
+            ['pet_food_honey', 'น้ำผึ้งป่าหวาน', 'อาหารสัตว์เลี้ยง +300 EXP', 'consumable', 'uncommon', 320, 0, 110, '#f59e0b'],
+            ['pet_food_cake', 'เค้กคริสตัล', 'อาหารสัตว์เลี้ยง +800 EXP', 'consumable', 'epic', 0, 25, 260, '#f472b6'],
+            ['pet_food_ambrosia', 'น้ำอมฤตเทพ', 'อาหารสัตว์เลี้ยง +2,500 EXP', 'consumable', 'legendary', 0, 70, 800, '#facc15'],
+            ['pet_evo_stone', 'หินวิวัฒนาการสัตว์เลี้ยง', 'ใช้วิวัฒนาการสัตว์เลี้ยงที่ Lv.15 ขึ้นไป', 'consumable', 'epic', 0, 45, 300, '#22d3ee'],
+            ['pet_awakening_crystal', 'คริสตัลปลุกพลังสัตว์เลี้ยง', 'ใช้ปลุกพลังสัตว์เลี้ยงขั้นสูง', 'consumable', 'legendary', 0, 120, 900, '#8b5cf6'],
+            ['pet_gear_claw_rare', 'กรงเล็บเหล็กกล้า', 'อุปกรณ์สัตว์เลี้ยงช่องกรงเล็บ', 'material', 'rare', 1500, 0, 450, '#60a5fa'],
+            ['pet_gear_claw_epic', 'กรงเล็บพิษอสูร', 'อุปกรณ์สัตว์เลี้ยงช่องกรงเล็บ', 'material', 'epic', 0, 35, 700, '#a855f7'],
+            ['pet_gear_claw_gold', 'กรงเล็บเขี้ยวทองคำ', 'อุปกรณ์สัตว์เลี้ยงช่องกรงเล็บระดับตำนาน', 'material', 'legendary', 0, 95, 1600, '#fbbf24'],
+            ['pet_gear_armor_rare', 'เกราะเกล็ดเหล็ก', 'อุปกรณ์สัตว์เลี้ยงช่องเกราะ', 'material', 'rare', 2200, 0, 600, '#60a5fa'],
+            ['pet_gear_armor_epic', 'เกราะเกล็ดมังกร', 'อุปกรณ์สัตว์เลี้ยงช่องเกราะ', 'material', 'epic', 0, 45, 900, '#a855f7'],
+            ['pet_gear_armor_gold', 'เกราะเกล็ดมังกรทอง', 'อุปกรณ์สัตว์เลี้ยงช่องเกราะระดับตำนาน', 'material', 'legendary', 0, 110, 1900, '#fbbf24'],
+            ['pet_gear_collar_rare', 'ปลอกคอคริสตัล', 'อุปกรณ์สัตว์เลี้ยงช่องปลอกคอ', 'material', 'rare', 1800, 0, 520, '#60a5fa'],
+            ['pet_gear_collar_epic', 'ปลอกคอไพลิน', 'อุปกรณ์สัตว์เลี้ยงช่องปลอกคอ', 'material', 'epic', 0, 40, 820, '#a855f7'],
+            ['pet_gear_collar_gold', 'ปลอกคอคริสตัลแซฟไฟร์', 'อุปกรณ์สัตว์เลี้ยงช่องปลอกคอระดับตำนาน', 'material', 'legendary', 0, 100, 1800, '#fbbf24'],
+        ];
+        $piStmt = $pdo->prepare("
+            INSERT INTO items (code, name, description, category, rarity, buy_gold, buy_gems, sell_gold, is_shop, pixel_sprite, icon_color, min_level)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 1)
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name), description = VALUES(description), rarity = VALUES(rarity),
+                buy_gold = VALUES(buy_gold), buy_gems = VALUES(buy_gems), sell_gold = VALUES(sell_gold),
+                pixel_sprite = VALUES(pixel_sprite), icon_color = VALUES(icon_color)
+        ");
+        foreach ($petItems as $pi) {
+            $code = $pi[0];
+            $sprite = str_starts_with($code, 'pet_gear_') || str_starts_with($code, 'pet_food_') || str_starts_with($code, 'pet_evo') || $code === 'pet_awakening_crystal'
+                ? "assets/sprites/items/{$code}.png"
+                : "assets/sprites/items/{$code}.png";
+            $piStmt->execute([$code, $pi[1], $pi[2], $pi[3], $pi[4], $pi[5], $pi[6], $pi[7], $sprite, $pi[8]]);
+        }
+    } catch (Throwable $e) {
+        // ignore pet item seed failures
+    }
+
+    // 4a4. Card album table
+    try {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS character_cards (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            character_id INT NOT NULL,
+            card_code VARCHAR(60) NOT NULL,
+            unlocked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_char_card (character_id, card_code),
+            INDEX idx_cc_char (character_id),
+            CONSTRAINT fk_cc_char FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) {
+    }
+
     // 4b. Backfill True Pixel Art sprites on seeded items if missing
     try {
         $missingCount = (int)$pdo->query("SELECT COUNT(*) FROM items WHERE pixel_sprite IS NULL OR pixel_sprite = ''")->fetchColumn();
@@ -641,26 +863,6 @@ function seedInitialData(PDO $pdo): void
         // Ignore pet item seed errors on legacy installs
     }
 
-    // 4d. Upgrade pets table with pixel_sprite, wear_sprite, is_active & full rarity enum
-    try {
-        $petCols = [];
-        foreach ($pdo->query("SHOW COLUMNS FROM pets")->fetchAll() as $pc) {
-            $petCols[] = strtolower((string)$pc['Field']);
-        }
-        if (!in_array('pixel_sprite', $petCols, true)) {
-            $pdo->exec("ALTER TABLE pets ADD COLUMN pixel_sprite MEDIUMTEXT NULL AFTER icon_color");
-        }
-        if (!in_array('wear_sprite', $petCols, true)) {
-            $pdo->exec("ALTER TABLE pets ADD COLUMN wear_sprite MEDIUMTEXT NULL AFTER pixel_sprite");
-        }
-        if (!in_array('is_active', $petCols, true)) {
-            $pdo->exec("ALTER TABLE pets ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER wear_sprite");
-        }
-        $pdo->exec("ALTER TABLE pets MODIFY COLUMN rarity ENUM('common','uncommon','rare','epic','legendary','ancient') NOT NULL DEFAULT 'common'");
-    } catch (Throwable $e) {
-        // Ignore if already migrated
-    }
-
     // 5. Seed Pets
     $petCount = (int)$pdo->query("SELECT COUNT(*) FROM pets")->fetchColumn();
     if ($petCount === 0) {
@@ -678,20 +880,17 @@ function seedInitialData(PDO $pdo): void
         }
     }
 
-    // 5b. Seed 4 Pet System species with Hi-Bit sprite defaults (INSERT IGNORE keeps legacy pets intact)
+    // 5b. Seed 4 new Pet System species (INSERT IGNORE keeps legacy pets intact)
     try {
         $newPets = [
-            ['pet_chick_sun', 'ลูกเจี๊ยบสุริยัน', 'fire', 'common', 120, 18, 8, 10, 8, 'ฝนขนนกเพลิง', 'เพิ่มดาเมจยิงเทิร์นนี้ +35% และเผาไหม้ศัตรู', 0, 120, '#fbbf24', 'assets/sprites/pets/pet_chick_t1.png', 'assets/sprites/pets/pet_chick_t1.png'],
-            ['pet_slime_emerald', 'ภูตสไลม์มรกต', 'earth', 'uncommon', 220, 12, 20, 8, 10, 'พรแห่งพงไพร', 'ฟื้นฟู HP 20% และล้างสถานะผิดปกติ', 0, 180, '#34d399', 'assets/sprites/pets/pet_slime_t1.png', 'assets/sprites/pets/pet_slime_t1.png'],
-            ['pet_dragon_crimson', 'ลูกมังกรอเวจี', 'fire', 'epic', 280, 45, 25, 18, 12, 'ลมหายใจมังกรเพลิง', 'ระเบิดวงกว้าง ดาเมจ +25% รัศมี x1.6', 0, 420, '#f87171', 'assets/sprites/pets/pet_dragon_t1.png', 'assets/sprites/pets/pet_dragon_t1.png'],
-            ['pet_monkey_fire', 'วานรเทพอัคคี', 'fire', 'epic', 240, 38, 18, 32, 22, 'กระบองยักษ์ทลายปฐพี', 'คริติคอล 100% และทะลุเกราะในเทิร์นนั้น', 0, 380, '#f59e0b', 'assets/sprites/pets/pet_monkey_t1.png', 'assets/sprites/pets/pet_monkey_t1.png'],
+            ['pet_chick_sun', 'ลูกเจี๊ยบสุริยัน', 'fire', 'common', 120, 18, 8, 10, 8, 'ฝนขนนกเพลิง', 'เพิ่มดาเมจยิงเทิร์นนี้ +35% และเผาไหม้ศัตรู', 0, 120, '#fbbf24'],
+            ['pet_slime_emerald', 'ภูตสไลม์มรกต', 'earth', 'uncommon', 220, 12, 20, 8, 10, 'พรแห่งพงไพร', 'ฟื้นฟู HP 20% และล้างสถานะผิดปกติ', 0, 180, '#34d399'],
+            ['pet_dragon_crimson', 'ลูกมังกรอเวจี', 'fire', 'epic', 280, 45, 25, 18, 12, 'ลมหายใจมังกรเพลิง', 'ระเบิดวงกว้าง ดาเมจ +25% รัศมี x1.6', 0, 420, '#f87171'],
+            ['pet_monkey_fire', 'วานรเทพอัคคี', 'fire', 'epic', 240, 38, 18, 32, 22, 'กระบองยักษ์ทลายปฐพี', 'คริติคอล 100% และทะลุเกราะในเทิร์นนั้น', 0, 380, '#f59e0b'],
         ];
         $npStmt = $pdo->prepare("
-            INSERT INTO pets (code, name, element, rarity, bonus_hp, bonus_atk, bonus_def, bonus_agi, bonus_luk, skill_name, skill_desc, buy_gold, buy_gems, icon_color, pixel_sprite, wear_sprite)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                pixel_sprite = COALESCE(NULLIF(pixel_sprite, ''), VALUES(pixel_sprite)),
-                wear_sprite = COALESCE(NULLIF(wear_sprite, ''), VALUES(wear_sprite))
+            INSERT IGNORE INTO pets (code, name, element, rarity, bonus_hp, bonus_atk, bonus_def, bonus_agi, bonus_luk, skill_name, skill_desc, buy_gold, buy_gems, icon_color)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         foreach ($newPets as $pp) {
             $npStmt->execute($pp);
@@ -859,35 +1058,9 @@ function requireCharacter(PDO $pdo): array
 /**
  * Computes full derived combat stats for a character including:
  * base stats, 11-slot equipped items + enhance multiplier + refine stats + socket stones + active pet + guild bonus.
- *
- * @param array|int $char Character row array or character ID
  */
-function computeCharacterFullStats(PDO $pdo, $char): array
+function computeCharacterFullStats(PDO $pdo, array $char): array
 {
-    if (!is_array($char)) {
-        $cid = (int)$char;
-        $cStmt = $pdo->prepare('SELECT * FROM characters WHERE id = ? LIMIT 1');
-        $cStmt->execute([$cid]);
-        $char = $cStmt->fetch();
-        if (!$char) {
-            return [
-                'total_hp' => 1200,
-                'total_atk' => 120,
-                'total_def' => 60,
-                'total_agi' => 35,
-                'total_luk' => 25,
-                'crit_rate' => 5.0,
-                'dodge_rate' => 2.0,
-                'lifesteal_rate' => 0.0,
-                'power_rating' => 0,
-                'base_delay' => 825,
-                'equipped_items' => [],
-                'active_pet' => null,
-                'pet_bonus' => ['hp' => 0, 'atk' => 0, 'def' => 0, 'agi' => 0, 'luk' => 0],
-                'guild' => null,
-            ];
-        }
-    }
     $charId = (int)$char['id'];
 
     $hp = (int)$char['hp'];
@@ -1007,12 +1180,10 @@ function computeCharacterFullStats(PDO $pdo, $char): array
             $petBonus['def'] = (int)round((int)$activePet['bonus_def'] * $pMult);
             $petBonus['agi'] = (int)round((int)$activePet['bonus_agi'] * $pMult);
             $petBonus['luk'] = (int)round((int)$activePet['bonus_luk'] * $pMult);
-
+            // Equipped pet gear adds its item base stats directly.
             $gearIds = [];
             foreach (['equip_claw', 'equip_armor', 'equip_collar'] as $gk) {
-                if (!empty($activePet[$gk])) {
-                    $gearIds[] = (int)$activePet[$gk];
-                }
+                if (!empty($activePet[$gk])) { $gearIds[] = (int)$activePet[$gk]; }
             }
             if (!empty($gearIds)) {
                 $placeholders = implode(',', array_fill(0, count($gearIds), '?'));
@@ -1026,12 +1197,12 @@ function computeCharacterFullStats(PDO $pdo, $char): array
                     $petBonus['luk'] += (int)$g['base_luk'];
                 }
             }
-
             $hp  += $petBonus['hp'];
             $atk += $petBonus['atk'];
             $def += $petBonus['def'];
             $agi += $petBonus['agi'];
             $luk += $petBonus['luk'];
+            if ($luk > 1000) { $luk = 1000; }
         }
     }
 
@@ -1049,8 +1220,24 @@ function computeCharacterFullStats(PDO $pdo, $char): array
         }
     }
 
-    $rawLuk = $luk;
-    $luk = min(1000, max(0, $luk));
+    // Card album set bonus (3 / 5 / 10 unlocked cards)
+    $cardAlbum = ['count' => 0, 'bonus' => ['atk' => 0, 'def' => 0, 'hp' => 0]];
+    try {
+        $cardCount = (int)$pdo->query("SELECT COUNT(*) FROM character_cards WHERE character_id = " . $charId)->fetchColumn();
+        $cardAlbum['count'] = $cardCount;
+        foreach ([3 => [150, 150, 2000], 5 => [300, 300, 4000], 10 => [600, 600, 8000]] as $need => $bonus) {
+            if ($cardCount >= $need) {
+                $cardAlbum['bonus']['atk'] += $bonus[0];
+                $cardAlbum['bonus']['def'] += $bonus[1];
+                $cardAlbum['bonus']['hp'] += $bonus[2];
+            }
+        }
+        $atk += $cardAlbum['bonus']['atk'];
+        $def += $cardAlbum['bonus']['def'];
+        $hp += $cardAlbum['bonus']['hp'];
+    } catch (Throwable $e) {
+        // character_cards may not exist yet on the very first boot
+    }
 
     // Power rating formula
     $powerRating = (int)round(
@@ -1069,7 +1256,6 @@ function computeCharacterFullStats(PDO $pdo, $char): array
         'total_def'      => $def,
         'total_agi'      => $agi,
         'total_luk'      => $luk,
-        'raw_luk'        => $rawLuk,
         'crit_rate'      => round(min(75.0, $critRate), 2),
         'dodge_rate'     => round(min(50.0, $dodgeRate), 2),
         'lifesteal_rate' => round(min(40.0, $lifestealRate), 2),
@@ -1079,6 +1265,7 @@ function computeCharacterFullStats(PDO $pdo, $char): array
         'active_pet'     => $activePet,
         'pet_bonus'      => $petBonus,
         'guild'          => $guildInfo,
+        'card_album'     => $cardAlbum,
     ];
 }
 
@@ -1123,83 +1310,5 @@ function grantStarterEquipment(PDO $pdo, int $charId, string $classType): void
  */
 function expRequiredForLevel(int $level): int
 {
-    return (int)(100 * pow(max(1, $level), 1.55));
-}
-
-/**
- * Computes total EXP needed to reach $targetLevel cleanly (starting at 0 EXP in $targetLevel).
- */
-function expCumulativeToReachLevel(int $fromLevel, int $fromExp, int $targetLevel): int
-{
-    $lvl = max(1, $fromLevel);
-    $exp = max(0, $fromExp);
-    $target = max($lvl, $targetLevel);
-    if ($target <= $lvl) {
-        return 0;
-    }
-    $totalNeeded = 0;
-    for ($l = $lvl; $l < $target; $l++) {
-        $need = expRequiredForLevel($l);
-        $totalNeeded += ($l === $lvl) ? max(0, $need - $exp) : $need;
-    }
-    return $totalNeeded;
-}
-
-/**
- * Applies EXP gain (or promotes overflow EXP when $expGain === 0), performing full multi-level rollovers
- * and awarding +80 HP, +5 ATK/DEF/AGI/LUK, and +5 stat_points per level gained.
- */
-function applyCharacterExpGain(PDO $pdo, array $char, int $expGain, int $extraCoins = 0, ?bool $isWin = null): array
-{
-    $charId = (int)($char['id'] ?? 0);
-    $level = max(1, (int)($char['level'] ?? 1));
-    $exp = max(0, (int)($char['exp'] ?? 0)) + max(0, $expGain);
-
-    $levelsGained = 0;
-    while ($level < 999) {
-        $need = expRequiredForLevel($level);
-        if ($exp < $need) {
-            break;
-        }
-        $exp -= $need;
-        $level++;
-        $levelsGained++;
-    }
-    if ($level >= 999) {
-        $level = 999;
-        $exp = 0;
-    }
-
-    $addHp = $levelsGained * 80;
-    $addStat = $levelsGained * 5;
-    $addStatPts = $levelsGained * 5;
-    $addWins = ($isWin === true) ? 1 : 0;
-    $addLosses = ($isWin === false) ? 1 : 0;
-
-    if ($charId > 0 && ($expGain > 0 || $levelsGained > 0 || $extraCoins !== 0 || $isWin !== null)) {
-        $pdo->prepare("
-            UPDATE `characters`
-            SET `exp` = ?, `level` = ?, `gold` = GREATEST(0, `gold` + ?),
-                `hp` = `hp` + ?, `atk` = `atk` + ?, `def` = `def` + ?, `agi` = `agi` + ?, `luk` = `luk` + ?,
-                `stat_points` = `stat_points` + ?,
-                `wins` = `wins` + ?, `losses` = `losses` + ?
-            WHERE `id` = ?
-        ")->execute([
-            $exp, $level, $extraCoins,
-            $addHp, $addStat, $addStat, $addStat, $addStat,
-            $addStatPts,
-            $addWins, $addLosses,
-            $charId,
-        ]);
-    }
-
-    return [
-        'level' => $level,
-        'exp' => $exp,
-        'exp_next' => expRequiredForLevel($level),
-        'levels_gained' => $levelsGained,
-        'leveled_up' => $levelsGained > 0,
-        'hp_gain' => $addHp,
-        'stat_gain' => $addStat,
-    ];
+    return (int)(100 * pow($level, 1.55));
 }

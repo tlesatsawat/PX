@@ -378,7 +378,86 @@
       });
     });
 
+    attachArsenalDrops(data);
     return data;
+  }
+
+  /** Spread the 52 DDTank arsenal weapons into boss drop tables (rare/epic/legendary). */
+  function attachArsenalDrops(data) {
+    const ARS = (typeof global.WEAPON_ARSENAL !== 'undefined' && Array.isArray(global.WEAPON_ARSENAL)) ? global.WEAPON_ARSENAL : [];
+    if (!ARS.length || !data || !Array.isArray(data.dungeons)) return;
+    const legendary = ARS.filter((w) => w.rarity === 'legendary');
+    const epic = ARS.filter((w) => w.rarity === 'epic');
+    const rare = ARS.filter((w) => w.rarity === 'rare');
+    const pick = (pool, n, seed) => {
+      if (!pool.length) return [];
+      const out = [];
+      for (let k = 0; k < n; k++) out.push(pool[(seed * 3 + k) % pool.length].name);
+      return out;
+    };
+    data.dungeons.forEach((d, i) => {
+      if (!d || !d.lootTable) return;
+      const hard = d.lootTable.hard;
+      const heroic = d.lootTable.heroic;
+      if (hard) hard.drops = Array.from(new Set([...(hard.drops || []), ...pick(rare, 1, i)]));
+      if (heroic) heroic.drops = Array.from(new Set([...(heroic.drops || []), ...pick(epic, 1, i), ...pick(legendary, 1, i)]));
+    });
+  }
+
+  /**
+   * Spreads the 66 DDTank classic items (props, cards, beast stones, legendary
+   * accessories, forge tools) over every dungeon difficulty tier.
+   */
+  function attachClassicDrops(data) {
+    const CI = (typeof global.CLASSIC_ITEMS !== 'undefined' && Array.isArray(global.CLASSIC_ITEMS)) ? global.CLASSIC_ITEMS : [];
+    if (!CI.length || !data || !Array.isArray(data.dungeons)) return;
+    const names = (group) => CI.filter((it) => it.group === group).map((it) => it.name);
+    const props = names('prop');
+    const cards = names('card');
+    const beasts = names('beast_stone');
+    const forge = names('forge');
+    const accessories = names('accessory');
+    const social = names('social');
+    const chests = names('chest');
+    const pick = (arr, n) => (arr.length ? arr[n % arr.length] : null);
+    const push = (tier, list) => {
+      if (!tier) return;
+      const add = list.filter(Boolean);
+      tier.drops = Array.from(new Set([...(tier.drops || []), ...add]));
+    };
+    data.dungeons.forEach((d, i) => {
+      if (!d || !d.lootTable) return;
+      push(d.lootTable.normal, [pick(props, i), pick(props, i + 4)]);
+      push(d.lootTable.hard, [
+        pick(props, i + 2), pick(props, i + 6), pick(props, i + 9),
+        pick(cards, i), pick(beasts, i), pick(forge, i),
+      ]);
+      push(d.lootTable.heroic, [
+        pick(accessories, i), pick(accessories, i + 5),
+        pick(cards, i + 5), pick(social, i),
+      ]);
+      if (i === data.dungeons.length - 1) push(d.lootTable.heroic, chests);
+    });
+  }
+
+  /**
+   * Adds pet eggs, pet food and evolution stones to every dungeon tier.
+   */
+  function attachPetDrops(data) {
+    if (!data || !Array.isArray(data.dungeons)) return;
+    const eggs = ['ไข่สัตว์เลี้ยงธรรมดา', 'ไข่สัตว์เลี้ยงหายาก', 'ไข่สัตว์เลี้ยงมหากาพย์', 'ไข่สัตว์เลี้ยงตำนาน'];
+    const foods = ['ผลเบอร์รี่เวทมนตร์', 'น้ำผึ้งป่าหวาน', 'เค้กคริสตัล', 'น้ำอมฤตเทพ'];
+    const push = (tier, list) => {
+      if (!tier) return;
+      tier.drops = Array.from(new Set([...(tier.drops || []), ...list.filter(Boolean)]));
+    };
+    data.dungeons.forEach((d, i) => {
+      if (!d || !d.lootTable) return;
+      push(d.lootTable.normal, [foods[i % 2]]);
+      push(d.lootTable.hard, [foods[1 + (i % 3)], eggs[i % 3]]);
+      push(d.lootTable.heroic, [eggs[2 + (i % 2)], 'หินวิวัฒนาการสัตว์เลี้ยง', 'น้ำอมฤตเทพ']);
+      if (i === data.dungeons.length - 1) push(d.lootTable.heroic, ['ไข่สัตว์เลี้ยงตำนาน', 'คริสตัลปลุกพลังสัตว์เลี้ยง']);
+    });
   }
 
   let cachedData = null;
@@ -390,12 +469,18 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.bosses && Array.isArray(parsed.dungeons)) {
+          attachArsenalDrops(parsed);
+          attachClassicDrops(parsed);
+          attachPetDrops(parsed);
           cachedData = parsed;
           return cachedData;
         }
       }
     } catch (_) {}
     cachedData = createDefaultData();
+    attachArsenalDrops(cachedData);
+    attachClassicDrops(cachedData);
+    attachPetDrops(cachedData);
     return cachedData;
   }
 
@@ -443,7 +528,11 @@
   }
 
   function getDungeons(includeHidden = false) {
-    const d = load().dungeons || [];
+    const data = load();
+    attachArsenalDrops(data);
+    attachClassicDrops(data);
+    attachPetDrops(data);
+    const d = data.dungeons || [];
     return includeHidden ? d : d.filter((x) => x.visible !== false);
   }
 

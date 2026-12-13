@@ -6,23 +6,9 @@
 (function (global) {
   'use strict';
 
-  const SPRITE_VERSION = '128';
+  const SPRITE_VERSION = '4';
 
   const BODIES = [
-    {
-      id: 'body_legend_boy',
-      name: 'ชุดฮีโร่แห่งตำนาน (ชาย)',
-      desc: 'เกราะแดงขลิบทอง ผ้าคลุมแดงสด (สไตล์โลโก้)',
-      src: 'assets/sprites/body/body_legend_boy.png',
-      femaleSrc: 'assets/sprites/body/body_legend_girl.png',
-    },
-    {
-      id: 'body_legend_girl',
-      name: 'ชุดวัลคีรีแห่งตำนาน (หญิง)',
-      desc: 'ชุดนักรบเวทม่วง-ขาวขลิบทอง (สไตล์โลโก้)',
-      src: 'assets/sprites/body/body_legend_girl.png',
-      femaleSrc: 'assets/sprites/body/body_legend_girl.png',
-    },
     {
       id: 'body_villager',
       name: 'ชุดนักผจญภัย',
@@ -47,20 +33,6 @@
   ];
 
   const HEADS = [
-    {
-      id: 'head_legend_boy',
-      name: 'หัวฮีโร่แห่งตำนาน (ชาย)',
-      desc: 'ผมตั้งสีน้ำตาลทอง ตาสีฟ้าสดใส (สไตล์โลโก้)',
-      src: 'assets/sprites/head/head_legend_boy.png',
-      blinkSrc: 'assets/sprites/head/head_legend_boy_blink.png',
-    },
-    {
-      id: 'head_legend_girl',
-      name: 'หัววัลคีรีแห่งตำนาน (หญิง)',
-      desc: 'ผมมัดจุกหางม้าสีชมพูแดง ตากลมโตสดใส',
-      src: 'assets/sprites/head/head_legend_girl.png',
-      blinkSrc: 'assets/sprites/head/head_legend_girl_blink.png',
-    },
     {
       id: 'head_hero',
       name: 'หัวฮีโร่ผมตั้ง',
@@ -138,6 +110,74 @@
   const WEAPON_MAP = Object.create(null);
   WEAPONS.forEach((w) => { WEAPON_MAP[w.id] = w; });
 
+  // 52 DDTank main weapons (js/weaponArsenal.js). Every weapon has a base and
+  // a max form; the max form shows at +12 (or its own threshold, e.g. +15).
+  const ARSENAL_BEHAVIOR = {
+    heavy_arc: { dmg: 1.0, radius: 1.55, spin: 0, hide: false, trail: 'smoke_sparks', theme: 'cannon' },
+    throw_spin: { dmg: 1.2, radius: 0.95, spin: 20, hide: true, trail: 'slash_sparks', theme: 'axe' },
+    lob: { dmg: 1.08, radius: 1.3, spin: 0, hide: false, trail: 'smoke_sparks', theme: 'cannon' },
+    straight: { dmg: 1.28, radius: 0.85, spin: 24, hide: true, trail: 'slash_sparks', theme: 'axe' },
+    flat_fast: { dmg: 1.1, radius: 0.9, spin: 0, hide: true, trail: 'slash_sparks', theme: 'axe' },
+    magic_orb: { dmg: 1.05, radius: 1.35, spin: 5, hide: false, trail: 'arcane_sparkles', theme: 'staff' },
+  };
+  (Array.isArray(global.WEAPON_ARSENAL) ? global.WEAPON_ARSENAL : []).forEach((a) => {
+    if (!a || !a.id || WEAPON_MAP[a.id]) return;
+    const prof = ARSENAL_BEHAVIOR[a.behavior] || ARSENAL_BEHAVIOR.heavy_arc;
+    const def = {
+      id: a.id,
+      name: a.name,
+      shortName: a.name,
+      maxName: a.max_name,
+      desc: `${a.passive} • เปลี่ยนร่างสูงสุดที่ +${a.max_form_threshold}`,
+      handSrc: a.handBaseSrc,
+      bulletSrc: a.bulletBaseSrc,
+      handMaxSrc: a.handMaxSrc,
+      bulletMaxSrc: a.bulletMaxSrc,
+      maxFormThreshold: Number(a.max_form_threshold || 12),
+      damageMultiplier: prof.dmg,
+      radiusMultiplier: prof.radius,
+      spinDegPerFrame: prof.spin,
+      hideHandWhileFlying: prof.hide,
+      trailType: prof.trail,
+      explosionTheme: prof.theme,
+      badgeColor: a.icon_color,
+      arsenal: a,
+    };
+    WEAPONS.push(def);
+    WEAPON_MAP[a.id] = def;
+  });
+
+  /** Base or max-form sprite pair for a weapon at a given enhancement level. */
+  function getWeaponSprites(weaponId, enhanceLevel, evolutionStages) {
+    const lvl = Number(enhanceLevel || 0);
+    if (Array.isArray(evolutionStages) && evolutionStages.length) {
+      const sorted = evolutionStages
+        .filter((st) => st && Number(st.min_level || st.level || 0) > 0)
+        .sort((a, b) => Number(a.min_level || a.level) - Number(b.min_level || b.level));
+      let picked = null;
+      sorted.forEach((st) => {
+        if (lvl >= Number(st.min_level || st.level)) picked = st;
+      });
+      if (picked) {
+        return {
+          handSrc: picked.hand_stage || picked.hand || picked.icon_stage || '',
+          bulletSrc: picked.bullet_stage || picked.bullet || '',
+          iconSrc: picked.icon_stage || picked.icon || '',
+          isMax: true,
+          stage: Number(picked.min_level || picked.level),
+        };
+      }
+    }
+    const def = WEAPON_MAP[weaponId] || WEAPON_MAP.cannon;
+    const isMax = Boolean(def.handMaxSrc) && lvl >= Number(def.maxFormThreshold || 12);
+    return {
+      def,
+      isMax,
+      handSrc: isMax ? def.handMaxSrc : def.handSrc,
+      bulletSrc: isMax && def.bulletMaxSrc ? def.bulletMaxSrc : def.bulletSrc,
+    };
+  }
+
   // Sprite cache & reactive load listeners
   const spriteCache = Object.create(null);
   const loadListeners = [];
@@ -174,10 +214,7 @@
       getSpriteImage(b.src);
       if (b.femaleSrc) getSpriteImage(b.femaleSrc);
     });
-    HEADS.forEach((h) => {
-      getSpriteImage(h.src);
-      if (h.blinkSrc) getSpriteImage(h.blinkSrc);
-    });
+    HEADS.forEach((h) => getSpriteImage(h.src));
     getSpriteImage('assets/sprites/head/head_base_m.png');
     getSpriteImage('assets/sprites/head/head_base_f.png');
     getSpriteImage('assets/sprites/head/head_base_m_blink.png');
@@ -186,6 +223,7 @@
       getSpriteImage(`assets/sprites/hair/hair_${i}.png`);
     }
     WEAPONS.forEach((w) => {
+      if (w.arsenal) return; // 52 arsenal weapons load on demand (208 files)
       getSpriteImage(w.handSrc);
       getSpriteImage(w.bulletSrc);
     });
@@ -425,24 +463,6 @@
     const armorItem = eq.armor || eq.cloth || opts.armor_item || null;
     const helmetItem = eq.helmet || eq.hat || opts.helmet_item || null;
     const weaponItem = eq.weapon || opts.weapon_item || null;
-    const petObj = opts.active_pet || eq.pet_slot || opts.pet_item || null;
-
-    // Layer 0.35: Active Companion Pet hovering behind/beside the hero (skipped in battle when _drawDeployedPet handles it)
-    if (!opts.noPetOverlay && petObj && (petObj.wear_sprite || petObj.pixel_sprite)) {
-      const petDrawSize = Math.max(12, Math.round(drawSize * 0.52));
-      const petX = Math.round(drawX - petDrawSize * 0.42);
-      const petFloat = Math.round(Math.sin(timeSec * 3.2) * 1.4 * s);
-      const petY = Math.round(drawY + drawSize * 0.34 + petFloat);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.fillRect(
-        petX + Math.round(petDrawSize * 0.18),
-        Math.round(8.5 * s - bobOffset),
-        Math.round(petDrawSize * 0.64),
-        Math.max(2, Math.round(1.5 * s))
-      );
-      const petImg = getSpriteImage(petObj.wear_sprite || petObj.pixel_sprite);
-      drawLayer(ctx, petImg, petX, petY, petDrawSize, petDrawSize);
-    }
 
     // Layer 0.5: Custom Equipped Wings (behind body)
     if (wingsItem && wingsItem.wear_sprite) {
@@ -466,8 +486,14 @@
         const customWepImg = getSpriteImage(weaponItem.wear_sprite);
         drawLayer(ctx, customWepImg, drawX, drawY, drawSize, drawSize);
       } else {
-        const wepImg = getTintedSprite(loadout.weaponDef.handSrc, skinHex, null);
-        drawLayer(ctx, wepImg, drawX, drawY, drawSize, drawSize);
+        const wielded = eq.weapon || weaponItem;
+        const form = getWeaponSprites(loadout.weapon, wielded && wielded.enhance_level, (wielded && wielded.evolution_stages) || null);
+        const wepImg = getTintedSprite(form.handSrc, skinHex, null);
+        // 128px arsenal sprites are drawn smaller so they sit in the hand like the 64px ones
+        const isArsenal = Boolean(loadout.weaponDef && loadout.weaponDef.arsenal);
+        const wSize = isArsenal ? drawSize * 0.6 : drawSize;
+        const wOff = (drawSize - wSize) / 2;
+        drawLayer(ctx, wepImg, drawX + wOff, drawY + wOff, wSize, wSize);
       }
     }
 
@@ -489,10 +515,7 @@
       const hairImg = getTintedSprite(`assets/sprites/hair/hair_${hairStyle}.png`, null, hairHex);
       drawLayer(ctx, hairImg, drawX, drawY, drawSize, drawSize);
     } else {
-      const customHeadBlink = (loadout.headDef && loadout.headDef.blinkSrc && !opts.noEnhanceEffects && phase > period - 0.16)
-        ? getSpriteImage(loadout.headDef.blinkSrc)
-        : null;
-      const headImg = customHeadBlink || getTintedSprite(loadout.headDef.src, skinHex, null);
+      const headImg = getTintedSprite(loadout.headDef.src, skinHex, null);
       drawLayer(ctx, headImg, drawX, drawY, drawSize, drawSize);
     }
 
@@ -529,13 +552,9 @@
 
     const wDef = WEAPON_MAP[weaponId] || WEAPON_MAP.cannon;
     const img = getSpriteImage(wDef.handSrc);
-    if (img && img.width && img.height) {
-      // Crop proportionally around weapon quadrant so both 64x64 and 128x128 fill the icon nicely
-      const sx = Math.round(img.width * (22 / 64));
-      const sy = Math.round(img.height * (6 / 64));
-      const sw = Math.round(img.width * (42 / 64));
-      const sh = Math.round(img.height * (46 / 64));
-      ctx.drawImage(img, sx, sy, sw, sh, 2, 2, canvas.width - 4, canvas.height - 4);
+    if (img) {
+      // Crop closer around weapon quadrant (x:24..64, y:8..56) so it fills the icon nicely
+      ctx.drawImage(img, 22, 6, 42, 46, 2, 2, canvas.width - 4, canvas.height - 4);
     }
   }
 
@@ -555,6 +574,7 @@
     resolveLoadout,
     drawPaperDoll,
     drawWeaponIcon,
+    getWeaponSprites,
     getWeapon(id) {
       return WEAPON_MAP[id] || WEAPON_MAP.cannon;
     },

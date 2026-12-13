@@ -174,39 +174,62 @@
   }
 
   /* =========================================================================
-     3. UNIFIED DUNGEON VICTORY REWARD CLAIM (NO OVERLAY MODAL)
+     3. VICTORY LOOT CHEST REWARDS
      ========================================================================= */
-  async function claimDungeonVictoryReward(dungeon, diff) {
+  async function showDungeonVictoryLoot(dungeon, diff) {
     const ds = global.DungeonDataStore;
     const loot = ds ? ds.getLootPreview(dungeon, diff) : { goldMin: 200, goldMax: 400, stoneLv: 1, stoneQty: 2, drops: [] };
-    const headers = { 'Content-Type': 'application/json' };
-    try {
-      const tok = localStorage.getItem('pl_auth_token');
-      if (tok) headers['Authorization'] = 'Bearer ' + tok;
-    } catch (_) {}
-    const res = await fetch('api/dungeon.php?action=claim_reward', {
-      method: 'POST',
-      headers,
-      credentials: 'include',
-      body: JSON.stringify({ dungeon_id: dungeon.id, difficulty: diff, loot }),
-    });
-    const data = await res.json();
-    if (data && data.success && typeof global.refreshCharacterHUD === 'function') {
-      global.refreshCharacterHUD();
-    }
-    return data;
-  }
+    const headEl = document.getElementById('dungeon-loot-header');
+    const listEl = document.getElementById('dungeon-loot-items');
+    if (headEl) headEl.textContent = `${dungeon.name} [${String(diff).toUpperCase()}]`;
+    if (listEl) listEl.innerHTML = '<div style="color:var(--text-muted);">กำลังเปิดหีบสมบัติและส่งไอเทมเข้าคลัง...</div>';
+    if (typeof global.openModal === 'function') global.openModal('modal-dungeon-loot');
 
-  // Legacy hook disabled so Victory Loot Chest never stacks over #screen-game-over
-  function showDungeonVictoryLoot() {
-    return Promise.resolve(null);
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        const tok = localStorage.getItem('pl_auth_token');
+        if (tok) headers['Authorization'] = 'Bearer ' + tok;
+      } catch (_) {}
+      const res = await fetch('api/dungeon.php?action=claim_reward', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ dungeon_id: dungeon.id, difficulty: diff, loot }),
+      });
+      const data = await res.json();
+      if (listEl && data && data.success) {
+        const rows = [
+          `<div style="display:flex;justify-content:space-between;background:#1a142a;padding:8px 12px;border-radius:6px;border:1px solid #fbbf24;">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> เหรียญทอง</span>
+            <strong style="color:#fde047;">+${Number(data.gold_gained).toLocaleString()}</strong>
+          </div>`,
+          `<div style="display:flex;justify-content:space-between;background:#1a142a;padding:8px 12px;border-radius:6px;border:1px solid #38bdf8;">
+            <span>EXP</span>
+            <strong style="color:#7dd3fc;">+${Number(data.exp_gained).toLocaleString()} (Lv.${data.level})</strong>
+          </div>`,
+        ];
+        (data.dropped_items || []).forEach((it) => {
+          rows.push(`
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#231638;padding:8px 12px;border-radius:6px;border:1px solid #a855f7;">
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <img src="${esc(it.pixel_sprite || 'assets/sprites/items/stone_enhance_basic.png')}" style="width:28px;height:28px;image-rendering:pixelated;" alt="">
+                <strong style="color:#facc15;">${esc(it.name)}</strong>
+              </span>
+              <span style="color:#4ade80;">x${it.quantity || 1} (เข้ากระเป๋าแล้ว)</span>
+            </div>
+          `);
+        });
+        listEl.innerHTML = rows.join('');
+        if (typeof global.refreshCharacterHUD === 'function') global.refreshCharacterHUD();
+      }
+    } catch (_) {
+      if (listEl) listEl.innerHTML = '<div style="color:#fbbf24;">พิชิตบอสสำเร็จ! (โหมดออฟไลน์)</div>';
+    }
   }
 
   function closeDungeonLootToLobby() {
-    if (typeof global.exitBattleOverToLobby === 'function') {
-      global.exitBattleOverToLobby();
-      return;
-    }
+    if (typeof global.closeModal === 'function') global.closeModal('modal-dungeon-loot');
     if (typeof global.stopBattle === 'function') global.stopBattle();
     if (typeof global.showScreen === 'function') global.showScreen('screen-lobby');
     if (typeof global.refreshCharacterHUD === 'function') global.refreshCharacterHUD();
@@ -799,6 +822,7 @@
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
     deferredInstallPrompt = e;
     const wrap = document.getElementById('pwa-native-install-wrap');
     if (wrap) wrap.style.display = 'block';
@@ -821,7 +845,6 @@
     selectDungeonCard,
     selectDungeonDiff,
     launchSelectedDungeon,
-    claimDungeonVictoryReward,
     showDungeonVictoryLoot,
     closeDungeonLootToLobby,
     openDungeonAdminPin,
