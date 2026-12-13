@@ -6469,3 +6469,264 @@ body.has-ui-hof-stage .hof-stage-wrap {
   font-size: 12px;
   padding: 20px;
 }
+
+/* ==================== AUCTION HOUSE V2 — 6x4 VISUAL ICON GRID & SHOWCASE BOX (v=auction_gui_v2) ==================== */
+#auction-modal.hibit-modal-window {
+  border-image-source: url('../assets/ui/128bit/modal_frame_128.png?v=auction_gui_v2') !important;
+}
+#auction-modal .auc-title-ribbon {
+  border-image-source: url('../assets/ui/9slice/header_ribbon_mobile.png?v=auction_gui_v2') !important;
+}
+#auction-create-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow: hidden;
+}
+#auction-create-left {
+  flex: 0 0 42%;
+  max-width: 42%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 8px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=auction_gui_v2');
+  border-image-slice: 16 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  overflow: hidden;
+}
+#auction-create-right {
+  flex: 1 1 58%;
+  max-width: 58%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 8px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=auction_gui_v2');
+  border-image-slice: 16 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  overflow: hidden;
+}
+.auc-showcase-box {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-style: solid;
+  border-width: 6px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/128bit/input_slot_128.png?v=auction_gui_v2');
+  border-image-slice: 12 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+}
+.auc-showcase-slot {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=auction_gui_v2');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+}
+.auc-showcase-meta { min-width: 0; flex: 1; }
+.auc-showcase-name {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+}
+.auc-showcase-stars {
+  color: #facc15;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+.auc-form-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.auc-input-9s {
+  width: 58%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/128bit/input_slot_128.png?v=auction_gui_v2');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+}
+.auc-input-9s .auc-in-ic {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+.auc-input-9s input,
+.auc-input-9s select {
+  flex: 1;
+  min-width: 0;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: #f8fafc !important;
+  font-size: 11.5px !important;
+  padding: 0 !important;
+}
+.auc-input-9s select option { background: #16102a; color: #f8fafc; }
+#auction-modal .auc-submit-btn {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-image-source: url('../assets/ui/128bit/btn_gold_128.png?v=auction_gui_v2') !important;
+}
+#auction-modal .auc-submit-btn img { width: 18px; height: 18px; image-rendering: pixelated; }
+#auction-inv-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+}
+.auction-inv-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 20, 42, 0.92);
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=auction_gui_v2');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  cursor: pointer;
+}
+.auction-inv-slot.is-empty { opacity: 0.45; cursor: default; }
+.auction-inv-slot.selected {
+  box-shadow: 0 0 10px 2px rgba(255, 215, 75, 0.88);
+  filter: brightness(1.18);
+}
+.auc-slot-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auction-inv-slot img,
+.auction-inv-slot canvas {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.auction-slot-enhance {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #ffdf6b;
+  text-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+}
+.auction-slot-qty {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+}
+.auc-bag-pager {
+  flex-shrink: 0;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #fef08a;
+}
+.auc-dots-wrap { display: flex; align-items: center; gap: 5px; }
+.auc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #eab308;
+  background: rgba(25, 17, 43, 0.9);
+  padding: 0;
+  cursor: pointer;
+}
+.auc-dot.active { background: #fde047; box-shadow: 0 0 6px #fde047; }
+.auc-card-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.auc-browse-icon,
+.auc-mine-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 4px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=auction_gui_v2');
+  border-image-slice: 12 fill;
+  border-image-width: 4px;
+  border-image-repeat: stretch;
+}
+.auc-card-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.auc-mine-left { display: flex; align-items: center; gap: 10px; min-width: 0; }

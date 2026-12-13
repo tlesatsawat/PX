@@ -5731,6 +5731,7 @@
     shopBuyTriedItem,
     shopChangePage,
     shopGoToPage,
+    createIconCanvasElement,
     toggleShopAuraPreview,
     renderShopPreview,
     renderShopHotList,

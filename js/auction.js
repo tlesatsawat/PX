@@ -1,21 +1,31 @@
 /**
  * Pixel Legends Online - Real-Time Auction House UI (128-Bit 9-Slice Mobile-First Landscape)
- * 3 Tabs: Browse Auctions (3x2 = 6/page + live countdown), Create Auction (bag picker), My Bids & Sales.
+ * - Browse Auctions: 3x2 = 6/page with real item icons, live countdown, Bid & Buyout
+ * - Create Auction: 42% Left (Selected Item Showcase Box + 4-row currency-icon form + gold 9-slice submit)
+ *                   58% Right (6x4 = 24 slots/page visual icon grid with +enhance & xqty + dots pagination)
+ * - My Bids & Sales: item icons, live status, and instant Claim Item/Money/Return
  */
 (function () {
   'use strict';
 
-  const V = 'auction_update_v1';
-  const PER_PAGE = 6;
+  const V = 'auction_gui_v2';
+  const BROWSE_PER_PAGE = 6;
+  const BAG_PER_PAGE = 24;
+
   let state = {
     tab: 'browse',
     category: 'all',
     search: '',
     page: 1,
+    bagPage: 1,
     auctions: [],
     myAuctions: [],
     myCharId: 0,
     selectedInvId: 0,
+    currency: 'gold',
+    startBid: 1000,
+    buyoutPrice: 3000,
+    duration: 24,
     countdownTimer: null,
   };
 
@@ -43,6 +53,31 @@
     if (k === 'rare') return '#60a5fa';
     if (k === 'uncommon') return '#4ade80';
     return '#e2e8f0';
+  }
+
+  function rarityStars(r) {
+    const k = String(r || 'common').toLowerCase();
+    const n = k === 'legendary' ? 5 : (k === 'epic' ? 4 : (k === 'rare' ? 3 : (k === 'uncommon' ? 2 : 1)));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function mountItemIcon(container, item, size = 44) {
+    if (!container) return;
+    container.innerHTML = '';
+    if (typeof window.createIconCanvasElement === 'function') {
+      const el = window.createIconCanvasElement(item || {}, size);
+      el.style.width = '82%';
+      el.style.height = '82%';
+      el.style.objectFit = 'contain';
+      el.style.imageRendering = 'pixelated';
+      container.appendChild(el);
+      return;
+    }
+    const img = document.createElement('img');
+    img.src = (item && (item.icon || item.image || item.sprite)) || 'assets/ui/icons/ic_bag.png';
+    img.onerror = function () { this.src = 'assets/ui/icons/ic_bag.png'; };
+    img.alt = '';
+    container.appendChild(img);
   }
 
   function ensureModal() {
@@ -84,6 +119,7 @@
       if (!btn) return;
       state.tab = btn.dataset.tab || 'browse';
       state.page = 1;
+      state.bagPage = 1;
       document.querySelectorAll('#auc-main-tabs .auc-tab').forEach((b) => b.classList.toggle('active', b === btn));
       if (state.tab === 'browse') loadBrowse();
       else if (state.tab === 'mine') loadMine();
@@ -147,9 +183,9 @@
   function renderBrowseTab() {
     const box = document.getElementById('auc-content');
     if (!box) return;
-    const totalPages = Math.max(1, Math.ceil(state.auctions.length / PER_PAGE));
+    const totalPages = Math.max(1, Math.ceil(state.auctions.length / BROWSE_PER_PAGE));
     if (state.page > totalPages) state.page = totalPages;
-    const slice = state.auctions.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
+    const slice = state.auctions.slice((state.page - 1) * BROWSE_PER_PAGE, state.page * BROWSE_PER_PAGE);
 
     const cats = [
       ['all', 'ทั้งหมด'],
@@ -171,8 +207,8 @@
         </div>
       </div>
 
-      <div class="auc-grid-3x2">
-        ${slice.length ? slice.map((a) => {
+      <div class="auc-grid-3x2" id="auc-browse-grid">
+        ${slice.length ? slice.map((a, idx) => {
           const d = a.item_data || {};
           const enh = Number(d.enhance_level || 0);
           const isDia = a.currency_type === 'diamond';
@@ -187,10 +223,15 @@
                 </span>
                 <span class="auc-timer" data-sec="${Number(a.seconds_left || 0)}">${fmtCountdown(a.seconds_left)}</span>
               </div>
-              <div class="auc-card-seller">${a.is_system ? '<b class="auc-sys-tag">หลวง</b> ' : ''}${escapeHtml(a.seller_name)}</div>
-              <div class="auc-prices-row">
-                <span>บิดปัจจุบัน: <img src="${ic}" alt="" /><b>${curBid.toLocaleString()}</b></span>
-                <span>ซื้อทันที: <img src="${ic}" alt="" /><b>${Number(a.buyout_price).toLocaleString()}</b></span>
+              <div class="auc-card-mid">
+                <div class="auc-browse-icon" data-bidx="${idx}"></div>
+                <div class="auc-card-meta">
+                  <div class="auc-card-seller">${a.is_system ? '<b class="auc-sys-tag">หลวง</b> ' : ''}${escapeHtml(a.seller_name)}</div>
+                  <div class="auc-prices-row">
+                    <span>บิด: <img src="${ic}" alt="" /><b>${curBid.toLocaleString()}</b></span>
+                    <span>ซื้อทันที: <img src="${ic}" alt="" /><b>${Number(a.buyout_price).toLocaleString()}</b></span>
+                  </div>
+                </div>
               </div>
               <div class="auc-card-actions">
                 <button type="button" class="auc-btn-bid" data-id="${a.id}" data-min="${minNext}">เสนอราคา</button>
@@ -207,6 +248,12 @@
         <button type="button" class="auc-page-btn" id="auc-next">▶</button>
       </div>
     `;
+
+    // Mount real crisp pixel icons into Browse cards
+    slice.forEach((a, idx) => {
+      const slot = box.querySelector(`.auc-browse-icon[data-bidx="${idx}"]`);
+      mountItemIcon(slot, a.item_data || { name: a.item_name, category: a.category }, 40);
+    });
 
     box.querySelectorAll('.auc-cat-btn').forEach((b) => {
       b.addEventListener('click', () => { state.category = b.dataset.cat; state.page = 1; loadBrowse(); });
@@ -251,63 +298,173 @@
   function renderCreateTab() {
     const box = document.getElementById('auc-content');
     if (!box) return;
-    const bag = (window.LobbyState && Array.isArray(window.LobbyState.bag)) ? window.LobbyState.bag.filter((i) => !i.is_equipped) : [];
+    const bag = (window.LobbyState && Array.isArray(window.LobbyState.bag))
+      ? window.LobbyState.bag.filter((i) => !i.is_equipped)
+      : [];
     const sel = bag.find((i) => Number(i.id) === Number(state.selectedInvId)) || bag[0] || null;
     if (sel) state.selectedInvId = Number(sel.id);
 
+    const totalBagPages = Math.max(1, Math.ceil(bag.length / BAG_PER_PAGE));
+    if (state.bagPage > totalBagPages) state.bagPage = totalBagPages;
+    if (state.bagPage < 1) state.bagPage = 1;
+    const bagStart = (state.bagPage - 1) * BAG_PER_PAGE;
+    const pageBag = bag.slice(bagStart, bagStart + BAG_PER_PAGE);
+
+    const curIc = state.currency === 'diamond' ? 'assets/ui/icons/ic_diamond.png' : 'assets/ui/icons/ic_gold.png';
+    const selEnh = sel ? Number(sel.enhance_level || 0) : 0;
+
+    let dotsHtml = '';
+    const maxDots = Math.min(totalBagPages, 5);
+    const startDot = Math.max(1, Math.min(state.bagPage - Math.floor(maxDots / 2), totalBagPages - maxDots + 1));
+    for (let p = startDot; p < startDot + maxDots; p++) {
+      dotsHtml += `<button type="button" class="auc-dot ${p === state.bagPage ? 'active' : ''}" data-bpage="${p}"></button>`;
+    }
+
     box.innerHTML = `
-      <div class="auc-create-layout">
-        <div class="auc-create-form">
+      <div id="auction-create-layout">
+        <!-- Left (42%): Selected Item Showcase + 4-Row Form + Submit -->
+        <div id="auction-create-left">
           <div class="auc-form-title">ตั้งรายการประมูลใหม่</div>
-          <div class="auc-sel-preview">
-            ${sel ? `<strong style="color:${rarityColor(sel.rarity)};">${escapeHtml(sel.name)}${Number(sel.enhance_level || 0) > 0 ? ' +' + sel.enhance_level : ''}</strong>` : '<span>กรุณาเลือกไอเทมจากกระเป๋าฝั่งขวา</span>'}
+
+          <div class="auc-showcase-box">
+            <div class="auc-showcase-slot" id="auc-sel-icon"></div>
+            <div class="auc-showcase-meta">
+              <div class="auc-showcase-name" style="color:${sel ? rarityColor(sel.rarity) : '#94a3b8'};">
+                ${sel ? `${escapeHtml(sel.name)}${selEnh > 0 ? ` +${selEnh}` : ''}` : 'เลือกไอเทมจากกระเป๋าฝั่งขวา'}
+              </div>
+              <div class="auc-showcase-stars">${sel ? rarityStars(sel.rarity) : ''}</div>
+            </div>
           </div>
-          <div class="auc-field-row">
-            <label>สกุลเงิน</label>
-            <select id="auc-currency"><option value="gold">เหรียญทอง (Gold)</option><option value="diamond">เพชร (Diamond)</option></select>
+
+          <div class="auc-form-rows">
+            <div class="auc-field-row">
+              <label>สกุลเงิน (Currency)</label>
+              <div class="auc-input-9s">
+                <img class="auc-in-ic" id="auc-ic-cur" src="${curIc}" alt="" />
+                <select id="auc-currency">
+                  <option value="gold" ${state.currency === 'gold' ? 'selected' : ''}>เหรียญทอง (Gold)</option>
+                  <option value="diamond" ${state.currency === 'diamond' ? 'selected' : ''}>เพชร (Diamond)</option>
+                </select>
+              </div>
+            </div>
+            <div class="auc-field-row">
+              <label>ราคาเริ่มต้น (Start Bid)</label>
+              <div class="auc-input-9s">
+                <img class="auc-in-ic" id="auc-ic-start" src="${curIc}" alt="" />
+                <input type="number" id="auc-start-bid" value="${state.startBid}" min="10" />
+              </div>
+            </div>
+            <div class="auc-field-row">
+              <label>ราคาซื้อทันที (Buyout)</label>
+              <div class="auc-input-9s">
+                <img class="auc-in-ic" id="auc-ic-buy" src="${curIc}" alt="" />
+                <input type="number" id="auc-buyout-price" value="${state.buyoutPrice}" min="10" />
+              </div>
+            </div>
+            <div class="auc-field-row">
+              <label>ระยะเวลาประมูล (Duration)</label>
+              <div class="auc-input-9s">
+                <select id="auc-duration">
+                  <option value="12" ${state.duration === 12 ? 'selected' : ''}>12 ชั่วโมง</option>
+                  <option value="24" ${state.duration === 24 ? 'selected' : ''}>24 ชั่วโมง</option>
+                  <option value="48" ${state.duration === 48 ? 'selected' : ''}>48 ชั่วโมง</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div class="auc-field-row">
-            <label>ราคาเริ่มต้น (Start Bid)</label>
-            <input type="number" id="auc-start-bid" value="1000" min="10" />
-          </div>
-          <div class="auc-field-row">
-            <label>ราคาซื้อทันที (Buyout)</label>
-            <input type="number" id="auc-buyout-price" value="3000" min="10" />
-          </div>
-          <div class="auc-field-row">
-            <label>ระยะเวลาประมูล</label>
-            <select id="auc-duration"><option value="12">12 ชั่วโมง</option><option value="24" selected>24 ชั่วโมง</option><option value="48">48 ชั่วโมง</option></select>
-          </div>
+
           <div class="auc-fee-note">ค่าธรรมเนียมลงประมูล 2% (ขั้นต่ำ 50 ทอง) • ภาษีตลาด 5% เมื่อขายออก</div>
-          <button type="button" class="auc-submit-btn" id="auc-submit-create" ${sel ? '' : 'disabled'}>ยืนยันลงขายประมูล</button>
+
+          <button type="button" class="auc-submit-btn" id="auc-submit-create" ${sel ? '' : 'disabled'}>
+            <img src="assets/ui/icons/ic_auction.png?v=${V}" alt="" />
+            <span>ยืนยันลงขายประมูล</span>
+          </button>
         </div>
 
-        <div class="auc-bag-picker">
+        <!-- Right (58%): 6x4 = 24 Visual Icon Slots Grid + Pagination -->
+        <div id="auction-create-right">
           <div class="auc-form-title">เลือกไอเทมในกระเป๋า (ที่ไม่ได้สวมใส่)</div>
-          <div class="auc-bag-grid">
-            ${bag.length ? bag.map((it) => `
-              <button type="button" class="auc-bag-slot ${Number(it.id) === Number(state.selectedInvId) ? 'active' : ''}" data-inv-id="${it.id}">
-                <strong style="color:${rarityColor(it.rarity)};">${escapeHtml(it.name)}</strong>
-                <small>${Number(it.enhance_level || 0) > 0 ? '+' + it.enhance_level + ' • ' : ''}×${Number(it.quantity || 1)}</small>
-              </button>
-            `).join('') : '<div class="auc-empty">ไม่มีไอเทมว่างในกระเป๋า</div>'}
+          <div id="auction-inv-grid">
+            ${Array.from({ length: BAG_PER_PAGE }).map((_, i) => {
+              const it = pageBag[i];
+              if (!it) return `<div class="auction-inv-slot is-empty"></div>`;
+              const isSel = Number(it.id) === Number(state.selectedInvId);
+              const enh = Number(it.enhance_level || 0);
+              const qty = Number(it.quantity || 1);
+              return `
+                <button type="button" class="auction-inv-slot ${isSel ? 'selected' : ''}" data-inv-id="${it.id}" data-sidx="${i}" title="${escapeHtml(it.name)}">
+                  <div class="auc-slot-art" data-art="${i}"></div>
+                  ${enh > 0 ? `<span class="auction-slot-enhance">+${enh}</span>` : ''}
+                  <span class="auction-slot-qty">×${qty}</span>
+                </button>`;
+            }).join('')}
+          </div>
+          <div class="auc-bag-pager">
+            <button type="button" class="auc-page-btn" id="auc-bag-prev">◀</button>
+            <span>หน้า ${state.bagPage} / ${totalBagPages}</span>
+            <div class="auc-dots-wrap">${dotsHtml}</div>
+            <button type="button" class="auc-page-btn" id="auc-bag-next">▶</button>
           </div>
         </div>
       </div>
     `;
 
-    box.querySelectorAll('.auc-bag-slot').forEach((b) => {
-      b.addEventListener('click', () => { state.selectedInvId = Number(b.dataset.invId); renderCreateTab(); });
+    // Mount selected item icon in left showcase
+    if (sel) mountItemIcon(document.getElementById('auc-sel-icon'), sel, 48);
+
+    // Mount 24 visual bag icons in right 6x4 grid
+    pageBag.forEach((it, i) => {
+      const art = box.querySelector(`.auc-slot-art[data-art="${i}"]`);
+      mountItemIcon(art, it, 40);
     });
 
+    // Bind slot clicks
+    box.querySelectorAll('.auction-inv-slot[data-inv-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.selectedInvId = Number(b.dataset.invId);
+        renderCreateTab();
+      });
+    });
+
+    // Bind bag pagination
+    document.getElementById('auc-bag-prev').addEventListener('click', () => {
+      if (state.bagPage > 1) { state.bagPage -= 1; renderCreateTab(); }
+    });
+    document.getElementById('auc-bag-next').addEventListener('click', () => {
+      if (state.bagPage < totalBagPages) { state.bagPage += 1; renderCreateTab(); }
+    });
+    box.querySelectorAll('.auc-dot[data-bpage]').forEach((d) => {
+      d.addEventListener('click', () => { state.bagPage = Number(d.dataset.bpage); renderCreateTab(); });
+    });
+
+    // Bind currency switcher -> update gold/diamond icons live inside inputs
+    const curSel = document.getElementById('auc-currency');
+    if (curSel) {
+      curSel.addEventListener('change', () => {
+        state.currency = curSel.value;
+        const ic = state.currency === 'diamond' ? 'assets/ui/icons/ic_diamond.png' : 'assets/ui/icons/ic_gold.png';
+        ['auc-ic-cur', 'auc-ic-start', 'auc-ic-buy'].forEach((id) => {
+          const im = document.getElementById(id);
+          if (im) im.src = ic;
+        });
+      });
+    }
+    const sbInp = document.getElementById('auc-start-bid');
+    const boInp = document.getElementById('auc-buyout-price');
+    const duSel = document.getElementById('auc-duration');
+    if (sbInp) sbInp.addEventListener('input', () => { state.startBid = Number(sbInp.value) || 0; });
+    if (boInp) boInp.addEventListener('input', () => { state.buyoutPrice = Number(boInp.value) || 0; });
+    if (duSel) duSel.addEventListener('change', () => { state.duration = Number(duSel.value) || 24; });
+
+    // Submit auction
     const sub = document.getElementById('auc-submit-create');
     if (sub) {
       sub.addEventListener('click', async () => {
         if (!state.selectedInvId) return;
-        const startBid = Math.max(10, Math.floor(Number(document.getElementById('auc-start-bid').value) || 0));
-        const buyout = Math.max(startBid, Math.floor(Number(document.getElementById('auc-buyout-price').value) || 0));
-        const dur = Number(document.getElementById('auc-duration').value || 24);
-        const cur = document.getElementById('auc-currency').value || 'gold';
+        const startBid = Math.max(10, Math.floor(Number(sbInp ? sbInp.value : 1000) || 0));
+        const buyout = Math.max(startBid, Math.floor(Number(boInp ? boInp.value : 3000) || 0));
+        const dur = Number(duSel ? duSel.value : 24);
+        const cur = curSel ? curSel.value : 'gold';
         try {
           const r = await apiPost({
             action: 'create_auction',
@@ -334,7 +491,7 @@
     const rows = state.myAuctions || [];
     box.innerHTML = `
       <div class="auc-mine-list">
-        ${rows.length ? rows.map((a) => {
+        ${rows.length ? rows.map((a, idx) => {
           const d = a.item_data || {};
           const isSeller = Number(a.seller_id) === Number(state.myCharId);
           const isWinner = Number(a.highest_bidder_id) === Number(state.myCharId);
@@ -346,9 +503,12 @@
             : (a.status === 'sold_buyout' ? 'ขายออก (ซื้อทันที)' : (a.status === 'sold_bid' ? 'จบการประมูลแล้ว' : 'หมดเวลาไม่มีผู้บิด'));
           return `
             <div class="auc-mine-row">
-              <div class="auc-mine-info">
-                <strong style="color:${rarityColor(d.rarity)};">${escapeHtml(a.item_name)}</strong>
-                <small>${isSeller ? 'ผู้ขาย' : 'ผู้ประมูล'} • ${statusTxt} • บิดล่าสุด: ${Number(a.current_bid || a.start_bid).toLocaleString()}</small>
+              <div class="auc-mine-left">
+                <div class="auc-mine-icon" data-midx="${idx}"></div>
+                <div class="auc-mine-info">
+                  <strong style="color:${rarityColor(d.rarity)};">${escapeHtml(a.item_name)}</strong>
+                  <small>${isSeller ? 'ผู้ขาย' : 'ผู้ประมูล'} • ${statusTxt} • บิดล่าสุด: ${Number(a.current_bid || a.start_bid).toLocaleString()}</small>
+                </div>
               </div>
               <div class="auc-mine-act">
                 ${(canClaimItem || canClaimMoney || canReclaim)
@@ -360,6 +520,11 @@
         }).join('') : '<div class="auc-empty">ยังไม่มีประวัติการประมูลหรือการลงขายของคุณ</div>'}
       </div>
     `;
+
+    rows.forEach((a, idx) => {
+      const slot = box.querySelector(`.auc-mine-icon[data-midx="${idx}"]`);
+      mountItemIcon(slot, a.item_data || { name: a.item_name, category: a.category }, 36);
+    });
 
     box.querySelectorAll('.auc-btn-claim').forEach((b) => {
       b.addEventListener('click', async () => {
@@ -394,6 +559,7 @@
     syncBalances();
     state.tab = 'browse';
     state.page = 1;
+    state.bagPage = 1;
     document.querySelectorAll('#auc-main-tabs .auc-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'browse'));
     startCountdown();
     loadBrowse();
