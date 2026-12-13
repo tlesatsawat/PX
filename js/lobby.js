@@ -325,11 +325,13 @@
         ? window.EnhanceEffects.getEnhanceLevels(equippedMap)
         : { weapon: 0, armor: 0, hat: 0 };
       const hasBigEffect = levels.weapon >= 5 || levels.armor >= 5 || levels.hat >= 5;
-      const scale = w <= 64
+      const baseScale = w <= 64
         ? (hasBigEffect ? 1.25 : 1.75)
         : Math.max(1.5, Math.min(w, h) / (hasBigEffect ? 54 : 34));
+      const scale = options.scaleMul ? baseScale * Number(options.scaleMul) : baseScale;
+      const yRatio = typeof options.yRatio === 'number' ? options.yRatio : 0.54;
 
-      window.PixelAuth.drawPixelAvatar(ctx, w * 0.5, h * 0.54, scale, {
+      window.PixelAuth.drawPixelAvatar(ctx, w * 0.5, h * yRatio, scale, {
         skin_color: charData.skin_color || '#f1c27d',
         hair_color: charData.hair_color || '#3b2f2f',
         hair_style: Number(charData.hair_style || 1),
@@ -1492,8 +1494,9 @@
   function renderShopPreview() {
     const cv = document.getElementById('shop-dressing-canvas') || document.getElementById('shop-preview-canvas');
     if (cv) {
-      startCharAnim('shop', cv.id, () => shopPreviewCharData(), () => shopPreviewEquippedMapWithAura());
-      renderCharacterSprite(cv, shopPreviewCharData(), shopPreviewEquippedMapWithAura(), { facing: 1 });
+      const drawOpts = { facing: 1, yRatio: 0.76, scaleMul: 1.05 };
+      startCharAnim('shop', cv.id, () => shopPreviewCharData(), () => shopPreviewEquippedMapWithAura(), drawOpts);
+      renderCharacterSprite(cv, shopPreviewCharData(), shopPreviewEquippedMapWithAura(), drawOpts);
     }
     const label = document.getElementById('shop-tryon-label');
     if (label) {
@@ -5132,12 +5135,13 @@
   let hofSelectedId = 0;
   const charAnimLoops = { shop: null, hof: null };
 
-  function startCharAnim(key, canvasId, getChar, getEq) {
+  function startCharAnim(key, canvasId, getChar, getEq, extraOpts) {
     stopCharAnim(key);
     const step = () => {
       const cv = document.getElementById(canvasId);
       if (!cv) { charAnimLoops[key] = null; return; }
-      renderCharacterSprite(cv, getChar() || {}, getEq() || {}, { timeSec: performance.now() / 1000 });
+      const opts = Object.assign({ timeSec: performance.now() / 1000 }, extraOpts || {});
+      renderCharacterSprite(cv, getChar() || {}, getEq() || {}, opts);
       charAnimLoops[key] = requestAnimationFrame(step);
     };
     step();

@@ -5555,3 +5555,19 @@ body.has-ui-hof-stage .hof-stage-wrap {
   height: 100% !important;
   flex-direction: row !important;
 }
+
+/* ==================== DRESSING STAGE EXACT PODIUM GROUNDING (v=shop_stage_pos_v7) ==================== */
+#modal-shop .shop-dressing-stage {
+  position: relative !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+}
+#modal-shop #shop-dressing-canvas {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 6% !important;
+  transform: translate(-52%, 0) !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  image-rendering: pixelated !important;
+}
