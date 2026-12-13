@@ -39,6 +39,7 @@ function dlobbyEnsureSchema(PDO $pdo): void
 function dlobbyCleanupStaleRooms(PDO $pdo): void
 {
     try {
+        $pdo->exec("DELETE FROM dungeon_rooms WHERE host_char_id <= 0 OR host_name IN ('AaisLazopih','JohnKuvan','Ciel_Star','ลูกเจี๊ยบซิ่ง','Katarina','DragonLord')");
         $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'finished'");
         $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'waiting' AND updated_at < (NOW() - INTERVAL 5 MINUTE)");
         $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'playing' AND updated_at < (NOW() - INTERVAL 20 MINUTE)");
