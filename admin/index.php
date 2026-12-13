@@ -832,6 +832,9 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 <button type="button" class="nav-item" data-tab="system">
                     <img src="../assets/ui/icons/ic_settings_64.png" class="adm-ico" alt=""> ตั้งค่าเซิร์ฟเวอร์ &amp; Logs
                 </button>
+                <a href="hotspot-editor.html" class="nav-item" style="text-decoration:none;">
+                    <img src="../assets/ui/icons/ic_admin_edit_64.png" class="adm-ico" alt=""> แก้ไขจุดคลิกแผนที่เมือง (Hotspots)
+                </a>
             </nav>
 
             <div class="sidebar-footer">

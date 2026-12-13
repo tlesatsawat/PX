@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Town Hotspot Editor | Pixel Legends Online</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0f14;
+      color: #fff;
+      font-family: 'Kanit', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-topbar {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      border-bottom: 3px solid #ffd32a;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .admin-topbar h1 {
+      font-size: 16px;
+      color: #ffd32a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-topbar h1 img { width: 20px; height: 20px; image-rendering: pixelated; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 14px;
+      border: 2px solid;
+      border-radius: 6px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-green  { background: #15803d; border-color: #22c55e; color: #fff; }
+    .btn-blue   { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+    .btn-orange { background: #b45309; border-color: #f59e0b; color: #fef08a; }
+    .btn-dark   { background: #1f2937; border-color: #4b5563; color: #e5e7eb; }
+    .admin-main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    .map-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b0d13;
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+    }
+    .map-container {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      background: url('../Lobby_V5.jpeg') center / cover no-repeat;
+      border: 3px solid #ffd32a;
+      border-radius: 8px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
+      user-select: none;
+    }
+    .hotspot {
+      position: absolute;
+      border: 2px solid rgba(250, 204, 21, 0.85);
+      background: rgba(250, 204, 21, 0.14);
+      cursor: move;
+      z-index: 10;
+    }
+    .hotspot:hover { background: rgba(250, 204, 21, 0.25); }
+    .hotspot.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.24);
+      z-index: 25;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+    .hotspot-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 12, 28, 0.85);
+      border: 1px solid #eab308;
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .hotspot-coords {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9.5px;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 1px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .hotspot:hover .hotspot-coords,
+    .hotspot.active .hotspot-coords { opacity: 1; }
+    .resize-handle {
+      position: absolute;
+      bottom: -5px;
+      right: -5px;
+      width: 13px;
+      height: 13px;
+      background: #ffd32a;
+      border: 2px solid #000;
+      border-radius: 2px;
+      cursor: nwse-resize;
+      z-index: 30;
+    }
+    .sidebar {
+      width: 320px;
+      background: #141827;
+      border-left: 2px solid #2b3248;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .sidebar-section { padding: 12px 14px; border-bottom: 1px solid #23293f; }
+    .sidebar-section h3 {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .building-list { display: flex; flex-direction: column; gap: 4px; }
+    .building-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: #0d101b;
+      border: 1.5px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .building-item:hover { border-color: #475569; }
+    .building-item.active { border-color: #ffd32a; background: #1e243d; }
+    .building-item .coords { color: #94a3b8; font-size: 10px; font-family: monospace; }
+    .prop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .prop-field { display: flex; flex-direction: column; gap: 3px; }
+    .prop-field label { font-size: 10px; color: #94a3b8; }
+    .prop-field input {
+      background: #0b0e18;
+      border: 1.5px solid #334155;
+      border-radius: 5px;
+      color: #fff;
+      padding: 5px 8px;
+      font-family: monospace;
+      font-size: 12.5px;
+      width: 100%;
+    }
+    .prop-field input:focus { outline: none; border-color: #ffd32a; }
+    .css-output {
+      background: #0b0e18;
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 10px;
+      color: #4ade80;
+      line-height: 1.5;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre;
+      user-select: all;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #15803d;
+      border: 1px solid #4ade80;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="admin-topbar">
+    <h1>
+      <img src="../assets/ui/icons/ic_settings.png" alt="">
+      <span>Town Map Hotspot Editor (Lobby_V5.jpeg)</span>
+    </h1>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-green" id="btnSaveServer">บันทึกขึ้นเซิร์ฟเวอร์ (Save Live)</button>
+      <button type="button" class="btn btn-blue" id="btnCopyCss">คัดลอก CSS</button>
+      <button type="button" class="btn btn-orange" id="btnReset">รีเซ็ตค่าเริ่มต้น</button>
+      <a href="index.php" class="btn btn-dark">กลับหน้า Admin</a>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="map-area">
+      <div class="map-container" id="mapContainer"></div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <h3>อาคารทั้งหมด (ลาก / ย่อ-ขยาย / กดลูกศร)</h3>
+        <div class="building-list" id="buildingList"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>พิกัดจุดที่เลือก (%)</h3>
+        <div class="prop-grid">
+          <div class="prop-field"><label>Left (%)</label><input type="number" step="0.5" id="inpLeft"></div>
+          <div class="prop-field"><label>Top (%)</label><input type="number" step="0.5" id="inpTop"></div>
+          <div class="prop-field"><label>Width (%)</label><input type="number" step="0.5" id="inpWidth"></div>
+          <div class="prop-field"><label>Height (%)</label><input type="number" step="0.5" id="inpHeight"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>CSS Preview</h3>
+        <div class="css-output" id="cssOutput"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      const mapEl = document.getElementById('mapContainer');
+      const listEl = document.getElementById('buildingList');
+      const cssEl = document.getElementById('cssOutput');
+      const inpL = document.getElementById('inpLeft');
+      const inpT = document.getElementById('inpTop');
+      const inpW = document.getElementById('inpWidth');
+      const inpH = document.getElementById('inpHeight');
+
+      let hotspots = [];
+      let defaults = [];
+      let currentBg = 'Lobby_V5.jpeg';
+      let activeKey = null;
+
+      function showToast(msg, isErr) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.background = isErr ? '#b91c1c' : '#15803d';
+        t.classList.add('show');
+        clearTimeout(t._tm);
+        t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      function r2(n) { return Math.round(Number(n) * 2) / 2; }
+
+      function getActive() { return hotspots.find((h) => h.key === activeKey) || null; }
+
+      function renderAll() {
+        mapEl.style.backgroundImage = `url('../${currentBg}?v=hs_1')`;
+        mapEl.innerHTML = '';
+        hotspots.forEach((h) => {
+          const box = document.createElement('div');
+          box.className = 'hotspot' + (h.key === activeKey ? ' active' : '');
+          box.style.left = h.left + '%';
+          box.style.top = h.top + '%';
+          box.style.width = h.width + '%';
+          box.style.height = h.height + '%';
+          box.innerHTML = `
+            <span class="hotspot-label">${h.label}</span>
+            <span class="hotspot-coords">L:${h.left}% T:${h.top}% W:${h.width}% H:${h.height}%</span>
+            <div class="resize-handle"></div>
+          `;
+          box.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            activeKey = h.key;
+            const isResize = e.target.classList.contains('resize-handle');
+            const rect = mapEl.getBoundingClientRect();
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const orig = { left: h.left, top: h.top, width: h.width, height: h.height };
+
+            const onMove = (ev) => {
+              const dx = ((ev.clientX - startX) / rect.width) * 100;
+              const dy = ((ev.clientY - startY) / rect.height) * 100;
+              if (isResize) {
+                h.width = r2(Math.max(3, Math.min(100 - h.left, orig.width + dx)));
+                h.height = r2(Math.max(3, Math.min(100 - h.top, orig.height + dy)));
+              } else {
+                h.left = r2(Math.max(0, Math.min(100 - h.width, orig.left + dx)));
+                h.top = r2(Math.max(0, Math.min(100 - h.height, orig.top + dy)));
+              }
+              renderAll();
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            renderAll();
+          });
+          mapEl.appendChild(box);
+        });
+
+        listEl.innerHTML = hotspots.map((h) => `
+          <div class="building-item ${h.key === activeKey ? 'active' : ''}" data-key="${h.key}">
+            <span class="name">${h.label}</span>
+            <span class="coords">${h.left}%, ${h.top}%</span>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('.building-item').forEach((row) => {
+          row.addEventListener('click', () => { activeKey = row.dataset.key; renderAll(); });
+        });
+
+        const cur = getActive();
+        if (cur) {
+          inpL.value = cur.left;
+          inpT.value = cur.top;
+          inpW.value = cur.width;
+          inpH.value = cur.height;
+        }
+
+        cssEl.textContent = hotspots.map((h) =>
+          `.city-building.${h.key} { left: ${h.left}%; top: ${h.top}%; width: ${h.width}%; height: ${h.height}%; }`
+        ).join('\n');
+      }
+
+      [inpL, inpT, inpW, inpH].forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const cur = getActive();
+          if (!cur) return;
+          cur.left = Math.max(0, Math.min(98, Number(inpL.value) || 0));
+          cur.top = Math.max(0, Math.min(98, Number(inpT.value) || 0));
+          cur.width = Math.max(2, Math.min(100, Number(inpW.value) || 10));
+          cur.height = Math.max(2, Math.min(100, Number(inpH.value) || 10));
+          renderAll();
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const cur = getActive();
+        if (!cur) return;
+        const step = e.shiftKey ? 2 : 0.5;
+        if (e.key === 'ArrowLeft') { cur.left = r2(Math.max(0, cur.left - step)); e.preventDefault(); renderAll(); }
+        if (e.key === 'ArrowRight') { cur.left = r2(Math.min(100 - cur.width, cur.left + step)); e.preventDefault(); renderAll(); }
+        if (e.key === 'ArrowUp') { cur.top = r2(Math.max(0, cur.top - step)); e.preventDefault(); renderAll(); }
+        if (e.key === 'ArrowDown') { cur.top = r2(Math.min(100 - cur.height, cur.top + step)); e.preventDefault(); renderAll(); }
+      });
+
+      document.getElementById('btnSaveServer').addEventListener('click', async () => {
+        try {
+          const res = await fetch('api/hotspots.php?action=save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ bg: currentBg, hotspots }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'กรุณาเข้าสู่ระบบ Admin ก่อนบันทึก');
+          showToast(data.message || 'บันทึกสำเร็จ!');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      document.getElementById('btnCopyCss').addEventListener('click', () => {
+        navigator.clipboard.writeText(cssEl.textContent).then(() => showToast('คัดลอก CSS เรียบร้อยแล้ว'));
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!window.confirm('รีเซ็ตตำแหน่งอาคารทั้งหมดกลับเป็นค่าเริ่มต้น?')) return;
+        hotspots = JSON.parse(JSON.stringify(defaults));
+        renderAll();
+        showToast('รีเซ็ตค่าเริ่มต้นแล้ว (กดบันทึกเพื่อใช้งานจริง)');
+      });
+
+      async function load() {
+        try {
+          const res = await fetch('api/hotspots.php?action=get', { credentials: 'include' });
+          const data = await res.json();
+          if (data && data.ok) {
+            currentBg = data.bg || 'Lobby_V5.jpeg';
+            hotspots = data.hotspots || [];
+            defaults = data.defaults || JSON.parse(JSON.stringify(hotspots));
+            if (hotspots.length) activeKey = hotspots[0].key;
+            renderAll();
+          }
+        } catch (e) {
+          showToast('โหลดข้อมูลพิกัดไม่สำเร็จ', true);
+        }
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

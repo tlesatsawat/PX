@@ -41,10 +41,31 @@
     };
   }
 
+  async function applySavedTownHotspots() {
+    try {
+      const res = await fetch('admin/api/hotspots.php?action=get', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.hotspots)) return;
+      data.hotspots.forEach((h) => {
+        const el = document.querySelector(`.city-building.${h.key}`);
+        if (!el) return;
+        el.style.left = Number(h.left) + '%';
+        el.style.top = Number(h.top) + '%';
+        el.style.width = Number(h.width) + '%';
+        el.style.height = Number(h.height) + '%';
+      });
+    } catch (_) {}
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(installHooks, 120));
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(installHooks, 120);
+      applySavedTownHotspots();
+    });
   } else {
     setTimeout(installHooks, 120);
+    applySavedTownHotspots();
   }
   window.addEventListener('load', installHooks);
 })();
