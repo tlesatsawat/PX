@@ -7780,3 +7780,33 @@ body.has-ui-hof-stage .hof-stage-wrap {
   justify-content: center;
   padding: 4px 0 0;
 }
+
+/* ==================== AUTO-HIDE BATTLE HUD & CINEMATIC CAMERA (v=cinema_cam_hud_v1) ==================== */
+#screen-game #hud-zone-top-left,
+#screen-game #hud-zone-top-center,
+#screen-game #hud-zone-top-right,
+#screen-game #hud-zone-right-props,
+#screen-game #hud-zone-bottom-cockpit,
+#battle-top-header,
+#battle-bottom-deck {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+}
+#screen-game.hud-cinematic-hidden #hud-zone-top-left,
+#screen-game.hud-cinematic-hidden #hud-zone-top-center,
+#screen-game.hud-cinematic-hidden #hud-zone-top-right,
+#battle-screen.hud-cinematic-hidden #battle-top-header {
+  transform: translateY(-130%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#screen-game.hud-cinematic-hidden #hud-zone-bottom-cockpit,
+#battle-screen.hud-cinematic-hidden #battle-bottom-deck {
+  transform: translateY(130%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#screen-game.hud-cinematic-hidden #hud-zone-right-props {
+  transform: translateX(130%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
