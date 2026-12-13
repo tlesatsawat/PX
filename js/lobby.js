@@ -4088,9 +4088,7 @@
       });
       return;
     }
-    const roll = 0.85 + Math.random() * 0.3;
-    const redWin = redPower * roll >= bluePower;
-    arenaShowResult(state, redWin, red, blue, redPower, bluePower, mvp);
+    showRpgAlert('ไม่สามารถเปิดสนามรบได้', 'กรุณารีเฟรชหน้าเว็บเพื่อโหลดระบบสนามรบล่าสุด', 'images/icon_alert.png');
   }
 
   function arenaShowResult(state, redWin, red, blue, redPower, bluePower, mvp) {
@@ -4465,12 +4463,23 @@
     }
 
     const diffLabel = summary.difficulty === 'hard' ? 'Hard' : (summary.difficulty === 'easy' ? 'Easy' : 'Normal');
+    const bannerImg = document.getElementById('go-banner-img');
     const titleEl = document.getElementById('gameover-title');
     const ribbonEl = document.getElementById('gameover-ribbon');
-    if (titleEl) titleEl.textContent = isWin ? 'Battle over' : 'Battle over — Defeat';
+    if (bannerImg) {
+      bannerImg.style.display = isWin ? '' : 'none';
+      bannerImg.alt = isWin ? 'VICTORY' : 'DEFEAT';
+    }
+    if (titleEl) {
+      titleEl.textContent = isWin ? 'VICTORY' : 'DEFEAT';
+      titleEl.classList.toggle('fallback-visible', !isWin);
+      titleEl.classList.toggle('defeat-banner', !isWin);
+    }
     if (ribbonEl) {
-      const modeName = summary.mode === 'pvp' ? 'PvP Colosseum Duel' : `PvE Training [${diffLabel}]`;
-      ribbonEl.textContent = isWin ? `${modeName} • VICTORY` : `${modeName} • พ่ายแพ้...`;
+      const modeName = summary.mode === 'pvp' ? 'PvP Colosseum Duel' : (summary.mode === 'team_battle' ? 'Team Battle Arena' : `PvE Dungeon [${diffLabel}]`);
+      ribbonEl.textContent = isWin
+        ? `${modeName} • ยินดีด้วย! ทีมของคุณพิชิตศึกสำเร็จ`
+        : `${modeName} • น่าเสียดาย คุณพ่ายแพ้ในรอบนี้`;
     }
 
     const me = summary.me || {};

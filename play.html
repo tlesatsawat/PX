@@ -2,7 +2,6 @@
 <html lang="th">
 
 <head>
-  <script src="js/uiTheme.js?v=global_pagination_v1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -409,7 +408,7 @@
       height: 48px;
     }
 
-    /* Interactive City Map (Lobby_V5.jpeg Hotspots + Play_BG.png Backdrop) */
+    /* Interactive City Map (Lobby_V4.png Hotspots + Play_BG.png Backdrop) */
     .city-viewport {
       position: relative;
       flex: 1;
@@ -424,7 +423,7 @@
       position: relative;
       width: min(100%, calc((100vh - 126px) * 16 / 9));
       aspect-ratio: 16 / 9;
-      background: url('Lobby_V5.jpeg?v=auction_v4') no-repeat center center / cover;
+      background: url('Lobby_V4.png') no-repeat center center / cover;
       box-shadow: 0 0 42px rgba(0, 0, 0, 0.92), 0 0 0 2px rgba(201, 151, 62, 0.45);
       border-radius: 6px;
       overflow: visible;
@@ -442,7 +441,7 @@
       z-index: 12;
     }
 
-    /* Exact Hotspot Coordinates for Lobby_V5.jpeg */
+    /* Exact Hotspot Coordinates for Lobby_V4.png */
     .city-building.guild {
       left: 8.5%;
       top: 0%;
@@ -4428,7 +4427,7 @@
     }
 
     .arena-slot.arena-fx-water::after {
-      content: 'น้ำกระจาย!';
+      content: '💧💦 น้ำกระจาย!';
       position: absolute;
       inset: 0;
       background: radial-gradient(circle, rgba(56, 189, 248, 0.45), rgba(14, 165, 233, 0.18));
@@ -4444,7 +4443,7 @@
     }
 
     .arena-slot.arena-fx-ash::after {
-      content: 'ขี้เถ้าดำ!';
+      content: '💨💣 ขี้เถ้าดำ!';
       position: absolute;
       inset: 0;
       background: radial-gradient(circle, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.65));
@@ -5205,7 +5204,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=boss_assets_v2" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=fix_5_bugs_v1" />
 </head>
 
 <body>
@@ -5264,9 +5263,8 @@
         style="cursor:pointer;">
         <div class="hud-avatar-frame">
           <canvas id="lobby-char-canvas" width="48" height="48"></canvas>
-          <span id="lobby-level" style="display:none;">1</span>
+          <span class="hud-level-badge">Lv.<span id="lobby-level">1</span></span>
         </div>
-        <div id="lobby-level-badge-slot" class="hud-level-frame-slot"></div>
         <div class="hud-char-meta">
           <div class="hud-char-name">
             <span id="lobby-char-name">อัศวินนิรนาม</span>
@@ -5305,7 +5303,7 @@
       </div>
     </header>
 
-    <!-- Interactive City Map (Lobby_V5.jpeg) -->
+    <!-- Interactive City Map (Lobby_V4.png) -->
     <main class="city-viewport">
       <div class="lobby-city-map">
         <!-- 1. ห้องโถงกิลด์ -->
@@ -5370,11 +5368,10 @@
           </div>
         </div>
 
-        <!-- 10. ลานประมูลสินค้า -->
-        <div class="city-building spa" onclick="openAuctionModal()" title="ลานประมูลสินค้า • AUCTION HOUSE">
+        <!-- 10. สปาร์รีสอร์ท -->
+        <div class="city-building spa" onclick="openSpaModal()" title="สปาร์รีสอร์ท">
           <div class="building-hover-glow"></div>
-          <div class="building-label"><img src="assets/ui/icons/ic_auction.png" class="ui-icon ui-icon-sm" alt="">
-            ลานประมูลสินค้า
+          <div class="building-label"><img src="images/icon_spa.png" class="ui-icon ui-icon-sm" alt=""> สปาร์รีสอร์ท
           </div>
         </div>
       </div>
@@ -5528,17 +5525,19 @@
       <!-- ZONE 1: Top-Left Team Blue Roster (Local + Allies) & Transparent Battle Chat -->
       <div id="hud-zone-top-left">
         <div id="hud-roster-blue" class="hud-team-roster roster-blue" aria-label="Team Blue"></div>
-        <div class="sb-avatar-card" id="hud-single-avatar-card">
-          <div class="sb-avatar-ring">
+        <div class="sb-avatar-card bh-player-card" id="hud-single-avatar-card">
+          <div class="sb-avatar-ring bh-portrait"><span id="hud-lv-badge" class="bh-lv-badge">Lv.1</span>
             <canvas id="hud-avatar-canvas" width="128" height="128"></canvas>
-            <div class="sb-pet-ring">
+            <div class="sb-pet-ring bh-pet-mini">
               <canvas id="hud-pet-avatar-canvas" width="64" height="64"></canvas>
               <div id="hud-pet-lv" style="display:none;">LV.1</div>
             </div>
           </div>
-          <div class="sb-avatar-meta">
-            <div id="hud-avatar-name">Hero</div>
+          <div class="sb-avatar-meta bh-player-meta">
+            <div class="bh-name-row"><span id="hud-avatar-name">Hero</span><span id="hud-active-pill" class="bh-active-pill" style="display:none;">ACTIVE</span></div>
             <div id="hud-avatar-vip">Lv.1</div>
+            <div class="bh-hp-row"><div class="bh-bar bh-bar-hp"><div id="hud-top-hp-fill"></div><span id="hud-top-hp-text">1,000 / 1,000 HP</span></div></div>
+            <div id="hud-top-delay" class="bh-delay-row">Delay: 0</div>
           </div>
         </div>
         <div id="battle-hud-chat-log" aria-live="polite"></div>
@@ -5568,10 +5567,10 @@
           </div>
           <div class="sb-wind-box">
             <div class="hud-wind-label">Wind <span id="hud-current-player" style="color:#fde047;">---</span></div>
-            <div id="wind-value">→ 0.0</div>
-            <div id="hud-last-wind">Last Round → 0.0</div>
+            <div class="bh-wind-row"><span id="hud-wind-arrow" aria-hidden="true">&#9664;&#9654;</span><span id="wind-value">0.0</span></div>
+            <div id="hud-last-wind">เทิร์นก่อน: 0.0</div>
             <div id="hud-delays" style="display:none;"></div>
-            <button id="btn-battle-skip" type="button" onclick="skipBattleTurn()" title="ข้ามเทิร์น (P)">PASS</button>
+            <button id="btn-battle-skip" type="button" onclick="skipBattleTurn()" title="ข้ามเทิร์น (P)">ข้ามเทิร์น (PASS)</button>
           </div>
           <div id="hud-timer" class="timer-badge">20</div>
         </div>
@@ -5580,13 +5579,19 @@
 
       <!-- ZONE 3: Top-Right Difficulty, Minimap, Settings & Collapsible INFO -->
       <div id="hud-zone-top-right">
-        <div class="hud-top-status-strip">
-          <span id="hud-diff-badge" class="hud-diff-pill">Normal</span>
-          <span id="hud-round-val" class="hud-round-pill">1/200</span>
-          <button type="button" id="btn-battle-sfx" class="hud-util-btn" onclick="toggleBattleSfx()">SFX: ON</button>
-          <button type="button" class="hud-util-btn" onclick="confirmExitBattle()" title="ยอมแพ้ / ออก">
-            <img src="images/icon_logout.png" class="ui-icon ui-icon-sm" alt=""> ออก
-          </button>
+        <div class="hud-top-status-strip bh-sys-strip">
+          <span id="hud-diff-badge" class="hud-diff-pill bh-diff-pill">NORMAL</span>
+          <span id="hud-round-val" class="hud-round-pill bh-round-pill">ROUND 1/200</span>
+          <button type="button" id="btn-battle-sfx" class="hud-util-btn bh-sfx-btn" onclick="toggleBattleSfx()" title="เปิด/ปิดเสียง">SFX: ON</button>
+          <button type="button" class="hud-util-btn bh-surrender-btn" onclick="confirmExitBattle()" title="ยอมแพ้ / ออก">ยอมแพ้</button>
+        </div>
+        <div id="hud-target-card" class="bh-target-card">
+          <img id="hud-target-sprite" alt="">
+          <div class="bh-target-meta">
+            <div id="hud-target-name">เป้าหมาย</div>
+            <div class="bh-bar bh-bar-enemy"><div id="hud-target-hp-fill"></div><span id="hud-target-hp-text">0 / 0 HP</span></div>
+            <div class="bh-target-sub"><span id="hud-target-delay">Delay: 0</span><span id="hud-target-goal">เป้าหมาย: พิชิตศัตรู</span></div>
+          </div>
         </div>
         <div class="minimap-wrap">
           <canvas id="canvas-minimap" width="160" height="64"></canvas>
@@ -5600,63 +5605,13 @@
         </div>
       </div>
 
-      <!-- ZONE 4: Right-Edge 8-Slot Prop Bar (Hotkeys 1-8; 2x4 grid on Mobile Landscape) -->
-      <div id="hud-zone-right-props">
-        <button type="button" id="skill-btn-plus_two_attack" class="skill-btn vprop-slot"
-          title="+2 Attack: ยิงซ้ำ 3 ชุด (Mana 55, CD 1)" onclick="selectBattleSkill('plus_two_attack')">
-          <span class="skill-hotkey-tag">1</span><span class="skill-cost-badge">55</span>
-          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+2</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-three_way_split" class="skill-btn vprop-slot"
-          title="3-Way Split: กระจาย 3 ทาง (Mana 40)" onclick="selectBattleSkill('three_way_split')">
-          <span class="skill-hotkey-tag">2</span><span class="skill-cost-badge">40</span>
-          <img src="images/icon_skill.png" class="ui-icon" alt=""><span>3 ทาง</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-plus_one_attack" class="skill-btn vprop-slot"
-          title="+1 Attack: ยิงซ้ำ 2 ชุด (Mana 35)" onclick="selectBattleSkill('plus_one_attack')">
-          <span class="skill-hotkey-tag">3</span><span class="skill-cost-badge">35</span>
-          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+1</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-damage_boost_50" class="skill-btn vprop-slot" title="Damage +50% (Mana 30)"
-          onclick="selectBattleSkill('damage_boost_50')">
-          <span class="skill-hotkey-tag">4</span><span class="skill-cost-badge">30</span>
-          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+50%</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-damage_boost_40" class="skill-btn vprop-slot" title="Damage +40% (Mana 25)"
-          onclick="selectBattleSkill('damage_boost_40')">
-          <span class="skill-hotkey-tag">5</span><span class="skill-cost-badge">25</span>
-          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+40%</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-damage_boost_30" class="skill-btn vprop-slot" title="Damage +30% (Mana 20)"
-          onclick="selectBattleSkill('damage_boost_30')">
-          <span class="skill-hotkey-tag">6</span><span class="skill-cost-badge">20</span>
-          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+30%</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-damage_boost_20" class="skill-btn vprop-slot" title="Damage +20% (Mana 15)"
-          onclick="selectBattleSkill('damage_boost_20')">
-          <span class="skill-hotkey-tag">7</span><span class="skill-cost-badge">15</span>
-          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+20%</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-        <button type="button" id="skill-btn-damage_boost_10" class="skill-btn vprop-slot" title="Damage +10% (Mana 10)"
-          onclick="selectBattleSkill('damage_boost_10')">
-          <span class="skill-hotkey-tag">8</span><span class="skill-cost-badge">10</span>
-          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+10%</span>
-          <span class="skill-cd-overlay"></span>
-        </button>
-      </div>
-
-      <!-- ZONE 5 & 6: Slot-Bound Bottom Cockpit (5 Independent Boxes, Zero Stretched Background Image) -->
+<!-- ZONE 5 & 6: Slot-Bound Bottom Cockpit (5 Independent Boxes, Zero Stretched Background Image) -->
       <div id="hud-zone-bottom-cockpit">
         <!-- Box 1: Angle Dial -->
+        <div id="bh-left-group">
         <div id="hud-angle-box">
           <canvas id="hud-angle-dial-needle" width="128" height="128"></canvas>
+          <svg id="hud-angle-svg" viewBox="0 0 100 100" aria-hidden="true"><path class="bh-angle-arc" d="M 18 78 A 52 52 0 0 1 90 62" fill="none"/><g id="hud-angle-needle"><line x1="50" y1="82" x2="50" y2="30"/><circle cx="50" cy="82" r="3.5"/></g></svg>
           <span id="hud-angle-val">45°</span>
         </div>
 
@@ -5683,11 +5638,78 @@
             <span class="skill-quota-badge">1/1</span><span class="skill-cd-overlay"></span>
           </button>
         </div>
+        </div>
 
         <!-- Box 3: Center Deck (Q/E/Y/U + Energy/HP + Force 0-100) -->
         <div id="hud-center-deck">
+          <div class="sb-center-top-row bh-items-row">
+            <div class="bh-items-bar" role="group" aria-label="สกิลต่อสู้">
+
+        <button type="button" id="skill-btn-plus_two_attack" class="skill-btn sb-slot-box bh-skill-cell"
+          title="+2 Attack: ยิงซ้ำ 3 ชุด (Mana 55, CD 1)" onclick="selectBattleSkill('plus_two_attack')">
+          <span class="skill-hotkey-tag">1</span><span class="skill-cost-badge">55</span>
+          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+2</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-three_way_split" class="skill-btn sb-slot-box bh-skill-cell"
+          title="3-Way Split: กระจาย 3 ทาง (Mana 40)" onclick="selectBattleSkill('three_way_split')">
+          <span class="skill-hotkey-tag">2</span><span class="skill-cost-badge">40</span>
+          <img src="images/icon_skill.png" class="ui-icon" alt=""><span>3 ทาง</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-plus_one_attack" class="skill-btn sb-slot-box bh-skill-cell"
+          title="+1 Attack: ยิงซ้ำ 2 ชุด (Mana 35)" onclick="selectBattleSkill('plus_one_attack')">
+          <span class="skill-hotkey-tag">3</span><span class="skill-cost-badge">35</span>
+          <img src="images/icon_stamina.png" class="ui-icon" alt=""><span>+1</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-damage_boost_50" class="skill-btn sb-slot-box bh-skill-cell" title="Damage +50% (Mana 30)"
+          onclick="selectBattleSkill('damage_boost_50')">
+          <span class="skill-hotkey-tag">4</span><span class="skill-cost-badge">30</span>
+          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+50%</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-damage_boost_40" class="skill-btn sb-slot-box bh-skill-cell" title="Damage +40% (Mana 25)"
+          onclick="selectBattleSkill('damage_boost_40')">
+          <span class="skill-hotkey-tag">5</span><span class="skill-cost-badge">25</span>
+          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+40%</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-damage_boost_30" class="skill-btn sb-slot-box bh-skill-cell" title="Damage +30% (Mana 20)"
+          onclick="selectBattleSkill('damage_boost_30')">
+          <span class="skill-hotkey-tag">6</span><span class="skill-cost-badge">20</span>
+          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+30%</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-damage_boost_20" class="skill-btn sb-slot-box bh-skill-cell" title="Damage +20% (Mana 15)"
+          onclick="selectBattleSkill('damage_boost_20')">
+          <span class="skill-hotkey-tag">7</span><span class="skill-cost-badge">15</span>
+          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+20%</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+        <button type="button" id="skill-btn-damage_boost_10" class="skill-btn sb-slot-box bh-skill-cell" title="Damage +10% (Mana 10)"
+          onclick="selectBattleSkill('damage_boost_10')">
+          <span class="skill-hotkey-tag">8</span><span class="skill-cost-badge">10</span>
+          <img src="images/icon_stat_atk.png" class="ui-icon" alt=""><span>+10%</span>
+          <span class="skill-delay-badge"></span><span class="skill-cd-overlay"></span>
+        </button>
+            </div>
+            <div id="hud-deck-energy" class="bh-deck-energy"><div id="hud-deck-energy-fill"></div><span id="hud-deck-energy-text">Energy 100/100</span></div>
+          </div>
           <div class="sb-center-top-row">
-            <div class="sb-special-slots">
+              <div class="sb-bars-stack">
+              <div class="sb-bar-wrap">
+                <div id="hud-mana-fill"></div>
+                <div class="hud-bar-overlay-text"><span>Energy</span><span id="hud-mana-text">100/100</span></div>
+              </div>
+              <div class="sb-bar-wrap">
+                <div id="hud-hp-fill"></div>
+                <div class="hud-bar-overlay-text"><span>HP</span><span id="hud-hp-text">1,000</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-force-tray">
+            <div class="bh-special-inline sb-special-slots-inline">
               <button type="button" id="skill-btn-freeze_trap" class="skill-btn sb-slot-box sb-slot-sm"
                 title="Freeze Trap [Q]: แช่แข็งศัตรู 2 เทิร์น (Mana 60)" onclick="selectBattleSkill('freeze_trap')">
                 <span class="skill-hotkey-tag">Q</span><span class="skill-cost-badge">60</span>
@@ -5714,18 +5736,6 @@
                 <span class="skill-cd-overlay"></span>
               </button>
             </div>
-            <div class="sb-bars-stack">
-              <div class="sb-bar-wrap">
-                <div id="hud-mana-fill"></div>
-                <div class="hud-bar-overlay-text"><span>Energy</span><span id="hud-mana-text">100/100</span></div>
-              </div>
-              <div class="sb-bar-wrap">
-                <div id="hud-hp-fill"></div>
-                <div class="hud-bar-overlay-text"><span>HP</span><span id="hud-hp-text">1,000</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="hud-force-tray">
             <div class="hud-force-scale">
               <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
             </div>
@@ -5738,6 +5748,7 @@
           </div>
         </div>
 
+        <div id="bh-fire-cluster">
         <!-- Box 4: FIRE Button -->
         <button id="btn-giant-fire" type="button" title="กดค้างเพื่อชาร์จแรงยิง">
           <img src="images/icon_fire.png" class="ui-icon ui-icon-sm" alt="">
@@ -5751,6 +5762,7 @@
           <span id="hud-rage-text">0/100</span>
           <span class="skill-cd-overlay"></span>
         </button>
+        </div>
       </div>
     </div>
   </section>
@@ -5932,8 +5944,7 @@
               <button type="button" class="rpg-btn rpg-btn-gold" onclick="arenaCreateRoom()">ยืนยันสร้างห้อง</button>
             </div>
           </div>
-          <div id="arena-room-list" style="overflow:hidden;"></div>
-          <div id="arena-room-pagination" class="modal-pagination-footer"></div>
+          <div id="arena-room-list" style="max-height:360px; overflow-y:auto;"></div>
         </div>
 
         <div id="arena-room" hidden>
@@ -5972,11 +5983,9 @@
             <div style="display:flex; gap:6px; align-items:center;">
               <span style="font-size:11px; color:#94a3b8;">คลิกการ์ดเป้าหมายแล้วปา:</span>
               <button type="button" class="rpg-btn rpg-btn-azure" style="padding:4px 10px; font-size:11px;"
-                onclick="arenaThrow('water')"><img src="assets/ui/icons/ic_potion.png" class="ui-icon ui-icon-sm"
-                  alt=""> ปาลูกโป่งน้ำ</button>
+                onclick="arenaThrow('water')">💧 ปาลูกโป่งน้ำ</button>
               <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 10px; font-size:11px;"
-                onclick="arenaThrow('ash')"><img src="assets/ui/icons/ic_cancel.png" class="ui-icon ui-icon-sm" alt="">
-                ปาระเบิดขี้เถ้า</button>
+                onclick="arenaThrow('ash')">💣 ปาระเบิดขี้เถ้า</button>
             </div>
             <div style="display:flex; gap:8px;">
               <button id="arena-ready-btn" type="button" class="rpg-btn rpg-btn-emerald"
@@ -6048,7 +6057,7 @@
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button type="button" class="rpg-btn rpg-btn-ghost" onclick="closeModal('modal-create-room')">ยกเลิก</button>
           <button type="button" id="btn-submit-create-room" class="rpg-btn rpg-btn-gold"
-            onclick="submitCreateOrLaunchRoom()">เริ่มลุยด่าน PVE!</button>
+            onclick="submitCreateOrLaunchRoom()">สร้างห้องรอทีม!</button>
         </div>
       </div>
     </div>
@@ -6088,11 +6097,8 @@
           <!-- Left (42%): Character Paper-Doll Stage + FC & Stats -->
           <div class="inv-left-panel">
             <div id="inv-player-banner" class="inv-player-banner">
-              <span id="inv-char-meta"></span>
-              <span class="inv-header-sep">|</span>
-              <span id="inv-char-guild" class="inv-guild-none">ไร้สังกัด</span>
-              <span class="inv-header-sep">|</span>
-              <strong id="inv-char-name" class="inv-player-name">Hero</strong>
+              <strong id="inv-char-name">Hero</strong>
+              <span id="inv-char-meta">Lv.1 • ไม่มีสังกัด</span>
             </div>
             <div class="inv-equip-stage">
               <div class="equip-col">
@@ -6190,7 +6196,6 @@
                 <span class="inv-cur-pill"><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""><strong
                     id="inv-diamond-val">0</strong></span>
               </div>
-              <div id="inv-bag-pagination"></div>
               <div class="inv-bottom-actions">
                 <span id="inv-bag-capacity" class="inv-cap-badge">0/40</span>
                 <button type="button" class="rpg-btn rpg-btn-gold" style="padding:4px 10px; font-size:11px;"
@@ -6210,64 +6215,48 @@
   <div id="modal-shop" class="modal-overlay">
     <div class="rpg-panel modal-box lg">
       <div class="modal-header">
-        <div class="modal-title"><img src="assets/ui/icons/ic_shop.png" class="ui-icon" alt=""> ร้านค้า • SHOP</div>
+        <div class="modal-title"><img src="images/icon_shop.png" class="ui-icon" alt=""> ร้านค้าพ่อค้าแห่ง Pixel Legends
+        </div>
         <button class="modal-close" onclick="closeModal('modal-shop')">×</button>
       </div>
-      <div class="modal-body" id="shop-modal-body">
+      <div class="modal-body">
         <div class="shop-layout">
-          <!-- Left (36%): Dressing Room + Currencies -->
-          <div class="shop-dressing-col">
-            <div class="shop-dressing-title">ห้องลองชุด (Dressing Room)</div>
-            <div class="shop-dressing-stage">
-              <canvas id="shop-dressing-canvas" width="160" height="190"
-                style="width:145px; height:175px; image-rendering:pixelated; z-index:2;"></canvas>
-              <div class="shop-dressing-controls">
-                <button type="button" class="shop-ctrl-btn" id="shop-dress-reset"
-                  onclick="resetShopTryOn()">ถอดหมด<br><small>(Reset)</small></button>
-                <button type="button" class="shop-ctrl-btn" id="shop-dress-random"
-                  onclick="shopRandomTryOn()">สุ่มชุด<br><small>(Random)</small></button>
-                <label class="shop-ctrl-chk"><input type="checkbox" id="shop-hide-hat"
-                    onchange="shopToggleHide('hat', this.checked)"> ซ่อนหมวก</label>
-                <label class="shop-ctrl-chk"><input type="checkbox" id="shop-hide-wings"
-                    onchange="shopToggleHide('wings', this.checked)"> ซ่อนปีก</label>
-              </div>
-              <div id="shop-tryon-label" class="shop-tryon-caption"></div>
-            </div>
-            <button type="button" id="shop-buy-tried-btn" class="shop-buy-tried-btn" onclick="shopBuyTriedItem()">
-              <img src="assets/ui/icons/ic_shop.png" class="ui-icon ui-icon-sm" alt=""> ซื้อชุดที่ลอง (Buy Tried Items)
-            </button>
-            <div class="shop-balance-bar">
-              <div class="shop-bal-item"><img src="assets/ui/icons/ic_gold.png" alt=""> เหรียญทอง: <strong
-                  id="shop-balance-coins">0</strong></div>
-              <div class="shop-bal-item"><img src="assets/ui/icons/ic_diamond.png" alt=""> เพชร: <strong
-                  id="shop-balance-gems">0</strong></div>
-            </div>
+          <!-- Left: Categories -->
+          <div class="shop-cat-list">
+            <button type="button" class="shop-cat-btn active" onclick="filterShopCategory('featured', this)"><img
+                src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> สินค้าแนะนำ</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('weapon', this)"><img
+                src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> อาวุธ</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('armor', this)"><img
+                src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""> ชุดเกราะ &amp; หมวก</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('stone', this)"><img
+                src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> หินตีบวก &amp; อัญมณี</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('consumable', this)"><img
+                src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""> ยา &amp; ไอเทมเสริม</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('fashion', this)"><img
+                src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ปีก &amp; แฟชั่น</button>
+            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('pet', this)"><img
+                src="images/icon_pet.png" class="ui-icon ui-icon-sm" alt=""> สัตว์เลี้ยง &amp; อาหาร</button>
           </div>
 
-          <!-- Right (64%): 6 Horizontal Tabs + 2x2 Grid + Pagination -->
-          <div class="shop-catalog-col">
-            <div class="shop-cat-list">
-              <button type="button" class="shop-cat-btn active" onclick="filterShopCategory('featured', this)"><img
-                  src="assets/ui/icons/ic_crown.png" class="ui-icon ui-icon-sm" alt=""> แนะนำ</button>
-              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('weapon', this)"><img
-                  src="assets/ui/icons/ic_stat_atk.png" class="ui-icon ui-icon-sm" alt=""> อาวุธ</button>
-              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('armor', this)"><img
-                  src="assets/ui/icons/ic_stat_def.png" class="ui-icon ui-icon-sm" alt=""> เสื้อผ้า</button>
-              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('hat', this)"><img
-                  src="assets/ui/icons/ic_bag.png" class="ui-icon ui-icon-sm" alt=""> หมวก</button>
-              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('fashion', this)"><img
-                  src="assets/ui/icons/ic_diamond.png" class="ui-icon ui-icon-sm" alt=""> เครื่องประดับ</button>
-              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('stone', this)"><img
-                  src="assets/ui/icons/ic_potion.png" class="ui-icon ui-icon-sm" alt=""> ไอเทม/หิน</button>
+          <!-- Center: Featured / Popular Items -->
+          <div id="shop-items-grid" class="shop-items-grid"></div>
+
+          <!-- Right: Balance & Info -->
+          <div class="inv-stats-box">
+            <h3 style="margin:0 0 6px; font-size:15px; color:var(--text-gold);">กระเป๋าเงินของคุณ</h3>
+            <div class="currency-chip gold" style="justify-content:space-between;">
+              <span><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> เหรียญทอง</span><strong
+                id="shop-balance-coins">0</strong>
             </div>
-            <div id="shop-items-grid" class="shop-items-grid"></div>
-            <div class="shop-pager-bar">
-              <div id="shop-page-dots" class="shop-page-dots"></div>
-              <div class="shop-pager-controls">
-                <button type="button" class="shop-page-btn" id="shop-page-prev" onclick="shopChangePage(-1)">◀</button>
-                <span id="shop-page-label">1 / 1</span>
-                <button type="button" class="shop-page-btn" id="shop-page-next" onclick="shopChangePage(1)">▶</button>
-              </div>
+            <div class="currency-chip gem" style="justify-content:space-between;">
+              <span><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> เพชร</span><strong
+                id="shop-balance-gems">0</strong>
+            </div>
+            <div
+              style="margin-top:10px; padding:10px; background:#0d0a16; border:1px solid var(--border-iron); border-radius:6px; font-size:12px; color:var(--text-muted); line-height:1.5;">
+              ไอเทมที่ซื้อจะถูกส่งเข้าสู่ช่องกระเป๋าของคุณทันที
+              หากกระเป๋าเต็มกรุณาจัดเรียงหรือขยายช่องกระเป๋าก่อนสั่งซื้อ
             </div>
           </div>
         </div>
@@ -6275,34 +6264,25 @@
     </div>
   </div>
 
-  <!-- Modal: Quests & Story (Mobile-First 128-Bit 9-Slice 4-Tab) -->
+  <!-- Modal: Quests -->
   <div id="modal-quests" class="modal-overlay">
-    <div class="rpg-panel modal-box lg quest-modal-128">
+    <div class="rpg-panel modal-box md">
       <div class="modal-header">
-        <div class="modal-title"><img src="assets/ui/icons/ic_quest_64.png" class="ui-icon" alt=""> ภารกิจ &amp;
-          เนื้อเรื่อง • QUESTS &amp; STORY</div>
+        <div class="modal-title"><img src="images/icon_quest.png" class="ui-icon" alt=""> กระดานภารกิจแห่งอาณาจักร</div>
         <button class="modal-close" onclick="closeModal('modal-quests')">×</button>
       </div>
-      <div class="modal-body quest-modal-body">
-        <div class="quest-cat-tabs">
-          <button type="button" class="quest-cat-tab active" data-quest-tab="main"
-            onclick="switchQuestTab('main', this)">
-            <img src="assets/ui/icons/ic_crown_64.png" class="ui-icon ui-icon-sm" alt=""> ภารกิจเนื้อเรื่อง
-          </button>
-          <button type="button" class="quest-cat-tab" data-quest-tab="daily" onclick="switchQuestTab('daily', this)">
-            <img src="assets/ui/icons/ic_quest_64.png" class="ui-icon ui-icon-sm" alt=""> ภารกิจรายวัน
-          </button>
-          <button type="button" class="quest-cat-tab" data-quest-tab="bounty" onclick="switchQuestTab('bounty', this)">
-            <img src="assets/ui/icons/ic_fc_power_64.png" class="ui-icon ui-icon-sm" alt=""> ล่าค่าหัวบอส
-          </button>
-          <button type="button" class="quest-cat-tab" data-quest-tab="achievement"
-            onclick="switchQuestTab('achievement', this)">
-            <img src="assets/ui/icons/ic_trophy_64.png" class="ui-icon ui-icon-sm" alt=""> ความสำเร็จ
-          </button>
+      <div class="modal-body">
+        <div class="rpg-tabs">
+          <button type="button" class="rpg-tab active" data-quest-tab="daily"
+            onclick="switchQuestTab('daily', this)"><img src="images/icon_calendar.png" class="ui-icon ui-icon-sm"
+              alt=""> ประจำวัน</button>
+          <button type="button" class="rpg-tab" data-quest-tab="main" onclick="switchQuestTab('main', this)"><img
+              src="images/icon_trophy.png" class="ui-icon ui-icon-sm" alt=""> ภารกิจหลัก</button>
+          <button type="button" class="rpg-tab" data-quest-tab="event" onclick="switchQuestTab('event', this)"><img
+              src="images/icon_map.png" class="ui-icon ui-icon-sm" alt=""> กิจกรรม</button>
         </div>
-        <div id="quest-context-banner" class="quest-context-banner"></div>
-        <div id="quest-list-container" class="quest-list-scroll"></div>
-        <div id="quest-pagination-bar" class="modal-pagination-footer"></div>
+        <div id="quest-list-container"
+          style="display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -6343,7 +6323,6 @@
             <div id="mail-summary-text" style="font-size:12px; color:#cbd5e1;">จดหมายทั้งหมดจะหมดอายุอัตโนมัติภายใน 30
               วัน
             </div>
-            <div id="mail-pagination-bar"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="rpg-btn rpg-btn-gold" onclick="claimAllMails()"><img
                   src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> รับทั้งหมด (Claim All)</button>
@@ -6444,8 +6423,8 @@
   <div id="modal-forge" class="modal-overlay">
     <div class="rpg-panel modal-box lg">
       <div class="modal-header">
-        <div class="modal-title"><img src="assets/ui/icons/ic_anvil.png" class="ui-icon" alt=""> โรงตีเหล็ก • FORGE
-        </div>
+        <div class="modal-title"><img src="images/icon_forge.png" class="ui-icon" alt=""> โรงตีเหล็กศักดิ์สิทธิ์ (BoomZ
+          Forge)</div>
         <button class="modal-close" onclick="closeModal('modal-forge')">×</button>
       </div>
       <div class="modal-body">
@@ -6507,8 +6486,7 @@
   <div id="modal-pet" class="modal-overlay">
     <div class="rpg-panel modal-box lg pet-modal-box">
       <div class="modal-header">
-        <div class="modal-title"><img src="assets/ui/icons/ic_pet.png" class="ui-icon" alt=""> บ้านสัตว์เลี้ยงคู่ใจ •
-          PET HOUSE</div>
+        <div class="modal-title"><img src="images/icon_pet.png" class="ui-icon" alt=""> บ้านสัตว์เลี้ยงคู่ใจ</div>
         <button class="modal-close" onclick="closeModal('modal-pet')">×</button>
       </div>
       <div class="modal-body" id="pet-modal-body"></div>
@@ -6727,24 +6705,22 @@
       </div>
       <div class="modal-body">
         <div id="dungeon-cards-grid" class="dungeon-cards-grid"></div>
-
         <div id="dungeon-pagination-wrap"></div>
 
-        <div class="dungeon-footer-bar">
-          <div class="dungeon-footer-top">
-            <div id="dungeon-diff-row" class="diff-btn-row"></div>
-          </div>
-          <div class="dungeon-footer-bottom">
-            <div id="dungeon-loot-preview" class="loot-preview-box"></div>
-            <div class="dungeon-footer-actions">
-              <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:6px 12px; font-size:12px;"
-                onclick="closeModal('modal-dungeon'); startSandboxGame();">Sandbox</button>
-              <button type="button" id="btn-enter-dungeon" class="rpg-btn rpg-btn-gold"
-                style="padding:7px 18px; font-size:13px;" onclick="launchSelectedDungeon()">
-                <img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> เข้าสู่ดันเจี้ยน!
-              </button>
-            </div>
-          </div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-gold); margin-bottom:2px;">เลือกระดับความยาก
+          (Difficulty):</div>
+        <div id="dungeon-diff-row" class="diff-btn-row"></div>
+
+        <div id="dungeon-loot-preview" class="loot-preview-box"></div>
+
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="rpg-btn rpg-btn-ghost"
+            onclick="closeModal('modal-dungeon'); startSandboxGame();">โหมดฝึกซ้อม Sandbox</button>
+          <button type="button" id="btn-enter-dungeon" class="rpg-btn rpg-btn-gold"
+            style="padding:10px 26px; font-size:15px;" onclick="launchSelectedDungeon()">
+            <img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> สร้างห้องรอทีม!
+          </button>
         </div>
       </div>
     </div>
@@ -6875,19 +6851,19 @@
   <script src="js/enhance_effects.js?v=mobile9slice_v2"></script>
   <script src="js/petConfig.js?v=mobile9slice_v2"></script>
   <script src="js/skillConfig.js?v=mobile9slice_v2"></script>
-  <script src="js/dungeonConfig.js?v=boss_assets_v2"></script>
-  <script src="js/dungeonUI.js?v=boss_assets_v2"></script>
-  <script src="js/storyUI.js?v=boss_assets_v2"></script>
-  <script src="js/weaponConfig.js?v=mobile9slice_v2"></script>
-  <script src="js/auth.js?v=mobile9slice_v2"></script>
-  <script src="js/game.js?v=boss_assets_v2"></script>
-  <script src="js/lobby.js?v=pet_hatch_fix_v1"></script>
-  <script src="js/matchmaking.js?v=mm_mobile_128bit_v1"></script>
-  <script src="js/dungeon_lobby.js?v=no_mockup_rooms_v1"></script>
-  <script src="js/marriage.js?v=marriage_auction_fix_v1"></script>
-  <script src="js/auction.js?v=marriage_auction_fix_v1"></script>
-  <script src="js/vip.js?v=mobile9slice_v2"></script>
-  <script src="js/uiTheme.js?v=pet_hatch_fix_v1"></script>
+  <script src="js/dungeonConfig.js?v=fix_5_bugs_v1"></script>
+  <script src="js/dungeonUI.js?v=fix_5_bugs_v1"></script>
+  <script src="js/storyUI.js?v=fix_5_bugs_v1"></script>
+  <script src="js/weaponConfig.js?v=fix_5_bugs_v1"></script>
+  <script src="js/auth.js?v=fix_5_bugs_v1"></script>
+  <script src="js/game.js?v=fix_5_bugs_v1"></script>
+  <script src="js/lobby.js?v=fix_5_bugs_v1"></script>
+  <script src="js/matchmaking.js?v=fix_5_bugs_v1"></script>
+  <script src="js/dungeon_lobby.js?v=fix_5_bugs_v1"></script>
+  <script src="js/marriage.js?v=fix_5_bugs_v1"></script>
+  <script src="js/auction.js?v=fix_5_bugs_v1"></script>
+  <script src="js/vip.js?v=fix_5_bugs_v1"></script>
+  <script src="js/uiTheme.js?v=fix_5_bugs_v1"></script>
   <script>
     function toggleMoreMenu(force) {
       var d = document.getElementById('more-menu-drawer');
@@ -6897,7 +6873,6 @@
       d.setAttribute('aria-hidden', open ? 'false' : 'true');
     }
   </script>
-  <script src="js/modal_hooks.js?v=global_modal_v2"></script>
 </body>
 
 </html>

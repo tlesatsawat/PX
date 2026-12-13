@@ -431,16 +431,6 @@
             this.bannerTimer = 0;
             this.meleeAnim = null;
             this.bossCastAnim = null;
-            this.camera = {
-                x: CANVAS_WIDTH / 2,
-                y: CANVAS_HEIGHT / 2,
-                zoom: 1.0,
-                targetX: CANVAS_WIDTH / 2,
-                targetY: CANVAS_HEIGHT / 2,
-                targetZoom: 1.0,
-            };
-            this.introCamera = null;
-            this._hudHidden = false;
 
             // Sandbox & match stats tracking
             this.sandboxStats = { damageDealt: 0, turns: 0, rewardSent: false, rewardData: null };
@@ -507,7 +497,6 @@
                 this._startPolling();
             }
 
-            this._startIntroCamera();
             this.lastFrameTime = performance.now();
             this.rafId = requestAnimationFrame(this._loop);
         }
@@ -569,157 +558,6 @@
             }
         }
 
-        _setHudCinematicHidden(hidden) {
-            const flag = Boolean(hidden);
-            if (this._hudHidden === flag) return;
-            this._hudHidden = flag;
-            const sg = document.getElementById('screen-game');
-            if (sg) sg.classList.toggle('hud-cinematic-hidden', flag);
-            const bs = document.getElementById('battle-screen');
-            if (bs) bs.classList.toggle('hud-cinematic-hidden', flag);
-        }
-
-        _startIntroCamera() {
-            const enemies = [];
-            if (this.dungeonMode && Array.isArray(this.dungeonEnemies) && this.dungeonEnemies.length > 0) {
-                for (const en of this.dungeonEnemies) {
-                    if (en && Number(en.hp || 0) > 0) enemies.push(en);
-                }
-            } else if (this.players && this.players.guest && Number(this.players.guest.hp || 0) > 0) {
-                enemies.push(this.players.guest);
-            }
-            if (enemies.length === 0) {
-                this.introCamera = null;
-                this._setHudCinematicHidden(false);
-                return;
-            }
-
-            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-            for (const e of enemies) {
-                const ex = Number(e.x || CANVAS_WIDTH * 0.78);
-                const ey = Number(e.y || CANVAS_HEIGHT * 0.58);
-                if (ex < minX) minX = ex;
-                if (ex > maxX) maxX = ex;
-                if (ey < minY) minY = ey;
-                if (ey > maxY) maxY = ey;
-            }
-
-            let enemyZoom = 1.35;
-            let enemyX = (minX + maxX) / 2;
-            let enemyY = (minY + maxY) / 2 - 36;
-            let label = '';
-
-            if (enemies.length === 1) {
-                enemyZoom = 1.35;
-                label = 'VS • ' + String(enemies[0].display_name || enemies[0].username || 'BOSS');
-            } else {
-                const teamWidth = (maxX - minX) + 260;
-                enemyZoom = Math.max(0.95, Math.min(1.30, CANVAS_WIDTH / Math.max(320, teamWidth)));
-                const dName = (this.dungeonMode && this.dungeonMode.dungeon && this.dungeonMode.dungeon.name)
-                    ? this.dungeonMode.dungeon.name
-                    : 'ทีมศัตรูฝั่งตรงข้าม';
-                label = `VS • ${dName} (${enemies.length})`;
-            }
-
-            this.introCamera = {
-                elapsed: 0,
-                holdDuration: 1.8,
-                returnDuration: 0.6,
-                label,
-                enemyX,
-                enemyY,
-                enemyZoom,
-            };
-            this.camera.x = enemyX;
-            this.camera.y = enemyY;
-            this.camera.zoom = Math.max(1.0, enemyZoom - 0.12);
-            this.camera.targetX = enemyX;
-            this.camera.targetY = enemyY;
-            this.camera.targetZoom = enemyZoom;
-            this._setHudCinematicHidden(true);
-        }
-
-        _updateCamera(dt) {
-            const cam = this.camera;
-            if (!cam) return;
-            const me = this._me();
-
-            if (this.introCamera) {
-                this.introCamera.elapsed += dt;
-                const ic = this.introCamera;
-                if (ic.elapsed < ic.holdDuration) {
-                    cam.targetX = ic.enemyX;
-                    cam.targetY = ic.enemyY;
-                    cam.targetZoom = ic.enemyZoom;
-                    this._setHudCinematicHidden(true);
-                } else if (ic.elapsed < ic.holdDuration + ic.returnDuration) {
-                    cam.targetX = me ? Number(me.x || CANVAS_WIDTH / 2) : CANVAS_WIDTH / 2;
-                    cam.targetY = me ? Number(me.y || CANVAS_HEIGHT / 2) - 30 : CANVAS_HEIGHT / 2;
-                    cam.targetZoom = 1.0;
-                } else {
-                    this.introCamera = null;
-                    cam.targetX = CANVAS_WIDTH / 2;
-                    cam.targetY = CANVAS_HEIGHT / 2;
-                    cam.targetZoom = 1.0;
-                    this._setHudCinematicHidden(false);
-                }
-            } else if (this.activeAnimations) {
-                this._setHudCinematicHidden(true);
-                cam.targetX = CANVAS_WIDTH / 2;
-                cam.targetY = CANVAS_HEIGHT / 2;
-                cam.targetZoom = 1.0;
-            } else {
-                cam.targetX = CANVAS_WIDTH / 2;
-                cam.targetY = CANVAS_HEIGHT / 2;
-                cam.targetZoom = 1.0;
-                if (this._hudHidden) this._setHudCinematicHidden(false);
-            }
-
-            const k = Math.min(1, dt * 6.5);
-            cam.x += (cam.targetX - cam.x) * k;
-            cam.y += (cam.targetY - cam.y) * k;
-            cam.zoom += (cam.targetZoom - cam.zoom) * k;
-
-            // Clamp camera center so zoomed viewport stays strictly inside world bounds
-            const halfW = (CANVAS_WIDTH / 2) / Math.max(1.0, cam.zoom);
-            const halfH = (CANVAS_HEIGHT / 2) / Math.max(1.0, cam.zoom);
-            cam.x = Math.max(halfW, Math.min(CANVAS_WIDTH - halfW, cam.x));
-            cam.y = Math.max(halfH, Math.min(CANVAS_HEIGHT - halfH, cam.y));
-        }
-
-        _drawIntroShowcaseBanner(ctx) {
-            const ic = this.introCamera;
-            if (!ic || !ic.label || ic.elapsed >= ic.holdDuration + 0.15) return;
-            const alpha = ic.elapsed < 0.2
-                ? ic.elapsed / 0.2
-                : (ic.elapsed > ic.holdDuration - 0.25 ? Math.max(0, (ic.holdDuration - ic.elapsed) / 0.25) : 1);
-            if (alpha <= 0.01) return;
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            const bw = Math.min(CANVAS_WIDTH - 120, 560);
-            const bh = 48;
-            const bx = (CANVAS_WIDTH - bw) / 2;
-            const by = CANVAS_HEIGHT - 96;
-            const grad = ctx.createLinearGradient(bx, by, bx + bw, by);
-            grad.addColorStop(0, 'rgba(15, 8, 30, 0.15)');
-            grad.addColorStop(0.2, 'rgba(26, 13, 46, 0.88)');
-            grad.addColorStop(0.8, 'rgba(26, 13, 46, 0.88)');
-            grad.addColorStop(1, 'rgba(15, 8, 30, 0.15)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(bx, by, bw, bh);
-            ctx.fillStyle = '#eab308';
-            ctx.fillRect(bx + 36, by, bw - 72, 2);
-            ctx.fillRect(bx + 36, by + bh - 2, bw - 72, 2);
-            ctx.font = 'bold 20px "Kanit", "Prompt", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#000000';
-            ctx.fillText(ic.label, CANVAS_WIDTH / 2 + 2, by + bh / 2 + 2);
-            ctx.fillStyle = '#fde047';
-            ctx.fillText(ic.label, CANVAS_WIDTH / 2, by + bh / 2);
-            ctx.restore();
-        }
-
         _bindEvents() {
             global.addEventListener('keydown', this._onKeyDown);
             global.addEventListener('keyup', this._onKeyUp);
@@ -728,7 +566,6 @@
         }
 
         destroy() {
-            this._setHudCinematicHidden(false);
             if (this.rafId) cancelAnimationFrame(this.rafId);
             if (this.pollTimer) clearInterval(this.pollTimer);
             if (this.moveDebounceTimer) clearTimeout(this.moveDebounceTimer);
@@ -1383,6 +1220,18 @@
             };
 
             this.currentTurnUserId = hostDelay <= guestDelay ? this.players.host.user_id : this.players.guest.user_id;
+            if (this.dungeonMode) {
+                this._ensureDungeonAllies();
+                if (Array.isArray(this.dungeonAllies) && this.dungeonAllies.length) {
+                    let best = null; let bestDelay = Infinity;
+                    const consider = (p) => { const d = Number(p.delay || 0); if (d < bestDelay) { bestDelay = d; best = p; } };
+                    consider(this.players.host);
+                    this.dungeonAllies.forEach(consider);
+                    const primary = this._primaryAliveEnemy();
+                    if (primary) consider(primary);
+                    if (best) this.currentTurnUserId = best.user_id;
+                }
+            }
             this.turnNumber = 1;
             this._randomizeLocalWind();
             this.status = 'active';
@@ -1971,7 +1820,11 @@
             if (shooterRole === 'host') hostDelay += addedDelay;
             else guestDelay += addedDelay;
 
-            const nextTurnUserId = hostDelay <= guestDelay ? this.players.host.user_id : this.players.guest.user_id;
+            let nextTurnUserId = hostDelay <= guestDelay ? this.players.host.user_id : this.players.guest.user_id;
+            if (this.dungeonMode) {
+                this._ensureDungeonAllies();
+                if (Array.isArray(this.dungeonAllies) && this.dungeonAllies.length) nextTurnUserId = this._nextTeamTurnUserId(shooter);
+            }
 
             const tenths = Math.floor(Math.random() * 81) - 40;
             const newWindDir = tenths < 0 ? -1 : 1;
@@ -1982,7 +1835,8 @@
             if (this.dungeonMode && Array.isArray(this.dungeonEnemies) && this.dungeonEnemies.length > 0) {
                 this._syncDungeonPrimaryGuest();
                 const anyAlive = this.dungeonEnemies.some((e) => e.hp > 0);
-                if (hps.host <= 0) {
+                const teamAlive = (hps.host > 0) || (this.dungeonAllies || []).some((a) => Number(a.hp || 0) > 0);
+                if (!teamAlive) {
                     winnerId = this.players.guest.user_id;
                 } else if (!anyAlive) {
                     if (this.dungeonMode.waveIndex + 1 < this.dungeonMode.totalWaves) {
@@ -2065,7 +1919,11 @@
             if (shooterRole === 'host') hostDelay += addedDelay;
             else guestDelay += addedDelay;
 
-            const nextTurnUserId = hostDelay <= guestDelay ? this.players.host.user_id : this.players.guest.user_id;
+            let nextTurnUserId = hostDelay <= guestDelay ? this.players.host.user_id : this.players.guest.user_id;
+            if (this.dungeonMode) {
+                this._ensureDungeonAllies();
+                if (Array.isArray(this.dungeonAllies) && this.dungeonAllies.length) nextTurnUserId = this._nextTeamTurnUserId(shooter);
+            }
             const tenths = Math.floor(Math.random() * 81) - 40;
             const newWindDir = tenths < 0 ? -1 : 1;
             const newWindSpeed = Math.round(Math.abs(tenths)) / 10;
@@ -2091,11 +1949,105 @@
             this._startSimulationAnimation(simulation, null);
         }
 
+                _ensureDungeonAllies() {
+            if (!this.dungeonMode || !Array.isArray(this.dungeonMode.allies) || !this.dungeonMode.allies.length) {
+                this.dungeonAllies = [];
+                return this.dungeonAllies;
+            }
+            if (Array.isArray(this.dungeonAllies) && this.dungeonAllies.length) return this.dungeonAllies;
+            const hostStats = (this.players.host && this.players.host.stats) || {};
+            const xs = [300, 400, 500];
+            this.dungeonAllies = this.dungeonMode.allies.slice(0, 3).map((a, i) => {
+                const x = xs[i] || 320;
+                const y = getTerrainHeight(this.mapId, x);
+                const agi = Math.max(15, Math.round(Number(hostStats.agi || 35) * (0.85 + Math.random() * 0.3)));
+                return {
+                    user_id: -7000 - i,
+                    role: 'host',
+                    username: 'bot_' + i,
+                    display_name: a.name,
+                    isAllyBot: true,
+                    isBot: Boolean(a.isBot),
+                    kind: a.kind || 'bot',
+                    skin_color: a.skin_color || '#f1c27d',
+                    hair_color: a.hair_color || '#8a5a2b',
+                    hair_style: Number(a.hair_style || 1),
+                    gender: a.gender || 'male',
+                    class_type: a.class_type || 'gunner',
+                    fashion_body: a.fashion_body || null,
+                    fashion_head: a.fashion_head || null,
+                    fashion_weapon: a.fashion_weapon || 'cannon',
+                    equipped: a.equipped || {},
+                    level: Number(a.level || 1),
+                    hp: Number(this.players.host.max_hp || 1200),
+                    max_hp: Number(this.players.host.max_hp || 1200),
+                    x, y, renderY: y, facing: 1,
+                    delay: Math.max(100, 1000 - agi * 5),
+                    move_used: 0,
+                    maxMove: MAX_MOVE_PER_TURN,
+                    skillRuntime: this._createSkillRuntime(),
+                    stats: {
+                        atk: Math.round(Number(hostStats.atk || 95) * 0.9),
+                        def: Math.round(Number(hostStats.def || 40) * 0.9),
+                        agi,
+                        luck: Number(hostStats.luck || 15),
+                        crit_rate: Number(hostStats.crit_rate || 10),
+                        dodge_rate: Number(hostStats.dodge_rate || 5),
+                        penetration: Number(hostStats.penetration || 5),
+                        lifesteal: 0,
+                    },
+                };
+            });
+            return this.dungeonAllies;
+        }
+
+        _allAllies() {
+            const list = [];
+            if (this.players.host) list.push(this.players.host);
+            if (Array.isArray(this.dungeonAllies)) list.push(...this.dungeonAllies);
+            return list;
+        }
+
+        _teamTurnCandidates() {
+            const list = this._allAllies().filter((p) => p.hp > 0);
+            const guest = this.dungeonMode ? (this._primaryAliveEnemy()) : this.players.guest;
+            if (guest && guest.hp > 0) list.push(guest);
+            return list;
+        }
+
+        _primaryAliveEnemy() {
+            if (this.dungeonMode && Array.isArray(this.dungeonEnemies)) {
+                return this.dungeonEnemies.find((e) => e.hp > 0) || null;
+            }
+            return this.players.guest || null;
+        }
+
+        _nextTeamTurnUserId(shooter) {
+            const cands = this._teamTurnCandidates();
+            if (!cands.length) return this.currentTurnUserId;
+            let best = null;
+            let bestDelay = Infinity;
+            for (const c of cands) {
+                const d = Number(c.delay || 0);
+                if (c === shooter) continue;
+                if (d < bestDelay) { bestDelay = d; best = c; }
+            }
+            if (!best) best = cands[0];
+            return best.user_id;
+        }
+
         _scheduleBotTurn() {
             if (this.mode !== 'sandbox' || this.status !== 'active') return;
             if (this.botTurnTimeout) clearTimeout(this.botTurnTimeout);
             this.botTurnTimeout = setTimeout(() => {
+                this.botTurnTimeout = null;
+                if (this.status !== 'active' || this.isAnimating) { this._scheduleBotTurn(); return; }
                 this._runBotAI();
+                // Safety net: if _runBotAI bailed (e.g. no alive enemy yet) while it is still
+                // a bot/ally turn and nothing is animating, retry shortly so the turn never stalls.
+                setTimeout(() => {
+                    if (this.status === 'active' && !this.isAnimating && !this._isMyTurn() && !this.botTurnTimeout) this._scheduleBotTurn();
+                }, 1200);
             }, 900);
         }
 
@@ -2169,8 +2121,208 @@
             if (alive) this.players.guest = alive;
         }
 
+        _runAllyBotAI(ally) {
+            if (!ally || ally.hp <= 0 || this.isAnimating || this.status !== 'active') return;
+            const enemy = this._primaryAliveEnemy();
+            if (!this.players.host || !enemy) return;
+            ally.facing = enemy.x >= ally.x ? 1 : -1;
+            const team = this._allAllies().filter((p) => p.hp > 0);
+            const hurt = team.find((p) => p.hp < p.max_hp * 0.5);
+            if (hurt && Math.random() < 0.8) {
+                const before = hurt.hp;
+                hurt.hp = Math.min(hurt.max_hp, before + 250);
+                this.floatingTexts.push({ x: hurt.x, y: hurt.y - 56, text: '+250 HEAL', color: '#4ade80', size: 18, life: 1.4, maxLife: 1.4 });
+                this._showTurnBanner('AI BOT: ' + ally.display_name);
+                const key = 'ally_' + ally.user_id;
+                const sim = {
+                    turn_number: this.turnNumber, shooter_id: ally.user_id, skill: 'heal',
+                    projectiles: [], explosions: [],
+                    heals: [{ user_id: hurt.user_id, amount: hurt.hp - before, new_hp: hurt.hp, x: hurt.x, y: hurt.y }],
+                    falls: [], teleports: [], freezes: [], burns: [],
+                    hp_updates: { host: this.players.host.hp, guest: this.players.guest.hp, [key]: ally.hp, ['ally_' + hurt.user_id]: hurt.hp },
+                    delays: this._teamDelaysAfter(ally, this._allyAddedDelay(ally, 'heal')),
+                    rage_updates: { host: this.players.host.skillRuntime.currentRage, guest: this.players.guest.skillRuntime ? this.players.guest.skillRuntime.currentRage : 0 },
+                    next_turn: this._nextTeamTurnUserId(ally),
+                    new_wind: { speed: this.windSpeed, direction: this.windDirection, value: this.windSpeed * this.windDirection },
+                    winner_id: null,
+                };
+                this._startSimulationAnimation(sim, null);
+                return;
+            }
+            const best = this._solveBotBallistics(ally, enemy);
+            const err = { angle: 2.2, power: 3.8 };
+            if (this.sandboxDifficulty === 'easy') { err.angle = 4.5; err.power = 7.5; }
+            if (this.sandboxDifficulty === 'hard') { err.angle = 0.9; err.power = 1.5; }
+            const noisyAngle = clamp(best.angle + (Math.random() * 2 - 1) * err.angle, 10, 82);
+            const noisyPower = clamp(best.power + (Math.random() * 2 - 1) * err.power, 12, 98);
+            const roll = Math.random();
+            let skill = 'normal';
+            if (roll < 0.3) skill = 'power';
+            else if (roll < 0.45) skill = 'double';
+            else if (roll < 0.58) skill = 'triple';
+            this._showTurnBanner('AI BOT: ' + ally.display_name);
+            this._runSandboxShotAlly(ally, noisyAngle, noisyPower, skill, ally.facing);
+        }
+
+        _allyAddedDelay(ally, skillId) {
+            const legacy = SKILLS.find((s) => s.id === skillId) || SKILLS[0];
+            const baseDelay = Math.max(100, 300 - Math.floor(ally.stats.agi * 2));
+            return baseDelay + Math.round((ally.move_used || 0) * 0.5) + (legacy.delay || 0);
+        }
+
+        _teamDelaysAfter(shooter, addedDelay) {
+            const out = {};
+            const bump = (p, key) => { if (!p) return; if (p === shooter) p.delay = Number(p.delay || 0) + addedDelay; out[key] = Number(p.delay || 0); };
+            if (this.players.host) bump(this.players.host, 'host');
+            if (this.players.guest) bump(this.players.guest, 'guest');
+            (this.dungeonAllies || []).forEach((a) => bump(a, 'ally_' + a.user_id));
+            out.added = addedDelay;
+            return out;
+        }
+
+        _runSandboxShotAlly(ally, angleDeg, powerVal, skillId, facingDir) {
+            const shooter = ally;
+            const legacy = SKILLS.find((s) => s.id === skillId) || SKILLS[0];
+            const mods = {
+                burstCount: legacy.id === 'double' ? 2 : 1,
+                burstDelayMs: 350,
+                splitWays: legacy.id === 'triple' ? 3 : 1,
+                damageMultiplier: legacy.dmgMult,
+                radiusMultiplier: legacy.id === 'power' ? 1.38 : 1.0,
+                projectileScale: 1.0,
+                effectType: 'NORMAL',
+                skillsUsed: [legacy.id],
+            };
+            const addedSkillDelay = legacy.delay || 0;
+            const hps = { host: this.players.host.hp, guest: this.players.guest.hp };
+            (this.dungeonAllies || []).forEach((a) => { hps['ally_' + a.user_id] = a.hp; });
+            const simCarves = this.carves.map((c) => ({ x: c.x, y: c.y, r: c.r }));
+            const windForce = this.windSpeed * this.windDirection * WIND_MULTIPLIER;
+            const projectilesOut = []; const explosionsOut = []; const healsOut = [];
+            const fallsOut = []; const teleportsOut = []; const freezesOut = [];
+            const rageUpdates = { host: this.players.host.skillRuntime ? this.players.host.skillRuntime.currentRage : 0, guest: this.players.guest.skillRuntime ? this.players.guest.skillRuntime.currentRage : 0 };
+            (this.dungeonAllies || []).forEach((a) => { rageUpdates['ally_' + a.user_id] = a.skillRuntime ? a.skillRuntime.currentRage : 0; });
+            const launchX = shooter.x + facingDir * MUZZLE_OFFSET_X;
+            const launchY = shooter.y + MUZZLE_OFFSET_Y;
+            const burstCount = Math.max(1, Number(mods.burstCount || 1));
+            const burstGapSec = Number(mods.burstDelayMs || 350) / 1000;
+            const splitOffsets = Number(mods.splitWays || 1) >= 3 ? [0, 5, -5] : [0];
+            const wId = global.WeaponConfig ? global.WeaponConfig.resolveWeaponId(shooter.fashion_weapon || (shooter.equipped && shooter.equipped.weapon), shooter.class_type) : 'cannon';
+            const effectType = String(mods.effectType || 'NORMAL').toUpperCase();
+            const dmgMult = Number(mods.damageMultiplier ?? 1.0);
+            const radiusMult = Number(mods.radiusMultiplier ?? 1.0);
+            const carveR = Math.round(42 * radiusMult);
+            const splashR = Math.round(56 * radiusMult);
+            let shotSeq = 0;
+            const allUnits = [
+                { key: 'host', obj: this.players.host, isAlly: true },
+                ...(this.dungeonAllies || []).filter((a) => a !== shooter).map((a) => ({ key: 'ally_' + a.user_id, obj: a, isAlly: true })),
+                ...(this.dungeonEnemies || []).filter((e) => e.hp > 0).map((e, idx) => ({ key: 'enemy_' + idx, obj: e, isEnemy: true })),
+            ];
+            for (let b = 0; b < burstCount; b++) {
+                const burstBaseDelay = b * burstGapSec;
+                splitOffsets.forEach((offset, sIdx) => {
+                    const shotAngle = clamp(angleDeg + offset, 0, 90);
+                    const angleRad = degToRad(shotAngle);
+                    const speed = powerVal * POWER_MULTIPLIER;
+                    let vx = Math.cos(angleRad) * speed * facingDir;
+                    let vy = -Math.sin(angleRad) * speed;
+                    let px = launchX; let py = launchY; let t = 0; let step = 0; let hitType = 'oob'; let directTarget = null;
+                    const gravMult = this.mapId === 'astral_cosmos' ? 0.72 : 1.0;
+                    const path = [{ t: 0, x: px, y: py }];
+                    while (t < MAX_SIM_TIME) {
+                        vx += windForce * SIM_DT; vy += GRAVITY * gravMult * SIM_DT;
+                        px += vx * SIM_DT; py += vy * SIM_DT; t += SIM_DT; step++;
+                        if (step % 6 === 0) path.push({ t, x: px, y: py });
+                        if (px < -120 || px > CANVAS_WIDTH + 120 || py > CANVAS_HEIGHT + 40) { hitType = 'oob'; break; }
+                        let hitPlayer = false;
+                        for (const u of allUnits) {
+                            const hpNow = u.isEnemy ? u.obj.hp : hps[u.key];
+                            if (hpNow <= 0) continue;
+                            if (u.obj === shooter && t < 0.1) continue;
+                            const cx = u.obj.x; const cy = u.obj.y + CHAR_HITBOX_OFFSET_Y;
+                            const hitRad = CHAR_HITBOX_RADIUS;
+                            if ((px - cx) * (px - cx) + (py - cy) * (py - cy) <= hitRad * hitRad) { hitPlayer = true; directTarget = u; break; }
+                        }
+                        if (hitPlayer) { hitType = 'player'; break; }
+                        if (py >= 0 && px >= 0 && px < CANVAS_WIDTH && isSolid(this.mapId, px, py, simCarves)) { hitType = 'terrain'; break; }
+                    }
+                    path.push({ t, x: px, y: py });
+                    const delayStart = burstBaseDelay + (sIdx > 0 ? sIdx * 0.025 : 0);
+                    projectilesOut.push({ index: shotSeq, delay_start: delayStart, angle: shotAngle, power: powerVal, launch_x: launchX, launch_y: launchY, scale: 1, effect_type: effectType, weapon_id: wId, facing: facingDir, impact_type: hitType, impact_x: px, impact_y: py, impact_t: t, path });
+                    if (hitType === 'terrain' || hitType === 'player') {
+                        simCarves.push({ x: px, y: py, r: carveR });
+                        const hits = [];
+                        for (const u of allUnits) {
+                            const hpNow = u.isEnemy ? u.obj.hp : hps[u.key];
+                            if (hpNow <= 0) continue;
+                            const cx = u.obj.x;
+                            const cy = u.obj.y + (u.obj.isBoss ? -34 : CHAR_HITBOX_OFFSET_Y);
+                            const dist = Math.hypot(px - cx, py - cy);
+                            const effDist = Math.max(0, dist - (u.obj.isBoss ? 26 : 12));
+                            const maxR = u.obj.isBoss ? splashR + 22 : splashR;
+                            const isDirect = directTarget === u && dist <= (u.obj.isBoss ? 48 : 30);
+                            if (isDirect || effDist <= maxR) {
+                                const falloff = isDirect ? 1.0 : Math.max(0.35, 1.0 - (effDist / maxR) * 0.65);
+                                const res = this._simulateLocalHitDamage(shooter.stats, u.obj.stats, dmgMult, falloff, false, false);
+                                if (u.isEnemy) {
+                                    if (!res.is_dodge && res.damage > 0) u.obj.hp = Math.max(0, u.obj.hp - res.damage);
+                                    hits.push({ user_id: u.obj.user_id, damage: res.damage, is_crit: res.is_crit, is_dodge: res.is_dodge, new_hp: u.obj.hp, x: u.obj.x, y: u.obj.y });
+                                    if (!res.is_dodge && res.damage > 0) rageUpdates['ally_' + shooter.user_id] = Math.min(100, (rageUpdates['ally_' + shooter.user_id] || 0) + 20);
+                                } else {
+                                    if (!res.is_dodge && res.damage > 0) {
+                                        const dmg = Math.max(1, Math.round(res.damage * 0.35));
+                                        hps[u.key] = Math.max(0, hps[u.key] - dmg);
+                                    }
+                                    hits.push({ user_id: u.obj.user_id, damage: Math.round(res.damage * 0.35), is_crit: false, is_dodge: res.is_dodge, new_hp: hps[u.key], x: u.obj.x, y: u.obj.y });
+                                }
+                            }
+                        }
+                        explosionsOut.push({ index: shotSeq, trigger_t: delayStart + t, x: px, y: py, carve_radius: carveR, splash_radius: splashR, effect_type: effectType, weapon_id: wId, hits });
+                    }
+                    shotSeq++;
+                });
+            }
+            if (global.SkillConfig && shooter.skillRuntime) global.SkillConfig.onTurnEnd(shooter.skillRuntime);
+            const addedDelay = this._allyAddedDelay(shooter, skillId) + addedSkillDelay;
+            this._syncDungeonPrimaryGuest();
+            const anyAlive = (this.dungeonEnemies || []).some((e) => e.hp > 0);
+            const teamAlive = this._allAllies().some((p) => p.hp > 0);
+            let winnerId = null; let advanceWave = false;
+            if (this.dungeonMode && Array.isArray(this.dungeonEnemies) && this.dungeonEnemies.length) {
+                if (!teamAlive) winnerId = (this.dungeonEnemies.find((e) => e.hp > 0) || {}).user_id;
+                else if (!anyAlive) {
+                    if (this.dungeonMode.waveIndex + 1 < this.dungeonMode.totalWaves) advanceWave = true;
+                    else winnerId = this.players.host.user_id;
+                }
+            }
+            const tenths = Math.floor(Math.random() * 81) - 40;
+            const newWindDir = tenths < 0 ? -1 : 1;
+            const newWindSpeed = Math.round(Math.abs(tenths)) / 10;
+            const simulation = {
+                turn_number: this.turnNumber, shooter_id: shooter.user_id, skill: legacy.id,
+                weapon_id: wId, facing: facingDir, angle: angleDeg, power: powerVal,
+                projectiles: projectilesOut, explosions: explosionsOut, heals: healsOut,
+                falls: fallsOut, teleports: teleportsOut, freezes: freezesOut,
+                rage_updates: rageUpdates,
+                hp_updates: Object.assign({}, hps, { guest: this.players.guest.hp }),
+                delays: this._teamDelaysAfter(shooter, addedDelay),
+                next_turn: advanceWave ? this.players.host.user_id : this._nextTeamTurnUserId(shooter),
+                advance_wave: advanceWave,
+                new_wind: { speed: newWindSpeed, direction: newWindDir, value: newWindSpeed * newWindDir },
+                winner_id: winnerId,
+            };
+            this._startSimulationAnimation(simulation, null);
+        }
+
         _runBotAI() {
             if (this.mode !== 'sandbox' || this.status !== 'active' || this.isAnimating) return;
+            // Allied AI bots take their turn by Delay order.
+            if (this.dungeonMode) {
+                this._ensureDungeonAllies();
+                const turnAlly = (this.dungeonAllies || []).find((a) => Number(this.currentTurnUserId) === Number(a.user_id));
+                if (turnAlly && turnAlly.hp > 0) { this._runAllyBotAI(turnAlly); return; }
+            }
             if (this.dungeonMode) this._syncDungeonPrimaryGuest();
             const bot = this.players.guest;
             const player = this.players.host;
@@ -2579,7 +2731,6 @@
                 });
             }
 
-            this._setHudCinematicHidden(true);
             this.activeAnimations = {
                 sim,
                 snapshot: serverSessionSnapshot,
@@ -2964,6 +3115,17 @@
             this.currentTurnUserId = Number(sim.next_turn);
             this.turnNumber = Number(sim.turn_number) + 1;
 
+            // Allied bots may already have moved this turn via hp_updates.
+            if (this.dungeonMode && Array.isArray(this.dungeonAllies)) {
+                for (const al of this.dungeonAllies) {
+                    const k = 'ally_' + al.user_id;
+                    if (sim.hp_updates && sim.hp_updates[k] !== undefined) al.hp = Number(sim.hp_updates[k]);
+                    if (sim.delays && sim.delays[k] !== undefined) al.delay = Number(sim.delays[k]);
+                    if (sim.rage_updates && sim.rage_updates[k] !== undefined && al.skillRuntime) al.skillRuntime.currentRage = Number(sim.rage_updates[k]);
+                    al.move_used = 0;
+                }
+            }
+
             const nextRole = Number(this.currentTurnUserId) === Number(this.players.host.user_id) ? 'host' : 'guest';
             const nextPlayer = this.players[nextRole];
             if (nextPlayer && nextPlayer.skillRuntime && global.SkillConfig) {
@@ -2989,7 +3151,7 @@
                 this.winnerId = Number(sim.winner_id);
                 this.rewards = sim.rewards || null;
                 if (this.dungeonMode) {
-                    const won = Number(this.winnerId) === Number(this.players.host.user_id);
+                    const won = Number(this.winnerId) === Number(this.players.host.user_id) || (this.dungeonAllies || []).some((a) => Number(this.winnerId) === Number(a.user_id));
                     if (won && typeof global.showDungeonVictoryLoot === 'function') {
                         setTimeout(() => {
                             global.showDungeonVictoryLoot(this.dungeonMode.dungeon, this.dungeonMode.difficulty);
@@ -3006,7 +3168,6 @@
             this.activeAnimations = null;
             this.isAnimating = false;
             this.localDirtyPos = false;
-            this._setHudCinematicHidden(false);
 
             if (this.status === 'active') {
                 if (this._checkAutoSkipIfFrozen()) {
@@ -3036,7 +3197,7 @@
         }
 
         _updateMovementAndAiming(dt) {
-            if (this.introCamera || !this._isMyTurn() || this.isAnimating || this.isRequestPending) {
+            if (!this._isMyTurn() || this.isAnimating || this.isRequestPending) {
                 this.isMoving = false;
                 return;
             }
@@ -3327,7 +3488,6 @@
             const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
             this.lastFrameTime = now;
 
-            this._updateCamera(dt);
             this._updateMovementAndAiming(dt);
             this._updateSimulationAnimations(dt);
             this._updateEffects(dt);
@@ -3346,33 +3506,30 @@
             this.uiHitboxes = [];
 
             ctx.save();
-            if (this.camera && (Math.abs(this.camera.zoom - 1.0) > 0.002 || Math.abs(this.camera.x - CANVAS_WIDTH / 2) > 0.5 || Math.abs(this.camera.y - CANVAS_HEIGHT / 2) > 0.5)) {
-                ctx.translate(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
-                ctx.scale(this.camera.zoom, this.camera.zoom);
-                ctx.translate(-this.camera.x, -this.camera.y);
-            }
             if (this.screenShake > 0.2) {
                 const sx = (Math.random() - 0.5) * this.screenShake;
                 const sy = (Math.random() - 0.5) * this.screenShake;
                 ctx.translate(sx, sy);
             }
 
-            // 1. Sky gradient + real PvE stage background art (stageBg) when loaded
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-            skyGrad.addColorStop(0, theme.skyTop);
-            skyGrad.addColorStop(1, theme.skyBottom);
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-            let drewStageBg = false;
+            // 0. New-chapter background art (dungeon stageBg) replaces the
+            // procedural sky when loaded; terrain canvas still draws on top.
+            let stageBgDrawn = false;
             if (this.dungeonMode && this.dungeonMode.dungeon && this.dungeonMode.dungeon.stageBg && global.WeaponConfig) {
                 const bgImg = global.WeaponConfig.getSpriteImage(this.dungeonMode.dungeon.stageBg);
-                if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+                if (bgImg) {
                     ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-                    drewStageBg = true;
+                    stageBgDrawn = true;
                 }
             }
-            if (!drewStageBg) {
+
+            // 1. Sky gradient & parallax mountains (skipped when stageBg shown)
+            if (!stageBgDrawn) {
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+                skyGrad.addColorStop(0, theme.skyTop);
+                skyGrad.addColorStop(1, theme.skyBottom);
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
                 this._drawParallaxHills(ctx, theme);
             }
             this._drawCloudsAndWind(ctx);
@@ -3392,6 +3549,11 @@
 
             // 4. Characters & aiming guide
             if (this.players.host) this._drawCharacter(ctx, this.players.host, '#38bdf8');
+            if (this.dungeonMode && Array.isArray(this.dungeonAllies)) {
+                for (const al of this.dungeonAllies) {
+                    if (al.hp > 0) this._drawCharacter(ctx, al, '#a78bfa');
+                }
+            }
             if (this.dungeonMode && Array.isArray(this.dungeonEnemies) && this.dungeonEnemies.length > 0) {
                 for (const en of this.dungeonEnemies) {
                     if (en.hp > 0) this._drawCharacter(ctx, en, '#f43f5e');
@@ -3412,9 +3574,6 @@
             ctx.restore();
 
             // 7. Crisp HUD & Control Deck (unshaken)
-            if (this.introCamera) {
-                this._drawIntroShowcaseBanner(ctx);
-            }
             this._drawHUD(ctx);
             this._syncHtmlHud();
 
@@ -3426,7 +3585,7 @@
                 if (!this._victoryBgmPlayed && typeof global.AudioEngine !== 'undefined') {
                     this._victoryBgmPlayed = true;
                     const me = this._me();
-                    const isWin = Boolean(me && Number(this.winnerId) === Number(me.user_id));
+                    const isWin = this._didMyTeamWin();
                     global.AudioEngine.playVictory(isWin);
                 }
                 if (this.useHtmlHud && typeof global.showBattleOverScreen === 'function') {
@@ -3443,12 +3602,20 @@
             }
         }
 
+        _didMyTeamWin() {
+            const me = this._me();
+            if (!me) return false;
+            if (Number(this.winnerId) === Number(me.user_id)) return true;
+            if (Array.isArray(this.dungeonAllies) && this.dungeonAllies.some((a) => Number(a.user_id) === Number(this.winnerId))) return true;
+            return false;
+        }
+
         _buildGameOverSummary() {
             const me = this._me() || this.players.host || {};
             const opp = this._opponent() || this.players.guest || {};
             const myRole = this.myRole === 'guest' ? 'guest' : 'host';
             const oppRole = myRole === 'host' ? 'guest' : 'host';
-            const isWin = Boolean(me && Number(this.winnerId) === Number(me.user_id));
+            const isWin = this._didMyTeamWin();
 
             const myRaw = (this.matchStats && this.matchStats[myRole]) || { damage: 0, heal: 0, shots: 0, hits: 0 };
             const oppRaw = (this.matchStats && this.matchStats[oppRole]) || { damage: 0, heal: 0, shots: 0, hits: 0 };
@@ -3836,19 +4003,19 @@
                 ctx.restore();
             }
 
-            // Nameplate & mini HP bar above character
+            // Nameplate & mini HP bar above character (compact, high-contrast)
             const hpPct = clamp(player.hp / Math.max(1, player.max_hp), 0, 1);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-            ctx.fillRect(-26, -62, 52, 7);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.fillRect(-21, -58, 42, 5);
             ctx.fillStyle = hpPct > 0.45 ? '#22c55e' : (hpPct > 0.2 ? '#f59e0b' : '#ef4444');
-            ctx.fillRect(-25, -61, 50 * hpPct, 5);
+            ctx.fillRect(-20, -57, 40 * hpPct, 3);
 
-            ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+            ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillStyle = '#ffffff';
             ctx.shadowColor = 'rgba(0,0,0,0.8)';
             ctx.shadowBlur = 4;
-            ctx.fillText(player.display_name || player.username, 0, -68);
+            ctx.fillText(player.display_name || player.username, 0, -62);
 
             ctx.restore();
         }
@@ -3998,6 +4165,7 @@
         }
 
         _drawHUD(ctx) {
+            if (this.useHtmlHud) return;
             const host = this.players.host;
             const guest = this.players.guest;
             if (!host || !guest) return;
@@ -4352,7 +4520,7 @@
 
         _drawResultModal(ctx) {
             const me = this._me();
-            const isWin = me && Number(this.winnerId) === Number(me.user_id);
+            const isWin = this._didMyTeamWin();
 
             ctx.save();
             ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
@@ -4567,6 +4735,90 @@
                 global.BattleProps.render();
             }
 
+            // --- Battle HUD v2 sync: player card, target card, wind colors, deck energy ---
+            {
+                const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
+                const myTurn = this._isMyTurn();
+                const activePill = document.getElementById('hud-active-pill');
+                if (activePill) activePill.style.display = myTurn ? '' : 'none';
+                const topHpFill = document.getElementById('hud-top-hp-fill');
+                const topHpText = document.getElementById('hud-top-hp-text');
+                if (me && topHpFill && topHpText) {
+                    const mh = Math.max(1, Number(me.max_hp) || 1);
+                    topHpFill.style.width = `${clamp((Number(me.hp) || 0) / mh, 0, 1) * 100}%`;
+                    topHpText.textContent = `${fmt(me.hp)} / ${fmt(mh)} HP`;
+                }
+                const topDelay = document.getElementById('hud-top-delay');
+                if (topDelay && me) topDelay.textContent = `Delay: ${Math.round(Number(me.delay) || 0)}`;
+                const nameEl = document.getElementById('hud-avatar-name');
+                if (nameEl && me) nameEl.textContent = me.display_name || me.username || 'Hero';
+                const lvEl = document.getElementById('hud-avatar-vip');
+                if (lvEl && me) lvEl.textContent = `Lv.${me.level || 1}`;
+
+                const targetName = document.getElementById('hud-target-name');
+                const targetHpFill = document.getElementById('hud-target-hp-fill');
+                const targetHpText = document.getElementById('hud-target-hp-text');
+                const targetDelay = document.getElementById('hud-target-delay');
+                const targetSprite = document.getElementById('hud-target-sprite');
+                const foe = (!this.dungeonMode && guest && guest !== me) ? guest
+                    : (this.dungeonMode && Array.isArray(this.dungeonEnemies)
+                        ? (this.dungeonEnemies.find((e) => e.hp > 0) || this.dungeonEnemies[0] || null) : guest);
+                if (foe) {
+                    if (targetName) targetName.textContent = foe.display_name || foe.username || 'เป้าหมาย';
+                    if (targetHpFill && targetHpText) {
+                        const fh = Math.max(1, Number(foe.max_hp) || 1);
+                        targetHpFill.style.width = `${clamp((Number(foe.hp) || 0) / fh, 0, 1) * 100}%`;
+                        targetHpText.textContent = `${fmt(foe.hp)} / ${fmt(fh)} HP`;
+                    }
+                    if (targetDelay) targetDelay.textContent = `Delay: ${Math.round(Number(foe.delay) || 0)}`;
+                    if (targetSprite) {
+                        const src = foe.dungeonSprite || '';
+                        if (src && targetSprite.getAttribute('data-src') !== src) {
+                            targetSprite.setAttribute('data-src', src);
+                            targetSprite.src = src;
+                        }
+                    }
+                }
+                const windArrow = document.getElementById('hud-wind-arrow');
+                const windVal = document.getElementById('wind-value');
+                const helping = Number(this.windSpeed || 0) >= 0.05 && Number(this.windDirection || 0) >= 0;
+                if (windArrow) { windArrow.textContent = helping ? '\u25B8' : '\u25C0'; windArrow.classList.toggle('wind-help', helping); }
+                if (windVal) windVal.classList.toggle('wind-help', helping);
+                const deckFill = document.getElementById('hud-deck-energy-fill');
+                const deckText = document.getElementById('hud-deck-energy-text');
+                if (me && me.skillRuntime) {
+                    const cur = Math.round(me.skillRuntime.currentMana || 0);
+                    const mx = Math.max(1, me.skillRuntime.maxMana || 100);
+                    if (deckFill) deckFill.style.width = `${Math.min(100, (cur / mx) * 100)}%`;
+                    if (deckText) deckText.textContent = `Energy ${cur}/${mx}`;
+                }
+                const needle = document.getElementById('hud-angle-needle');
+                if (needle) needle.setAttribute('transform', `rotate(${-Number(this.angle || 0)} 50 82)`);
+                const lastWindEl = document.getElementById('hud-last-wind');
+                if (lastWindEl && this.prevWindSpeed !== null && this.prevWindSpeed !== undefined) {
+                    const pd = this.prevWindDir >= 0 ? '\u25B8' : '\u25C0';
+                    lastWindEl.textContent = `เทิร์นก่อน: ${pd} ${Number(this.prevWindSpeed || 0).toFixed(1)}`;
+                }
+                const lvBadge = document.getElementById('hud-lv-badge');
+                if (lvBadge && me) lvBadge.textContent = `Lv.${me.level || 1}`;
+                const timerEl = document.getElementById('hud-timer');
+                if (timerEl && this.turnDeadline) {
+                    const remain = Math.max(0, Math.ceil((this.turnDeadline - Date.now()) / 1000));
+                    timerEl.textContent = String(remain);
+                    timerEl.classList.toggle('timer-low', remain < 5 && remain > 0);
+                }
+                const lastMarker = document.getElementById('power-bar-last-marker');
+                if (lastMarker && this.prevPower !== null && this.prevPower !== undefined) {
+                    lastMarker.style.left = `${clamp(Number(this.prevPower) || 0, 0, 100)}%`;
+                }
+                const powBtn = document.getElementById('skill-btn-pow_ultimate');
+                if (powBtn && me && me.skillRuntime) {
+                    const rCur = Math.round(me.skillRuntime.currentRage || 0);
+                    const rMax = Math.max(1, me.skillRuntime.maxRage || 100);
+                    powBtn.classList.toggle('pow-ready', rCur >= rMax);
+                }
+            }
+
             const mm = document.getElementById('canvas-minimap');
             if (mm && this.terrainCanvas) {
                 const mctx = mm.getContext('2d');
@@ -4665,13 +4917,14 @@
         if (box) box.classList.toggle('collapsed');
     };
 
-    global.startDungeonBattle = function (dungeon, difficulty, character = {}, equipped = {}) {
+    global.startDungeonBattle = function (dungeon, difficulty, character = {}, equipped = {}, allies = []) {
         if (global.BoomZGame && typeof global.BoomZGame.destroy === 'function') {
             global.BoomZGame.destroy();
         }
         const ds = global.DungeonDataStore;
         const themeObj = (ds && ds.TERRAIN_THEMES[dungeon.theme]) || { mapId: 'green_valley' };
         const st = (global.LobbyState && global.LobbyState.stats) || {};
+        const teamAllies = (Array.isArray(allies) ? allies : []).slice(0, 3).filter((a) => a && a.name);
         const engine = new BoomZGameEngine({
             mode: 'sandbox',
             mapId: themeObj.mapId,
@@ -4729,10 +4982,145 @@
                 bossSummoned: false,
                 stickyPlayer: false,
                 manaDrainPending: 0,
+                allies: teamAllies,
             },
         });
         engine._spawnDungeonWave(0);
-        engine._startIntroCamera();
+        engine._ensureDungeonAllies();
+        engine.lastFrameTime = performance.now();
+        engine.rafId = requestAnimationFrame(engine._loop);
+        bindBattleDomControls();
+        if (typeof global.AudioEngine !== 'undefined') global.AudioEngine.playBGM('battle');
+    };
+
+    global.startTeamBattle = function (opts = {}) {
+        if (global.BoomZGame && typeof global.BoomZGame.destroy === 'function') {
+            global.BoomZGame.destroy();
+        }
+        const redTeam = Array.isArray(opts.redTeam) ? opts.redTeam : (opts.teams && opts.teams.red) || [];
+        const blueTeam = Array.isArray(opts.blueTeam) ? opts.blueTeam : (opts.teams && opts.teams.blue) || [];
+        const myChar = (global.LobbyState && global.LobbyState.character) || {};
+        const myEq = (global.LobbyState && global.LobbyState.equipped) || {};
+        const myId = Number(opts.myId || opts.myUserId || myChar.id || myChar.user_id || 1);
+
+        const inBlue = blueTeam.some((u) => Number(u.char_id || u.user_id || u.id) === myId || u.is_me);
+        const myTeamKey = inBlue ? 'blue' : 'red';
+        const enemyTeamKey = inBlue ? 'red' : 'blue';
+        const myTeamList = inBlue ? blueTeam : redTeam;
+        const enemyTeamList = inBlue ? redTeam : blueTeam;
+
+        const allies = myTeamList
+            .filter((u) => !(Number(u.char_id || u.user_id || u.id) === myId || u.is_me))
+            .slice(0, 3)
+            .map((u, idx) => ({
+                name: u.name || u.display_name || ('Ally ' + (idx + 1)),
+                level: Number(u.level || myChar.level || 1),
+                class_type: u.class_type || 'gunner',
+                fc: Number(u.combat_power || u.fc || 15000),
+                is_bot: Boolean(u.is_bot !== false),
+            }));
+
+        const mapId = normalizeMapId(opts.mapId || 'green_valley');
+        const st = (global.LobbyState && global.LobbyState.stats) || {};
+        const engine = new BoomZGameEngine({
+            mode: 'sandbox',
+            mapId,
+            difficulty: 'normal',
+            userId: Number(myChar.user_id || myChar.id || myId || 1),
+            playerStats: {
+                user_id: Number(myChar.user_id || myChar.id || myId || 1),
+                username: myChar.name || 'Hero',
+                display_name: myChar.name || 'Hero',
+                skin_color: myChar.skin_color || '#f1c27d',
+                hair_color: myChar.hair_color || '#3b2f2f',
+                hair_style: Number(myChar.hair_style || 1),
+                gender: myChar.gender || 'male',
+                class_type: myChar.class_type || 'gunner',
+                equipped: myEq || {},
+                level: Number(myChar.level || 1),
+                max_hp: Number(st.total_hp || st.hp || myChar.hp || 1800),
+                atk: Number(st.total_atk || st.atk || myChar.atk || 160),
+                def: Number(st.total_def || st.def || myChar.def || 80),
+                agi: Number(st.total_agi || st.agi || myChar.agi || 40),
+                luck: Number(st.total_luk || st.luk || myChar.luk || 25),
+                crit_rate: Number(st.crit_rate || st.crit || 12),
+                dodge_rate: Number(st.dodge_rate || 5),
+                lifesteal: Number(st.lifesteal_rate || 0),
+            },
+        });
+        global.BoomZGame = engine;
+        engine._victoryBgmPlayed = false;
+        engine._teamBattleMeta = { myTeamKey, enemyTeamKey, onMatchEnd: opts.onMatchEnd || null, mode: opts.mode || '2v2' };
+        engine._setupCanvas();
+        engine._initAtmosphere();
+        engine._bindEvents();
+        engine.startSandbox({
+            mapId,
+            difficulty: 'normal',
+            playerStats: engine.options.playerStats,
+            dungeonMode: {
+                dungeon: {
+                    id: 'team_battle_' + (opts.mode || '2v2'),
+                    name: 'Team Battle (' + String(opts.mode || '2v2').toUpperCase() + ')',
+                    waves: [{ wave: 1, enemies: [] }],
+                },
+                difficulty: 'normal',
+                waveIndex: 0,
+                totalWaves: 1,
+                bossSummoned: false,
+                stickyPlayer: false,
+                manaDrainPending: 0,
+                isTeamBattle: true,
+                allies,
+            },
+        });
+
+        // Spawn opposing team fighters on the right side of the battlefield
+        const oppList = enemyTeamList.length ? enemyTeamList : [{ name: 'AI Rival', level: Number(myChar.level || 1), class_type: 'warrior', combat_power: 15000 }];
+        const baseX = CANVAS_WIDTH - 140;
+        const stepX = oppList.length > 1 ? Math.min(110, Math.floor(340 / oppList.length)) : 0;
+        engine.dungeonEnemies = oppList.slice(0, 4).map((opp, idx) => {
+            const ex = Math.max(CANVAS_WIDTH * 0.56, baseX - idx * stepX);
+            const ey = getTerrainHeight(mapId, ex);
+            const lv = Math.max(1, Number(opp.level || myChar.level || 1));
+            const fc = Math.max(5000, Number(opp.combat_power || opp.fc || lv * 5000));
+            const maxHp = Math.max(1200, Math.round(Number(engine.players.host.max_hp || 2000) * (0.82 + (idx % 2) * 0.12)));
+            const atk = Math.max(90, Math.round(Number(engine.players.host.atk || 150) * 0.85));
+            const def = Math.max(40, Math.round(Number(engine.players.host.def || 70) * 0.85));
+            return {
+                user_id: 9000 + idx,
+                role: 'guest',
+                username: opp.name || ('Rival ' + (idx + 1)),
+                display_name: opp.name || ('Rival ' + (idx + 1)),
+                level: lv,
+                skin_color: opp.skin_color || '#f1c27d',
+                hair_color: opp.hair_color || '#1e1b18',
+                hair_style: Number(opp.hair_style || ((idx % 5) + 1)),
+                gender: opp.gender || 'male',
+                class_type: opp.class_type || 'warrior',
+                fashion_body: opp.fashion_body || null,
+                fashion_head: opp.fashion_head || null,
+                fashion_weapon: opp.fashion_weapon || 'cannon',
+                equipped: opp.equipped || {},
+                x: ex,
+                y: ey,
+                facing: -1,
+                hp: maxHp,
+                max_hp: maxHp,
+                atk,
+                def,
+                agi: Math.max(20, 22 + lv),
+                luck: 20,
+                crit_rate: 10,
+                dodge_rate: 5,
+                delay: 900 + idx * 45,
+                is_bot: true,
+                combat_power: fc,
+                skillRuntime: global.SkillConfig ? global.SkillConfig.createUnitRuntime() : null,
+            };
+        });
+        engine._syncDungeonPrimaryGuest();
+        engine._ensureDungeonAllies();
         engine.lastFrameTime = performance.now();
         engine.rafId = requestAnimationFrame(engine._loop);
         bindBattleDomControls();
@@ -4789,7 +5177,6 @@
         engine._initAtmosphere();
         engine._bindEvents();
         engine.startSandbox({ mapId: 'green_valley', difficulty: 'normal', playerStats: engine.options.playerStats });
-        engine._startIntroCamera();
         engine.lastFrameTime = performance.now();
         engine.rafId = requestAnimationFrame(engine._loop);
         bindBattleDomControls();
