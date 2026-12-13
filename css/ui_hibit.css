@@ -5417,3 +5417,141 @@ body.has-ui-hof-stage .hof-stage-wrap {
   align-items: center;
   gap: 8px;
 }
+
+/* ==================== SHOP SYMMETRY & 3x2 ALIGNMENT (v=shop_sym_v6) ==================== */
+#modal-shop .shop-dressing-col {
+  flex: 0 0 32% !important;
+  max-width: 32% !important;
+  width: 32% !important;
+}
+#modal-shop .shop-catalog-col {
+  flex: 1 1 68% !important;
+  max-width: 68% !important;
+  width: 68% !important;
+}
+#modal-shop .shop-dressing-stage {
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding-bottom: clamp(16px, 5.5dvh, 30px) !important;
+  overflow: hidden !important;
+}
+#modal-shop #shop-dressing-canvas {
+  position: relative !important;
+  z-index: 2 !important;
+  transform: translateX(-14px) !important;
+  image-rendering: pixelated !important;
+}
+#modal-shop .shop-dressing-controls {
+  top: 8px !important;
+  right: 8px !important;
+  z-index: 3 !important;
+  gap: 5px !important;
+}
+#modal-shop #shop-tryon-label,
+#modal-shop .shop-tryon-caption {
+  display: none !important;
+}
+#modal-shop .shop-cat-list {
+  height: clamp(36px, 10dvh, 46px) !important;
+  gap: 5px !important;
+}
+#modal-shop .shop-cat-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 4px !important;
+}
+#modal-shop #shop-items-grid.shop-items-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#modal-shop .shop-product-card {
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  padding: 7px 8px !important;
+  border-image-source: url('../assets/ui/shop/product_card_9slice.png?v=shop_sym_v6') !important;
+}
+#modal-shop .shop-card-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffd86b;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+  flex-shrink: 0;
+}
+#modal-shop .shop-card-mid {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+#modal-shop .shop-card-icon-box {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #d4af37;
+  background: rgba(14, 18, 38, 0.88);
+  border-radius: 4px;
+}
+#modal-shop .shop-card-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #d8ddf0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 0;
+}
+#modal-shop .shop-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 26px;
+  flex-shrink: 0;
+}
+#modal-shop .shop-card-price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#modal-shop .shop-card-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 100%;
+}
+#modal-shop .shop-card-actions button {
+  padding: 2px 7px !important;
+  font-size: 10px !important;
+  white-space: nowrap !important;
+  height: 100% !important;
+  flex-direction: row !important;
+}

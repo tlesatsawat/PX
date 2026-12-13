@@ -1622,7 +1622,7 @@
       return true;
     });
 
-    const ITEMS_PER_PAGE = 4;
+    const ITEMS_PER_PAGE = 6;
     const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
     let curPage = Number(LobbyState.shopPage || 1);
     if (curPage > totalPages) curPage = totalPages;
@@ -1661,27 +1661,6 @@
         ? '<img src="assets/ui/icons/ic_diamond.png" class="shop-curr-ic" alt="">'
         : '<img src="assets/ui/icons/ic_gold.png" class="shop-curr-ic" alt="">';
 
-      const leftCol = document.createElement('div');
-      leftCol.className = 'shop-card-left';
-      const iconBox = document.createElement('div');
-      iconBox.className = `shop-card-iconbox rarity-${String(item.rarity || 'common').toLowerCase()}`;
-      if (cat === 'featured' && curPage === 1 && idx === 0) {
-        const hot = document.createElement('img');
-        hot.src = 'assets/ui/shop/badge_hot_ribbon.png?v=shop_fix_v5';
-        hot.className = 'shop-hot-badge';
-        hot.alt = 'HOT';
-        iconBox.appendChild(hot);
-      }
-      iconBox.appendChild(createIconCanvasElement(item, 48));
-      const priceEl = document.createElement('div');
-      priceEl.className = 'shop-card-price';
-      priceEl.style.color = useGems ? '#7cd4ff' : '#ffd966';
-      priceEl.innerHTML = `${currencyIcon}<span>${priceVal.toLocaleString()}</span>`;
-      leftCol.appendChild(iconBox);
-      leftCol.appendChild(priceEl);
-
-      const rightCol = document.createElement('div');
-      rightCol.className = 'shop-card-right';
       const statsParts = [];
       if (Number(item.atk || 0) > 0) statsParts.push(`ATK +${item.atk}`);
       if (Number(item.def || 0) > 0) statsParts.push(`DEF +${item.def}`);
@@ -1690,34 +1669,63 @@
       if (Number(item.hp || 0) > 0) statsParts.push(`HP +${item.hp}`);
       const descText = [statsParts.join(', '), String(item.description || '')].filter(Boolean).join(' • ');
 
-      const textWrap = document.createElement('div');
-      textWrap.className = 'shop-card-texts';
-      textWrap.innerHTML = `
-        <div class="shop-card-name" style="color:${color};" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
-        <div class="shop-card-desc">${escapeHtml(descText)}</div>
-      `;
+      // Tier 1: Centered gold title
+      const titleEl = document.createElement('div');
+      titleEl.className = 'shop-card-title';
+      titleEl.style.color = color;
+      titleEl.title = item.name || '';
+      titleEl.textContent = item.name || '';
 
-      const btnRow = document.createElement('div');
-      btnRow.className = 'shop-card-btns';
+      // Tier 2: Icon left + description right
+      const midEl = document.createElement('div');
+      midEl.className = 'shop-card-mid';
+      const iconBox = document.createElement('div');
+      iconBox.className = `shop-card-icon-box rarity-${String(item.rarity || 'common').toLowerCase()}`;
+      if (cat === 'featured' && curPage === 1 && idx === 0) {
+        const hot = document.createElement('img');
+        hot.src = 'assets/ui/shop/badge_hot_ribbon.png?v=shop_sym_v6';
+        hot.className = 'shop-hot-badge';
+        hot.alt = 'HOT';
+        iconBox.appendChild(hot);
+      }
+      iconBox.appendChild(createIconCanvasElement(item, 42));
+
+      const descEl = document.createElement('div');
+      descEl.className = 'shop-card-desc';
+      descEl.textContent = descText;
+      midEl.appendChild(iconBox);
+      midEl.appendChild(descEl);
+
+      // Tier 3: Price left + Try On / Buy right
+      const footEl = document.createElement('div');
+      footEl.className = 'shop-card-footer';
+      const priceEl = document.createElement('div');
+      priceEl.className = 'shop-card-price';
+      priceEl.style.color = useGems ? '#7cd4ff' : '#ffd966';
+      priceEl.innerHTML = `${currencyIcon}<span>${priceVal.toLocaleString()}</span>`;
+
+      const actionsEl = document.createElement('div');
+      actionsEl.className = 'shop-card-actions';
       const tryOnBtn = document.createElement('button');
       tryOnBtn.type = 'button';
       tryOnBtn.className = 'shop-btn-tryon';
-      tryOnBtn.innerHTML = 'ลองใส่<small>(Try On)</small>';
+      tryOnBtn.textContent = 'ลองใส่';
       tryOnBtn.onclick = () => shopTryOn(item);
 
       const buyBtn = document.createElement('button');
       buyBtn.type = 'button';
       buyBtn.className = 'shop-btn-buy';
-      buyBtn.innerHTML = 'ซื้อเลย<small>(Buy)</small>';
+      buyBtn.textContent = 'ซื้อเลย';
       buyBtn.onclick = () => buyShopItem(item, 1);
 
-      btnRow.appendChild(tryOnBtn);
-      btnRow.appendChild(buyBtn);
-      rightCol.appendChild(textWrap);
-      rightCol.appendChild(btnRow);
+      actionsEl.appendChild(tryOnBtn);
+      actionsEl.appendChild(buyBtn);
+      footEl.appendChild(priceEl);
+      footEl.appendChild(actionsEl);
 
-      card.appendChild(leftCol);
-      card.appendChild(rightCol);
+      card.appendChild(titleEl);
+      card.appendChild(midEl);
+      card.appendChild(footEl);
       grid.appendChild(card);
     });
   }
