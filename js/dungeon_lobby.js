@@ -5,15 +5,6 @@
 (function () {
   'use strict';
 
-  const BOSS_LIST = [
-    { id: 108, title: 'ลุยบอสมังกรไฟ', category: 'dragon_castle', difficulty: 'Hard', boss_key: 'ignis_dragon', boss_name: 'มังกรเพลิงอิกนิส (Ignis Dragon)', host_name: 'AaisLazopih', host_level: 16, player_count: 3, max_players: 4, status: 'waiting' },
-    { id: 104, title: 'ฟาร์มหินตีบวก', category: 'dragon_castle', difficulty: 'Normal', boss_key: 'crystal_golem', boss_name: 'โกเลมคริสตัล (Crystal Golem)', host_name: 'JohnKuvan', host_level: 15, player_count: 2, max_players: 4, status: 'waiting' },
-    { id: 99, title: 'ฝ่าด่านอียิปต์โบราณ', category: 'ancient_temple', difficulty: 'Hell', boss_key: 'anubis_pharaoh', boss_name: 'อานูบิสฟาโรห์ (Anubis Pharaoh)', host_name: 'Ciel_Star', host_level: 15, player_count: 4, max_players: 4, status: 'full' },
-    { id: 87, title: 'ดันเจี้ยนหิมะมือใหม่', category: 'clock_tower', difficulty: 'Easy', boss_key: 'frost_yeti', boss_name: 'เยติหิมะ (Frost Yeti)', host_name: 'ลูกเจี๊ยบซิ่ง', host_level: 14, player_count: 1, max_players: 4, status: 'waiting' },
-    { id: 76, title: 'ล่าแม่มดราตรี', category: 'ancient_temple', difficulty: 'Hard', boss_key: 'night_witch', boss_name: 'แม่มดราตรี (Night Witch)', host_name: 'Katarina', host_level: 14, player_count: 2, max_players: 4, status: 'waiting' },
-    { id: 65, title: 'ยอดเขาเทพโครนอส', category: 'clock_tower', difficulty: 'Hell', boss_key: 'god_chronos', boss_name: 'เทพโครนอส (God Chronos)', host_name: 'DragonLord', host_level: 13, player_count: 3, max_players: 4, status: 'waiting' },
-  ];
-
   const PER_PAGE = 6;
   let state = {
     category: 'all',
@@ -129,7 +120,7 @@
   }
 
   function filteredRooms() {
-    let list = state.rooms.length ? state.rooms : BOSS_LIST;
+    let list = Array.isArray(state.rooms) ? state.rooms.slice() : [];
     if (state.category !== 'all') {
       list = list.filter((r) => r.category === state.category);
     }
@@ -155,6 +146,17 @@
     if (state.page > totalPages) state.page = totalPages;
     const slice = all.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
     document.getElementById('dl-page-label').textContent = `หน้า ${state.page} / ${totalPages}`;
+
+    if (slice.length === 0) {
+      grid.innerHTML = `
+        <div class="dl-empty-state">
+          <img src="assets/ui/icons/ic_crown.png" alt="" />
+          <div class="dl-empty-title">ยังไม่มีห้องที่เปิดรับผู้เล่นในขณะนี้</div>
+          <div class="dl-empty-sub">กดปุ่ม "สร้างห้องดันเจี้ยน" ด้านล่างเพื่อเริ่มต้นได้เลย!</div>
+        </div>
+      `;
+      return;
+    }
 
     grid.innerHTML = slice.map((r) => {
       const pc = Math.max(1, Math.min(4, Number(r.player_count) || 1));

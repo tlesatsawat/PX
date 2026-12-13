@@ -5571,3 +5571,494 @@ body.has-ui-hof-stage .hof-stage-wrap {
   pointer-events: none !important;
   image-rendering: pixelated !important;
 }
+
+/* ==================== DUNGEON LOBBY EMPTY STATE ==================== */
+#dungeon-lobby-modal .dl-empty-state {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 20px;
+  background: rgba(16, 12, 32, 0.72);
+  border: 1.5px dashed rgba(234, 179, 8, 0.45);
+  border-radius: 10px;
+}
+#dungeon-lobby-modal .dl-empty-state img {
+  width: 34px;
+  height: 34px;
+  image-rendering: pixelated;
+  opacity: 0.9;
+}
+#dungeon-lobby-modal .dl-empty-title {
+  font-size: clamp(13px, 3dvh, 16px);
+  font-weight: 900;
+  color: #fef08a;
+}
+#dungeon-lobby-modal .dl-empty-sub {
+  font-size: clamp(10.5px, 2.4dvh, 13px);
+  color: #cbd5e1;
+}
+
+/* ==================== PET HOUSE 128-BIT 9-SLICE 2-COL SYMMETRY (v=pet_128bit_v1) ==================== */
+#modal-pet .modal-box {
+  width: min(95dvw, 960px) !important;
+  max-width: min(95dvw, 960px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/128bit/modal_frame_128.png?v=pet_128bit_v1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+#modal-pet .modal-header {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  justify-content: center !important;
+  position: relative !important;
+  min-height: 36px !important;
+  padding: 0 40px !important;
+  margin-top: -12px !important;
+  z-index: 5 !important;
+}
+#modal-pet .modal-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 26px !important;
+  border-style: solid !important;
+  border-width: 10px 24px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/9slice/header_ribbon_mobile.png?v=pet_128bit_v1') !important;
+  border-image-slice: 16 32 fill !important;
+  border-image-width: 10px 24px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fef08a !important;
+  font-size: clamp(12.5px, 3dvh, 17px) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 3px #000 !important;
+  white-space: nowrap !important;
+}
+#modal-pet .modal-close {
+  position: absolute !important;
+  right: 6px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  border: 2px solid #eab308 !important;
+  background: #7f1d1d !important;
+  color: #fef08a !important;
+}
+#pet-modal-body {
+  flex: 1 !important;
+  min-height: 0 !important;
+  padding: clamp(6px, 1.4dvh, 12px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+}
+.pet-layout-2col {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow: hidden;
+}
+.pet-left-col {
+  flex: 0 0 42%;
+  max-width: 42%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  overflow: hidden;
+}
+.pet-right-col {
+  flex: 1 1 58%;
+  max-width: 58%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  overflow: hidden;
+}
+.pet-slot-tabs {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  height: clamp(34px, 9dvh, 42px);
+}
+.pet-slot-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border: 1.5px solid #a16207;
+  background: rgba(25, 17, 43, 0.92);
+  color: #fde68a;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.pet-slot-tab.active {
+  background: linear-gradient(180deg, #fde047, #ca8a04);
+  color: #1e102a;
+  border-color: #fef08a;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+}
+.pet-slot-tab.is-empty {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #64748b;
+  font-size: 10px;
+  cursor: default;
+}
+.pet-tab-name {
+  font-size: 10px;
+  font-weight: 900;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+.pet-tab-meta {
+  font-size: 8.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.pet-dep-pill {
+  background: #15803d;
+  color: #dcfce7;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 8px;
+}
+.pet-showcase-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.28), rgba(16, 12, 32, 0.92) 70%);
+  border: 1.5px solid #a16207;
+  border-radius: 8px;
+  padding: 4px;
+  overflow: hidden;
+}
+.pet-magic-ring {
+  position: absolute;
+  width: clamp(92px, 26dvh, 132px);
+  height: clamp(92px, 26dvh, 132px);
+  border-radius: 50%;
+  border: 2px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), inset 0 0 14px rgba(56, 189, 248, 0.3);
+  pointer-events: none;
+}
+#pet-preview-cv {
+  position: relative;
+  z-index: 2;
+  width: clamp(82px, 23dvh, 118px);
+  height: clamp(82px, 23dvh, 118px);
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.pet-name-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.pet-name-gold {
+  font-size: clamp(11px, 2.8dvh, 14px);
+  color: #fef08a;
+  text-shadow: 0 1px 2px #000;
+}
+.pet-edit-btn {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid #eab308;
+  background: rgba(30, 20, 52, 0.9);
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pet-edit-btn img {
+  width: 13px;
+  height: 13px;
+  image-rendering: pixelated;
+}
+.pet-stars-fc {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+.pet-stars { color: #facc15; letter-spacing: 1px; }
+.pet-fc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #7dd3fc;
+  font-weight: 800;
+}
+.pet-fc-tag img { width: 13px; height: 13px; image-rendering: pixelated; }
+.pet-gear-row {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  height: clamp(42px, 11dvh, 52px);
+}
+.pet-gear-socket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=pet_128bit_v1');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.05;
+  cursor: pointer;
+}
+.pet-gear-socket.is-equipped { color: #fef08a; }
+.pet-gear-socket img { width: 16px; height: 16px; image-rendering: pixelated; }
+.pet-gear-socket small { font-size: 8.5px; color: #94a3b8; }
+.pet-gear-socket.is-equipped small { color: #86efac; }
+.pet-exp-block { flex-shrink: 0; }
+.pet-exp-track {
+  height: 9px;
+  background: #1b1330;
+  border: 1px solid #a16207;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.pet-exp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a855f7, #facc15);
+}
+.pet-exp-text {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+.pet-action-pair {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  height: clamp(32px, 8.8dvh, 38px);
+}
+.pet-btn-gold,
+.pet-btn-emerald {
+  height: 100%;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pet-btn-gold {
+  border-image-source: url('../assets/ui/128bit/btn_gold_128.png?v=pet_128bit_v1');
+  color: #1e102a;
+}
+.pet-btn-emerald {
+  border-image-source: url('../assets/ui/128bit/btn_emerald_128.png?v=pet_128bit_v1');
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000;
+}
+.pet-card-box {
+  border-style: solid;
+  border-width: 7px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=pet_128bit_v1');
+  border-image-slice: 16 fill;
+  border-image-width: 7px;
+  border-image-repeat: stretch;
+  background: transparent;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pet-box-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fef08a;
+}
+.pet-box-title img { width: 15px; height: 15px; image-rendering: pixelated; }
+.pet-bonus-box { flex-shrink: 0; }
+.pet-bonus-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.pet-bonus-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.pet-bonus-strip img { width: 14px; height: 14px; image-rendering: pixelated; }
+.pet-bonus-strip b { color: #ffffff; }
+.pet-skills-box { flex-shrink: 0; }
+.pet-skill-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.pet-skill-item {
+  background: rgba(16, 12, 30, 0.78);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+.pet-skill-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #fef08a;
+}
+.pet-skill-head img { width: 14px; height: 14px; image-rendering: pixelated; }
+.pet-skill-head small {
+  margin-left: auto;
+  font-size: 9px;
+  color: #7dd3fc;
+}
+.pet-skill-desc {
+  font-size: 10px;
+  line-height: 1.3;
+  color: #cbd5e1;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pet-pantry-box {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.pet-box-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pet-quick-feed-btn {
+  padding: 2px 10px;
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  border: 1px solid #facc15;
+  border-radius: 4px;
+  color: #fef08a;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pet-pantry-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  align-content: start;
+}
+.pet-pantry-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  background: rgba(18, 13, 34, 0.85);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  border-radius: 6px;
+  min-width: 0;
+}
+.pet-pantry-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pet-pantry-info strong {
+  font-size: 10.5px;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pet-pantry-info small { font-size: 9.5px; color: #94a3b8; }
+.pet-feed-btn,
+.pet-equip-btn {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid #eab308;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pet-feed-btn { background: #15803d; color: #ffffff; }
+.pet-equip-btn { background: #ca8a04; color: #1e102a; }
+.pet-pantry-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11px;
+  padding: 16px 8px;
+}

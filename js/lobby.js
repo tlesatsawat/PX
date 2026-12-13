@@ -4420,84 +4420,124 @@
     const gearItems = petBagItems((i) => /^pet_gear_/.test(petItemCode(i)));
     const gearSlotForCode = (code) => (code.indexOf('pet_gear_claw') === 0 ? 'claw' : (code.indexOf('pet_gear_armor') === 0 ? 'armor' : 'collar'));
 
+    const petFc = Math.round(
+      Number(bonus.hp || 0) * 0.5 +
+      Number(bonus.atk || 0) * 8 +
+      Number(bonus.def || 0) * 6 +
+      Number(bonus.agi || 0) * 6 +
+      Number(bonus.luk || 0) * 5
+    );
+
     body.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
-        <div class="ddt-card">
-          <div class="ddt-card-title">สล็อตสัตว์เลี้ยง (สูงสุด 4 ตัว)</div>
-          <div class="ddt-pet-slots">
-            ${pets.slice(0, 4).map((p) => `
-              <button type="button" class="ddt-pet-slot ${Number(p.id) === Number(petPanelState.selectedId) ? 'active' : ''}" onclick="petSelectSlot(${Number(p.id)})">
-                ${escapeHtml(petDisplayName(p))} Lv.${Number(p.level || 1)}
-                ${Number(p.is_deployed) === 1 ? '<span class="deployed">ออกรบ (DEPLOYED)</span>' : ''}
-              </button>`).join('') || '<span style="color:var(--text-muted); font-size:12px;">ยังไม่มีสัตว์เลี้ยง</span>'}
+      <div class="pet-layout-2col">
+        <!-- Left (42%): 4 Pet Slots + Showcase Stage + 3 Gear Sockets + EXP + Actions -->
+        <div class="pet-left-col">
+          <div class="pet-slot-tabs">
+            ${[0, 1, 2, 3].map((idx) => {
+              const p = pets[idx];
+              if (!p) return `<div class="pet-slot-tab is-empty">ว่าง</div>`;
+              const isSel = Number(p.id) === Number(petPanelState.selectedId);
+              const isDep = Number(p.is_deployed) === 1;
+              return `
+                <button type="button" class="pet-slot-tab ${isSel ? 'active' : ''}" onclick="petSelectSlot(${Number(p.id)})">
+                  <span class="pet-tab-name">${escapeHtml(petDisplayName(p))}</span>
+                  <span class="pet-tab-meta">Lv.${Number(p.level || 1)}${isDep ? ' <b class="pet-dep-pill">ออกรบ</b>' : ''}</span>
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div class="pet-showcase-stage">
+            <div class="pet-magic-ring"></div>
+            <canvas id="pet-preview-cv" width="128" height="128"></canvas>
+            <div class="pet-name-row">
+              <strong class="pet-name-gold">${selected ? escapeHtml(petDisplayName(selected)) : 'ยังไม่มีสัตว์เลี้ยง'}</strong>
+              ${selected ? `<button type="button" class="pet-edit-btn" onclick="petRename(${Number(selected.id)})" title="แก้ชื่อ"><img src="assets/ui/icons/ic_admin_edit.png" alt=""></button>` : ''}
+            </div>
+            <div class="pet-stars-fc">
+              <span class="pet-stars">${selected ? petStarsText(selected) : ''}</span>
+              <span class="pet-fc-tag"><img src="assets/ui/icons/ic_fc_power.png" alt=""> FC +${petFc.toLocaleString()}</span>
+            </div>
+          </div>
+
+          <div class="pet-gear-row">
+            ${gearRows.map((g) => {
+              const equipped = selected && Number(selected[g.equipKey] || 0) > 0;
+              const gIcon = g.slot === 'claw' ? 'ic_stat_atk.png' : (g.slot === 'armor' ? 'ic_stat_def.png' : 'ic_stat_luk.png');
+              return `
+                <button type="button" class="pet-gear-socket ${equipped ? 'is-equipped' : ''}" onclick="petEquipGear('${g.slot}', ${selected ? Number(selected.id) : 0}, ${equipped ? 'true' : 'false'})" title="${g.label} ${g.bonus}">
+                  <img src="assets/ui/icons/${gIcon}" alt="">
+                  <span>${g.label}</span>
+                  <small>${equipped ? 'สวมอยู่' : g.bonus}</small>
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div class="pet-exp-block">
+            <div class="pet-exp-track"><div class="pet-exp-fill" style="width:${expPct}%;"></div></div>
+            <div class="pet-exp-text">EXP ${selected ? Number(selected.exp || 0).toLocaleString() : 0} / ${expNext.toLocaleString()} • Lv.${selected ? Number(selected.level || 0) : 0}</div>
+          </div>
+
+          <div class="pet-action-pair">
+            <button type="button" class="pet-btn-gold" ${selected ? '' : 'disabled'} onclick="petDeploy(${selected ? Number(selected.id) : 0})">
+              ${selected && Number(selected.is_deployed) === 1 ? 'พักผ่อน (Rest)' : 'ออกรบ (Deploy)'}
+            </button>
+            <button type="button" class="pet-btn-emerald" ${selected ? '' : 'disabled'} onclick="petEvolve(${selected ? Number(selected.id) : 0})">
+              วิวัฒนาการ${stage >= 2 ? ' (MAX)' : ' (Evolve)'}
+            </button>
           </div>
         </div>
-        <div class="ddt-pet-grid">
-          <div style="background:#100d1b; border:2px solid var(--border-gold); border-radius:8px; padding:8px; text-align:center; min-width:0;">
-            <canvas id="pet-preview-cv" width="96" height="96" style="width:96px; height:96px; image-rendering:pixelated;"></canvas>
-            <div style="display:flex; gap:6px; align-items:center; justify-content:center; margin-top:4px; flex-wrap:wrap;">
-              <strong style="color:var(--text-gold);">${selected ? escapeHtml(petDisplayName(selected)) : 'ยังไม่มีสัตว์เลี้ยง'}</strong>
-              ${selected ? `<button type="button" class="rpg-btn" style="padding:2px 7px; font-size:11px;" onclick="petRename(${Number(selected.id)})">แก้ชื่อ</button>` : ''}
-            </div>
-            <div style="color:#facc15; font-size:14px; margin-top:2px;">${selected ? petStarsText(selected) : ''}</div>
-            <div style="height:8px; background:#241b3a; border:1px solid var(--border-iron); border-radius:99px; overflow:hidden; margin-top:6px;">
-              <div style="height:100%; width:${expPct}%; background:linear-gradient(90deg,#38bdf8,#a855f7);"></div>
-            </div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">EXP ${selected ? Number(selected.exp || 0) : 0} / ${expNext} · Lv.${selected ? Number(selected.level || 0) : 0}</div>
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px;">
-              ${gearRows.map((g) => {
-                const equipped = selected && Number(selected[g.equipKey] || 0) > 0;
-                return `<button type="button" class="rpg-btn" style="padding:6px 4px; font-size:11px; ${equipped ? 'border-color:#facc15; color:#fde68a;' : ''}" onclick="petEquipGear('${g.slot}', ${selected ? Number(selected.id) : 0}, ${equipped ? 'true' : 'false'})" title="${g.label} ${g.bonus}">${g.label}<br><span style="color:var(--text-muted); font-size:10px;">${equipped ? 'สวมอยู่' : g.bonus}</span></button>`;
-              }).join('')}
-            </div>
-            <div style="display:flex; gap:8px; margin-top:10px;">
-              <button type="button" class="rpg-btn ${selected && Number(selected.is_deployed) === 1 ? 'rpg-btn-gold' : 'rpg-btn-emerald'}" style="flex:1;" ${selected ? '' : 'disabled'} onclick="petDeploy(${selected ? Number(selected.id) : 0})">${selected && Number(selected.is_deployed) === 1 ? 'พักผ่อน' : 'ออกรบ'}</button>
-              <button type="button" class="rpg-btn" style="flex:1; ${canEvolve ? 'border-color:#facc15; color:#fde68a;' : 'opacity:0.55;'}" ${selected ? '' : 'disabled'} onclick="petEvolve(${selected ? Number(selected.id) : 0})">วิวัฒนาการ${stage >= 2 ? ' (MAX)' : ''}</button>
-            </div>
-            <div style="text-align:left; margin-top:10px; background:#141022; border:1px solid var(--border-iron); border-radius:6px; padding:8px;">
-              <div style="font-size:11px; color:var(--text-muted);">สกิลติดตัว (Passive)</div>
-              <div style="font-weight:700; color:#fde68a;">${escapeHtml(passive.name)}</div>
-              <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(passive.desc || '')}</div>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:7px;">สกิลกดใช้ในฉากสู้ (Active)</div>
-              <div style="font-weight:700; color:#a5b4fc;">${escapeHtml(activeName)}</div>
-              <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(activeDesc || '')}</div>
+
+        <!-- Right (58%): Bonus Stats + Skills + Food & Gear Grid -->
+        <div class="pet-right-col">
+          <div class="pet-card-box pet-bonus-box">
+            <div class="pet-box-title"><img src="assets/ui/icons/ic_fc_power.png" alt=""> โบนัสสเตตัสที่ส่งให้ตัวละคร</div>
+            <div class="pet-bonus-strip">
+              <span><img src="assets/ui/icons/ic_stat_hp.png" alt=""> HP <b>+${Number(bonus.hp || 0).toLocaleString()}</b></span>
+              <span><img src="assets/ui/icons/ic_stat_atk.png" alt=""> ATK <b>+${Number(bonus.atk || 0).toLocaleString()}</b></span>
+              <span><img src="assets/ui/icons/ic_stat_def.png" alt=""> DEF <b>+${Number(bonus.def || 0).toLocaleString()}</b></span>
+              <span><img src="assets/ui/icons/ic_stat_agi.png" alt=""> AGI <b>+${Number(bonus.agi || 0).toLocaleString()}</b></span>
+              <span><img src="assets/ui/icons/ic_stat_luk.png" alt=""> LUK <b>+${Number(bonus.luk || 0).toLocaleString()}</b></span>
             </div>
           </div>
-          <div style="background:#141022; border:1px solid var(--border-iron); border-radius:8px; padding:10px; min-width:0;">
-            <div style="font-weight:800; color:var(--text-gold); margin-bottom:8px;">พลังที่มอบให้ตัวละครหลัก</div>
-            ${['hp', 'atk', 'def', 'agi', 'luk'].map((k) => `
-              <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #241b3a;">
-                <span style="color:var(--text-muted);">${k.toUpperCase()}</span><strong style="color:#f8fafc;">+${Number(bonus[k] || 0)}</strong>
-              </div>`).join('')}
-            <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">LUK รวมไม่เกินเพดาน 1,000</div>
-            <button type="button" class="rpg-btn" style="width:100%; margin-top:10px; padding:10px; background:linear-gradient(180deg,#b91c1c,#7f1d1d); border-color:#facc15; color:#fff7ed; font-weight:800;" ${selected ? '' : 'disabled'} onclick="petFeedSelected()">ให้อาหาร (Feed)</button>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.5;">เบอร์รี่ +100 EXP · น้ำผึ้ง +300 · เค้ก +800 · น้ำอมฤต +2,500<br>วิวัฒนาการใช้ Lv.15+ และหินวิวัฒนาการ มีในกระเป๋า: ${evoStone}</div>
-          </div>
-          <div class="ddt-card ddt-pet-right">
-            <div class="ddt-card-title">คลังอาหาร &amp; อุปกรณ์สัตว์เลี้ยง</div>
-            <div style="display:flex; flex-direction:column; gap:6px; max-height:330px; overflow-y:auto;">
-              ${foodItems.length ? foodItems.map((i) => `
-                <button type="button" class="rpg-btn rpg-btn-emerald" style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px;" onclick="petFeed(${selected ? Number(selected.id) : 0}, '${escapeHtml(petItemCode(i))}')">
-                  <span>${escapeHtml(i.name || petItemCode(i))} ×${petItemQty(i)}</span><span style="color:#fde68a;">Feed</span>
-                </button>`).join('') : '<div style="color:var(--text-muted); font-size:12px;">ไม่มีอาหารสัตว์เลี้ยงในกระเป๋า</div>'}
-              ${gearItems.length ? gearItems.map((i) => `
-                <button type="button" class="rpg-btn" style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px;" onclick="petEquipGear('${gearSlotForCode(petItemCode(i))}', ${selected ? Number(selected.id) : 0}, false)">
-                  <span>${escapeHtml(i.name || petItemCode(i))} ×${petItemQty(i)}</span><span style="color:#fde68a;">สวมใส่</span>
-                </button>`).join('') : '<div style="color:var(--text-muted); font-size:12px;">ไม่มีอุปกรณ์สัตว์เลี้ยงในกระเป๋า</div>'}
-              ${evoStone > 0 ? `<div style="font-size:12px; color:#fde68a;">หินวิวัฒนาการ ×${evoStone} พร้อมใช้เมื่อ Lv.15+</div>` : ''}
+
+          <div class="pet-card-box pet-skills-box">
+            <div class="pet-box-title"><img src="assets/ui/icons/ic_crown.png" alt=""> สกิลติดตัว &amp; สกิลต่อสู้</div>
+            <div class="pet-skill-grid">
+              <div class="pet-skill-item">
+                <div class="pet-skill-head"><img src="assets/ui/icons/ic_stat_def.png" alt=""> <strong>${escapeHtml(passive.name)}</strong> <small>Passive</small></div>
+                <div class="pet-skill-desc">${escapeHtml(passive.desc || '')}</div>
+              </div>
+              <div class="pet-skill-item">
+                <div class="pet-skill-head"><img src="assets/ui/icons/ic_stat_atk.png" alt=""> <strong>${escapeHtml(activeName)}</strong> <small>Active</small></div>
+                <div class="pet-skill-desc">${escapeHtml(activeDesc || '')}</div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="ddt-card" style="margin-top:10px;">
-          <div class="ddt-card-title">แคตตาล็อกสัตว์เลี้ยง 16 สายพันธุ์ (32 ร่าง)</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:8px; max-height:230px; overflow-y:auto;">
-            ${Object.values((window.PetConfig && window.PetConfig.SPECIES) || {}).filter((x) => x.sheet).map((x) => `
-              <div style="background:#141022; border:1px solid var(--border-iron); border-radius:8px; padding:7px;">
-                <div style="font-size:12px; font-weight:700; color:${x.color};">${escapeHtml(x.nameT1)}</div>
-                <div style="font-size:11px; color:#fde68a;">→ ${escapeHtml(x.nameT2)}</div>
-                <div style="font-size:10px; color:var(--text-muted); margin-top:3px;">${escapeHtml(x.active.name)}</div>
-                <div style="font-size:10px; color:var(--text-muted); line-height:1.35;">${escapeHtml(x.active.descT1 || '')}</div>
-              </div>`).join('')}
+
+          <div class="pet-card-box pet-pantry-box">
+            <div class="pet-box-head-row">
+              <div class="pet-box-title"><img src="assets/ui/icons/ic_bag.png" alt=""> คลังอาหาร &amp; อุปกรณ์สัตว์เลี้ยง (หินวิวัฒนาการ ×${evoStone})</div>
+              <button type="button" class="pet-quick-feed-btn" ${selected ? '' : 'disabled'} onclick="petFeedSelected()">ให้อาหารด่วน</button>
+            </div>
+            <div class="pet-pantry-grid">
+              ${foodItems.map((i) => `
+                <div class="pet-pantry-card">
+                  <div class="pet-pantry-info">
+                    <strong>${escapeHtml(i.name || petItemCode(i))}</strong>
+                    <small>คงเหลือ ×${petItemQty(i)}</small>
+                  </div>
+                  <button type="button" class="pet-feed-btn" ${selected ? '' : 'disabled'} onclick="petFeed(${selected ? Number(selected.id) : 0}, '${escapeHtml(petItemCode(i))}')">ให้อาหาร</button>
+                </div>`).join('')}
+              ${gearItems.map((i) => `
+                <div class="pet-pantry-card is-gear">
+                  <div class="pet-pantry-info">
+                    <strong>${escapeHtml(i.name || petItemCode(i))}</strong>
+                    <small>คงเหลือ ×${petItemQty(i)}</small>
+                  </div>
+                  <button type="button" class="pet-equip-btn" ${selected ? '' : 'disabled'} onclick="petEquipGear('${gearSlotForCode(petItemCode(i))}', ${selected ? Number(selected.id) : 0}, false)">สวมใส่</button>
+                </div>`).join('')}
+              ${(!foodItems.length && !gearItems.length) ? '<div class="pet-pantry-empty">ยังไม่มีอาหารหรืออุปกรณ์สัตว์เลี้ยงในกระเป๋า — หาซื้อได้ที่ร้านค้า</div>' : ''}
+            </div>
           </div>
         </div>
       </div>
@@ -4511,10 +4551,8 @@
       const draw = () => {
         if (!document.getElementById('pet-preview-cv')) return;
         ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = '#241b3a';
-        ctx.fillRect(0, 0, cv.width, cv.height);
-        const bob = Math.round(Math.sin(performance.now() / 280) * 2);
-        window.PetConfig.drawPet(ctx, selected, 64, 112 + bob, 112, {
+        const bob = Math.round(Math.sin(performance.now() / 280) * 3);
+        window.PetConfig.drawPet(ctx, selected, 64, 108 + bob, 98, {
           flip: false,
         });
         petAnimRaf = requestAnimationFrame(draw);

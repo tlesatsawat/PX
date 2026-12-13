@@ -40,8 +40,8 @@ function dlobbyCleanupStaleRooms(PDO $pdo): void
 {
     try {
         $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'finished'");
-        $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'waiting' AND updated_at < (NOW() - INTERVAL 15 MINUTE)");
-        $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'playing' AND updated_at < (NOW() - INTERVAL 30 MINUTE)");
+        $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'waiting' AND updated_at < (NOW() - INTERVAL 5 MINUTE)");
+        $pdo->exec("DELETE FROM dungeon_rooms WHERE status = 'playing' AND updated_at < (NOW() - INTERVAL 20 MINUTE)");
     } catch (Throwable $e) {
         // Ignore cleanup errors
     }
