@@ -6748,3 +6748,10 @@ body.has-ui-hof-stage .hof-stage-wrap {
 .rpg-toast {
   z-index: 99999 !important;
 }
+
+/* ==================== FORCE LOBBY_V5.JPEG BACKGROUND (v=auction_v4) ==================== */
+.lobby-city-map {
+  background-image: url('../Lobby_V5.jpeg?v=auction_v4') !important;
+  background-size: cover !important;
+  background-position: center !important;
+}

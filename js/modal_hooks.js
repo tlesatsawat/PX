@@ -47,6 +47,10 @@
       if (!res.ok) return;
       const data = await res.json();
       if (!data || !data.ok || !Array.isArray(data.hotspots)) return;
+      if (data.bg) {
+        const mapEl = document.querySelector('.lobby-city-map');
+        if (mapEl) mapEl.style.backgroundImage = `url('${data.bg}?v=auction_v4')`;
+      }
       data.hotspots.forEach((h) => {
         const el = document.querySelector(`.city-building.${h.key}`);
         if (!el) return;
@@ -54,6 +58,11 @@
         el.style.top = Number(h.top) + '%';
         el.style.width = Number(h.width) + '%';
         el.style.height = Number(h.height) + '%';
+        if (h.key === 'spa') {
+          el.setAttribute('title', 'ลานประมูลสินค้า • AUCTION HOUSE');
+          const lbl = el.querySelector('.building-label');
+          if (lbl) lbl.innerHTML = '<img src="assets/ui/icons/ic_auction.png" class="ui-icon ui-icon-sm" alt=""> ลานประมูลสินค้า';
+        }
       });
     } catch (_) {}
   }
