@@ -151,10 +151,10 @@ function arenaDeployedPetsMap(PDO $pdo, array $charIds): array
     $map = [];
     try {
         $stmt = $pdo->prepare("
-            SELECT cp.character_id, cp.id, cp.pet_code, cp.nickname, cp.level, cp.is_deployed,
-                   p.name AS pet_name, p.element, p.pet_evolution_stages
+            SELECT cp.character_id, cp.id, p.code AS pet_code, cp.nickname, cp.level, cp.is_deployed,
+                   p.name AS pet_name, p.element, p.pixel_sprite
             FROM character_pets cp
-            LEFT JOIN pets p ON p.code = cp.pet_code
+            JOIN pets p ON p.id = cp.pet_id
             WHERE cp.character_id IN ({$ph})
             ORDER BY cp.is_deployed DESC, cp.level DESC, cp.id ASC
         ");
@@ -162,18 +162,13 @@ function arenaDeployedPetsMap(PDO $pdo, array $charIds): array
         foreach ($stmt->fetchAll() as $r) {
             $cid = (int) $r['character_id'];
             if (!isset($map[$cid]) || (int) $r['is_deployed'] === 1) {
-                $evo = null;
-                if (!empty($r['pet_evolution_stages'])) {
-                    $dec = json_decode((string) $r['pet_evolution_stages'], true);
-                    if (is_array($dec)) $evo = $dec;
-                }
                 $map[$cid] = [
                     'id' => (int) $r['id'],
                     'pet_code' => (string) $r['pet_code'],
                     'name' => (string) ($r['nickname'] ?: ($r['pet_name'] ?: $r['pet_code'])),
                     'level' => (int) ($r['level'] ?: 1),
                     'element' => (string) ($r['element'] ?: 'neutral'),
-                    'pet_evolution_stages' => $evo,
+                    'pixel_sprite' => (string) ($r['pixel_sprite'] ?: ('assets/sprites/pets/' . $r['pet_code'] . '_t1.png')),
                 ];
             }
         }
@@ -188,9 +183,7 @@ function arenaPlayerCards(PDO $pdo, array $charIds): array
     if (!$charIds) return [];
     $ph = implode(',', array_fill(0, count($charIds), '?'));
     $stmt = $pdo->prepare("
-        SELECT c.id, c.name, c.level, c.class_type, c.gender, c.skin_color, c.hair_color, c.hair_style,
-               c.fashion_body, c.fashion_head, c.fashion_weapon, c.power_rating, c.energy, c.max_energy,
-               g.name AS guild_name
+        SELECT c.*, g.name AS guild_name
         FROM characters c LEFT JOIN guilds g ON g.id = c.guild_id
         WHERE c.id IN ({$ph})
     ");
@@ -240,18 +233,18 @@ function arenaState(PDO $pdo, array $room): array
             'slot' => $i,
             'kind' => 'player',
             'char_id' => $cid,
-            'name' => $c['name'],
-            'level' => (int) $c['level'],
-            'class_type' => $c['class_type'],
-            'gender' => $c['gender'],
-            'skin_color' => $c['skin_color'],
-            'hair_color' => $c['hair_color'],
-            'hair_style' => (int) $c['hair_style'],
-            'fashion_body' => $c['fashion_body'],
-            'fashion_head' => $c['fashion_head'],
-            'fashion_weapon' => $c['fashion_weapon'],
-            'combat_power' => (int) $c['power_rating'],
-            'guild_name' => $c['guild_name'],
+            'name' => $c['name'] ?? 'Hero',
+            'level' => (int) ($c['level'] ?? 1),
+            'class_type' => $c['class_type'] ?? 'gunner',
+            'gender' => $c['gender'] ?? 'male',
+            'skin_color' => $c['skin_color'] ?? '#f1c27d',
+            'hair_color' => $c['hair_color'] ?? '#3b2f2f',
+            'hair_style' => (int) ($c['hair_style'] ?? 1),
+            'fashion_body' => $c['fashion_body'] ?? '',
+            'fashion_head' => $c['fashion_head'] ?? '',
+            'fashion_weapon' => $c['fashion_weapon'] ?? '',
+            'combat_power' => (int) ($c['power_rating'] ?? 0),
+            'guild_name' => $c['guild_name'] ?? null,
             'ready' => (int) $s['ready'] === 1,
             'is_leader' => (int) $s['is_leader'] === 1,
             'is_me' => $cid === $myId,
