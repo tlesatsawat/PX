@@ -78,6 +78,9 @@
     stats: { hp: 1000, atk: 40, def: 25, agi: 20, luk: 15, crit: 5, combat_power: 150 },
     bagCapacity: { used: 0, max: 40 },
     bagCategory: 'all',
+    bagPage: 1,
+    questPage: 1,
+    mailPage: 1,
     cards: null,
     creatorGender: 'male',
     wardrobeFacing: 1,
@@ -1014,6 +1017,7 @@
   function filterInventoryCategory(cat, btn) {
     hideItemTooltip();
     LobbyState.bagCategory = cat;
+    LobbyState.bagPage = 1;
     document.querySelectorAll('[data-bag-cat]').forEach((b) => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderInventoryModal();
@@ -1141,12 +1145,27 @@
       return true;
     });
 
+    const INV_ITEMS_PER_PAGE = 28; // Strict 7x4 grid, zero vertical scrollbar
+    const totalPages = Math.max(1, Math.ceil(filteredBag.length / INV_ITEMS_PER_PAGE));
+    if (!LobbyState.bagPage || LobbyState.bagPage < 1) LobbyState.bagPage = 1;
+    if (LobbyState.bagPage > totalPages) LobbyState.bagPage = totalPages;
+
+    const pagerEl = document.getElementById('inv-bag-pagination');
+    if (pagerEl) {
+      pagerEl.innerHTML = (!isAlbum && typeof window.renderPaginationBar === 'function')
+        ? window.renderPaginationBar(LobbyState.bagPage, totalPages, 'setInventoryPage')
+        : '';
+    }
+
     if (filteredBag.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px; color:var(--text-muted);">ไม่มีไอเทมในหมวดหมู่นี้</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1; grid-row:1/-1; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:13px;">ไม่มีไอเทมในหมวดหมู่นี้</div>`;
       return;
     }
 
-    filteredBag.forEach((item) => {
+    const startIdx = (LobbyState.bagPage - 1) * INV_ITEMS_PER_PAGE;
+    const pageItems = filteredBag.slice(startIdx, startIdx + INV_ITEMS_PER_PAGE);
+
+    pageItems.forEach((item) => {
       const cell = document.createElement('div');
       cell.className = `inv-slot rarity-${String(item.rarity || 'common').toLowerCase()}`;
       cell.appendChild(createIconCanvasElement(item, 40));
@@ -1184,6 +1203,18 @@
 
       grid.appendChild(cell);
     });
+
+    // Pad remaining slots to always preserve crisp 7x4 (28-slot) geometry
+    for (let i = pageItems.length; i < INV_ITEMS_PER_PAGE; i++) {
+      const emptyCell = document.createElement('div');
+      emptyCell.className = 'inv-slot inv-slot-empty';
+      grid.appendChild(emptyCell);
+    }
+  }
+
+  function setInventoryPage(page) {
+    LobbyState.bagPage = Math.max(1, parseInt(page, 10) || 1);
+    renderInventoryModal();
   }
 
   async function loadCardAlbum(force) {
@@ -2408,8 +2439,14 @@
 
   function switchQuestTab(tab, btn) {
     LobbyState.questTab = tab;
+    LobbyState.questPage = 1;
     document.querySelectorAll('[data-quest-tab]').forEach((b) => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
+    renderQuestList();
+  }
+
+  function setQuestPage(page) {
+    LobbyState.questPage = Math.max(1, parseInt(page, 10) || 1);
     renderQuestList();
   }
 
@@ -2516,12 +2553,27 @@
     container.innerHTML = '';
 
     const list = (LobbyState.quests || []).filter((q) => q.category === LobbyState.questTab);
+    const QUESTS_PER_PAGE = 4;
+    const totalPages = Math.max(1, Math.ceil(list.length / QUESTS_PER_PAGE));
+    if (!LobbyState.questPage || LobbyState.questPage < 1) LobbyState.questPage = 1;
+    if (LobbyState.questPage > totalPages) LobbyState.questPage = totalPages;
+
+    const qPager = document.getElementById('quest-pagination-bar');
+    if (qPager) {
+      qPager.innerHTML = (typeof window.renderPaginationBar === 'function')
+        ? window.renderPaginationBar(LobbyState.questPage, totalPages, 'setQuestPage')
+        : '';
+    }
+
     if (list.length === 0) {
       container.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-muted);">ยังไม่มีภารกิจในหมวดนี้</div>';
       return;
     }
 
-    list.forEach((q) => {
+    const startIdx = (LobbyState.questPage - 1) * QUESTS_PER_PAGE;
+    const pageList = list.slice(startIdx, startIdx + QUESTS_PER_PAGE);
+
+    pageList.forEach((q) => {
       const pct = Math.min(100, Math.round((Number(q.progress || 0) / Math.max(1, Number(q.target_count || 1))) * 100));
       const card = document.createElement('div');
       card.className = `quest-card-128 ${q.can_claim ? 'ready-claim' : ''} ${q.is_claimed ? 'is-claimed' : ''}`;
@@ -2781,6 +2833,7 @@
 
   async function switchMailTab(tab, btn) {
     LobbyState.mailTab = tab || 'all';
+    LobbyState.mailPage = 1;
     document.querySelectorAll('[data-mail-tab]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mail-tab') === LobbyState.mailTab));
     const readPane = document.getElementById('mail-read-pane');
     const compPane = document.getElementById('mail-compose-pane');
@@ -2856,13 +2909,26 @@
     if (summaryEl) {
       summaryEl.textContent = `ทั้งหมด ${allMails.length} ฉบับ (รออ่าน/รอรับของ ${unreadOrClaimable} ฉบับ) • หมดอายุภายใน 30 วัน`;
     }
+    const MAILS_PER_PAGE = 5;
+    const totalPages = Math.max(1, Math.ceil(mails.length / MAILS_PER_PAGE));
+    if (!LobbyState.mailPage || LobbyState.mailPage < 1) LobbyState.mailPage = 1;
+    if (LobbyState.mailPage > totalPages) LobbyState.mailPage = totalPages;
+
+    const mailPager = document.getElementById('mail-pagination-bar');
+    if (mailPager) {
+      mailPager.innerHTML = (typeof window.renderPaginationBar === 'function')
+        ? window.renderPaginationBar(LobbyState.mailPage, totalPages, 'setMailPage')
+        : '';
+    }
+
     if (mails.length === 0) {
       listCol.innerHTML = '<div style="text-align:center; padding:36px 10px; color:var(--text-muted); font-size:13px;">ไม่มีจดหมายในหมวดนี้</div>';
       return;
     }
 
     listCol.innerHTML = '';
-    mails.forEach((m) => {
+    const startIdx = (LobbyState.mailPage - 1) * MAILS_PER_PAGE;
+    mails.slice(startIdx, startIdx + MAILS_PER_PAGE).forEach((m) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mail-item'
@@ -2886,6 +2952,11 @@
       btn.onclick = () => selectMailItem(m.id);
       listCol.appendChild(btn);
     });
+  }
+
+  function setMailPage(page) {
+    LobbyState.mailPage = Math.max(1, parseInt(page, 10) || 1);
+    renderMailList();
   }
 
   async function selectMailItem(mailId) {
@@ -3393,52 +3464,77 @@
     if (panel) panel.hidden = !panel.hidden;
   }
 
+  function renderArenaRoomsPage() {
+    const list = document.getElementById('arena-room-list');
+    const pager = document.getElementById('arena-room-pagination');
+    if (!list) return;
+    const rooms = LobbyState.arenaRooms || [];
+    const ROOMS_PER_PAGE = 6;
+    const totalPages = Math.max(1, Math.ceil(rooms.length / ROOMS_PER_PAGE));
+    if (!LobbyState.arenaPage || LobbyState.arenaPage < 1) LobbyState.arenaPage = 1;
+    if (LobbyState.arenaPage > totalPages) LobbyState.arenaPage = totalPages;
+
+    if (pager) {
+      pager.innerHTML = (typeof window.renderPaginationBar === 'function')
+        ? window.renderPaginationBar(LobbyState.arenaPage, totalPages, 'setArenaRoomPage')
+        : '';
+    }
+    if (!rooms.length) {
+      list.innerHTML = '<div class="arena-empty">ยังไม่มีห้องเปิดอยู่ กด "สร้างห้อง" หรือ "จับคู่ด่วน" เพื่อเริ่มได้เลย</div>';
+      return;
+    }
+    const startIdx = (LobbyState.arenaPage - 1) * ROOMS_PER_PAGE;
+    const pageRooms = rooms.slice(startIdx, startIdx + ROOMS_PER_PAGE);
+    list.innerHTML = `
+      <table class="arena-room-table">
+        <thead>
+          <tr>
+            <th>ชื่อห้อง / โหมด</th>
+            <th>หัวหน้าห้อง (Leader)</th>
+            <th>แผนที่</th>
+            <th>ผู้เล่น</th>
+            <th>สถานะ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${pageRooms.map((r) => {
+            const isPlaying = r.status !== 'waiting';
+            const isFull = Number(r.players || 0) >= Number(r.capacity || 0);
+            const blocked = isPlaying || isFull;
+            const btnLabel = isPlaying ? 'กำลังสู้' : (isFull ? 'เต็ม' : 'เข้าร่วม');
+            return `
+            <tr>
+              <td>
+                ${r.has_password ? '<img src="images/icon_key.png" alt="" class="arena-mini-ico" onerror="this.style.display=\'none\'">' : ''}
+                <strong>${escapeHtml(r.name)}</strong>
+                <span class="arena-mode-chip">${escapeHtml(r.mode)}</span>
+                <div style="font-size:10px;color:#94a3b8;">ห้อง #${r.id}</div>
+              </td>
+              <td><span style="color:#fde047;font-weight:700;">${escapeHtml(r.host_name || 'หัวหน้าห้อง')}</span></td>
+              <td>${escapeHtml(ARENA_MAP_LABELS[r.map_id] || r.map_id)}</td>
+              <td>${r.players}/${r.capacity}</td>
+              <td><span class="arena-status-pill ${isPlaying ? 'busy' : 'ok'}">${isPlaying ? 'กำลังสู้' : 'รอผู้เล่น'}</span></td>
+              <td style="text-align:right;"><button type="button" class="rpg-btn ${blocked ? 'rpg-btn-ghost' : 'rpg-btn-primary'}" ${blocked ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : `onclick="arenaJoinRoom(${r.id}, ${r.has_password ? 'true' : 'false'})"`}>${btnLabel}</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  function setArenaRoomPage(page) {
+    LobbyState.arenaPage = Math.max(1, parseInt(page, 10) || 1);
+    renderArenaRoomsPage();
+  }
+
   async function arenaLoadRooms() {
     const list = document.getElementById('arena-room-list');
     if (!list) return;
     list.innerHTML = '<div class="arena-empty">กำลังค้นหาห้องประลอง...</div>';
     try {
       const data = await apiFetch('api/arena.php?action=list');
-      const rooms = data.rooms || [];
-      if (!rooms.length) {
-        list.innerHTML = '<div class="arena-empty">ยังไม่มีห้องเปิดอยู่ กด "สร้างห้อง" หรือ "จับคู่ด่วน" เพื่อเริ่มได้เลย</div>';
-        return;
-      }
-      list.innerHTML = `
-        <table class="arena-room-table">
-          <thead>
-            <tr>
-              <th>ชื่อห้อง / โหมด</th>
-              <th>หัวหน้าห้อง (Leader)</th>
-              <th>แผนที่</th>
-              <th>ผู้เล่น</th>
-              <th>สถานะ</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rooms.map((r) => {
-              const isPlaying = r.status !== 'waiting';
-              const isFull = Number(r.players || 0) >= Number(r.capacity || 0);
-              const blocked = isPlaying || isFull;
-              const btnLabel = isPlaying ? 'กำลังสู้' : (isFull ? 'เต็ม' : 'เข้าร่วม');
-              return `
-              <tr>
-                <td>
-                  ${r.has_password ? '<img src="images/icon_key.png" alt="" class="arena-mini-ico" onerror="this.style.display=\'none\'">' : ''}
-                  <strong>${escapeHtml(r.name)}</strong>
-                  <span class="arena-mode-chip">${escapeHtml(r.mode)}</span>
-                  <div style="font-size:10px;color:#94a3b8;">ห้อง #${r.id}</div>
-                </td>
-                <td><span style="color:#fde047;font-weight:700;">${escapeHtml(r.host_name || 'หัวหน้าห้อง')}</span></td>
-                <td>${escapeHtml(ARENA_MAP_LABELS[r.map_id] || r.map_id)}</td>
-                <td>${r.players}/${r.capacity}</td>
-                <td><span class="arena-status-pill ${isPlaying ? 'busy' : 'ok'}">${isPlaying ? 'กำลังสู้' : 'รอผู้เล่น'}</span></td>
-                <td style="text-align:right;"><button type="button" class="rpg-btn ${blocked ? 'rpg-btn-ghost' : 'rpg-btn-primary'}" ${blocked ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : `onclick="arenaJoinRoom(${r.id}, ${r.has_password ? 'true' : 'false'})"`}>${btnLabel}</button></td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>`;
+      LobbyState.arenaRooms = data.rooms || [];
+      renderArenaRoomsPage();
     } catch (err) {
       list.innerHTML = `<div class="arena-empty">โหลดห้องไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
     }
@@ -5102,9 +5198,7 @@
               ${isManager ? `<button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="guildSwitchTab('recruit')">จัดการกิลด์ (${(d.applications || []).length})</button>` : ''}
               <button type="button" class="rpg-btn rpg-btn-azure" style="padding:4px 8px;font-size:11px;" onclick="loadGuildHall()">รีเฟรช</button>
               <div class="guild-pagination">
-                <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 7px;font-size:11px;" ${GuildHallState.memberPage <= 1 ? 'disabled' : ''} onclick="guildSetMemberPage(${GuildHallState.memberPage - 1})">&lt;</button>
-                <span style="font-size:11px;font-weight:700;">${GuildHallState.memberPage} / ${totalPages}</span>
-                <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 7px;font-size:11px;" ${GuildHallState.memberPage >= totalPages ? 'disabled' : ''} onclick="guildSetMemberPage(${GuildHallState.memberPage + 1})">&gt;</button>
+                ${typeof window.renderPaginationBar === 'function' ? window.renderPaginationBar(GuildHallState.memberPage, totalPages, 'guildSetMemberPage') : `${GuildHallState.memberPage} / ${totalPages}`}
               </div>
             </div>
           </div>
@@ -5476,7 +5570,7 @@
       startCharAnim('hof', 'hof-stage-canvas', () => charData, () => eq);
     }
 
-    const pageSize = 6;
+    const pageSize = 8;
     const totalPages = Math.max(1, Math.ceil(hofRows.length / pageSize));
     if (hofPage > totalPages) hofPage = totalPages;
     const pageRows = hofRows.slice((hofPage - 1) * pageSize, hofPage * pageSize);
@@ -5536,10 +5630,9 @@
 
     const pager = document.getElementById('hof-pagination');
     if (pager) {
-      pager.innerHTML = `
-        <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 9px;font-size:11px;" ${hofPage <= 1 ? 'disabled' : ''} onclick="hofSetPage(${hofPage - 1})">&lt;</button>
-        <span>${hofPage} / ${totalPages}</span>
-        <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:2px 9px;font-size:11px;" ${hofPage >= totalPages ? 'disabled' : ''} onclick="hofSetPage(${hofPage + 1})">&gt;</button>`;
+      pager.innerHTML = (typeof window.renderPaginationBar === 'function')
+        ? window.renderPaginationBar(hofPage, totalPages, 'hofSetPage')
+        : `${hofPage} / ${totalPages}`;
     }
   }
 
@@ -5880,6 +5973,7 @@
     saveWardrobeFashion,
     openInventoryModal,
     filterInventoryCategory,
+    setInventoryPage,
     toggleHideFashion,
     toggleBagSellMode,
     sellBagItem,
@@ -5918,12 +6012,15 @@
     executeTransferEnhance,
     openQuestModal,
     switchQuestTab,
+    setQuestPage,
     claimQuestReward,
     refreshMailBadge,
     checkUnreadMailsRealtime,
     startMailRealtimePolling,
     openMailModal,
     switchMailTab,
+    setMailPage,
+    setArenaRoomPage,
     sendComposeMail,
     selectMailItem,
     claimSingleMail,

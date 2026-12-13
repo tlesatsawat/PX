@@ -2,7 +2,7 @@
 <html lang="th">
 
 <head>
-  <script src="js/uiTheme.js?v=boss_story_quest_v1"></script>
+  <script src="js/uiTheme.js?v=global_pagination_v1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -5205,7 +5205,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=inv_header_align_v1" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=global_pagination_v1" />
 </head>
 
 <body>
@@ -5931,7 +5931,8 @@
               <button type="button" class="rpg-btn rpg-btn-gold" onclick="arenaCreateRoom()">ยืนยันสร้างห้อง</button>
             </div>
           </div>
-          <div id="arena-room-list" style="max-height:360px; overflow-y:auto;"></div>
+          <div id="arena-room-list" style="overflow:hidden;"></div>
+          <div id="arena-room-pagination" class="modal-pagination-footer"></div>
         </div>
 
         <div id="arena-room" hidden>
@@ -6186,6 +6187,7 @@
                 <span class="inv-cur-pill"><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""><strong
                     id="inv-diamond-val">0</strong></span>
               </div>
+              <div id="inv-bag-pagination"></div>
               <div class="inv-bottom-actions">
                 <span id="inv-bag-capacity" class="inv-cap-badge">0/40</span>
                 <button type="button" class="rpg-btn rpg-btn-gold" style="padding:4px 10px; font-size:11px;"
@@ -6281,6 +6283,7 @@
         </div>
         <div id="quest-context-banner" class="quest-context-banner"></div>
         <div id="quest-list-container" class="quest-list-scroll"></div>
+        <div id="quest-pagination-bar" class="modal-pagination-footer"></div>
       </div>
     </div>
   </div>
@@ -6321,6 +6324,7 @@
             <div id="mail-summary-text" style="font-size:12px; color:#cbd5e1;">จดหมายทั้งหมดจะหมดอายุอัตโนมัติภายใน 30
               วัน
             </div>
+            <div id="mail-pagination-bar"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="rpg-btn rpg-btn-gold" onclick="claimAllMails()"><img
                   src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> รับทั้งหมด (Claim All)</button>
@@ -6703,20 +6707,22 @@
       <div class="modal-body">
         <div id="dungeon-cards-grid" class="dungeon-cards-grid"></div>
 
-        <div style="font-size:12px; font-weight:700; color:var(--text-gold); margin-bottom:6px;">เลือกระดับความยาก
-          (Difficulty):</div>
-        <div id="dungeon-diff-row" class="diff-btn-row"></div>
-
-        <div id="dungeon-loot-preview" class="loot-preview-box"></div>
-
-        <div
-          style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
-          <button type="button" class="rpg-btn rpg-btn-ghost"
-            onclick="closeModal('modal-dungeon'); startSandboxGame();">โหมดฝึกซ้อม Sandbox</button>
-          <button type="button" id="btn-enter-dungeon" class="rpg-btn rpg-btn-gold"
-            style="padding:10px 26px; font-size:15px;" onclick="launchSelectedDungeon()">
-            <img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> เข้าสู่ดันเจี้ยน!
-          </button>
+        <div class="dungeon-footer-bar">
+          <div class="dungeon-footer-top">
+            <div id="dungeon-diff-row" class="diff-btn-row"></div>
+            <div id="dungeon-pagination-bar"></div>
+          </div>
+          <div class="dungeon-footer-bottom">
+            <div id="dungeon-loot-preview" class="loot-preview-box"></div>
+            <div class="dungeon-footer-actions">
+              <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:6px 12px; font-size:12px;"
+                onclick="closeModal('modal-dungeon'); startSandboxGame();">Sandbox</button>
+              <button type="button" id="btn-enter-dungeon" class="rpg-btn rpg-btn-gold"
+                style="padding:7px 18px; font-size:13px;" onclick="launchSelectedDungeon()">
+                <img src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> เข้าสู่ดันเจี้ยน!
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -6849,13 +6855,13 @@
   <script src="js/skillConfig.js?v=boss_story_quest_v1"></script>
   <script src="js/dungeonConfig.js?v=boss_story_quest_v1"></script>
   <script src="js/storyUI.js?v=boss_story_quest_v1"></script>
-  <script src="js/dungeonUI.js?v=boss_story_quest_v1"></script>
+  <script src="js/dungeonUI.js?v=global_pagination_v1"></script>
   <script src="js/weaponConfig.js?v=boss_story_quest_v1"></script>
   <script src="js/auth.js?v=boss_story_quest_v1"></script>
   <script src="js/game.js?v=boss_story_quest_v1"></script>
-  <script src="js/lobby.js?v=inv_header_align_v1"></script>
+  <script src="js/lobby.js?v=global_pagination_v1"></script>
   <script src="js/matchmaking.js?v=boss_story_quest_v1"></script>
-  <script src="js/dungeon_lobby.js?v=boss_story_quest_v1"></script>
+  <script src="js/dungeon_lobby.js?v=global_pagination_v1"></script>
   <script src="js/marriage.js?v=global_modal_v2"></script>
   <script src="js/auction.js?v=global_modal_v2"></script>
   <script src="js/shop_dressing.js?v=global_modal_v2"></script>

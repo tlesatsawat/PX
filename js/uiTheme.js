@@ -402,4 +402,35 @@
     const digitCls = digits >= 3 ? ' is-3digit' : (digits === 1 ? ' is-1digit' : '');
     return `<div class="hibit-lv-badge hibit-lv-${sz} lv-tier-${info.tier}${digitCls}" data-level="${info.level}" data-tier="${info.tier}" title="Level ${info.level} • ${info.name}"><img src="${info.src}" alt="LV ${info.level}"><span class="hibit-lv-num">${info.level}</span></div>`;
   };
+
+  /* ==================== GLOBAL HI-BIT PAGINATION COMPONENT ==================== */
+  global.renderPaginationBar = function (currentPage, totalPages, onPageChangeFnName) {
+    const total = Math.max(1, parseInt(totalPages, 10) || 1);
+    const cur = Math.min(total, Math.max(1, parseInt(currentPage, 10) || 1));
+    const fn = String(onPageChangeFnName || '').replace(/[^a-zA-Z0-9_$.]/g, '');
+    const prevDisabled = cur <= 1 ? 'disabled' : '';
+    const nextDisabled = cur >= total ? 'disabled' : '';
+
+    let dotStart = 1;
+    let dotEnd = total;
+    if (total > 7) {
+      dotStart = Math.max(1, cur - 3);
+      dotEnd = Math.min(total, dotStart + 6);
+      if (dotEnd - dotStart < 6) dotStart = Math.max(1, dotEnd - 6);
+    }
+
+    let dotsHtml = '';
+    for (let i = dotStart; i <= dotEnd; i++) {
+      dotsHtml += `<button type="button" class="hibit-page-dot ${i === cur ? 'active' : ''}" onclick="${fn}(${i})" aria-label="หน้า ${i}" title="หน้า ${i}"></button>`;
+    }
+
+    return `
+      <div class="hibit-pagination-bar">
+        <button type="button" class="hibit-page-btn" ${prevDisabled} onclick="${fn}(${Math.max(1, cur - 1)})" aria-label="หน้าก่อนหน้า">&#9664;</button>
+        <span class="hibit-page-text">หน้า ${cur} / ${total}</span>
+        <div class="hibit-page-dots">${dotsHtml}</div>
+        <button type="button" class="hibit-page-btn" ${nextDisabled} onclick="${fn}(${Math.min(total, cur + 1)})" aria-label="หน้าถัดไป">&#9654;</button>
+      </div>
+    `;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

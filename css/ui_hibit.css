@@ -7247,10 +7247,112 @@ body.has-ui-hof-stage .hof-stage-wrap {
   flex-shrink: 0;
 }
 
-/* ==================== INVENTORY HEADER [LEVEL | GUILD | NAME] & ZERO-CLIP POLISH (v=inv_header_align_v1) ==================== */
+/* ==================== GLOBAL HI-BIT PAGINATION COMPONENT (v=global_pagination_v1) ==================== */
+.hibit-pagination-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+  user-select: none;
+}
+.hibit-page-btn {
+  width: 26px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #3b2663 0%, #1d1233 100%);
+  border: 1.5px solid #d4af37;
+  border-radius: 5px;
+  color: #ffe066;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 133, 0.25);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.hibit-page-btn:hover:not(:disabled) {
+  filter: brightness(1.18);
+  border-color: #fef08a;
+}
+.hibit-page-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.hibit-page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+.hibit-page-text {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.hibit-page-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hibit-page-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #9a7b2c;
+  background: rgba(18, 12, 34, 0.85);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.hibit-page-dot:hover {
+  border-color: #fde047;
+  transform: scale(1.15);
+}
+.hibit-page-dot.active {
+  background: #ffd700;
+  border-color: #fef08a;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.85);
+  transform: scale(1.15);
+}
+
+/* ==================== INVENTORY STRICT 40/60 FLEXBOX & 7x4 ZERO-SCROLL (v=global_pagination_v1) ==================== */
+#modal-inventory .modal-box {
+  width: min(95dvw, 1000px) !important;
+  max-width: min(95dvw, 1000px) !important;
+  height: min(92dvh, 570px) !important;
+  max-height: min(92dvh, 570px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#modal-inventory .modal-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  padding: 8px 12px !important;
+  overflow: hidden !important;
+}
+#modal-inventory .inv-layout.inv-master-detail {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+}
 #modal-inventory .inv-left-panel {
-  flex: 0 0 39% !important;
-  max-width: 39% !important;
+  flex: 0 0 40% !important;
+  width: 40% !important;
+  min-width: 280px !important;
+  max-width: 40% !important;
   height: 100% !important;
   min-height: 0 !important;
   display: flex !important;
@@ -7267,62 +7369,64 @@ body.has-ui-hof-stage .hof-stage-wrap {
   flex-wrap: nowrap !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  height: 42px !important;
-  min-height: 42px !important;
-  max-height: 42px !important;
-  padding: 2px 10px !important;
+  gap: 7px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 2px 8px !important;
   flex-shrink: 0 !important;
   overflow: hidden !important;
 }
 #modal-inventory #inv-player-banner .hibit-lv-badge.hibit-lv-sm {
-  width: 34px !important;
-  height: 34px !important;
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0 !important;
 }
 #modal-inventory .inv-header-sep {
   color: rgba(212, 175, 55, 0.55) !important;
   font-weight: 700 !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
+  flex-shrink: 0;
   user-select: none;
 }
 #modal-inventory .inv-guild-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 5px;
   background: rgba(56, 189, 248, 0.14);
   border: 1px solid rgba(125, 211, 252, 0.55);
   color: #7dd3fc !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   font-weight: 800 !important;
   white-space: nowrap;
-  max-width: 110px;
+  max-width: 115px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 #modal-inventory .inv-guild-none {
   color: #94a3b8 !important;
-  font-size: 11.5px !important;
+  font-size: 11px !important;
   font-weight: 700 !important;
   white-space: nowrap;
 }
 #modal-inventory .inv-player-name {
-  font-size: 15px !important;
+  font-size: 14px !important;
   font-weight: 800 !important;
   color: #ffe066 !important;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 120px;
+  max-width: 130px;
 }
 #modal-inventory .inv-equip-stage {
   flex: 1 1 0 !important;
-  min-height: 0 !important;
+  min-height: 170px !important;
   display: grid !important;
-  grid-template-columns: clamp(36px, 7.2dvh, 44px) 1fr clamp(36px, 7.2dvh, 44px) !important;
+  grid-template-columns: clamp(36px, 7.2dvh, 46px) 1fr clamp(36px, 7.2dvh, 46px) !important;
   align-items: center !important;
-  gap: 5px !important;
+  gap: 6px !important;
   overflow: hidden !important;
   padding: 2px 0 !important;
 }
@@ -7331,13 +7435,13 @@ body.has-ui-hof-stage .hof-stage-wrap {
   flex-direction: column !important;
   justify-content: space-between !important;
   align-items: center !important;
-  gap: 4px !important;
+  gap: 3px !important;
   height: 100% !important;
   max-height: 100% !important;
 }
 #modal-inventory .inv-equip-stage .equip-col .inv-slot {
-  width: clamp(34px, 6.8dvh, 42px) !important;
-  height: clamp(34px, 6.8dvh, 42px) !important;
+  width: clamp(32px, 6.4dvh, 42px) !important;
+  height: clamp(32px, 6.4dvh, 42px) !important;
   flex-shrink: 0 !important;
 }
 #modal-inventory .inv-center-stage {
@@ -7358,7 +7462,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   justify-content: center !important;
 }
 #modal-inventory #inv-char-canvas {
-  max-height: clamp(78px, 24dvh, 146px) !important;
+  max-height: clamp(78px, 24dvh, 148px) !important;
   max-width: 100% !important;
   width: auto !important;
   height: auto !important;
@@ -7368,14 +7472,14 @@ body.has-ui-hof-stage .hof-stage-wrap {
   gap: 4px !important;
 }
 #modal-inventory .inv-title-slot {
-  width: clamp(34px, 6.4dvh, 40px) !important;
-  height: clamp(34px, 6.4dvh, 40px) !important;
+  width: clamp(32px, 6dvh, 38px) !important;
+  height: clamp(32px, 6dvh, 38px) !important;
   flex-shrink: 0 !important;
 }
 #modal-inventory .inv-fc-ribbon {
-  height: 28px !important;
-  min-height: 28px !important;
-  max-height: 28px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
   flex-shrink: 0 !important;
   padding: 2px 10px !important;
   display: flex !important;
@@ -7383,10 +7487,54 @@ body.has-ui-hof-stage .hof-stage-wrap {
   justify-content: center !important;
   gap: 6px !important;
   margin: 0 !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+#modal-inventory .inv-stats-compact {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, 1fr) !important;
+  gap: 4px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+#modal-inventory .inv-stats-compact .stat-pill {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 3px !important;
+  padding: 2px 5px !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  background: rgba(14, 9, 28, 0.78) !important;
+  border: 1px solid rgba(212, 175, 55, 0.32) !important;
+  border-radius: 4px !important;
+}
+#modal-inventory .inv-stats-compact .stat-pill img {
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+}
+#modal-inventory .inv-stats-compact .stat-pill span {
+  color: #cbd5e1 !important;
+  font-weight: 700 !important;
+  font-size: 9.5px !important;
+}
+#modal-inventory .inv-stats-compact .stat-pill strong {
+  color: #fef08a !important;
+  font-weight: 800 !important;
+  font-size: 10px !important;
+  margin-left: auto !important;
 }
 #modal-inventory .inv-left-bottom-btns {
-  height: 30px !important;
-  min-height: 30px !important;
+  height: 28px !important;
+  min-height: 28px !important;
   flex-shrink: 0 !important;
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
@@ -7405,9 +7553,9 @@ body.has-ui-hof-stage .hof-stage-wrap {
   white-space: nowrap !important;
 }
 
-/* Right Bag Grid: 7x4 symmetrical + Custom Hi-Bit Gold/Purple Scrollbar (No Native White Scrollbar) */
+/* Right Bag Column: Strict 7x4 (28 slots/page) + Zero Scrollbar + Pagination */
 #modal-inventory .inv-bag-col {
-  flex: 1 1 61% !important;
+  flex: 1 1 60% !important;
   min-width: 0 !important;
   height: 100% !important;
   min-height: 0 !important;
@@ -7419,37 +7567,216 @@ body.has-ui-hof-stage .hof-stage-wrap {
 #modal-inventory .inv-grid-shell {
   flex: 1 1 0 !important;
   min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  overflow: hidden !important;
   padding: 6px !important;
-  scrollbar-width: thin !important;
-  scrollbar-color: #c89d3c #140d26 !important;
+  display: flex !important;
+  flex-direction: column !important;
 }
 #modal-inventory #inv-bag-grid {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-  grid-auto-rows: minmax(44px, 1fr) !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
   gap: 6px !important;
-  scrollbar-width: thin !important;
-  scrollbar-color: #c89d3c #140d26 !important;
+  overflow: hidden !important;
 }
-#modal-inventory .inv-grid-shell::-webkit-scrollbar,
-#modal-inventory #inv-bag-grid::-webkit-scrollbar {
-  width: 6px !important;
-  height: 6px !important;
+#modal-inventory #inv-bag-grid .inv-slot {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
 }
-#modal-inventory .inv-grid-shell::-webkit-scrollbar-track,
-#modal-inventory #inv-bag-grid::-webkit-scrollbar-track {
-  background: #140d26 !important;
-  border-radius: 3px !important;
+#modal-inventory .inv-bottom-bar {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 2px 2px 0 !important;
+  flex-wrap: nowrap !important;
 }
-#modal-inventory .inv-grid-shell::-webkit-scrollbar-thumb,
-#modal-inventory #inv-bag-grid::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #e7c268, #b48224) !important;
-  border-radius: 3px !important;
-  border: 1px solid #2b1a46 !important;
+#modal-inventory #inv-bag-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
-#modal-inventory .inv-grid-shell::-webkit-scrollbar-corner,
-#modal-inventory #inv-bag-grid::-webkit-scrollbar-corner {
-  background: #140d26 !important;
+@media (max-height: 460px) and (orientation: landscape) {
+  #modal-inventory .inv-stats-compact {
+    display: none !important;
+  }
+  #modal-inventory .inv-stats-compact.show-stats {
+    display: grid !important;
+  }
+  #modal-inventory .inv-left-panel {
+    min-width: 245px !important;
+  }
+  #modal-inventory #inv-player-banner {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+  }
+  #modal-inventory .inv-equip-stage {
+    min-height: 140px !important;
+  }
+}
+
+/* ==================== DUNGEON EXPEDITION 3x2 ZERO-SCROLL & PAGINATION (v=global_pagination_v1) ==================== */
+#modal-dungeon .modal-box {
+  width: min(96dvw, 1020px) !important;
+  max-width: min(96dvw, 1020px) !important;
+  height: min(92dvh, 590px) !important;
+  max-height: min(92dvh, 590px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#modal-dungeon .modal-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  overflow: hidden !important;
+}
+#modal-dungeon #dungeon-cards-grid.dungeon-cards-grid {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+#modal-dungeon .dungeon-card {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  padding: 7px 9px !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+  border-radius: 8px !important;
+}
+#modal-dungeon .dungeon-boss-stage {
+  height: clamp(50px, 12dvh, 72px) !important;
+  min-height: 48px !important;
+  flex-shrink: 0 !important;
+  padding: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+#modal-dungeon .dungeon-boss-stage img {
+  max-height: 100% !important;
+  max-width: 90% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  image-rendering: pixelated !important;
+}
+#modal-dungeon .dungeon-card-title {
+  font-weight: 800;
+  font-size: clamp(11px, 2dvh, 13px);
+  color: var(--text-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+#modal-dungeon .dungeon-card-desc {
+  font-size: clamp(9.5px, 1.65dvh, 10.5px);
+  color: var(--text-muted);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#modal-dungeon .dungeon-card-meta {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #93c5fd;
+  white-space: nowrap;
+}
+#modal-dungeon .dungeon-footer-bar {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding-top: 4px !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
+}
+#modal-dungeon .dungeon-footer-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+}
+#modal-dungeon #dungeon-diff-row.diff-btn-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+#modal-dungeon .diff-btn {
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  min-height: 30px !important;
+  flex: 1 1 0 !important;
+  white-space: nowrap !important;
+}
+#modal-dungeon .dungeon-footer-bottom {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+}
+#modal-dungeon #dungeon-loot-preview.loot-preview-box {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+}
+#modal-dungeon .dungeon-footer-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+/* ==================== GLOBAL ZERO-SCROLL PAGINATION ENFORCEMENT (QUEST / MAIL / HOF / GUILD / ARENA) ==================== */
+#modal-quests #quest-list-container,
+#modal-mail #mail-list-col,
+#modal-ranking #hof-list-body,
+#modal-guild .guild-members-table-wrap,
+#modal-arena #arena-room-list {
+  overflow: hidden !important;
+}
+.modal-pagination-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0 0;
 }

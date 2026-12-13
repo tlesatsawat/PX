@@ -7,6 +7,7 @@
   const DungeonUIState = {
     selectedDungeonId: 'slime_forest',
     selectedDiff: 'easy',
+    page: 1,
     adminUnlocked: false,
     adminTab: 'boss',
     editingBossId: 'boss_king_slime',
@@ -60,15 +61,51 @@
   /* =========================================================================
      2. DUNGEON EXPEDITION LOBBY
      ========================================================================= */
+  const DUNGEONS_PER_PAGE = 6; // Strict 3x2 grid, zero vertical scrollbar
+
+  function getOrderedDungeons(ds) {
+    const raw = ds.getDungeons(false) || [];
+    const page1Ids = [
+      'slime_forest',
+      'sky_sanctuary',
+      'ocean_palace',
+      'stage_4_crystal',
+      'stage_5_pirate',
+      'stage_6_clockwork',
+    ];
+    const page1 = [];
+    const storyList = [];
+    const rest = [];
+    raw.forEach((d) => {
+      const idx1 = page1Ids.indexOf(d.id);
+      if (idx1 >= 0) {
+        page1[idx1] = d;
+      } else if (d.storyChapter || String(d.id || '').startsWith('story_ch')) {
+        storyList.push(d);
+      } else {
+        rest.push(d);
+      }
+    });
+    storyList.sort((a, b) => (Number(a.storyChapter || 0) - Number(b.storyChapter || 0)));
+    return [...page1.filter(Boolean), ...storyList, ...rest];
+  }
+
+  function setDungeonPage(page) {
+    DungeonUIState.page = Math.max(1, parseInt(page, 10) || 1);
+    renderDungeonModal();
+  }
+
   async function openDungeonModal(preselectDungeonId) {
     if (!global.DungeonDataStore) return;
     await global.DungeonDataStore.syncFromServer();
-    const list = global.DungeonDataStore.getDungeons(false);
+    const list = getOrderedDungeons(global.DungeonDataStore);
     if (preselectDungeonId && list.find((d) => d.id === preselectDungeonId)) {
       DungeonUIState.selectedDungeonId = preselectDungeonId;
     } else if (!list.find((d) => d.id === DungeonUIState.selectedDungeonId) && list.length > 0) {
       DungeonUIState.selectedDungeonId = list[0].id;
     }
+    const selIdx = list.findIndex((d) => d.id === DungeonUIState.selectedDungeonId);
+    DungeonUIState.page = selIdx >= 0 ? Math.floor(selIdx / DUNGEONS_PER_PAGE) + 1 : 1;
     const cur = global.DungeonDataStore.getDungeon(DungeonUIState.selectedDungeonId);
     if (cur && !global.DungeonDataStore.isDifficultyUnlocked(cur, DungeonUIState.selectedDiff)) {
       DungeonUIState.selectedDiff = global.DungeonDataStore.getFirstUnlockedDifficulty(cur);
@@ -96,13 +133,25 @@
   function renderDungeonModal() {
     const ds = global.DungeonDataStore;
     if (!ds) return;
-    const dungeons = ds.getDungeons(false);
+    const dungeons = getOrderedDungeons(ds);
     const grid = document.getElementById('dungeon-cards-grid');
     const diffRow = document.getElementById('dungeon-diff-row');
     const lootBox = document.getElementById('dungeon-loot-preview');
+    const pagerEl = document.getElementById('dungeon-pagination-bar');
     if (!grid || !diffRow || !lootBox) return;
 
-    grid.innerHTML = dungeons.map((d) => {
+    const totalPages = Math.max(1, Math.ceil(dungeons.length / DUNGEONS_PER_PAGE));
+    if (!DungeonUIState.page || DungeonUIState.page < 1) DungeonUIState.page = 1;
+    if (DungeonUIState.page > totalPages) DungeonUIState.page = totalPages;
+
+    const startIdx = (DungeonUIState.page - 1) * DUNGEONS_PER_PAGE;
+    const pageItems = dungeons.slice(startIdx, startIdx + DUNGEONS_PER_PAGE);
+
+    if (pagerEl && typeof global.renderPaginationBar === 'function') {
+      pagerEl.innerHTML = global.renderPaginationBar(DungeonUIState.page, totalPages, 'setDungeonPage');
+    }
+
+    grid.innerHTML = pageItems.map((d) => {
       const boss = ds.getBoss(d.bossId) || {};
       const theme = ds.TERRAIN_THEMES[d.theme] || ds.TERRAIN_THEMES.forest;
       const minMeta = ds.DIFFICULTY_META[d.minDifficulty || 'easy'];
@@ -113,9 +162,9 @@
             <span class="dungeon-badge-pill">${esc(d.badge || 'DUNGEON')}</span>
             <img src="${esc(boss.sprite || 'assets/sprites/dungeons/boss_king_slime.png')}" alt="${esc(boss.name || '')}">
           </div>
-          <div style="font-weight:700; font-size:14px; color:var(--text-gold);">${esc(d.name)}</div>
-          <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">${esc(d.desc || '')}</div>
-          <div style="margin-top:auto; display:flex; justify-content:space-between; font-size:10px; color:#93c5fd;">
+          <div class="dungeon-card-title">${esc(d.name)}</div>
+          <div class="dungeon-card-desc">${esc(d.desc || '')}</div>
+          <div class="dungeon-card-meta">
             <span>${esc(theme.name.split('(')[0].trim())}</span>
             <span style="color:${minMeta.color};">ขั้นต่ำ: ${minMeta.label}</span>
           </div>
@@ -123,7 +172,7 @@
       `;
     }).join('');
 
-    const cur = ds.getDungeon(DungeonUIState.selectedDungeonId) || dungeons[0];
+    const cur = ds.getDungeon(DungeonUIState.selectedDungeonId) || pageItems[0] || dungeons[0];
     if (!cur) return;
 
     diffRow.innerHTML = ds.DIFFICULTY_ORDER.map((diffKey) => {
@@ -133,10 +182,10 @@
       return `
         <button type="button" class="diff-btn ${active ? 'active' : ''} ${!unlocked ? 'locked' : ''}"
           onclick="${unlocked ? `selectDungeonDiff('${diffKey}')` : ''}">
-          <span style="color:${meta.color};">${meta.label} (${meta.th})</span>
+          <span style="color:${meta.color}; font-weight:800;">${meta.label}</span>
           ${unlocked
-            ? `<span style="font-size:10px; color:var(--text-muted);">HP x${meta.hpMult} • ATK x${meta.atkMult}</span>`
-            : `<span style="font-size:10px; color:#f87171; display:inline-flex; align-items:center; gap:3px;"><img src="images/icon_lock.png" class="ui-icon ui-icon-sm" alt=""> ไม่มีระดับความยากนี้</span>`}
+            ? `<span style="font-size:9.5px; color:var(--text-muted);">HP x${meta.hpMult}</span>`
+            : `<span style="font-size:9.5px; color:#f87171; display:inline-flex; align-items:center; gap:2px;"><img src="images/icon_lock.png" class="ui-icon ui-icon-sm" alt=""> ล็อก</span>`}
         </button>
       `;
     }).join('');
@@ -144,20 +193,16 @@
     const loot = ds.getLootPreview(cur, DungeonUIState.selectedDiff);
     const diffMeta = ds.DIFFICULTY_META[DungeonUIState.selectedDiff];
     lootBox.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <strong style="color:${diffMeta.color};">ตัวอย่างของรางวัล (${diffMeta.label} — ${cur.waves.length} Waves)</strong>
-        <span style="color:#fbbf24;">เหรียญทอง ${Number(loot.goldMin).toLocaleString()} – ${Number(loot.goldMax).toLocaleString()}</span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <span style="background:#1e293b; border:1px solid #38bdf8; border-radius:4px; padding:3px 8px; color:#bae6fd;">
-          หินตีบวก Lv.${loot.stoneLv || 1} x${loot.stoneQty || 1} (100%)
+      <strong style="color:${diffMeta.color}; white-space:nowrap;">${diffMeta.label} (${cur.waves.length}W):</strong>
+      <span style="color:#fbbf24; white-space:nowrap;">ทอง ${Number(loot.goldMin).toLocaleString()}–${Number(loot.goldMax).toLocaleString()}</span>
+      <span style="background:#1e293b; border:1px solid #38bdf8; border-radius:4px; padding:2px 6px; color:#bae6fd; white-space:nowrap; font-size:10px;">
+        หินตีบวก Lv.${loot.stoneLv || 1} x${loot.stoneQty || 1}
+      </span>
+      ${(loot.drops || []).slice(0, 2).map((name) => `
+        <span style="background:#261a3b; border:1px solid #f59e0b; border-radius:4px; padding:2px 6px; color:#fde047; white-space:nowrap; font-size:10px; overflow:hidden; text-overflow:ellipsis;">
+          ${esc(name)}
         </span>
-        ${(loot.drops || []).map((name) => `
-          <span style="background:#261a3b; border:1px solid #f59e0b; border-radius:4px; padding:3px 8px; color:#fde047;">
-            ${esc(name)}
-          </span>
-        `).join('')}
-      </div>
+      `).join('')}
     `;
   }
 
@@ -876,6 +921,7 @@
 
   Object.assign(global, {
     openDungeonModal,
+    setDungeonPage,
     selectDungeonCard,
     selectDungeonDiff,
     launchSelectedDungeon,

@@ -65,11 +65,7 @@
 
         <div class="dl-footer">
           <div class="dl-player-info" id="dl-player-info">ผู้เล่น: - | พลังรบ FC: -</div>
-          <div class="dl-pager">
-            <button type="button" class="dl-page-btn" id="dl-prev">◀</button>
-            <span id="dl-page-label">หน้า 1 / 1</span>
-            <button type="button" class="dl-page-btn" id="dl-next">▶</button>
-          </div>
+          <div class="dl-pager" id="dl-pager"></div>
           <div class="dl-actions">
             <button type="button" class="dl-btn-create" id="dl-btn-create">
               <img src="assets/icons/bosses/icon_hammer_create.png?v=dlobby_mobile_128bit_v1" alt="" />
@@ -97,13 +93,11 @@
       state.page = 1;
       renderGrid();
     });
-    document.getElementById('dl-prev').addEventListener('click', () => {
-      if (state.page > 1) { state.page -= 1; renderGrid(); }
-    });
-    document.getElementById('dl-next').addEventListener('click', () => {
+    window.setDungeonLobbyPage = function (p) {
       const totalPages = Math.max(1, Math.ceil(filteredRooms().length / PER_PAGE));
-      if (state.page < totalPages) { state.page += 1; renderGrid(); }
-    });
+      state.page = Math.min(totalPages, Math.max(1, parseInt(p, 10) || 1));
+      renderGrid();
+    };
     document.getElementById('dl-tabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.dl-tab');
       if (!btn) return;
@@ -145,7 +139,12 @@
     const totalPages = Math.max(1, Math.ceil(all.length / PER_PAGE));
     if (state.page > totalPages) state.page = totalPages;
     const slice = all.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
-    document.getElementById('dl-page-label').textContent = `หน้า ${state.page} / ${totalPages}`;
+    const dlPager = document.getElementById('dl-pager');
+    if (dlPager) {
+      dlPager.innerHTML = (typeof window.renderPaginationBar === 'function')
+        ? window.renderPaginationBar(state.page, totalPages, 'setDungeonLobbyPage')
+        : `หน้า ${state.page} / ${totalPages}`;
+    }
 
     if (slice.length === 0) {
       grid.innerHTML = `
