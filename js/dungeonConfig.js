@@ -191,7 +191,7 @@
         boss_king_slime: {
           id: 'boss_king_slime',
           name: 'ราชาสไลม์มงกุฎทอง',
-          sprite: 'assets/sprites/dungeons/boss_king_slime.png',
+          sprite: 'assets/sprites/dungeons/boss_king_slime.png?v=boss_assets_v2',
           flying: false,
           size: 96,
           stats: makeDiffStats(1800, 115, 42),
@@ -209,7 +209,7 @@
         boss_phoenix_griffin: {
           id: 'boss_phoenix_griffin',
           name: 'พญาอินทรีเพลิงสุริยัน',
-          sprite: 'assets/sprites/dungeons/boss_phoenix_griffin.png',
+          sprite: 'assets/sprites/dungeons/boss_phoenix_griffin.png?v=boss_assets_v2',
           flying: true,
           size: 96,
           stats: makeDiffStats(2600, 155, 58),
@@ -228,7 +228,7 @@
         boss_leviathan_fish: {
           id: 'boss_leviathan_fish',
           name: 'จักรพรรดิมังกรปลาเลวีอาธาน',
-          sprite: 'assets/sprites/dungeons/boss_leviathan_fish.png',
+          sprite: 'assets/sprites/dungeons/boss_leviathan_fish.png?v=boss_assets_v2',
           flying: false,
           size: 96,
           stats: makeDiffStats(3600, 205, 82),
@@ -349,15 +349,15 @@
     ];
 
     // Attach stageBg to core dungeons 1-3
-    data.dungeons[0].stageBg = 'assets/pve_stages/stage_1_bg.png';
-    data.dungeons[1].stageBg = 'assets/pve_stages/stage_2_bg.png';
-    data.dungeons[2].stageBg = 'assets/pve_stages/stage_3_bg.png';
+    data.dungeons[0].stageBg = 'assets/pve_stages/stage_1_bg.png?v=boss_assets_v2';
+    data.dungeons[1].stageBg = 'assets/pve_stages/stage_2_bg.png?v=boss_assets_v2';
+    data.dungeons[2].stageBg = 'assets/pve_stages/stage_3_bg.png?v=boss_assets_v2';
 
     extraStages.forEach((s) => {
       data.bosses[s.bossId] = {
         id: s.bossId,
         name: s.bossName,
-        sprite: s.bossSprite,
+        sprite: s.bossSprite + '?v=boss_assets_v2',
         flying: s.flying,
         enrageThreshold: 40,
         skills: s.skills,
@@ -367,9 +367,9 @@
         id: s.id,
         name: s.name,
         desc: s.desc,
-        badge: 'STAGE ' + s.n,
+        badge: 'DUNGEON ' + s.n,
         theme: s.theme,
-        stageBg: `assets/pve_stages/stage_${s.n}_bg.png`,
+        stageBg: `assets/pve_stages/stage_${s.n}_bg.png?v=boss_assets_v2`,
         minDifficulty: s.minDiff,
         enabledDifficulties: s.diffs,
         bossId: s.bossId,
@@ -394,12 +394,12 @@
         chapter: 1, n: 14, id: 'story_ch1_ant_nest',
         name: 'บทที่ 1: รังมดใต้พิภพ (Subterranean Ant Nest)',
         desc: 'ปกป้องหมู่บ้านชายแดนจากฝูงมดเพลิงกลายพันธุ์และจักรพรรดิมดเพลิง คาร์มิน ผู้พ่นกรดขุดหลุมลึก',
-        theme: 'ant_nest', stageBg: 'assets/pve_stages/stage_ant_nest.png?v=boss_story_quest_v1',
+        theme: 'ant_nest', stageBg: 'assets/pve_stages/stage_ant_nest.png?v=boss_assets_v2',
         minDiff: 'easy', diffs: ['easy', 'normal', 'hard', 'heroic'],
         minion: 'worker_ant',
         bossId: 'boss_queen_ant',
         bossName: 'จักรพรรดิมดเพลิง คาร์มิน (Queen Ant Carmin)',
-        bossSprite: 'assets/sprites/bosses/boss_queen_ant.png?v=boss_story_quest_v1',
+        bossSprite: 'assets/sprites/bosses/boss_queen_ant.png?v=boss_assets_v2',
         bossSize: 112, flying: false, hp: 2400, atk: 140, def: 48,
         skills: { acid_pit: true, summon_ants: true, boss_heal: true, enrage_pct: 45 },
         sfx: { attack: 'queen_ant_acid', special: 'queen_ant_screech' },
@@ -409,12 +409,12 @@
         chapter: 2, n: 15, id: 'story_ch2_sunken_bay',
         name: 'บทที่ 2: อ่าวเรืออับปาง (Sunken Shipwreck Bay)',
         desc: 'ทวงคืนแผนที่ศิลาแห่งแสงจากราชันย์โจรสลัดกระดูกเหล็ก บาร์บอสซ่า ระวังปืนใหญ่ 3 ลำกล้องและโหมดคลั่ง +40%!',
-        theme: 'sunken_bay', stageBg: 'assets/pve_stages/stage_sunken_bay.png?v=boss_story_quest_v1',
+        theme: 'sunken_bay', stageBg: 'assets/pve_stages/stage_sunken_bay.png?v=boss_assets_v2',
         minDiff: 'easy', diffs: ['easy', 'normal', 'hard', 'heroic'],
         minion: 'skeleton_pirate',
         bossId: 'boss_pirate_king',
         bossName: 'ราชันย์โจรสลัดกระดูกเหล็ก บาร์บอสซ่า (Ironbeard Pirate King)',
-        bossSprite: 'assets/sprites/bosses/boss_pirate_king.png?v=boss_story_quest_v1',
+        bossSprite: 'assets/sprites/bosses/boss_pirate_king.png?v=boss_assets_v2',
         bossSize: 114, flying: false, hp: 3100, atk: 168, def: 58,
         skills: { triple_cannon: true, powder_keg: true, pirate_enrage: true, enrage_pct: 40 },
         sfx: { attack: 'pirate_cannon_blast', special: 'pirate_laugh' },
@@ -424,12 +424,12 @@
         chapter: 3, n: 16, id: 'story_ch3_elder_forest',
         name: 'บทที่ 3: ป่าต้องห้ามเอลเดอร์ (Forbidden Elder Forest)',
         desc: 'ปลดปล่อยราชินีภูตพฤกษา ซิลวาเนีย จากคำสาปความมืด ระวังพายุใบไม้ย้อนลม เถาวัลย์พันธนาการ และเกราะพฤกษา',
-        theme: 'elder_forest', stageBg: 'assets/pve_stages/stage_elder_forest.png?v=boss_story_quest_v1',
+        theme: 'elder_forest', stageBg: 'assets/pve_stages/stage_elder_forest.png?v=boss_assets_v2',
         minDiff: 'normal', diffs: ['normal', 'hard', 'heroic'],
         minion: 'forest_sprite',
         bossId: 'boss_forest_queen',
         bossName: 'ราชินีภูตพฤกษา ซิลวาเนีย (Sylphina Forest Queen)',
-        bossSprite: 'assets/sprites/bosses/boss_forest_queen.png?v=boss_story_quest_v1',
+        bossSprite: 'assets/sprites/bosses/boss_forest_queen.png?v=boss_assets_v2',
         bossSize: 118, flying: true, hp: 3800, atk: 192, def: 68,
         skills: { razor_leaf_wind: true, vine_bind: true, nature_shield: true, enrage_pct: 45 },
         sfx: { attack: 'sylphina_wind', special: 'sylphina_vine' },
@@ -439,12 +439,12 @@
         chapter: 4, n: 17, id: 'story_ch4_sky_citadel',
         name: 'บทที่ 4: หอคอยจักรกลลอยฟ้า (Floating Sky Citadel)',
         desc: 'บุกยึดหอคอยลอยฟ้าและหยุดยั้งจักรกลสังหาร โอเมก้าไททัน ระวังเลเซอร์ทะลุสิ่งกีดขวาง มิสไซล์นำวิถี และโล่สะท้อนดาเมจ!',
-        theme: 'sky_citadel', stageBg: 'assets/pve_stages/stage_sky_citadel.png?v=boss_story_quest_v1',
+        theme: 'sky_citadel', stageBg: 'assets/pve_stages/stage_sky_citadel.png?v=boss_assets_v2',
         minDiff: 'normal', diffs: ['normal', 'hard', 'heroic'],
         minion: 'clock_drone',
         bossId: 'boss_mecha_titan',
         bossName: 'จักรกลสังหาร โอเมก้าไททัน (Omega Mecha Titan)',
-        bossSprite: 'assets/sprites/bosses/boss_mecha_titan.png?v=boss_story_quest_v1',
+        bossSprite: 'assets/sprites/bosses/boss_mecha_titan.png?v=boss_assets_v2',
         bossSize: 126, flying: false, hp: 4600, atk: 225, def: 86,
         skills: { pierce_laser: true, homing_missiles: true, reflect_shield: true, enrage_pct: 45 },
         sfx: { attack: 'mecha_laser', special: 'mecha_stomp' },
@@ -454,12 +454,12 @@
         chapter: 5, n: 18, id: 'story_ch5_blood_temple',
         name: 'บทที่ 5: วิหารจันทราสีเลือด (Blood Moon Temple)',
         desc: 'ขัดขวางพิธีกรรมจันทราสีเลือดของจอมมารมัลคอร์ ระวังอุกกาบาตความมืด เทเลพอร์ตข้ามฝั่ง และคำสาปสลับทิศลม!',
-        theme: 'blood_temple', stageBg: 'assets/pve_stages/stage_blood_temple.png?v=boss_story_quest_v1',
+        theme: 'blood_temple', stageBg: 'assets/pve_stages/stage_blood_temple.png?v=boss_assets_v2',
         minDiff: 'hard', diffs: ['hard', 'heroic'],
         minion: 'void_imp',
         bossId: 'boss_shadow_lord',
         bossName: 'จอมมารเงาจันทรา มัลคอร์ (Shadow Lord Malakor)',
-        bossSprite: 'assets/sprites/bosses/boss_shadow_lord.png?v=boss_story_quest_v1',
+        bossSprite: 'assets/sprites/bosses/boss_shadow_lord.png?v=boss_assets_v2',
         bossSize: 126, flying: true, hp: 5600, atk: 265, def: 96,
         skills: { dark_meteor: true, shadow_teleport: true, wind_curse: true, enrage_pct: 45 },
         sfx: { attack: 'malakor_meteor', special: 'malakor_teleport' },
@@ -469,12 +469,12 @@
         chapter: 6, n: 19, id: 'story_ch6_celestial_throne',
         name: 'บทที่ 6: บัลลังก์สวรรค์ล่มสลาย (Fallen Celestial Throne)',
         desc: 'ศึกตัดสินชะตาอาณาจักรกับเทพมังกรบรรพกาล บาฮามุท! ระวังลมหายใจสุริยัน คริสตัลสายฟ้า และร่างที่ 2 (Phase 2 Awakening)',
-        theme: 'celestial_throne', stageBg: 'assets/pve_stages/stage_celestial_throne.png?v=boss_story_quest_v1',
+        theme: 'celestial_throne', stageBg: 'assets/pve_stages/stage_celestial_throne.png?v=boss_assets_v2',
         minDiff: 'hard', diffs: ['hard', 'heroic'],
         minion: 'star_wisp',
         bossId: 'boss_bahamut',
         bossName: 'เทพมังกรบรรพกาล บาฮามุท (Primordial Dragon Bahamut)',
-        bossSprite: 'assets/sprites/bosses/boss_bahamut.png?v=boss_story_quest_v1',
+        bossSprite: 'assets/sprites/bosses/boss_bahamut.png?v=boss_assets_v2',
         bossSize: 138, flying: true, hp: 6800, atk: 320, def: 112,
         skills: { solar_breath: true, lightning_crystal: true, phase2_awakening: true, enrage_pct: 50 },
         sfx: { attack: 'bahamut_nova', special: 'bahamut_roar' },
@@ -499,7 +499,7 @@
         id: s.id,
         name: s.name,
         desc: s.desc,
-        badge: 'STORY CH.' + s.chapter,
+        badge: 'CHAPTER ' + s.chapter + ' BOSS',
         storyChapter: s.chapter,
         theme: s.theme,
         stageBg: s.stageBg,
@@ -534,12 +534,19 @@
     Object.keys(fresh.bosses).forEach((bid) => {
       if (!data.bosses[bid]) {
         data.bosses[bid] = fresh.bosses[bid];
+      } else if (fresh.bosses[bid].sprite) {
+        data.bosses[bid].sprite = fresh.bosses[bid].sprite;
       }
     });
-    const existingIds = new Set(data.dungeons.map((d) => d.id));
+    const byId = new Map(data.dungeons.map((d) => [d.id, d]));
     fresh.dungeons.forEach((fd) => {
-      if (!existingIds.has(fd.id)) {
+      const ex = byId.get(fd.id);
+      if (!ex) {
         data.dungeons.push(fd);
+      } else {
+        if (fd.stageBg) ex.stageBg = fd.stageBg;
+        if (fd.badge) ex.badge = fd.badge;
+        if (fd.storyChapter) ex.storyChapter = fd.storyChapter;
       }
     });
     return data;

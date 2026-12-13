@@ -3357,20 +3357,24 @@
                 ctx.translate(sx, sy);
             }
 
-            // 0. New-chapter background art (dungeon stageBg) behind terrain
-            if (this.dungeonMode && this.dungeonMode.dungeon && this.dungeonMode.dungeon.stageBg && global.WeaponConfig) {
-                const bgImg = global.WeaponConfig.getSpriteImage(this.dungeonMode.dungeon.stageBg);
-                if (bgImg) ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-            }
-
-            // 1. Sky gradient & parallax mountains
+            // 1. Sky gradient + real PvE stage background art (stageBg) when loaded
             const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
             skyGrad.addColorStop(0, theme.skyTop);
             skyGrad.addColorStop(1, theme.skyBottom);
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-            this._drawParallaxHills(ctx, theme);
+            let drewStageBg = false;
+            if (this.dungeonMode && this.dungeonMode.dungeon && this.dungeonMode.dungeon.stageBg && global.WeaponConfig) {
+                const bgImg = global.WeaponConfig.getSpriteImage(this.dungeonMode.dungeon.stageBg);
+                if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+                    ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                    drewStageBg = true;
+                }
+            }
+            if (!drewStageBg) {
+                this._drawParallaxHills(ctx, theme);
+            }
             this._drawCloudsAndWind(ctx);
 
             // 2. Destructible terrain canvas

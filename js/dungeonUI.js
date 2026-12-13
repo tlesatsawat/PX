@@ -61,38 +61,50 @@
   /* =========================================================================
      2. DUNGEON EXPEDITION LOBBY
      ========================================================================= */
-  const DUNGEONS_PER_PAGE = 6; // Strict 3x2 grid, zero vertical scrollbar
+  const DUNGEONS_PER_PAGE = 3; // Spacious 3x1 row -> 12 dungeons = 4 pages (1/4 .. 4/4)
+
+  const FEATURED_12_ORDER = [
+    'slime_forest',
+    'sky_sanctuary',
+    'ocean_palace',
+    'stage_4_crystal',
+    'stage_5_pirate',
+    'stage_6_clockwork',
+    'story_ch1_ant_nest',
+    'story_ch2_sunken_bay',
+    'story_ch3_elder_forest',
+    'story_ch4_sky_citadel',
+    'story_ch5_blood_temple',
+    'story_ch6_celestial_throne',
+  ];
 
   function getOrderedDungeons(ds) {
     const raw = ds.getDungeons(false) || [];
-    const page1Ids = [
-      'slime_forest',
-      'sky_sanctuary',
-      'ocean_palace',
-      'stage_4_crystal',
-      'stage_5_pirate',
-      'stage_6_clockwork',
-    ];
-    const page1 = [];
-    const storyList = [];
-    const rest = [];
-    raw.forEach((d) => {
-      const idx1 = page1Ids.indexOf(d.id);
-      if (idx1 >= 0) {
-        page1[idx1] = d;
-      } else if (d.storyChapter || String(d.id || '').startsWith('story_ch')) {
-        storyList.push(d);
-      } else {
-        rest.push(d);
-      }
+    const byId = new Map(raw.map((d) => [d.id, d]));
+    const ordered = [];
+    FEATURED_12_ORDER.forEach((id) => {
+      if (byId.has(id)) ordered.push(byId.get(id));
     });
-    storyList.sort((a, b) => (Number(a.storyChapter || 0) - Number(b.storyChapter || 0)));
-    return [...page1.filter(Boolean), ...storyList, ...rest];
+    return ordered.length > 0 ? ordered : raw;
+  }
+
+  function changeDungeonPage(page) {
+    const ds = global.DungeonDataStore;
+    const list = ds ? getOrderedDungeons(ds) : [];
+    const totalPages = Math.max(1, Math.ceil(list.length / DUNGEONS_PER_PAGE));
+    DungeonUIState.page = Math.min(totalPages, Math.max(1, parseInt(page, 10) || 1));
+    const firstOnPage = list[(DungeonUIState.page - 1) * DUNGEONS_PER_PAGE];
+    if (firstOnPage) {
+      DungeonUIState.selectedDungeonId = firstOnPage.id;
+      if (ds && !ds.isDifficultyUnlocked(firstOnPage, DungeonUIState.selectedDiff)) {
+        DungeonUIState.selectedDiff = ds.getFirstUnlockedDifficulty(firstOnPage);
+      }
+    }
+    renderDungeonModal();
   }
 
   function setDungeonPage(page) {
-    DungeonUIState.page = Math.max(1, parseInt(page, 10) || 1);
-    renderDungeonModal();
+    changeDungeonPage(page);
   }
 
   async function openDungeonModal(preselectDungeonId) {
@@ -137,7 +149,7 @@
     const grid = document.getElementById('dungeon-cards-grid');
     const diffRow = document.getElementById('dungeon-diff-row');
     const lootBox = document.getElementById('dungeon-loot-preview');
-    const pagerEl = document.getElementById('dungeon-pagination-bar');
+    const pagerEl = document.getElementById('dungeon-pagination-wrap') || document.getElementById('dungeon-pagination-bar');
     if (!grid || !diffRow || !lootBox) return;
 
     const totalPages = Math.max(1, Math.ceil(dungeons.length / DUNGEONS_PER_PAGE));
@@ -148,7 +160,7 @@
     const pageItems = dungeons.slice(startIdx, startIdx + DUNGEONS_PER_PAGE);
 
     if (pagerEl && typeof global.renderPaginationBar === 'function') {
-      pagerEl.innerHTML = global.renderPaginationBar(DungeonUIState.page, totalPages, 'setDungeonPage');
+      pagerEl.innerHTML = global.renderPaginationBar(DungeonUIState.page, totalPages, 'changeDungeonPage');
     }
 
     grid.innerHTML = pageItems.map((d) => {
@@ -156,11 +168,14 @@
       const theme = ds.TERRAIN_THEMES[d.theme] || ds.TERRAIN_THEMES.forest;
       const minMeta = ds.DIFFICULTY_META[d.minDifficulty || 'easy'];
       const active = d.id === DungeonUIState.selectedDungeonId;
+      const bossSprite = boss.sprite || d.bossSprite || 'assets/sprites/dungeons/boss_king_slime.png?v=boss_assets_v2';
+      const stageBg = d.stageBg || '';
       return `
         <div class="dungeon-card ${active ? 'active' : ''}" onclick="selectDungeonCard('${esc(d.id)}')">
           <div class="dungeon-boss-stage">
+            ${stageBg ? `<div class="dungeon-stage-thumb" style="background-image:url('${esc(stageBg)}');"></div>` : ''}
             <span class="dungeon-badge-pill">${esc(d.badge || 'DUNGEON')}</span>
-            <img src="${esc(boss.sprite || 'assets/sprites/dungeons/boss_king_slime.png')}" alt="${esc(boss.name || '')}">
+            <img src="${esc(bossSprite)}" alt="${esc(boss.name || d.name || '')}" style="height:82px; width:auto; max-width:90%; object-fit:contain; image-rendering:pixelated; position:relative; z-index:2;">
           </div>
           <div class="dungeon-card-title">${esc(d.name)}</div>
           <div class="dungeon-card-desc">${esc(d.desc || '')}</div>
@@ -921,6 +936,7 @@
 
   Object.assign(global, {
     openDungeonModal,
+    changeDungeonPage,
     setDungeonPage,
     selectDungeonCard,
     selectDungeonDiff,

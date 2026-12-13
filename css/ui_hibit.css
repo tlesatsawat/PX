@@ -7679,38 +7679,62 @@ body.has-ui-hof-stage .hof-stage-wrap {
   min-height: 0 !important;
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+  grid-template-rows: 1fr !important;
+  gap: 10px !important;
   overflow: hidden !important;
   margin: 0 !important;
+}
+#modal-dungeon #dungeon-pagination-wrap {
+  height: 34px !important;
+  min-height: 34px !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 #modal-dungeon .dungeon-card {
   display: flex !important;
   flex-direction: column !important;
   min-height: 0 !important;
-  padding: 7px 9px !important;
-  gap: 4px !important;
+  padding: 9px 11px !important;
+  gap: 6px !important;
   overflow: hidden !important;
   border-radius: 8px !important;
 }
 #modal-dungeon .dungeon-boss-stage {
-  height: clamp(50px, 12dvh, 72px) !important;
-  min-height: 48px !important;
+  height: clamp(88px, 21dvh, 128px) !important;
+  min-height: 84px !important;
   flex-shrink: 0 !important;
-  padding: 4px !important;
+  padding: 6px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   position: relative !important;
   overflow: hidden !important;
 }
+#modal-dungeon .dungeon-stage-thumb {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.28;
+  z-index: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#modal-dungeon .dungeon-badge-pill {
+  position: relative;
+  z-index: 3;
+}
 #modal-dungeon .dungeon-boss-stage img {
-  max-height: 100% !important;
+  max-height: 92% !important;
   max-width: 90% !important;
   width: auto !important;
-  height: auto !important;
+  height: 82px !important;
   object-fit: contain !important;
   image-rendering: pixelated !important;
+  position: relative !important;
+  z-index: 2 !important;
 }
 #modal-dungeon .dungeon-card-title {
   font-weight: 800;
