@@ -554,8 +554,22 @@
   }
 
   function open() {
+    if (typeof window.closeAllModals === 'function') {
+      try { window.closeAllModals(); } catch (_) {}
+    } else {
+      document.querySelectorAll('.modal-overlay.show, .modal-overlay.active').forEach((m) => {
+        m.classList.remove('show', 'active');
+        m.style.display = 'none';
+      });
+      document.querySelectorAll('.hibit-modal-window').forEach((m) => {
+        if (m.id !== 'auction-modal') m.style.display = 'none';
+      });
+    }
     const modal = ensureModal();
-    modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('z-index', '1050', 'important');
+    modal.style.setProperty('visibility', 'visible', 'important');
+    modal.style.setProperty('opacity', '1', 'important');
     syncBalances();
     state.tab = 'browse';
     state.page = 1;

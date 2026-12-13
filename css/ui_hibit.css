@@ -4561,6 +4561,36 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-image-source: url('../assets/ui/marriage/btn_divorce_crimson.png?v=all_ref_exact_v1');
   color: #fef08a;
 }
+#marriage-modal .mar-stage-btn,
+#marriage-modal #mar-btn-primary {
+  flex: 0 0 36px !important;
+  height: 36px !important;
+  max-height: 36px !important;
+  width: 78% !important;
+  margin-top: 6px !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 3 !important;
+}
+#marriage-modal .mar-stage-banner {
+  position: relative !important;
+  z-index: 4 !important;
+  flex-shrink: 0 !important;
+  margin-bottom: 4px !important;
+}
+#marriage-modal .mar-couple-avatars {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  padding: 6px 0 !important;
+  z-index: 2 !important;
+}
 #marriage-modal .mar-btn-divorce:disabled {
   opacity: 0.45;
   cursor: not-allowed;
