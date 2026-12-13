@@ -104,13 +104,14 @@ try {
             jsonResponse(['ok' => true, 'success' => true, 'message' => 'ถอดอุปกรณ์เรียบร้อยแล้ว']);
         }
 
-        case 'use': {
-            $invId = (int)($input['inventory_id'] ?? 0);
+        case 'use':
+        case 'use_item': {
+            $invId = (int)($input['inventory_id'] ?? $input['user_item_id'] ?? $input['character_item_id'] ?? 0);
             $qty = max(1, (int)($input['quantity'] ?? 1));
             $pdo->beginTransaction();
             try {
                 $stmt = $pdo->prepare("
-                    SELECT ci.*, i.name, i.code, i.category, i.base_hp
+                    SELECT ci.*, i.name, i.code, i.category, i.rarity, i.base_hp
                     FROM character_items ci
                     JOIN items i ON i.id = ci.item_id
                     WHERE ci.id = ? AND ci.character_id = ? AND ci.is_equipped = 0
@@ -123,6 +124,178 @@ try {
                     jsonResponse(['success' => false, 'error' => 'ไม่พบไอเทมหรือจำนวนไม่พอ'], 400);
                 }
 
+                $code = strtolower(trim((string)($item['code'] ?? '')));
+                $cat = strtolower(trim((string)($item['category'] ?? '')));
+
+                // 1) Egg / Pet Egg -> redirect/handle hatch directly
+                if (str_starts_with($code, 'egg_') || $cat === 'pet_egg') {
+                    $pdo->rollBack();
+                    jsonResponse([
+                        'success' => false,
+                        'redirect_action' => 'open_egg',
+                        'error' => 'กรุณาใช้คำสั่ง open_egg สำหรับไข่สัตว์เลี้ยง',
+                    ], 400);
+                }
+
+                // 2) Pet Food -> feed active/deployed pet & auto level-up
+                $foodExpMap = [
+                    'pet_food_berry' => 100,
+                    'pet_food_honey' => 300,
+                    'pet_food_cake' => 800,
+                    'pet_food_ambrosia' => 2500,
+                ];
+                if (str_starts_with($code, 'pet_food_') || isset($foodExpMap[$code])) {
+                    ploEnsurePetSchema($pdo);
+                    $petStmt = $pdo->prepare('
+                        SELECT cp.*, p.name AS pet_name
+                        FROM character_pets cp
+                        JOIN pets p ON p.id = cp.pet_id
+                        WHERE cp.character_id = ? AND cp.is_deployed = 1
+                        LIMIT 1 FOR UPDATE
+                    ');
+                    $petStmt->execute([$charId]);
+                    $activePet = $petStmt->fetch();
+                    if (!$activePet) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'error' => 'ยังไม่มีสัตว์เลี้ยงออกรบ กรุณาเลือกสัตว์เลี้ยงออกรบในหน้าบ้านสัตว์เลี้ยงก่อน'], 400);
+                    }
+                    $expEach = $foodExpMap[$code] ?? 150;
+                    $expGain = $expEach * $qty;
+                    $level = max(1, (int)$activePet['level']);
+                    $exp = (int)$activePet['exp'] + $expGain;
+                    while ($level < 60) {
+                        $need = expRequiredForLevel($level);
+                        if ($exp < $need) break;
+                        $exp -= $need;
+                        $level++;
+                    }
+                    if ($level >= 60) { $level = 60; $exp = 0; }
+
+                    $newQty = (int)$item['quantity'] - $qty;
+                    if ($newQty <= 0) {
+                        $pdo->prepare('DELETE FROM character_items WHERE id = ?')->execute([$invId]);
+                    } else {
+                        $pdo->prepare('UPDATE character_items SET quantity = ? WHERE id = ?')->execute([$newQty, $invId]);
+                    }
+                    $pdo->prepare('UPDATE character_pets SET level = ?, exp = ? WHERE id = ?')->execute([$level, $exp, (int)$activePet['id']]);
+                    $pdo->commit();
+                    ploTrackQuestProgress($pdo, $charId, 'FEED_PET', $qty);
+                    computeCharacterFullStats($pdo, $charId);
+
+                    $petDisplay = ($activePet['nickname'] ?: $activePet['pet_name']);
+                    jsonResponse([
+                        'ok' => true,
+                        'success' => true,
+                        'used_type' => 'pet_food',
+                        'message' => "ให้อาหาร {$petDisplay} สำเร็จ! +{$expGain} EXP (Lv.{$level})",
+                    ]);
+                }
+
+                // 3) Rename Card -> update character name
+                if (str_contains($code, 'rename') && !str_contains($code, 'guild')) {
+                    $newName = trim((string)($input['new_name'] ?? ''));
+                    if ($newName === '' || mb_strlen($newName) < 2 || mb_strlen($newName) > 20) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'error' => 'กรุณาระบุชื่อตัวละครใหม่ความยาว 2–20 ตัวอักษร'], 400);
+                    }
+                    $dup = $pdo->prepare('SELECT id FROM characters WHERE name = ? AND id <> ? LIMIT 1');
+                    $dup->execute([$newName, $charId]);
+                    if ($dup->fetch()) {
+                        $pdo->rollBack();
+                        jsonResponse(['success' => false, 'error' => 'ชื่อตัวละครนี้ถูกใช้งานแล้ว กรุณาเลือกชื่ออื่น'], 400);
+                    }
+                    $newQty = (int)$item['quantity'] - 1;
+                    if ($newQty <= 0) {
+                        $pdo->prepare('DELETE FROM character_items WHERE id = ?')->execute([$invId]);
+                    } else {
+                        $pdo->prepare('UPDATE character_items SET quantity = ? WHERE id = ?')->execute([$newQty, $invId]);
+                    }
+                    $pdo->prepare('UPDATE characters SET name = ? WHERE id = ?')->execute([$newName, $charId]);
+                    $pdo->commit();
+                    jsonResponse([
+                        'ok' => true,
+                        'success' => true,
+                        'used_type' => 'rename_card',
+                        'new_name' => $newName,
+                        'message' => "เปลี่ยนชื่อตัวละครเป็น {$newName} เรียบร้อยแล้ว!",
+                    ]);
+                }
+
+                // 4) Chest / Box / Random Box -> roll gold, diamonds & enhancement stone
+                if (str_contains($code, 'chest') || str_contains($code, 'box') || str_contains($code, 'gift') || $cat === 'chest') {
+                    $rarity = strtolower((string)($item['rarity'] ?? 'common'));
+                    $mult = match ($rarity) {
+                        'legendary' => 5,
+                        'epic' => 3,
+                        'rare' => 2,
+                        default => 1,
+                    };
+                    $gainGold = random_int(400, 1200) * $mult * $qty;
+                    $gainGems = (random_int(1, 100) <= (30 + $mult * 10)) ? (random_int(5, 25) * $mult * $qty) : 0;
+
+                    $newQty = (int)$item['quantity'] - $qty;
+                    if ($newQty <= 0) {
+                        $pdo->prepare('DELETE FROM character_items WHERE id = ?')->execute([$invId]);
+                    } else {
+                        $pdo->prepare('UPDATE character_items SET quantity = ? WHERE id = ?')->execute([$newQty, $invId]);
+                    }
+                    $pdo->prepare('UPDATE characters SET gold = gold + ?, gems = gems + ? WHERE id = ?')
+                        ->execute([$gainGold, $gainGems, $charId]);
+
+                    // Bonus random enhancement stone
+                    $stoneRow = $pdo->query("SELECT id, name FROM items WHERE category = 'stone_enhance' ORDER BY RAND() LIMIT 1")->fetch();
+                    $bonusText = '';
+                    if ($stoneRow) {
+                        $stId = (int)$stoneRow['id'];
+                        $stQty = max(1, $mult);
+                        $ex = $pdo->prepare('SELECT id FROM character_items WHERE character_id = ? AND item_id = ? AND is_equipped = 0 LIMIT 1');
+                        $ex->execute([$charId, $stId]);
+                        $exId = (int)$ex->fetchColumn();
+                        if ($exId > 0) {
+                            $pdo->prepare('UPDATE character_items SET quantity = quantity + ? WHERE id = ?')->execute([$stQty, $exId]);
+                        } else {
+                            $pdo->prepare('INSERT INTO character_items (character_id, item_id, quantity, is_equipped) VALUES (?, ?, ?, 0)')->execute([$charId, $stId, $stQty]);
+                        }
+                        $bonusText = " + {$stoneRow['name']} x{$stQty}";
+                    }
+                    $pdo->commit();
+                    $rewardSummary = number_format($gainGold) . ' Gold' . ($gainGems > 0 ? " + {$gainGems} เพชร" : '') . $bonusText;
+                    jsonResponse([
+                        'ok' => true,
+                        'success' => true,
+                        'used_type' => 'chest',
+                        'message' => "เปิด {$item['name']} สำเร็จ! ได้รับ {$rewardSummary}",
+                    ]);
+                }
+
+                // 5) EXP Book / Scroll -> grant character EXP
+                if (str_contains($code, 'exp_book') || str_contains($code, 'exp_scroll') || $code === 'card_exp_2x') {
+                    $expGain = 500 * $qty;
+                    $newQty = (int)$item['quantity'] - $qty;
+                    if ($newQty <= 0) {
+                        $pdo->prepare('DELETE FROM character_items WHERE id = ?')->execute([$invId]);
+                    } else {
+                        $pdo->prepare('UPDATE character_items SET quantity = ? WHERE id = ?')->execute([$newQty, $invId]);
+                    }
+                    $curLv = max(1, (int)($char['level'] ?? 1));
+                    $curExp = (int)($char['exp'] ?? 0) + $expGain;
+                    while ($curLv < 99) {
+                        $need = expRequiredForLevel($curLv);
+                        if ($curExp < $need) break;
+                        $curExp -= $need;
+                        $curLv++;
+                    }
+                    $pdo->prepare('UPDATE characters SET level = ?, exp = ? WHERE id = ?')->execute([$curLv, $curExp, $charId]);
+                    $pdo->commit();
+                    jsonResponse([
+                        'ok' => true,
+                        'success' => true,
+                        'used_type' => 'exp_book',
+                        'message' => "ใช้งาน {$item['name']} สำเร็จ! ได้รับ +{$expGain} EXP (Lv.{$curLv})",
+                    ]);
+                }
+
+                // 6) Default Consumable / Stamina Potion -> restore energy
                 $newQty = (int)$item['quantity'] - $qty;
                 if ($newQty <= 0) {
                     $pdo->prepare('DELETE FROM character_items WHERE id = ?')->execute([$invId]);
@@ -139,6 +312,7 @@ try {
                 jsonResponse([
                     'ok' => true,
                     'success' => true,
+                    'used_type' => 'potion',
                     'message' => "ใช้งาน {$item['name']} สำเร็จ! ฟื้นฟูพลังงานเป็น {$newEnergy}/{$maxEnergy}",
                 ]);
             } catch (Throwable $e) {

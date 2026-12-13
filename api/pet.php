@@ -10,9 +10,13 @@ const PET_MAX_LEVEL = 60;
 const PET_EVOLVE_LEVEL = 15;
 const PET_LUK_CAP = 1000;
 
+const PET_MAX_SLOTS = 4;
+
 $PET_FOOD_EXP = [
     'pet_food_berry' => 100,
-    'pet_food_cake' => 500,
+    'pet_food_honey' => 300,
+    'pet_food_cake' => 800,
+    'pet_food_ambrosia' => 2500,
 ];
 $PET_GEAR_SLOTS = [
     'claw' => 'pet_gear_claw',
@@ -303,6 +307,185 @@ try {
                     'ok' => true, 'success' => true,
                     'message' => $unequip ? 'ถอดอุปกรณ์สัตว์เลี้ยงเรียบร้อย' : 'สวมอุปกรณ์สัตว์เลี้ยงเรียบร้อย',
                     'pet_id' => $petCharId, 'slot' => $slot, 'equip_' . $slot => $current,
+                ]);
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $e;
+            }
+        }
+
+        case 'open_egg':
+        case 'hatch_egg': {
+            $invId = (int)($input['inventory_id'] ?? $input['user_item_id'] ?? $input['character_item_id'] ?? 0);
+            $itemIdIn = (int)($input['item_id'] ?? 0);
+            $itemCodeIn = trim((string)($input['item_code'] ?? $input['code'] ?? ''));
+
+            $pdo->beginTransaction();
+            try {
+                // 1. Check max pet capacity (4 pets)
+                $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM character_pets WHERE character_id = ? FOR UPDATE');
+                $cntStmt->execute([$charId]);
+                $ownedCount = (int)$cntStmt->fetchColumn();
+                if ($ownedCount >= PET_MAX_SLOTS) {
+                    throw new Exception('ช่องเก็บสัตว์เลี้ยงเต็มแล้ว (สูงสุด 4 ตัว) กรุณาปล่อยสัตว์เลี้ยงก่อนฟักไข่ใบใหม่');
+                }
+
+                // 2. Verify egg ownership & quantity >= 1
+                if ($invId > 0) {
+                    $eggStmt = $pdo->prepare("
+                        SELECT ci.id AS ci_id, ci.item_id, ci.quantity, i.code, i.name, i.category, i.rarity, i.pixel_sprite
+                        FROM character_items ci
+                        JOIN items i ON i.id = ci.item_id
+                        WHERE ci.id = ? AND ci.character_id = ? AND ci.is_equipped = 0
+                        LIMIT 1 FOR UPDATE
+                    ");
+                    $eggStmt->execute([$invId, $charId]);
+                } elseif ($itemIdIn > 0) {
+                    $eggStmt = $pdo->prepare("
+                        SELECT ci.id AS ci_id, ci.item_id, ci.quantity, i.code, i.name, i.category, i.rarity, i.pixel_sprite
+                        FROM character_items ci
+                        JOIN items i ON i.id = ci.item_id
+                        WHERE ci.item_id = ? AND ci.character_id = ? AND ci.is_equipped = 0
+                        ORDER BY ci.id ASC LIMIT 1 FOR UPDATE
+                    ");
+                    $eggStmt->execute([$itemIdIn, $charId]);
+                } elseif ($itemCodeIn !== '') {
+                    $eggStmt = $pdo->prepare("
+                        SELECT ci.id AS ci_id, ci.item_id, ci.quantity, i.code, i.name, i.category, i.rarity, i.pixel_sprite
+                        FROM character_items ci
+                        JOIN items i ON i.id = ci.item_id
+                        WHERE i.code = ? AND ci.character_id = ? AND ci.is_equipped = 0
+                        ORDER BY ci.id ASC LIMIT 1 FOR UPDATE
+                    ");
+                    $eggStmt->execute([$itemCodeIn, $charId]);
+                } else {
+                    throw new Exception('ไม่พบข้อมูลไข่สัตว์เลี้ยงที่ต้องการฟัก');
+                }
+
+                $egg = $eggStmt->fetch();
+                if (!$egg || (int)$egg['quantity'] < 1) {
+                    throw new Exception('ไม่พบไข่สัตว์เลี้ยงในกระเป๋า หรือจำนวนไม่เพียงพอ');
+                }
+
+                $eggCode = strtolower(trim((string)($egg['code'] ?? '')));
+                $eggCat = strtolower(trim((string)($egg['category'] ?? '')));
+                if (!str_starts_with($eggCode, 'egg_') && $eggCat !== 'pet_egg' && !str_contains($eggCode, 'egg')) {
+                    throw new Exception('ไอเทมนี้ไม่ใช่ไข่สัตว์เลี้ยง');
+                }
+
+                // 3. Load pet pool and choose hatched pet
+                $allPets = $pdo->query('SELECT * FROM pets WHERE is_active = 1 OR is_active IS NULL ORDER BY id ASC')->fetchAll();
+                if (!$allPets) {
+                    $allPets = $pdo->query('SELECT * FROM pets ORDER BY id ASC')->fetchAll();
+                }
+                if (!$allPets) {
+                    throw new Exception('ไม่พบข้อมูลสัตว์เลี้ยงในระบบ');
+                }
+
+                $chosenPet = null;
+                // Check if specific pet egg (e.g. egg_pet_phoenix -> pet_phoenix)
+                $suffix = preg_replace('/^egg_/', '', $eggCode);
+                foreach ($allPets as $p) {
+                    $pCode = strtolower((string)($p['code'] ?? ''));
+                    if ($pCode === $suffix || $pCode === ('pet_' . $suffix)) {
+                        $chosenPet = $p;
+                        break;
+                    }
+                }
+
+                if (!$chosenPet) {
+                    // Roll rarity weights based on egg type
+                    $eggRarity = strtolower((string)($egg['rarity'] ?? 'common'));
+                    if (str_contains($eggCode, 'legendary') || str_contains($eggCode, 'gold')) {
+                        $weights = ['legendary' => 55, 'epic' => 35, 'rare' => 10];
+                    } elseif (str_contains($eggCode, 'epic')) {
+                        $weights = ['legendary' => 15, 'epic' => 60, 'rare' => 25];
+                    } elseif (str_contains($eggCode, 'rare')) {
+                        $weights = ['legendary' => 5, 'epic' => 25, 'rare' => 55, 'uncommon' => 15];
+                    } elseif ($eggRarity === 'legendary') {
+                        $weights = ['legendary' => 55, 'epic' => 35, 'rare' => 10];
+                    } elseif ($eggRarity === 'epic') {
+                        $weights = ['legendary' => 15, 'epic' => 60, 'rare' => 25];
+                    } else {
+                        $weights = ['legendary' => 3, 'epic' => 12, 'rare' => 35, 'uncommon' => 25, 'common' => 25];
+                    }
+
+                    $roll = random_int(1, 100);
+                    $acc = 0;
+                    $targetRarity = 'rare';
+                    foreach ($weights as $rk => $w) {
+                        $acc += $w;
+                        if ($roll <= $acc) {
+                            $targetRarity = $rk;
+                            break;
+                        }
+                    }
+
+                    $pool = array_values(array_filter($allPets, fn($p) => strtolower((string)($p['rarity'] ?? 'common')) === $targetRarity));
+                    if (!$pool) {
+                        $pool = $allPets;
+                    }
+                    $chosenPet = $pool[random_int(0, count($pool) - 1)];
+                }
+
+                $rarityStr = strtolower((string)($chosenPet['rarity'] ?? 'common'));
+                $initStars = match ($rarityStr) {
+                    'legendary' => 3,
+                    'epic' => 2,
+                    default => 1,
+                };
+                $shouldDeploy = ($ownedCount === 0) ? 1 : 0;
+
+                // 4. Insert new pet into character_pets
+                $ins = $pdo->prepare("
+                    INSERT INTO character_pets (character_id, pet_id, nickname, level, exp, evolution_stage, stars, is_deployed)
+                    VALUES (?, ?, NULL, 1, 0, 1, ?, ?)
+                ");
+                $ins->execute([$charId, (int)$chosenPet['id'], $initStars, $shouldDeploy]);
+                $newCharPetId = (int)$pdo->lastInsertId();
+
+                if ($shouldDeploy === 1) {
+                    $pdo->prepare('UPDATE characters SET active_pet_id = ? WHERE id = ?')->execute([$newCharPetId, $charId]);
+                }
+
+                // 5. Deduct 1 egg from character_items
+                if ((int)$egg['quantity'] <= 1) {
+                    $pdo->prepare('DELETE FROM character_items WHERE id = ?')->execute([(int)$egg['ci_id']]);
+                } else {
+                    $pdo->prepare('UPDATE character_items SET quantity = quantity - 1 WHERE id = ?')->execute([(int)$egg['ci_id']]);
+                }
+
+                $pdo->commit();
+                computeCharacterFullStats($pdo, $charId);
+
+                $newPetRow = array_merge($chosenPet, [
+                    'id' => $newCharPetId,
+                    'pet_id' => (int)$chosenPet['id'],
+                    'pet_code' => $chosenPet['code'],
+                    'pet_name' => $chosenPet['name'],
+                    'nickname' => null,
+                    'level' => 1,
+                    'exp' => 0,
+                    'evolution_stage' => 1,
+                    'stars' => $initStars,
+                    'is_deployed' => $shouldDeploy,
+                    'equip_claw' => 0,
+                    'equip_armor' => 0,
+                    'equip_collar' => 0,
+                ]);
+                $formatted = petFormatRow($newPetRow);
+                $petSprite = $formatted['pixel_sprite'] ?: ('assets/sprites/pets/' . $formatted['pet_code'] . '_t1.png');
+
+                jsonResponse([
+                    'ok' => true,
+                    'success' => true,
+                    'message' => 'ฟักไข่สำเร็จ! คุณได้รับสัตว์เลี้ยงคู่ใจตัวใหม่: ' . $formatted['pet_name'],
+                    'pet' => $formatted,
+                    'pet_name' => $formatted['pet_name'],
+                    'pet_icon' => $petSprite,
+                    'rarity' => $formatted['rarity'],
+                    'stars' => $initStars,
+                    'stats' => $formatted['bonus'],
                 ]);
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();

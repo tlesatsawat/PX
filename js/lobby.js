@@ -1290,26 +1290,110 @@
     }
   }
 
+  function showPetHatchCelebration(data) {
+    const existing = document.getElementById('hibit-hatch-celebration');
+    if (existing) existing.remove();
+    const pet = data.pet || {};
+    const petName = data.pet_name || pet.pet_name || pet.name || 'สัตว์เลี้ยงคู่ใจ';
+    const petIcon = data.pet_icon || pet.pixel_sprite || (pet.pet_code ? `assets/sprites/pets/${pet.pet_code}_t1.png` : 'images/icon_pet.png');
+    const rarity = String(data.rarity || pet.rarity || 'rare').toLowerCase();
+    const stars = Math.max(1, Math.min(5, Number(data.stars || pet.stars || 1)));
+    const bonus = data.stats || pet.bonus || {};
+    const rarityColors = {
+      legendary: '#fbbf24',
+      epic: '#c084fc',
+      rare: '#38bdf8',
+      uncommon: '#4ade80',
+      common: '#cbd5e1',
+    };
+    const rColor = rarityColors[rarity] || '#fde047';
+    const starsHtml = Array.from({ length: stars })
+      .map(() => `<img src="assets/icons/icon_star.png" alt="*" style="width:18px;height:18px;image-rendering:pixelated;">`)
+      .join('');
+
+    const overlay = document.createElement('div');
+    overlay.id = 'hibit-hatch-celebration';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(7,4,16,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML = `
+      <div style="width:min(92vw,400px);background:linear-gradient(180deg,#251640 0%,#140b24 100%);border:2px solid #eab308;border-radius:12px;box-shadow:0 0 36px rgba(234,179,8,0.38),inset 0 1px 0 rgba(254,240,138,0.35);padding:18px 20px;text-align:center;color:#f8fafc;position:relative;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#fde047;text-transform:uppercase;margin-bottom:4px;">ฟักไข่สำเร็จ • PET HATCHED</div>
+        <div style="width:112px;height:112px;margin:10px auto;border-radius:12px;background:radial-gradient(circle,rgba(250,204,21,0.28) 0%,rgba(20,11,36,0.9) 75%);border:2px solid ${rColor};display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px ${rColor}55;">
+          <img src="${escapeHtml(petIcon)}" onerror="this.src='images/icon_pet.png'" alt="${escapeHtml(petName)}" style="width:88px;height:88px;object-fit:contain;image-rendering:pixelated;">
+        </div>
+        <div style="font-size:18px;font-weight:900;color:${rColor};text-shadow:0 2px 4px #000;">${escapeHtml(petName)}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0 8px;">${starsHtml}<span style="margin-left:6px;font-size:11px;font-weight:800;color:${rColor};text-transform:uppercase;">${escapeHtml(rarity)}</span></div>
+        <div style="font-size:12.5px;color:#e2e8f0;margin-bottom:10px;">ฟักไข่สำเร็จ! คุณได้รับสัตว์เลี้ยงคู่ใจตัวใหม่: <strong style="color:#fde047;">${escapeHtml(petName)}</strong></div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(10,6,20,0.75);border:1px solid rgba(212,175,55,0.3);border-radius:6px;padding:6px;font-size:10.5px;margin-bottom:14px;">
+          <div><div style="color:#94a3b8;">HP</div><strong style="color:#4ade80;">+${Number(bonus.hp || 0)}</strong></div>
+          <div><div style="color:#94a3b8;">ATK</div><strong style="color:#f87171;">+${Number(bonus.atk || 0)}</strong></div>
+          <div><div style="color:#94a3b8;">DEF</div><strong style="color:#60a5fa;">+${Number(bonus.def || 0)}</strong></div>
+          <div><div style="color:#94a3b8;">AGI</div><strong style="color:#38bdf8;">+${Number(bonus.agi || 0)}</strong></div>
+          <div><div style="color:#94a3b8;">LUK</div><strong style="color:#facc15;">+${Number(bonus.luk || 0)}</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button type="button" id="hatch-go-pet-btn" class="rpg-btn rpg-btn-azure" style="padding:7px 14px;font-size:12px;">ไปบ้านสัตว์เลี้ยง</button>
+          <button type="button" id="hatch-ok-btn" class="rpg-btn rpg-btn-gold" style="padding:7px 22px;font-size:12.5px;">ตกลง</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const closeCelebration = () => overlay.remove();
+    overlay.querySelector('#hatch-ok-btn')?.addEventListener('click', closeCelebration);
+    overlay.querySelector('#hatch-go-pet-btn')?.addEventListener('click', () => {
+      closeCelebration();
+      if (typeof closeModal === 'function') closeModal('modal-inventory');
+      if (typeof openPetModal === 'function') openPetModal();
+    });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCelebration(); });
+  }
+
   async function handleBagItemClick(item) {
     const slotType = String(item.slot_type || '').toLowerCase();
     const itemType = String(item.type || '').toLowerCase();
-    const itemCode = String(item.code || '');
+    const itemCode = String(item.code || '').toLowerCase();
     if (itemCode.startsWith('card_') && !['card_exp_2x', 'card_vip_7d'].includes(itemCode)) {
       unlockCard(item);
       return;
     }
-    if (itemCode.startsWith('egg_')) {
+    if (itemCode.startsWith('egg_') || itemType === 'pet_egg' || (slotType === 'pet_slot' && itemCode.includes('egg'))) {
+      hideItemTooltip();
       try {
         const data = await apiFetch('api/pet.php?action=open_egg', {
           method: 'POST',
-          body: JSON.stringify({ inventory_id: item.id }),
+          body: JSON.stringify({ inventory_id: item.id, user_item_id: item.id, item_id: item.item_id }),
         });
         await refreshCharacterHUD();
         if (window.LobbyPets && typeof window.LobbyPets.reload === 'function') await window.LobbyPets.reload();
+        if (typeof loadPets === 'function') await loadPets();
         renderInventoryModal();
-        showRpgAlert('ฟักไข่สำเร็จ', data.message || 'ได้รับสัตว์เลี้ยงใหม่', 'images/icon_pet.png');
+        showPetHatchCelebration(data);
       } catch (err) {
-        showRpgAlert('ฟักไข่ไม่สำเร็จ', err.message, 'images/icon_alert.png');
+        if (typeof window.showGameAlert === 'function') {
+          window.showGameAlert('ฟักไข่ไม่สำเร็จ', err.message || 'ไม่สามารถฟักไข่ได้', 'error');
+        } else {
+          showRpgAlert('ฟักไข่ไม่สำเร็จ', err.message, 'images/icon_alert.png');
+        }
+      }
+      return;
+    }
+    if (itemCode.includes('rename') && !itemCode.includes('guild')) {
+      hideItemTooltip();
+      const newName = await window.showGamePrompt(
+        'เปลี่ยนชื่อตัวละคร',
+        'กรอกชื่อตัวละครใหม่ที่ต้องการ (2–20 ตัวอักษร):',
+        (LobbyState.character && LobbyState.character.name) || ''
+      );
+      if (!newName || !newName.trim()) return;
+      try {
+        const data = await apiFetch('api/inventory.php', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'use', inventory_id: item.id, quantity: 1, new_name: newName.trim() }),
+        });
+        await refreshCharacterHUD();
+        renderInventoryModal();
+        showInventoryToast(data.message || 'เปลี่ยนชื่อตัวละครสำเร็จ', 'use');
+      } catch (err) {
+        showInventoryToast(err.message || 'เปลี่ยนชื่อไม่สำเร็จ', 'error');
       }
       return;
     }
@@ -1330,13 +1414,16 @@
         renderInventoryModal();
         showCombatPowerDelta(oldFc, newFc);
         showInventoryToast(`สวมใส่ ${item.name} สำเร็จ`, 'equip');
-      } else if (['consumable', 'potion', 'food', 'energy', 'chest', 'exp_book'].includes(itemType)) {
+      } else if (['consumable', 'potion', 'food', 'energy', 'chest', 'box', 'random_box', 'exp_book'].includes(itemType) || itemCode.startsWith('pet_food_')) {
         hideItemTooltip();
         const data = await apiFetch('api/inventory.php', {
           method: 'POST',
           body: JSON.stringify({ action: 'use', inventory_id: item.id, quantity: 1 }),
         });
         await refreshCharacterHUD();
+        if (data.used_type === 'pet_food' && window.LobbyPets && typeof window.LobbyPets.reload === 'function') {
+          await window.LobbyPets.reload();
+        }
         renderInventoryModal();
         showInventoryToast(data.message || `ใช้ ${item.name} สำเร็จ`, 'use');
       } else {
