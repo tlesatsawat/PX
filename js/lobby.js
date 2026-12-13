@@ -3380,7 +3380,7 @@
     const startRect = sourceCard ? sourceCard.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 100, width: 40, height: 40 };
     const proj = document.createElement('div');
     proj.className = `arena-fly-proj ${item === 'ash' ? 'is-ash' : 'is-water'}`;
-    proj.textContent = item === 'ash' ? '💣' : '💧';
+    proj.innerHTML = item === 'ash' ? '<img src="assets/ui/icons/ic_cancel.png" class="ui-icon ui-icon-sm" alt="">' : '<img src="assets/ui/icons/ic_potion.png" class="ui-icon ui-icon-sm" alt="">';
     const sx = startRect.left + startRect.width / 2;
     const sy = startRect.top + startRect.height / 2;
     const ex = endRect.left + endRect.width / 2;

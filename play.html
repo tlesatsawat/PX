@@ -4427,7 +4427,7 @@
     }
 
     .arena-slot.arena-fx-water::after {
-      content: '💧💦 น้ำกระจาย!';
+      content: 'น้ำกระจาย!';
       position: absolute;
       inset: 0;
       background: radial-gradient(circle, rgba(56, 189, 248, 0.45), rgba(14, 165, 233, 0.18));
@@ -4443,7 +4443,7 @@
     }
 
     .arena-slot.arena-fx-ash::after {
-      content: '💨💣 ขี้เถ้าดำ!';
+      content: 'ขี้เถ้าดำ!';
       position: absolute;
       inset: 0;
       background: radial-gradient(circle, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.65));
@@ -5968,9 +5968,9 @@
             <div style="display:flex; gap:6px; align-items:center;">
               <span style="font-size:11px; color:#94a3b8;">คลิกการ์ดเป้าหมายแล้วปา:</span>
               <button type="button" class="rpg-btn rpg-btn-azure" style="padding:4px 10px; font-size:11px;"
-                onclick="arenaThrow('water')">💧 ปาลูกโป่งน้ำ</button>
+                onclick="arenaThrow('water')"><img src="assets/ui/icons/ic_potion.png" class="ui-icon ui-icon-sm" alt=""> ปาลูกโป่งน้ำ</button>
               <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:4px 10px; font-size:11px;"
-                onclick="arenaThrow('ash')">💣 ปาระเบิดขี้เถ้า</button>
+                onclick="arenaThrow('ash')"><img src="assets/ui/icons/ic_cancel.png" class="ui-icon ui-icon-sm" alt=""> ปาระเบิดขี้เถ้า</button>
             </div>
             <div style="display:flex; gap:8px;">
               <button id="arena-ready-btn" type="button" class="rpg-btn rpg-btn-emerald"
@@ -6862,6 +6862,7 @@
       d.setAttribute('aria-hidden', open ? 'false' : 'true');
     }
   </script>
+  <script src="js/modal_hooks.js?v=all_ref_exact_v1"></script>
 </body>
 
 </html>
