@@ -408,7 +408,7 @@
       height: 48px;
     }
 
-    /* Interactive City Map (Lobby_V4.png Hotspots + Play_BG.png Backdrop) */
+    /* Interactive City Map (Lobby_V5.jpeg Hotspots + Play_BG.png Backdrop) */
     .city-viewport {
       position: relative;
       flex: 1;
@@ -423,7 +423,7 @@
       position: relative;
       width: min(100%, calc((100vh - 126px) * 16 / 9));
       aspect-ratio: 16 / 9;
-      background: url('Lobby_V4.png') no-repeat center center / cover;
+      background: url('Lobby_V5.jpeg?v=auction_update_v1') no-repeat center center / cover;
       box-shadow: 0 0 42px rgba(0, 0, 0, 0.92), 0 0 0 2px rgba(201, 151, 62, 0.45);
       border-radius: 6px;
       overflow: visible;
@@ -441,7 +441,7 @@
       z-index: 12;
     }
 
-    /* Exact Hotspot Coordinates for Lobby_V4.png */
+    /* Exact Hotspot Coordinates for Lobby_V5.jpeg */
     .city-building.guild {
       left: 8.5%;
       top: 0%;
@@ -5204,7 +5204,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=pet_128bit_v1" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=auction_update_v1" />
 </head>
 
 <body>
@@ -5303,7 +5303,7 @@
       </div>
     </header>
 
-    <!-- Interactive City Map (Lobby_V4.png) -->
+    <!-- Interactive City Map (Lobby_V5.jpeg) -->
     <main class="city-viewport">
       <div class="lobby-city-map">
         <!-- 1. ห้องโถงกิลด์ -->
@@ -5368,10 +5368,10 @@
           </div>
         </div>
 
-        <!-- 10. สปาร์รีสอร์ท -->
-        <div class="city-building spa" onclick="openSpaModal()" title="สปาร์รีสอร์ท">
+        <!-- 10. ลานประมูลสินค้า -->
+        <div class="city-building spa" onclick="openAuctionModal()" title="ลานประมูลสินค้า • AUCTION HOUSE">
           <div class="building-hover-glow"></div>
-          <div class="building-label"><img src="images/icon_spa.png" class="ui-icon ui-icon-sm" alt=""> สปาร์รีสอร์ท
+          <div class="building-label"><img src="assets/ui/icons/ic_auction.png" class="ui-icon ui-icon-sm" alt=""> ลานประมูลสินค้า
           </div>
         </div>
       </div>
@@ -6833,23 +6833,23 @@
 
   <!-- Core Scripts -->
   <script>window.BOOMZ_NO_AUTO_INIT = true;</script>
-  <script src="js/audio.js?v=pet_128bit_v1"></script>
-  <script src="js/enhance_effects.js?v=pet_128bit_v1"></script>
-  <script src="js/petConfig.js?v=pet_128bit_v1"></script>
-  <script src="js/skillConfig.js?v=pet_128bit_v1"></script>
-  <script src="js/dungeonConfig.js?v=pet_128bit_v1"></script>
-  <script src="js/dungeonUI.js?v=pet_128bit_v1"></script>
-  <script src="js/weaponConfig.js?v=pet_128bit_v1"></script>
-  <script src="js/auth.js?v=pet_128bit_v1"></script>
-  <script src="js/game.js?v=pet_128bit_v1"></script>
-  <script src="js/lobby.js?v=pet_128bit_v1"></script>
-  <script src="js/matchmaking.js?v=pet_128bit_v1"></script>
-  <script src="js/dungeon_lobby.js?v=pet_128bit_v1"></script>
-  <script src="js/marriage.js?v=pet_128bit_v1"></script>
-  <script src="js/onsen.js?v=pet_128bit_v1"></script>
-  <script src="js/shop_dressing.js?v=pet_128bit_v1"></script>
-  <script src="js/vip.js?v=pet_128bit_v1"></script>
-  <script src="js/uiTheme.js?v=pet_128bit_v1"></script>
+  <script src="js/audio.js?v=auction_update_v1"></script>
+  <script src="js/enhance_effects.js?v=auction_update_v1"></script>
+  <script src="js/petConfig.js?v=auction_update_v1"></script>
+  <script src="js/skillConfig.js?v=auction_update_v1"></script>
+  <script src="js/dungeonConfig.js?v=auction_update_v1"></script>
+  <script src="js/dungeonUI.js?v=auction_update_v1"></script>
+  <script src="js/weaponConfig.js?v=auction_update_v1"></script>
+  <script src="js/auth.js?v=auction_update_v1"></script>
+  <script src="js/game.js?v=auction_update_v1"></script>
+  <script src="js/lobby.js?v=auction_update_v1"></script>
+  <script src="js/matchmaking.js?v=auction_update_v1"></script>
+  <script src="js/dungeon_lobby.js?v=auction_update_v1"></script>
+  <script src="js/marriage.js?v=auction_update_v1"></script>
+  <script src="js/auction.js?v=auction_update_v1"></script>
+  <script src="js/shop_dressing.js?v=auction_update_v1"></script>
+  <script src="js/vip.js?v=auction_update_v1"></script>
+  <script src="js/uiTheme.js?v=auction_update_v1"></script>
   <script>
     function toggleMoreMenu(force) {
       var d = document.getElementById('more-menu-drawer');
@@ -6859,7 +6859,7 @@
       d.setAttribute('aria-hidden', open ? 'false' : 'true');
     }
   </script>
-  <script src="js/modal_hooks.js?v=pet_128bit_v1"></script>
+  <script src="js/modal_hooks.js?v=auction_update_v1"></script>
 </body>
 
 </html>

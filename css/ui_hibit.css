@@ -6062,3 +6062,410 @@ body.has-ui-hof-stage .hof-stage-wrap {
   font-size: 11px;
   padding: 16px 8px;
 }
+
+/* ==================== AUCTION HOUSE 128-BIT 9-SLICE SUITE (v=auction_update_v1) ==================== */
+#auction-modal.hibit-modal-window {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  z-index: 2580 !important;
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 520px) !important;
+  max-height: min(92dvh, 520px) !important;
+  display: flex;
+  flex-direction: column !important;
+  overflow: visible !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/128bit/modal_frame_128.png?v=auction_update_v1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85) !important;
+  image-rendering: pixelated;
+}
+#auction-modal .auc-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 36px;
+  padding: 0 40px;
+  margin-top: -12px;
+  z-index: 5;
+}
+#auction-modal .auc-title-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 26px;
+  border-style: solid;
+  border-width: 10px 24px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/header_ribbon_mobile.png?v=auction_update_v1');
+  border-image-slice: 16 32 fill;
+  border-image-width: 10px 24px;
+  border-image-repeat: stretch;
+  color: #fef08a;
+  font-size: clamp(12.5px, 3dvh, 17px);
+  font-weight: 900;
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+}
+#auction-modal .auc-title-ribbon img { width: 20px; height: 20px; image-rendering: pixelated; }
+#auction-modal .auc-close-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 2px solid #eab308;
+  background: #7f1d1d;
+  color: #fef08a;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#auction-modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: clamp(5px, 1.2dvh, 10px);
+  overflow: hidden;
+  color: #f8fafc;
+}
+.auc-top-tabs {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: clamp(32px, 9dvh, 40px);
+}
+.auc-tabs-group {
+  display: flex;
+  gap: 6px;
+  height: 100%;
+}
+.auc-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  background: rgba(25, 17, 43, 0.92);
+  border: 1.5px solid #a16207;
+  border-radius: 6px;
+  color: #fde68a;
+  font-size: clamp(9.5px, 2.3dvh, 12px);
+  font-weight: 800;
+  line-height: 1.05;
+  cursor: pointer;
+}
+.auc-tab small { font-size: 8.5px; opacity: 0.85; }
+.auc-tab.active {
+  background: linear-gradient(180deg, #fde047, #ca8a04);
+  color: #1e102a;
+  border-color: #fef08a;
+}
+.auc-balances {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  background: rgba(16, 12, 30, 0.88);
+  border: 1px solid #a16207;
+  border-radius: 99px;
+  font-size: 11px;
+  color: #fef08a;
+}
+.auc-balances span { display: inline-flex; align-items: center; gap: 4px; }
+.auc-balances img { width: 15px; height: 15px; image-rendering: pixelated; }
+.auc-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+.auc-filter-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 28px;
+}
+.auc-cats { display: flex; gap: 4px; }
+.auc-cat-btn {
+  padding: 3px 8px;
+  background: rgba(25, 17, 43, 0.85);
+  border: 1px solid #6b4e90;
+  border-radius: 4px;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auc-cat-btn.active { background: #a16207; color: #fef08a; border-color: #fde047; }
+.auc-search-tools { display: flex; gap: 5px; align-items: center; }
+.auc-search-tools input {
+  width: clamp(100px, 16dvw, 160px);
+  height: 26px;
+  padding: 0 8px;
+  background: #140e24;
+  border: 1px solid #a16207;
+  border-radius: 4px;
+  color: #f8fafc;
+  font-size: 11px;
+}
+.auc-btn-mini {
+  height: 26px;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #fde047, #ca8a04);
+  border: 1px solid #fef08a;
+  border-radius: 4px;
+  color: #1e102a;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.auc-grid-3x2 {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow: hidden;
+}
+.auc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-style: solid;
+  border-width: 7px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=auction_update_v1');
+  border-image-slice: 16 fill;
+  border-image-width: 7px;
+  border-image-repeat: stretch;
+  overflow: hidden;
+  min-width: 0;
+}
+.auc-card.is-system { box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.25); }
+.auc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.auc-card-title {
+  font-size: 11.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.auc-timer {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: rgba(12, 16, 36, 0.85);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.auc-card-seller { font-size: 9.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-sys-tag { background: #b91c1c; color: #fef08a; padding: 0 4px; border-radius: 3px; font-size: 8.5px; }
+.auc-prices-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: #e2e8f0;
+}
+.auc-prices-row span { display: inline-flex; align-items: center; gap: 3px; }
+.auc-prices-row img { width: 13px; height: 13px; image-rendering: pixelated; }
+.auc-prices-row b { color: #fef08a; }
+.auc-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  height: 25px;
+}
+.auc-btn-bid,
+.auc-btn-buyout {
+  height: 100%;
+  border-radius: 4px;
+  border: 1px solid #eab308;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.auc-btn-bid { background: #15803d; color: #fff; }
+.auc-btn-buyout { background: linear-gradient(180deg, #fde047, #ca8a04); color: #1e102a; }
+.auc-pager {
+  flex-shrink: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #fef08a;
+}
+.auc-page-btn {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #eab308;
+  background: #2b1d45;
+  color: #fef08a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.auc-create-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 10px;
+  overflow: hidden;
+}
+.auc-create-form,
+.auc-bag-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-style: solid;
+  border-width: 7px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=auction_update_v1');
+  border-image-slice: 16 fill;
+  border-image-width: 7px;
+  border-image-repeat: stretch;
+  min-height: 0;
+  overflow: hidden;
+}
+.auc-form-title { font-size: 12px; font-weight: 900; color: #fef08a; flex-shrink: 0; }
+.auc-sel-preview {
+  padding: 6px 8px;
+  background: rgba(16, 12, 30, 0.9);
+  border: 1px solid #a16207;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+.auc-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.auc-field-row input,
+.auc-field-row select {
+  width: 56%;
+  height: 26px;
+  padding: 0 6px;
+  background: #140e24;
+  border: 1px solid #a16207;
+  border-radius: 4px;
+  color: #f8fafc;
+  font-size: 11px;
+}
+.auc-fee-note { font-size: 9.5px; color: #94a3b8; }
+.auc-submit-btn {
+  margin-top: auto;
+  height: 34px;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/128bit/btn_gold_128.png?v=auction_update_v1');
+  border-image-slice: 12 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #1e102a;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.auc-bag-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  align-content: start;
+}
+.auc-bag-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px;
+  background: rgba(18, 13, 34, 0.9);
+  border: 1.5px solid #4c3b6e;
+  border-radius: 6px;
+  color: #f8fafc;
+  font-size: 10.5px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.auc-bag-slot.active { border-color: #fde047; background: rgba(66, 48, 20, 0.85); }
+.auc-bag-slot strong { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auc-bag-slot small { color: #94a3b8; font-size: 9.5px; }
+.auc-mine-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.auc-mine-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: rgba(18, 13, 34, 0.88);
+  border: 1px solid #a16207;
+  border-radius: 6px;
+}
+.auc-mine-info { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+.auc-mine-info small { color: #cbd5e1; font-size: 10px; }
+.auc-btn-claim {
+  padding: 4px 12px;
+  background: linear-gradient(180deg, #22c55e, #15803d);
+  border: 1px solid #bbf7d0;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.auc-done-tag { font-size: 10.5px; color: #94a3b8; }
+.auc-empty,
+.auc-loading {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 12px;
+  padding: 20px;
+}

@@ -22,10 +22,11 @@
     };
 
     window.openSpaModal = function () {
-      if (window.OnsenUI && typeof window.OnsenUI.open === 'function') {
-        window.OnsenUI.open();
+      if (window.AuctionHouseUI && typeof window.AuctionHouseUI.open === 'function') {
+        window.AuctionHouseUI.open();
       }
     };
+    window.openAuctionModal = window.openSpaModal;
 
     window.openDungeonModal = function (mode) {
       if (mode && (String(mode).startsWith('join_') || mode === 'create' || mode === 'quick_join')) {

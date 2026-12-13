@@ -9,7 +9,38 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from classic_item_sheet import key_background, add_outline  # noqa: E402
+try:
+    from classic_item_sheet import key_background, add_outline  # type: ignore # noqa: E402
+except ImportError:
+    def key_background(img: Image.Image, tol: int = 28) -> Image.Image:
+        """Remove flat corner background color by making near-matching pixels transparent."""
+        rgba = img.convert("RGBA")
+        px = rgba.load()
+        w, h = rgba.size
+        bg = px[0, 0][:3]
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if abs(r - bg[0]) <= tol and abs(g - bg[1]) <= tol and abs(b - bg[2]) <= tol:
+                    px[x, y] = (r, g, b, 0)
+        return rgba
+
+    def add_outline(img: Image.Image, color=(22, 17, 29, 255)) -> Image.Image:
+        """Add a 1px dark pixel outline around non-transparent pixels."""
+        rgba = img.convert("RGBA")
+        w, h = rgba.size
+        src = rgba.load()
+        out = rgba.copy()
+        dst = out.load()
+        for y in range(h):
+            for x in range(w):
+                if src[x, y][3] == 0:
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3] > 0:
+                            dst[x, y] = color
+                            break
+        return out
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scratch', 'gen_arena')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui', 'arena')
