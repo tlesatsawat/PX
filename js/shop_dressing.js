@@ -24,14 +24,24 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!window.WeaponConfig || typeof window.WeaponConfig.drawCharacter !== 'function') return;
 
-    const base = Object.assign({}, getChar(), tryOverrides);
-    if (hideHat) base.fashion_head = null;
-    if (hideWings) base.fashion_wing = null;
-    window.WeaponConfig.drawCharacter(ctx, canvas.width / 2, canvas.height - 14, base, {
-      size: 84,
+    const base = Object.assign({}, getChar(), tryOverrides, {
       facing: 1,
       timeSec: performance.now() / 1000,
     });
+    if (hideHat) base.fashion_head = null;
+    if (hideWings) base.fashion_wing = null;
+    const opts = Object.assign({
+      gender: base.gender || 'male',
+      skin_color: base.skin_color || '#f5cba7',
+      hair_color: base.hair_color || '#2c1b18',
+      hair_style: base.hair_style || 1,
+      fashion_body: base.fashion_body || null,
+      fashion_head: base.fashion_head || null,
+      fashion_weapon: base.fashion_weapon || null,
+      facing: 1,
+      timeSec: performance.now() / 1000,
+    }, base);
+    window.WeaponConfig.drawCharacter(ctx, canvas.width / 2, canvas.height * 0.64, 3.0, opts, Math.floor(performance.now() / 16));
   }
 
   function applyPagination() {
