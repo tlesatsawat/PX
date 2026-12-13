@@ -91,10 +91,10 @@ function auctionSeedSystemEvents(PDO $pdo): void
         $recent = (int) $pdo->query("SELECT COUNT(*) FROM auctions WHERE is_system = 1 AND status = 'active' AND created_at > (NOW() - INTERVAL 6 HOUR)")->fetchColumn();
         if ($recent >= 2) return;
 
-        $stmt = $pdo->query("SELECT id, code, name, category, rarity, description, atk, def, agi, luk, hp FROM items WHERE rarity IN ('legendary','epic','rare') ORDER BY RAND() LIMIT 3");
+        $stmt = $pdo->query("SELECT * FROM items WHERE rarity IN ('legendary','epic','rare') ORDER BY RAND() LIMIT 3");
         $picked = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
         if (!$picked) {
-            $stmt2 = $pdo->query("SELECT id, code, name, category, rarity, description, atk, def, agi, luk, hp FROM items ORDER BY id DESC LIMIT 3");
+            $stmt2 = $pdo->query("SELECT * FROM items ORDER BY id DESC LIMIT 3");
             $picked = $stmt2 ? $stmt2->fetchAll(PDO::FETCH_ASSOC) : [];
         }
         $ins = $pdo->prepare("
@@ -114,11 +114,13 @@ function auctionSeedSystemEvents(PDO $pdo): void
                 'category' => (string)($it['category'] ?? 'weapon'),
                 'rarity' => $rarity,
                 'enhance_level' => $isLegend ? 9 : 5,
-                'atk' => (int)($it['atk'] ?? 0),
-                'def' => (int)($it['def'] ?? 0),
-                'agi' => (int)($it['agi'] ?? 0),
-                'luk' => (int)($it['luk'] ?? 0),
-                'hp' => (int)($it['hp'] ?? 0),
+                'atk' => (int)($it['base_atk'] ?? $it['atk'] ?? 0),
+                'def' => (int)($it['base_def'] ?? $it['def'] ?? 0),
+                'agi' => (int)($it['base_agi'] ?? $it['agi'] ?? 0),
+                'luk' => (int)($it['base_luk'] ?? $it['luk'] ?? 0),
+                'hp' => (int)($it['base_hp'] ?? $it['hp'] ?? 0),
+                'pixel_sprite' => isset($it['pixel_sprite']) ? (string)$it['pixel_sprite'] : '',
+                'icon_color' => isset($it['icon_color']) ? (string)$it['icon_color'] : '#f59e0b',
                 'description' => (string)($it['description'] ?? 'ไอเทมลิมิเต็ดจากลานประมูลหลวง'),
             ];
             $ins->execute([
@@ -251,7 +253,9 @@ if ($action === 'create_auction') {
     $pdo->beginTransaction();
     try {
         $st = $pdo->prepare("
-            SELECT ci.*, i.code, i.name, i.category, i.rarity, i.description, i.atk, i.def, i.agi, i.luk, i.hp
+            SELECT i.*, ci.id AS ci_id, ci.character_id, ci.item_id AS ci_item_id, ci.quantity, ci.is_equipped,
+                   ci.enhance_level, ci.refine_atk, ci.refine_def, ci.refine_agi, ci.refine_luk,
+                   ci.socket_1, ci.socket_2, ci.socket_3
             FROM character_items ci
             JOIN items i ON i.id = ci.item_id
             WHERE ci.id = ? AND ci.character_id = ? AND ci.is_equipped = 0
@@ -271,32 +275,35 @@ if ($action === 'create_auction') {
             jsonError('เหรียญทองไม่พอสำหรับค่าธรรมเนียมลงประมูล (' . number_format($fee) . ' ทอง)', 400);
         }
 
-        if ((int)$row['quantity'] > 1) {
+        if ((int)($row['quantity'] ?? 1) > 1) {
             $pdo->prepare("UPDATE character_items SET quantity = quantity - 1 WHERE id = ?")->execute([$invId]);
         } else {
             $pdo->prepare("DELETE FROM character_items WHERE id = ?")->execute([$invId]);
         }
         $pdo->prepare("UPDATE characters SET gold = gold - ? WHERE id = ?")->execute([$fee, $cid]);
 
+        $realItemId = (int)($row['ci_item_id'] ?? $row['item_id'] ?? $row['id'] ?? 0);
         $itemData = [
-            'item_id' => (int)$row['item_id'],
-            'code' => (string)$row['code'],
-            'name' => (string)$row['name'],
-            'category' => (string)$row['category'],
+            'item_id' => $realItemId,
+            'code' => (string)($row['code'] ?? ''),
+            'name' => (string)($row['name'] ?? ''),
+            'category' => (string)($row['category'] ?? 'material'),
             'rarity' => (string)($row['rarity'] ?? 'common'),
             'enhance_level' => (int)($row['enhance_level'] ?? 0),
             'refine_atk' => (int)($row['refine_atk'] ?? 0),
             'refine_def' => (int)($row['refine_def'] ?? 0),
             'refine_agi' => (int)($row['refine_agi'] ?? 0),
             'refine_luk' => (int)($row['refine_luk'] ?? 0),
-            'socket_1' => $row['socket_1'] ? (int)$row['socket_1'] : null,
-            'socket_2' => $row['socket_2'] ? (int)$row['socket_2'] : null,
-            'socket_3' => $row['socket_3'] ? (int)$row['socket_3'] : null,
-            'atk' => (int)($row['atk'] ?? 0),
-            'def' => (int)($row['def'] ?? 0),
-            'agi' => (int)($row['agi'] ?? 0),
-            'luk' => (int)($row['luk'] ?? 0),
-            'hp' => (int)($row['hp'] ?? 0),
+            'socket_1' => !empty($row['socket_1']) ? (int)$row['socket_1'] : null,
+            'socket_2' => !empty($row['socket_2']) ? (int)$row['socket_2'] : null,
+            'socket_3' => !empty($row['socket_3']) ? (int)$row['socket_3'] : null,
+            'atk' => (int)($row['base_atk'] ?? $row['atk'] ?? 0),
+            'def' => (int)($row['base_def'] ?? $row['def'] ?? 0),
+            'agi' => (int)($row['base_agi'] ?? $row['agi'] ?? 0),
+            'luk' => (int)($row['base_luk'] ?? $row['luk'] ?? 0),
+            'hp' => (int)($row['base_hp'] ?? $row['hp'] ?? 0),
+            'pixel_sprite' => isset($row['pixel_sprite']) ? (string)$row['pixel_sprite'] : '',
+            'icon_color' => isset($row['icon_color']) ? (string)$row['icon_color'] : '#f59e0b',
             'description' => (string)($row['description'] ?? ''),
         ];
 
@@ -306,9 +313,9 @@ if ($action === 'create_auction') {
         ")->execute([
             $cid,
             $cname,
-            (int)$row['item_id'],
-            auctionMapCategory((string)$row['category'], (string)$row['code']),
-            (string)$row['name'],
+            $realItemId,
+            auctionMapCategory((string)($row['category'] ?? ''), (string)($row['code'] ?? '')),
+            (string)($row['name'] ?? ''),
             json_encode($itemData, JSON_UNESCAPED_UNICODE),
             $startBid,
             $buyout,

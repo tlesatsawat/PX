@@ -169,6 +169,8 @@
     document.getElementById('rpg-notify-title').innerHTML = `${iconImg('icon_alert.png')} ${escapeHtml(title || 'แจ้งเตือนจากระบบ')}`;
     document.getElementById('rpg-notify-message').innerHTML = String(message || '').replace(/\n/g, '<br>');
     document.getElementById('rpg-notify-icon').innerHTML = `<img src="${mapped}" class="ui-icon ui-icon-xl" alt="">`;
+    document.body.appendChild(overlay);
+    overlay.style.zIndex = '99999';
     overlay.classList.add('active');
   }
 
@@ -187,6 +189,8 @@
       LobbyState.confirmResolver = resolve;
       document.getElementById('rpg-confirm-title').innerHTML = `${iconImg('icon_alert.png')} ${escapeHtml(title || 'ยืนยันการดำเนินการ')}`;
       document.getElementById('rpg-confirm-message').innerHTML = String(message || '').replace(/\n/g, '<br>');
+      document.body.appendChild(overlay);
+      overlay.style.zIndex = '99999';
       overlay.classList.add('active');
     });
   }

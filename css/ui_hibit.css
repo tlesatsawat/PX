@@ -6730,3 +6730,21 @@ body.has-ui-hof-stage .hof-stage-wrap {
 }
 .auc-card-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .auc-mine-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+/* ==================== STANDARDIZED MODAL & ALERT Z-INDEX LAYER (v=auction_sql_zindex_v3) ==================== */
+#auction-modal.hibit-modal-window,
+#dungeon-lobby-modal.hibit-modal-window,
+#marriage-modal.hibit-modal-window,
+#matchmaking-modal.hibit-modal-window {
+  z-index: 1500 !important;
+}
+#rpg-notify-overlay,
+#rpg-confirm-overlay,
+#custom-alert-modal,
+#confirm-modal,
+.alert-overlay,
+.toast-notification,
+#rpg-toast-box,
+.rpg-toast {
+  z-index: 99999 !important;
+}
