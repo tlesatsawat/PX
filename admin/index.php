@@ -830,6 +830,9 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 <button type="button" class="nav-item" data-tab="news">
                     <img src="../assets/ui/icons/ic_bell_64.png" class="adm-ico" alt=""> ข่าวสาร (News Box)
                 </button>
+                <button type="button" class="nav-item" data-tab="starter">
+                    <img src="../assets/ui/icons/ic_crown_64.png" class="adm-ico" alt=""> ตั้งค่าตัวละครเริ่มต้น (Starter)
+                </button>
                 <button type="button" class="nav-item" data-tab="system">
                     <img src="../assets/ui/icons/ic_settings_64.png" class="adm-ico" alt=""> ตั้งค่าเซิร์ฟเวอร์ &amp; Logs
                 </button>
@@ -1612,6 +1615,17 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 </div>
                 <div id="petAdminMount"></div>
             </section>
+
+            <!-- Tab: Starter Character Configuration -->
+            <section id="tab-starter" class="tab-panel hidden">
+                <div class="topbar">
+                    <div>
+                        <h1>ตั้งค่าตัวละครเริ่มต้น (Starter Character Config)</h1>
+                        <p>กำหนดเลเวล VIP เหรียญทอง เพชร อุปกรณ์สวมใส่ 5 ช่อง ไอเทมในกระเป๋า สัตว์เลี้ยง และจดหมายต้อนรับสำหรับผู้เล่นใหม่และ Guest Play</p>
+                    </div>
+                </div>
+                <div id="starterAdminMount"></div>
+            </section>
         </main>
     </div>
 
@@ -1815,8 +1829,9 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
     <script src="../js/dungeonConfig.js?v=global_modal_v2"></script>
     <script src="js/dungeons_admin.js?v=global_modal_v2"></script>
     <script src="js/quests_admin.js?v=global_modal_v2"></script>
-    <script src="js/mail_admin.js?v=global_modal_v2"></script>
-    <script src="js/pets_admin.js?v=global_modal_v2"></script>
-    <script src="js/admin.js?v=global_modal_v2"></script>
+    <script src="js/mail_admin.js?v=starter_cfg_v1"></script>
+    <script src="js/pets_admin.js?v=starter_cfg_v1"></script>
+    <script src="js/starter_admin.js?v=starter_cfg_v1"></script>
+    <script src="js/admin.js?v=starter_cfg_v1"></script>
 </body>
 </html>

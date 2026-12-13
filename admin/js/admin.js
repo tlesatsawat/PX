@@ -99,6 +99,8 @@
         state.admin = admin;
         if (admin.csrf_token) {
             state.csrfToken = admin.csrf_token;
+            const metaCsrf = document.querySelector('meta[name="csrf-token"]');
+            if (metaCsrf) metaCsrf.setAttribute('content', admin.csrf_token);
         }
         $('adminDisplayName').textContent = admin.display_name || admin.username;
         $('adminUsernameLabel').textContent = '@' + admin.username;
@@ -160,6 +162,11 @@
         else if (tabName === 'pets') {
             if (window.PetAdminPanel && typeof window.PetAdminPanel.init === 'function') {
                 window.PetAdminPanel.init();
+            }
+        }
+        else if (tabName === 'starter') {
+            if (window.StarterAdminPanel && typeof window.StarterAdminPanel.init === 'function') {
+                window.StarterAdminPanel.init();
             }
         }
         else if (tabName === 'system') {

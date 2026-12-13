@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/db.php';
+require_once __DIR__ . '/_helpers.php';
 
 $pdo = getDB();
 ensureFashionColumns($pdo);
@@ -215,8 +215,8 @@ function handleCreateCharacter(PDO $pdo): void
     }
 
     $tpl = $templates[$classType];
-    $starterGold = (int)($pdo->query("SELECT setting_value FROM server_settings WHERE setting_key = 'starter_gold' LIMIT 1")->fetchColumn() ?: 5000);
-    $starterGems = (int)($pdo->query("SELECT setting_value FROM server_settings WHERE setting_key = 'starter_gems' LIMIT 1")->fetchColumn() ?: 300);
+    ploEnsureStarterSchemas($pdo);
+    $starterCfg = ploLoadStarterConfig($pdo);
 
     $pdo->beginTransaction();
     try {
@@ -234,8 +234,8 @@ function handleCreateCharacter(PDO $pdo): void
             $skinColor,
             $hairStyle,
             $hairColor,
-            $starterGold,
-            $starterGems,
+            (int)$starterCfg['starter_gold'],
+            (int)$starterCfg['starter_diamonds'],
             $tpl['hp'],
             $tpl['atk'],
             $tpl['def'],
@@ -244,14 +244,7 @@ function handleCreateCharacter(PDO $pdo): void
         ]);
         $charId = (int)$pdo->lastInsertId();
 
-        grantStarterEquipment($pdo, $charId, $classType);
-
-        // Initialize active quests
-        $qStmt = $pdo->query("SELECT id FROM quests WHERE is_active = 1");
-        $insQ = $pdo->prepare("INSERT IGNORE INTO character_quests (character_id, quest_id, progress, is_completed, is_claimed) VALUES (?, ?, 0, 0, 0)");
-        foreach ($qStmt->fetchAll() as $q) {
-            $insQ->execute([$charId, (int)$q['id']]);
-        }
+        ploApplyStarterConfig($pdo, $charId, $classType);
 
         $pdo->commit();
 

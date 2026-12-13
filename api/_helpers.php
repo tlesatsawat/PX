@@ -509,3 +509,327 @@ function ploEnsureMailSchema(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 }
+
+/**
+ * Ensures all columns/tables touched by Starter Character Configuration exist.
+ * MUST be called OUTSIDE any PDO transaction (MySQL ALTER/CREATE commits implicitly).
+ */
+function ploEnsureStarterSchemas(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+
+    try {
+        $cols = [];
+        foreach ($pdo->query("SHOW COLUMNS FROM characters")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+            $cols[strtolower((string)$c['Field'])] = true;
+        }
+        $alters = [
+            'energy' => "ALTER TABLE characters ADD COLUMN energy INT NOT NULL DEFAULT 100",
+            'max_energy' => "ALTER TABLE characters ADD COLUMN max_energy INT NOT NULL DEFAULT 100",
+            'vip_level' => "ALTER TABLE characters ADD COLUMN vip_level TINYINT UNSIGNED NOT NULL DEFAULT 0",
+            'vip_exp' => "ALTER TABLE characters ADD COLUMN vip_exp INT UNSIGNED NOT NULL DEFAULT 0",
+            'vip_expire_at' => "ALTER TABLE characters ADD COLUMN vip_expire_at DATETIME NULL DEFAULT NULL",
+        ];
+        foreach ($alters as $col => $sql) {
+            if (!isset($cols[$col])) {
+                try { $pdo->exec($sql); } catch (Throwable $e) {}
+            }
+        }
+    } catch (Throwable $e) {
+    }
+
+    try { ploEnsurePetSchema($pdo); } catch (Throwable $e) {}
+    try { ploEnsureMailSchema($pdo); } catch (Throwable $e) {}
+}
+
+/**
+ * Default Starter Character Configuration (resolves built-in starter item IDs if present).
+ */
+function ploGetDefaultStarterConfig(PDO $pdo): array
+{
+    $legacyGold = 50000;
+    $legacyGems = 1000;
+    try {
+        $gVal = $pdo->query("SELECT setting_value FROM server_settings WHERE setting_key = 'starter_gold' LIMIT 1")->fetchColumn();
+        if ($gVal !== false && $gVal !== null && $gVal !== '') $legacyGold = max(0, (int)$gVal);
+        $dVal = $pdo->query("SELECT setting_value FROM server_settings WHERE setting_key = 'starter_gems' LIMIT 1")->fetchColumn();
+        if ($dVal !== false && $dVal !== null && $dVal !== '') $legacyGems = max(0, (int)$dVal);
+    } catch (Throwable $e) {
+    }
+
+    $codeIds = [];
+    try {
+        $stmt = $pdo->query("SELECT id, code FROM items WHERE code IN ('wpn_brass_cannon','cloth_novice_robe','hat_leather_cap','stone_enhance_basic','cons_hp_potion')");
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $codeIds[(string)$r['code']] = (int)$r['id'];
+        }
+    } catch (Throwable $e) {
+    }
+
+    $defaultBag = [];
+    if (!empty($codeIds['stone_enhance_basic'])) {
+        $defaultBag[] = ['item_id' => $codeIds['stone_enhance_basic'], 'qty' => 10, 'enhance' => 0];
+    }
+    if (!empty($codeIds['cons_hp_potion'])) {
+        $defaultBag[] = ['item_id' => $codeIds['cons_hp_potion'], 'qty' => 5, 'enhance' => 0];
+    }
+
+    return [
+        'starter_level' => 1,
+        'starter_exp' => 0,
+        'starter_vip_level' => 0,
+        'starter_gold' => $legacyGold,
+        'starter_diamonds' => $legacyGems,
+        'starter_stamina' => 100,
+        'starter_equipment' => [
+            'weapon' => ['item_id' => $codeIds['wpn_brass_cannon'] ?? 0, 'enhance' => 0],
+            'cloth' => ['item_id' => $codeIds['cloth_novice_robe'] ?? 0, 'enhance' => 0],
+            'hat' => ['item_id' => $codeIds['hat_leather_cap'] ?? 0, 'enhance' => 0],
+            'accessory' => ['item_id' => 0, 'enhance' => 0],
+            'wing' => ['item_id' => 0, 'enhance' => 0],
+        ],
+        'starter_bag_items' => $defaultBag,
+        'starter_pet_id' => 0,
+        'starter_mail_title' => 'ยินดีต้อนรับสู่ Pixel Legends Online!',
+        'starter_mail_body' => 'ขอต้อนรับนักรบหน้าใหม่! ของขวัญและอุปกรณ์เริ่มต้นพร้อมใช้งานแล้ว ขอให้สนุกกับการผจญภัย!',
+    ];
+}
+
+/**
+ * Loads saved starter config from server_settings.starter_config_json (or defaults).
+ */
+function ploLoadStarterConfig(PDO $pdo, ?bool &$hasSaved = null): array
+{
+    $defaults = ploGetDefaultStarterConfig($pdo);
+    $hasSaved = false;
+    try {
+        $raw = $pdo->query("SELECT setting_value FROM server_settings WHERE setting_key = 'starter_config_json' LIMIT 1")->fetchColumn();
+        if ($raw) {
+            $saved = json_decode((string)$raw, true);
+            if (is_array($saved)) {
+                $hasSaved = true;
+                $equipIn = is_array($saved['starter_equipment'] ?? null) ? $saved['starter_equipment'] : [];
+                $cleanEquip = [];
+                foreach (['weapon', 'cloth', 'hat', 'accessory', 'wing'] as $slot) {
+                    $row = is_array($equipIn[$slot] ?? null) ? $equipIn[$slot] : [];
+                    $cleanEquip[$slot] = [
+                        'item_id' => max(0, (int)($row['item_id'] ?? 0)),
+                        'enhance' => max(0, min(15, (int)($row['enhance'] ?? 0))),
+                    ];
+                }
+                $bagIn = is_array($saved['starter_bag_items'] ?? null) ? $saved['starter_bag_items'] : [];
+                $cleanBag = [];
+                foreach ($bagIn as $b) {
+                    $iid = max(0, (int)($b['item_id'] ?? 0));
+                    if ($iid > 0) {
+                        $cleanBag[] = [
+                            'item_id' => $iid,
+                            'qty' => max(1, min(9999, (int)($b['qty'] ?? 1))),
+                            'enhance' => max(0, min(15, (int)($b['enhance'] ?? 0))),
+                        ];
+                    }
+                }
+                return [
+                    'starter_level' => max(1, min(99, (int)($saved['starter_level'] ?? $defaults['starter_level']))),
+                    'starter_exp' => max(0, (int)($saved['starter_exp'] ?? $defaults['starter_exp'])),
+                    'starter_vip_level' => max(0, min(12, (int)($saved['starter_vip_level'] ?? $defaults['starter_vip_level']))),
+                    'starter_gold' => max(0, (int)($saved['starter_gold'] ?? $defaults['starter_gold'])),
+                    'starter_diamonds' => max(0, (int)($saved['starter_diamonds'] ?? $defaults['starter_diamonds'])),
+                    'starter_stamina' => max(1, min(999, (int)($saved['starter_stamina'] ?? $defaults['starter_stamina']))),
+                    'starter_equipment' => $cleanEquip,
+                    'starter_bag_items' => $cleanBag,
+                    'starter_pet_id' => max(0, (int)($saved['starter_pet_id'] ?? 0)),
+                    'starter_mail_title' => trim((string)($saved['starter_mail_title'] ?? '')),
+                    'starter_mail_body' => trim((string)($saved['starter_mail_body'] ?? '')),
+                ];
+            }
+        }
+    } catch (Throwable $e) {
+    }
+    return $defaults;
+}
+
+/**
+ * Applies the Admin Starter Character Configuration to a newly inserted character.
+ * Call ploEnsureStarterSchemas($pdo) BEFORE beginning the transaction.
+ */
+function ploApplyStarterConfig(PDO $pdo, int $charId, string $classType = 'gunner'): array
+{
+    $hasSaved = false;
+    $cfg = ploLoadStarterConfig($pdo, $hasSaved);
+
+    $level = max(1, min(99, (int)$cfg['starter_level']));
+    $exp = max(0, (int)$cfg['starter_exp']);
+    $vipLevel = max(0, min(12, (int)$cfg['starter_vip_level']));
+    $gold = max(0, (int)$cfg['starter_gold']);
+    $diamonds = max(0, (int)$cfg['starter_diamonds']);
+    $stamina = max(1, min(999, (int)$cfg['starter_stamina']));
+
+    $extraLevels = max(0, $level - 1);
+    $statPoints = 5 + ($extraLevels * 5);
+    $addHp = $extraLevels * 45;
+    $addAtk = $extraLevels * 6;
+    $addDef = $extraLevels * 4;
+    $addAgi = $extraLevels * 2;
+    $addLuk = $extraLevels * 2;
+
+    $charCols = [];
+    foreach ($pdo->query("SHOW COLUMNS FROM characters")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        $charCols[strtolower((string)$c['Field'])] = true;
+    }
+
+    $sets = [
+        "level = ?",
+        "exp = ?",
+        "gold = ?",
+        "gems = ?",
+        "stat_points = ?",
+        "hp = hp + ?",
+        "atk = atk + ?",
+        "def = def + ?",
+        "agi = agi + ?",
+        "luk = luk + ?",
+    ];
+    $params = [$level, $exp, $gold, $diamonds, $statPoints, $addHp, $addAtk, $addDef, $addAgi, $addLuk];
+
+    if (isset($charCols['energy'])) {
+        $sets[] = "energy = ?";
+        $params[] = $stamina;
+    }
+    if (isset($charCols['max_energy'])) {
+        $sets[] = "max_energy = GREATEST(max_energy, ?)";
+        $params[] = $stamina;
+    }
+    if (isset($charCols['vip_level'])) {
+        $sets[] = "vip_level = ?";
+        $params[] = $vipLevel;
+    }
+    if (isset($charCols['vip_exp'])) {
+        $vipExpMap = [0 => 0, 1 => 0, 2 => 300, 3 => 800, 4 => 1200, 5 => 2000, 6 => 3200, 7 => 4800, 8 => 7000, 9 => 10000, 10 => 14000, 11 => 19000, 12 => 25000];
+        $sets[] = "vip_exp = ?";
+        $params[] = $vipExpMap[$vipLevel] ?? 0;
+    }
+    if (isset($charCols['vip_expire_at'])) {
+        if ($vipLevel > 0) {
+            $sets[] = "vip_expire_at = DATE_ADD(NOW(), INTERVAL 365 DAY)";
+        } else {
+            $sets[] = "vip_expire_at = NULL";
+        }
+    }
+
+    $params[] = $charId;
+    $pdo->prepare("UPDATE characters SET " . implode(', ', $sets) . " WHERE id = ?")->execute($params);
+
+    // 1. Starter Equipped Gear (5 slots)
+    $slotFallback = [
+        'weapon' => 'weapon',
+        'cloth' => 'armor',
+        'hat' => 'helmet',
+        'accessory' => 'ring1',
+        'wing' => 'wings',
+    ];
+    $findItemStmt = $pdo->prepare("SELECT id, code, category FROM items WHERE id = ? LIMIT 1");
+    $insItemStmt = $pdo->prepare("
+        INSERT INTO character_items (character_id, item_id, quantity, is_equipped, equip_slot, enhance_level)
+        VALUES (?, ?, ?, ?, ?, ?)
+    ");
+
+    $equippedAdded = 0;
+    $usedSlots = [];
+    foreach ($slotFallback as $slotKey => $fallbackEquipSlot) {
+        $slotCfg = $cfg['starter_equipment'][$slotKey] ?? ['item_id' => 0, 'enhance' => 0];
+        $itemId = (int)($slotCfg['item_id'] ?? 0);
+        $enh = max(0, min(15, (int)($slotCfg['enhance'] ?? 0)));
+        if ($itemId <= 0) continue;
+
+        $findItemStmt->execute([$itemId]);
+        $itemRow = $findItemStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$itemRow) continue;
+
+        $equipSlot = ploEquipSlotForItem((string)$itemRow['category'], (string)$itemRow['code']);
+        if ($equipSlot === '') {
+            $equipSlot = $fallbackEquipSlot;
+        }
+        if ($equipSlot === 'ring1' && isset($usedSlots['ring1'])) {
+            $equipSlot = 'ring2';
+        }
+        $usedSlots[$equipSlot] = true;
+        $insItemStmt->execute([$charId, $itemId, 1, 1, $equipSlot, $enh]);
+        $equippedAdded++;
+    }
+
+    // Legacy fallback only if Admin has never saved starter_config_json AND nothing was equipped
+    if (!$hasSaved && $equippedAdded === 0 && function_exists('grantStarterEquipment')) {
+        grantStarterEquipment($pdo, $charId, $classType);
+    } else {
+        // 2. Starter Bag Items
+        foreach (($cfg['starter_bag_items'] ?? []) as $bagRow) {
+            $itemId = (int)($bagRow['item_id'] ?? 0);
+            $qty = max(1, min(9999, (int)($bagRow['qty'] ?? 1)));
+            $enh = max(0, min(15, (int)($bagRow['enhance'] ?? 0)));
+            if ($itemId <= 0) continue;
+
+            $findItemStmt->execute([$itemId]);
+            if (!$findItemStmt->fetch(PDO::FETCH_ASSOC)) continue;
+
+            $insItemStmt->execute([$charId, $itemId, $qty, 0, null, $enh]);
+        }
+    }
+
+    // 3. Starter Pet (auto-deploy)
+    $petId = (int)($cfg['starter_pet_id'] ?? 0);
+    if ($petId > 0) {
+        try {
+            $pStmt = $pdo->prepare("SELECT id, name FROM pets WHERE id = ? LIMIT 1");
+            $pStmt->execute([$petId]);
+            $petRow = $pStmt->fetch(PDO::FETCH_ASSOC);
+            if ($petRow) {
+                $cpCols = [];
+                foreach ($pdo->query("SHOW COLUMNS FROM character_pets")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+                    $cpCols[strtolower((string)$c['Field'])] = true;
+                }
+                if (isset($cpCols['is_deployed'])) {
+                    $pdo->prepare("INSERT INTO character_pets (character_id, pet_id, nickname, level, exp, is_deployed) VALUES (?, ?, ?, 1, 0, 1)")
+                        ->execute([$charId, $petId, (string)$petRow['name']]);
+                } else {
+                    $pdo->prepare("INSERT INTO character_pets (character_id, pet_id, nickname, level, exp) VALUES (?, ?, ?, 1, 0)")
+                        ->execute([$charId, $petId, (string)$petRow['name']]);
+                }
+                $charPetId = (int)$pdo->lastInsertId();
+                if ($charPetId > 0) {
+                    $pdo->prepare("UPDATE characters SET active_pet_id = ? WHERE id = ?")->execute([$charPetId, $charId]);
+                }
+            }
+        } catch (Throwable $e) {
+            // Non-fatal if pets table unavailable
+        }
+    }
+
+    // 4. Welcome Mail
+    $mailTitle = trim((string)($cfg['starter_mail_title'] ?? ''));
+    $mailBody = trim((string)($cfg['starter_mail_body'] ?? ''));
+    if ($mailTitle !== '') {
+        try {
+            $pdo->prepare("
+                INSERT INTO mails (recipient_id, sender_id, sender_name, mail_type, title, content, gold_amount, diamond_amount, attachments, is_read, is_claimed, expires_at)
+                VALUES (?, 0, 'GM System', 'SYSTEM', ?, ?, 0, 0, NULL, 0, 0, DATE_ADD(NOW(), INTERVAL 30 DAY))
+            ")->execute([$charId, mb_substr($mailTitle, 0, 140), $mailBody !== '' ? $mailBody : $mailTitle]);
+        } catch (Throwable $e) {
+            // Non-fatal
+        }
+    }
+
+    // 5. Initialize active quests
+    try {
+        $qStmt = $pdo->query("SELECT id FROM quests WHERE is_active = 1");
+        $insQ = $pdo->prepare("INSERT IGNORE INTO character_quests (character_id, quest_id, progress, is_completed, is_claimed) VALUES (?, ?, 0, 0, 0)");
+        foreach ($qStmt->fetchAll(PDO::FETCH_ASSOC) as $q) {
+            $insQ->execute([$charId, (int)$q['id']]);
+        }
+    } catch (Throwable $e) {
+    }
+
+    return $cfg;
+}

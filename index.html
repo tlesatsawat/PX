@@ -970,9 +970,9 @@
     </section>
   </div>
 
-  <script src="js/audio.js?v=global_modal_v2"></script>
-  <script src="js/weaponConfig.js?v=global_modal_v2"></script>
-  <script src="js/auth.js?v=global_modal_v2"></script>
+  <script src="js/audio.js?v=starter_cfg_v1"></script>
+  <script src="js/weaponConfig.js?v=starter_cfg_v1"></script>
+  <script src="js/auth.js?v=starter_cfg_v1"></script>
   <script>
     (function () {
       var eyeBtn = document.getElementById('loginTogglePwd');
@@ -1004,12 +1004,34 @@
         });
       }
       if (guestBtn) {
-        guestBtn.addEventListener('click', function () {
-          var regTab = document.getElementById('tabRegisterBtn');
-          if (regTab) regTab.click();
-          var ru = document.getElementById('regUsername');
-          if (ru && !ru.value) ru.value = 'guest_' + Math.floor(1000 + Math.random() * 9000);
-          ru && ru.focus();
+        guestBtn.addEventListener('click', async function () {
+          if (guestBtn.disabled) return;
+          var labelSpan = guestBtn.querySelector('span');
+          var origText = labelSpan ? labelSpan.textContent : 'ทดลองเล่นด่วน (GUEST PLAY)';
+          guestBtn.disabled = true;
+          if (labelSpan) labelSpan.textContent = 'กำลังสร้างตัวละครเริ่มต้น...';
+          try {
+            var res = await fetch('api/auth.php?action=guest_login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: '{}'
+            });
+            var data = await res.json();
+            if (!res.ok || data.ok === false) {
+              throw new Error((data && data.error) || ('HTTP ' + res.status));
+            }
+            if (data.token) {
+              try { localStorage.setItem('pl_auth_token', data.token); } catch (_) {}
+            }
+            window.location.href = 'play.html';
+          } catch (err) {
+            guestBtn.disabled = false;
+            if (labelSpan) labelSpan.textContent = origText;
+            if (typeof window.showGameAlert === 'function') {
+              await window.showGameAlert('ทดลองเล่นไม่สำเร็จ', (err && err.message) || 'ไม่สามารถสร้างบัญชีทดลองเล่นได้', 'error');
+            }
+          }
         });
       }
     })();
