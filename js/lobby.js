@@ -1023,10 +1023,17 @@
     const eq = LobbyState.equipped || {};
     const st = LobbyState.stats || {};
     const ch = LobbyState.character || {};
-    const nameEl = document.getElementById('inv-char-name');
-    const metaEl = document.getElementById('inv-char-meta');
-    if (nameEl) nameEl.textContent = ch.name || 'Hero';
-    if (metaEl) metaEl.innerHTML = `${lvBadge(ch.level || 1, 'sm')} <span>${escapeHtml(ch.guild_name || 'ไม่มีสังกัด')}</span>`;
+    const bannerEl = document.getElementById('inv-player-banner');
+    const guildName = ch.guild_name ? String(ch.guild_name).trim() : '';
+    if (bannerEl) {
+      bannerEl.innerHTML = `
+        ${lvBadge(ch.level || 1, 'sm')}
+        <span class="inv-header-sep">|</span>
+        <span class="${guildName ? 'inv-guild-badge' : 'inv-guild-none'}">${escapeHtml(guildName || 'ไร้สังกัด')}</span>
+        <span class="inv-header-sep">|</span>
+        <strong id="inv-char-name" class="inv-player-name">${escapeHtml(ch.name || 'Hero')}</strong>
+      `;
+    }
     const invGoldValEl = document.getElementById('inv-gold-val');
     const invGemValEl = document.getElementById('inv-diamond-val');
     if (invGoldValEl) invGoldValEl.textContent = Number(ch.gold ?? ch.coins ?? 0).toLocaleString();
