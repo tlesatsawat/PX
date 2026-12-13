@@ -12,12 +12,19 @@
   };
 
   const CONDITION_LABELS = {
+    KILL_BOSS:       'สังหารบอสเจาะจงตัว (KILL_BOSS)',
+    CLEAR_DUNGEON:   'ผ่านด่านดันเจี้ยน / บทเนื้อเรื่อง (CLEAR_DUNGEON)',
     KILL_MONSTER:    'กำจัดมอนสเตอร์ลูกสมุนครบ X ตัว (KILL_MONSTER)',
-    CLEAR_DUNGEON:   'ผ่านด่านดันเจี้ยน / ปราบบอส (CLEAR_DUNGEON)',
+    DAILY_LOGIN:     'ล็อกอินเข้าเกมประจำวัน (DAILY_LOGIN)',
     WIN_PVP:         'ชนะโหมดประลอง PvP ครบ X ครั้ง (WIN_PVP)',
     ENHANCE_ATTEMPT: 'กดตีบวกที่โรงตีเหล็กครบ X ครั้ง (ENHANCE_ATTEMPT)',
+    REACH_ENHANCE:   'ตีบวกอุปกรณ์ให้ถึง +X (REACH_ENHANCE)',
     FEED_PET:        'ให้อาหารสัตว์เลี้ยงครบ X ครั้ง (FEED_PET)',
-    SPEND_GOLD:      'ใช้จ่ายเหรียญทองครบ X เหรียญ (SPEND_GOLD)',
+    SPEND_GOLD:      'ซื้อของ/ประมูลครบ X ครั้ง (SPEND_GOLD)',
+    REACH_LEVEL:     'ถึงเลเวลตัวละคร X (REACH_LEVEL)',
+    REACH_FC:        'พลังรบ FC ถึง X (REACH_FC)',
+    TOTAL_WINS:      'สะสมชัยชนะรวม X ครั้ง (TOTAL_WINS)',
+    REACH_VIP:       'ระดับ VIP ถึง X (REACH_VIP)',
   };
 
   function getDungeonStageList() {
@@ -52,8 +59,10 @@
 
     const filterBtns = [
       ['ALL', 'ทั้งหมด'],
+      ['MAIN', 'เนื้อเรื่องหลัก (MAIN)'],
       ['DAILY', 'รายวัน (DAILY)'],
-      ['MAIN', 'ภารกิจหลัก (MAIN)'],
+      ['BOUNTY', 'ล่าค่าหัวบอส (BOUNTY)'],
+      ['ACHIEVEMENT', 'ความสำเร็จ (ACHIEVEMENT)'],
       ['EVENT', 'กิจกรรม (EVENT)'],
     ].map(([k, lbl]) => `
       <button type="button" class="btn ${State.categoryFilter === k ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="QuestAdminPanel.setFilter('${k}')">${lbl}</button>
@@ -150,8 +159,12 @@
       `<option value="${k}" ${d.condition_type === k ? 'selected' : ''}>${lbl}</option>`
     ).join('');
     const stages = getDungeonStageList();
-    const stageOpts = [`<option value="">ทุกด่านดันเจี้ยน (ไม่เจาะจง)</option>`]
-      .concat(stages.map((s) => `<option value="${s.id}" ${d.target_id === s.id ? 'selected' : ''}>${s.name}</option>`)).join('');
+    const bosses = (global.DungeonDataStore && typeof global.DungeonDataStore.getBosses === 'function')
+      ? global.DungeonDataStore.getBosses()
+      : [];
+    const targetList = d.condition_type === 'KILL_BOSS' ? bosses : stages;
+    const stageOpts = [`<option value="">ทุกด่าน / บอส (ไม่เจาะจง)</option>`]
+      .concat(targetList.map((s) => `<option value="${s.id}" ${d.target_id === s.id ? 'selected' : ''}>${s.name}</option>`)).join('');
 
     const itemOpts = State.items.map((it) =>
       `<option value="${it.id}">[#${it.id}] ${it.name} (${it.rarity})</option>`
@@ -180,8 +193,10 @@
         <div class="form-group">
           <label>หมวดหมู่ (Category)</label>
           <select id="q-category">
+            <option value="MAIN" ${d.category === 'MAIN' ? 'selected' : ''}>MAIN (ภารกิจเนื้อเรื่องหลัก)</option>
             <option value="DAILY" ${d.category === 'DAILY' ? 'selected' : ''}>DAILY (รายวัน รีเซ็ตเที่ยงคืน)</option>
-            <option value="MAIN" ${d.category === 'MAIN' ? 'selected' : ''}>MAIN (ภารกิจหลัก)</option>
+            <option value="BOUNTY" ${d.category === 'BOUNTY' ? 'selected' : ''}>BOUNTY (ล่าค่าหัวบอส)</option>
+            <option value="ACHIEVEMENT" ${d.category === 'ACHIEVEMENT' ? 'selected' : ''}>ACHIEVEMENT (ความสำเร็จ)</option>
             <option value="EVENT" ${d.category === 'EVENT' ? 'selected' : ''}>EVENT (กิจกรรมพิเศษ)</option>
           </select>
         </div>
@@ -205,7 +220,7 @@
         </div>
       </div>
 
-      <div class="form-group" id="q-target-stage-wrap" style="display:${d.condition_type === 'CLEAR_DUNGEON' ? 'block' : 'none'};">
+      <div class="form-group" id="q-target-stage-wrap" style="display:${(d.condition_type === 'CLEAR_DUNGEON' || d.condition_type === 'KILL_BOSS') ? 'block' : 'none'};">
         <label>เจาะจงด่าน / บอส (Optional)</label>
         <select id="q-target-id">${stageOpts}</select>
       </div>
@@ -250,9 +265,12 @@
       if (wrap) wrap.classList.add('hidden');
     },
     onConditionChange(val) {
-      if (State.draft) State.draft.condition_type = val;
-      const w = document.getElementById('q-target-stage-wrap');
-      if (w) w.style.display = val === 'CLEAR_DUNGEON' ? 'block' : 'none';
+      this.syncDraftInputs();
+      if (State.draft) {
+        State.draft.condition_type = val;
+        State.draft.target_id = '';
+      }
+      renderFormModal();
     },
     addDraftItem() {
       if (!State.draft || !State.items.length) return;

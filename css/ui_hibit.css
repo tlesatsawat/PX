@@ -6882,3 +6882,367 @@ body.has-ui-hof-stage .hof-stage-wrap {
 .guild-member-table td .hibit-lv-badge {
   margin: -3px 0;
 }
+
+/* ==================== STORY CUTSCENE DIALOGUE OVERLAY (v=boss_story_quest_v1) ==================== */
+.story-cutscene-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 98000 !important;
+  background: linear-gradient(180deg, rgba(8, 5, 18, 0.42) 0%, rgba(10, 6, 22, 0.88) 100%) !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 12px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+}
+.story-cutscene-stage {
+  width: min(860px, 94dvw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.story-chapter-ribbon {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  background: linear-gradient(90deg, #3b1c63, #1e1238);
+  border: 2px solid #eab308;
+  border-radius: 8px;
+  color: #fde047;
+  font-size: clamp(11px, 2.8dvh, 14px);
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+}
+.story-chapter-ribbon img { width: 18px; height: 18px; image-rendering: pixelated; }
+.story-dialogue-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(10px, 2.4dvh, 16px) clamp(12px, 2.6dvw, 18px);
+  border-style: solid;
+  border-width: 14px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/128bit/modal_frame_128.png?v=boss_story_quest_v1');
+  border-image-slice: 32 fill;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85);
+}
+.story-portrait-frame {
+  width: clamp(74px, 20dvh, 118px);
+  height: clamp(74px, 20dvh, 118px);
+  flex-shrink: 0;
+  border: 2px solid #f59e0b;
+  border-radius: 10px;
+  background: radial-gradient(circle, rgba(64, 34, 110, 0.9), rgba(18, 10, 34, 0.96));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px;
+}
+.story-portrait-frame.side-right {
+  border-color: #f43f5e;
+  background: radial-gradient(circle, rgba(96, 22, 46, 0.9), rgba(22, 8, 22, 0.96));
+}
+.story-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.story-text-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.story-speaker-name {
+  font-size: clamp(13px, 3.2dvh, 16px);
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 2px 3px #000;
+}
+.story-dialogue-text {
+  font-size: clamp(12px, 2.9dvh, 15px);
+  line-height: 1.5;
+  color: #f8fafc;
+  min-height: 36px;
+}
+.story-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+.story-step-indicator {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+.story-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.story-btn-skip {
+  padding: 6px 12px;
+  background: rgba(30, 22, 54, 0.9);
+  border: 1.5px solid #64748b;
+  border-radius: 6px;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.story-btn-next {
+  padding: 6px 16px;
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+  border: 1.5px solid #fef08a;
+  border-radius: 6px;
+  color: #1c1004;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* ==================== 4-TAB QUESTS & STORY 128-BIT MODAL (v=boss_story_quest_v1) ==================== */
+#modal-quests .quest-modal-128 {
+  width: min(94dvw, 940px) !important;
+  max-width: min(94dvw, 940px) !important;
+  height: min(90dvh, 560px) !important;
+  max-height: min(90dvh, 560px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-style: solid !important;
+  border-width: 14px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/128bit/modal_frame_128.png?v=boss_story_quest_v1') !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+}
+#modal-quests .quest-modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  overflow: hidden !important;
+}
+.quest-cat-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+}
+.quest-cat-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: clamp(5px, 1.4dvh, 9px) 6px;
+  background: linear-gradient(180deg, #271b45, #17102c);
+  border: 1.5px solid #5b4880;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: clamp(10.5px, 2.5dvh, 13px);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.quest-cat-tab.active {
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+  border-color: #fef08a;
+  color: #1c1004;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+}
+.quest-context-banner {
+  flex-shrink: 0;
+}
+.quest-story-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, rgba(46, 22, 82, 0.92), rgba(20, 14, 42, 0.94));
+  border: 1.5px solid #d4af37;
+  border-radius: 10px;
+}
+.quest-story-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.quest-story-boss-ico {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: rgba(12, 8, 26, 0.9);
+  border: 1.5px solid #eab308;
+  border-radius: 8px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.quest-activity-box {
+  padding: 8px 12px;
+  background: linear-gradient(90deg, rgba(30, 18, 58, 0.94), rgba(16, 12, 34, 0.94));
+  border: 1.5px solid #d4af37;
+  border-radius: 10px;
+}
+.quest-activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde047;
+  margin-bottom: 6px;
+}
+.quest-activity-track {
+  position: relative;
+  height: 10px;
+  background: #0c081a;
+  border: 1px solid #4c3b73;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.quest-activity-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  transition: width 0.25s ease;
+}
+.quest-chests-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.quest-chest-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px;
+  background: rgba(15, 11, 30, 0.88);
+  border: 1.5px solid #4c3b73;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.quest-chest-node img { width: 22px; height: 22px; image-rendering: pixelated; }
+.quest-chest-node.can-claim {
+  border-color: #fde047;
+  background: rgba(120, 74, 14, 0.45);
+  color: #fef08a;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+}
+.quest-chest-node.is-claimed {
+  opacity: 0.55;
+  border-color: #10b981;
+  color: #6ee7b7;
+}
+.quest-list-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+}
+.quest-card-128 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(28, 20, 50, 0.94), rgba(16, 12, 32, 0.96));
+  border: 1.5px solid #4c3b73;
+  border-radius: 10px;
+}
+.quest-card-128.ready-claim {
+  border-color: #22c55e;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+}
+.quest-card-128.is-claimed {
+  opacity: 0.65;
+}
+.quest-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.quest-card-title {
+  font-weight: 800;
+  font-size: clamp(12px, 2.7dvh, 14px);
+  color: #fde047;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quest-card-desc {
+  font-size: clamp(10.5px, 2.3dvh, 12px);
+  color: #cbd5e1;
+  margin: 2px 0 5px;
+}
+.quest-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quest-prog-bar {
+  flex: 1;
+  height: 7px;
+  background: #090710;
+  border: 1px solid #3c2f5c;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.quest-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+}
+.quest-card-128.ready-claim .quest-prog-fill {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+.quest-rewards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+}
+.quest-rw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(10, 8, 22, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.quest-rw-chip img { width: 14px; height: 14px; image-rendering: pixelated; }
+.quest-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}

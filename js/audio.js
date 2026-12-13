@@ -620,26 +620,55 @@
       if (this.muted || this.sfxVolume <= 0.01) return;
       const t = String(monsterType || 'slime').toLowerCase();
       const a = String(action || 'attack').toLowerCase();
-      let file = 'slime_attack.wav';
-      if (a === 'death' || a === 'die') {
-        file = 'boss_death.wav';
-      } else if (a === 'step' || a === 'walk' || a === 'move') {
-        file = (t.includes('golem') || t.includes('yeti') || t.includes('boss')) ? 'golem_step.wav' : 'slime_step.wav';
-      } else if (t.includes('dragon') || t.includes('ignis')) {
-        file = (a === 'roar') ? 'dragon_roar.wav' : 'dragon_firebreath.wav';
-      } else if (t.includes('witch') || t.includes('anubis') || t.includes('chronos')) {
-        file = 'witch_cast.wav';
-      } else if (t.includes('yeti')) {
-        file = 'yeti_roar.wav';
-      } else if (t.includes('golem')) {
-        file = 'golem_smash.wav';
-      } else if (t.includes('ant') || t.includes('bee')) {
-        file = 'ant_bite.wav';
+      // Direct exact WAV filename support for the 6 new Story Campaign Bosses
+      const directBossSfx = {
+        queen_ant_screech: 'queen_ant_screech.wav',
+        queen_ant_acid: 'queen_ant_acid.wav',
+        pirate_cannon_blast: 'pirate_cannon_blast.wav',
+        pirate_laugh: 'pirate_laugh.wav',
+        sylphina_wind: 'sylphina_wind.wav',
+        sylphina_vine: 'sylphina_vine.wav',
+        mecha_laser: 'mecha_laser.wav',
+        mecha_stomp: 'mecha_stomp.wav',
+        malakor_meteor: 'malakor_meteor.wav',
+        malakor_teleport: 'malakor_teleport.wav',
+        bahamut_roar: 'bahamut_roar.wav',
+        bahamut_nova: 'bahamut_nova.wav',
+      };
+      let file = directBossSfx[t] || directBossSfx[a] || 'slime_attack.wav';
+      if (!directBossSfx[t] && !directBossSfx[a]) {
+        if (a === 'death' || a === 'die') {
+          file = 'boss_death.wav';
+        } else if (t.includes('queen_ant') || t.includes('carmin')) {
+          file = (a === 'acid' || a === 'attack') ? 'queen_ant_acid.wav' : 'queen_ant_screech.wav';
+        } else if (t.includes('pirate_king') || t.includes('ironbeard')) {
+          file = (a === 'laugh' || a === 'enrage' || a === 'roar') ? 'pirate_laugh.wav' : 'pirate_cannon_blast.wav';
+        } else if (t.includes('forest_queen') || t.includes('sylphina')) {
+          file = (a === 'vine' || a === 'bind') ? 'sylphina_vine.wav' : 'sylphina_wind.wav';
+        } else if (t.includes('mecha_titan') || t.includes('omega')) {
+          file = (a === 'stomp' || a === 'step' || a === 'move') ? 'mecha_stomp.wav' : 'mecha_laser.wav';
+        } else if (t.includes('shadow_lord') || t.includes('malakor')) {
+          file = (a === 'teleport' || a === 'move') ? 'malakor_teleport.wav' : 'malakor_meteor.wav';
+        } else if (t.includes('bahamut')) {
+          file = (a === 'roar' || a === 'phase2' || a === 'awaken') ? 'bahamut_roar.wav' : 'bahamut_nova.wav';
+        } else if (a === 'step' || a === 'walk' || a === 'move') {
+          file = (t.includes('golem') || t.includes('yeti') || t.includes('boss')) ? 'golem_step.wav' : 'slime_step.wav';
+        } else if (t.includes('dragon') || t.includes('ignis')) {
+          file = (a === 'roar') ? 'dragon_roar.wav' : 'dragon_firebreath.wav';
+        } else if (t.includes('witch') || t.includes('anubis') || t.includes('chronos')) {
+          file = 'witch_cast.wav';
+        } else if (t.includes('yeti')) {
+          file = 'yeti_roar.wav';
+        } else if (t.includes('golem')) {
+          file = 'golem_smash.wav';
+        } else if (t.includes('ant') || t.includes('bee')) {
+          file = 'ant_bite.wav';
+        }
       }
       try {
-        const audio = new Audio('sfx/monsters/' + file);
+        const audio = new Audio('sfx/monsters/' + file + '?v=boss_story_quest_v1');
         audio.volume = Math.max(0, Math.min(1, Number(this.sfxVolume || 0.7)));
-        audio.playbackRate = 0.92 + Math.random() * 0.16;
+        audio.playbackRate = 0.94 + Math.random() * 0.12;
         audio.play().catch(() => {});
       } catch (_) {}
     },

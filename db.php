@@ -413,6 +413,21 @@ function ensureExtraColumns(PDO $pdo): void
         $pdo->exec("ALTER TABLE characters ADD COLUMN spouse_name VARCHAR(40) NULL");
     }
 
+    // Story Campaign progress columns on users
+    try {
+        $uCols = [];
+        foreach ($pdo->query("SHOW COLUMNS FROM users")->fetchAll() as $c) {
+            $uCols[$c['Field']] = true;
+        }
+        if (!isset($uCols['story_chapter'])) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN story_chapter INT NOT NULL DEFAULT 1");
+        }
+        if (!isset($uCols['story_stage'])) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN story_stage INT NOT NULL DEFAULT 1");
+        }
+    } catch (Throwable $e) {
+    }
+
     $ciCols = [];
     foreach ($pdo->query("SHOW COLUMNS FROM character_items")->fetchAll() as $c) {
         $ciCols[$c['Field']] = true;

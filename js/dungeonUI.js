@@ -60,11 +60,13 @@
   /* =========================================================================
      2. DUNGEON EXPEDITION LOBBY
      ========================================================================= */
-  async function openDungeonModal() {
+  async function openDungeonModal(preselectDungeonId) {
     if (!global.DungeonDataStore) return;
     await global.DungeonDataStore.syncFromServer();
     const list = global.DungeonDataStore.getDungeons(false);
-    if (!list.find((d) => d.id === DungeonUIState.selectedDungeonId) && list.length > 0) {
+    if (preselectDungeonId && list.find((d) => d.id === preselectDungeonId)) {
+      DungeonUIState.selectedDungeonId = preselectDungeonId;
+    } else if (!list.find((d) => d.id === DungeonUIState.selectedDungeonId) && list.length > 0) {
       DungeonUIState.selectedDungeonId = list[0].id;
     }
     const cur = global.DungeonDataStore.getDungeon(DungeonUIState.selectedDungeonId);
@@ -165,12 +167,22 @@
     if (!d) return;
     if (!ds.isDifficultyUnlocked(d, DungeonUIState.selectedDiff)) return;
 
-    if (typeof global.closeModal === 'function') global.closeModal('modal-dungeon');
-    if (typeof global.showScreen === 'function') global.showScreen('screen-game');
-    const st = global.LobbyState || {};
-    if (typeof global.startDungeonBattle === 'function') {
-      global.startDungeonBattle(d, DungeonUIState.selectedDiff, st.character || {}, st.equipped || {});
+    const startNow = () => {
+      if (typeof global.closeModal === 'function') global.closeModal('modal-dungeon');
+      if (typeof global.showScreen === 'function') global.showScreen('screen-game');
+      const st = global.LobbyState || {};
+      if (typeof global.startDungeonBattle === 'function') {
+        global.startDungeonBattle(d, DungeonUIState.selectedDiff, st.character || {}, st.equipped || {});
+      }
+    };
+
+    const storyCh = d.storyChapter || (global.StoryCampaignUI && global.StoryCampaignUI.getChapterByDungeonId(d.id)?.chapter);
+    if (storyCh && global.StoryCampaignUI && typeof global.StoryCampaignUI.playCutscene === 'function') {
+      if (typeof global.closeModal === 'function') global.closeModal('modal-dungeon');
+      global.StoryCampaignUI.playCutscene(storyCh, 'intro', startNow);
+      return;
     }
+    startNow();
   }
 
   /* =========================================================================
@@ -183,7 +195,11 @@
     const listEl = document.getElementById('dungeon-loot-items');
     if (headEl) headEl.textContent = `${dungeon.name} [${String(diff).toUpperCase()}]`;
     if (listEl) listEl.innerHTML = '<div style="color:var(--text-muted);">กำลังเปิดหีบสมบัติและส่งไอเทมเข้าคลัง...</div>';
-    if (typeof global.openModal === 'function') global.openModal('modal-dungeon-loot');
+
+    const showLootBox = () => {
+      if (typeof global.openModal === 'function') global.openModal('modal-dungeon-loot');
+    };
+    const storyCh = dungeon.storyChapter || (global.StoryCampaignUI && global.StoryCampaignUI.getChapterByDungeonId(dungeon.id)?.chapter) || 0;
 
     try {
       const headers = { 'Content-Type': 'application/json' };
@@ -195,7 +211,13 @@
         method: 'POST',
         headers,
         credentials: 'include',
-        body: JSON.stringify({ dungeon_id: dungeon.id, difficulty: diff, loot }),
+        body: JSON.stringify({
+          dungeon_id: dungeon.id,
+          boss_id: dungeon.bossId || '',
+          story_chapter: storyCh,
+          difficulty: diff,
+          loot,
+        }),
       });
       const data = await res.json();
       if (listEl && data && data.success) {
@@ -226,6 +248,12 @@
     } catch (_) {
       if (listEl) listEl.innerHTML = '<div style="color:#fbbf24;">พิชิตบอสสำเร็จ! (โหมดออฟไลน์)</div>';
     }
+
+    if (storyCh && global.StoryCampaignUI && typeof global.StoryCampaignUI.playCutscene === 'function') {
+      global.StoryCampaignUI.playCutscene(storyCh, 'outro', showLootBox);
+    } else {
+      showLootBox();
+    }
   }
 
   function closeDungeonLootToLobby() {
@@ -240,7 +268,9 @@
      ========================================================================= */
   async function openDungeonAdminPin() {
     if (!DungeonUIState.adminUnlocked) {
-      const pin = global.prompt('กรุณากรอกรหัส PIN ผู้ดูแลระบบ (Default: 1234):', '');
+      const pin = typeof global.showGamePrompt === 'function'
+        ? await global.showGamePrompt('ยืนยันสิทธิ์แอดมิน', 'กรุณากรอกรหัส PIN ผู้ดูแลระบบ (Default: 1234):', '', 'password')
+        : null;
       if (pin === null) return;
       const expected = global.DungeonDataStore ? global.DungeonDataStore.getAdminPin() : '1234';
       if (pin.trim() !== expected) {
@@ -538,14 +568,18 @@
     renderDungeonAdminTab();
   }
 
-  function exportDungeonCmsJson() {
+  async function exportDungeonCmsJson() {
     const txt = global.DungeonDataStore.exportJson();
     if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-    global.prompt('คัดลอก JSON สำรองข้อมูล:', txt);
+    if (typeof global.showGamePrompt === 'function') {
+      await global.showGamePrompt('สำรองข้อมูล Dungeon CMS', 'คัดลอก JSON สำรองข้อมูล (คัดลอกลงคลิปบอร์ดให้แล้ว):', txt);
+    }
   }
 
-  function importDungeonCmsJson() {
-    const txt = global.prompt('วาง JSON ที่ต้องการนำเข้า:', '');
+  async function importDungeonCmsJson() {
+    const txt = typeof global.showGamePrompt === 'function'
+      ? await global.showGamePrompt('นำเข้าข้อมูล Dungeon CMS', 'วาง JSON ที่ต้องการนำเข้า:', '')
+      : null;
     if (!txt) return;
     try {
       global.DungeonDataStore.importJson(txt);

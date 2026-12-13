@@ -46,9 +46,13 @@ try {
     if ($action === 'claim_reward') {
         $char = requireCharacter($pdo);
         $charId = (int)$char['id'];
+        $userId = (int)$char['user_id'];
+        ploEnsureStoryAndQuestSchema($pdo);
         $input = readJsonInput();
 
         $dungeonId = trim((string)($input['dungeon_id'] ?? 'slime_forest'));
+        $bossId = trim((string)($input['boss_id'] ?? ''));
+        $storyChapter = max(0, min(6, (int)($input['story_chapter'] ?? 0)));
         $difficulty = strtolower(trim((string)($input['difficulty'] ?? 'easy')));
         $loot = is_array($input['loot'] ?? null) ? $input['loot'] : [];
 
@@ -121,16 +125,39 @@ try {
             }
 
             ploTrackQuestProgress($pdo, $charId, 'CLEAR_DUNGEON', 1, $dungeonId);
+            if ($bossId !== '') {
+                ploTrackQuestProgress($pdo, $charId, 'KILL_BOSS', 1, $bossId);
+            }
+
+            // Advance Story Campaign Chapter on users if player defeated their current story chapter boss
+            $storyUnlockedNext = false;
+            $curStoryCh = 1;
+            if ($storyChapter > 0) {
+                $scStmt = $pdo->prepare("SELECT story_chapter, story_stage FROM users WHERE id = ? LIMIT 1");
+                $scStmt->execute([$userId]);
+                $scRow = $scStmt->fetch(PDO::FETCH_ASSOC);
+                $curStoryCh = max(1, (int)($scRow['story_chapter'] ?? 1));
+                if ($storyChapter >= $curStoryCh) {
+                    $nextCh = min(7, $storyChapter + 1);
+                    $pdo->prepare("UPDATE users SET story_chapter = ?, story_stage = 1 WHERE id = ?")->execute([$nextCh, $userId]);
+                    $curStoryCh = $nextCh;
+                    $storyUnlockedNext = true;
+                }
+            }
+
             $pdo->commit();
             jsonResponse([
                 'ok' => true,
                 'success' => true,
                 'dungeon_id' => $dungeonId,
+                'boss_id' => $bossId,
                 'difficulty' => $difficulty,
                 'gold_gained' => $goldGain,
                 'exp_gained' => $expGain,
                 'level' => $newLevel,
                 'dropped_items' => $droppedItems,
+                'story_chapter' => $curStoryCh,
+                'story_unlocked_next' => $storyUnlockedNext,
             ]);
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

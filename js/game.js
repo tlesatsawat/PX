@@ -151,6 +151,36 @@
             skyTop: '#090918', skyBottom: '#4f46e5', hillFar: '#312e81', hillNear: '#1e1b4b',
             crustTop: '#67e8f9', crustMid: '#6366f1', soilTop: '#1e1b4b', soilBottom: '#090918',
         },
+        ant_nest: {
+            name: 'Subterranean Ant Nest',
+            skyTop: '#1a090d', skyBottom: '#6e2514', hillFar: '#4a1812', hillNear: '#2b0e0d',
+            crustTop: '#d97706', crustMid: '#92400e', soilTop: '#451a03', soilBottom: '#1c0a04',
+        },
+        sunken_bay: {
+            name: 'Sunken Shipwreck Bay',
+            skyTop: '#0e142a', skyBottom: '#6b3648', hillFar: '#272a4a', hillNear: '#161c33',
+            crustTop: '#a16207', crustMid: '#713f12', soilTop: '#1e293b', soilBottom: '#0b1320',
+        },
+        elder_forest: {
+            name: 'Forbidden Elder Forest',
+            skyTop: '#08161a', skyBottom: '#1c5642', hillFar: '#12382f', hillNear: '#0b241f',
+            crustTop: '#34d399', crustMid: '#059669', soilTop: '#3f2e1f', soilBottom: '#1c140d',
+        },
+        sky_citadel: {
+            name: 'Floating Sky Citadel',
+            skyTop: '#0e2656', skyBottom: '#4e8cc8', hillFar: '#274c82', hillNear: '#1b355e',
+            crustTop: '#fbbf24', crustMid: '#b45309', soilTop: '#475569', soilBottom: '#1e293b',
+        },
+        blood_temple: {
+            name: 'Blood Moon Temple',
+            skyTop: '#0a0616', skyBottom: '#56122a', hillFar: '#2c1436', hillNear: '#160a1e',
+            crustTop: '#f43f5e', crustMid: '#881337', soilTop: '#2e1065', soilBottom: '#0f0720',
+        },
+        celestial_throne: {
+            name: 'Fallen Celestial Throne',
+            skyTop: '#0c0e2e', skyBottom: '#7c4c7a', hillFar: '#312e81', hillNear: '#1e1b4b',
+            crustTop: '#fde047', crustMid: '#ca8a04', soilTop: '#3b2f63', soilBottom: '#140f2d',
+        },
     };
 
     // =========================================================================
@@ -182,6 +212,12 @@
             elven_sky: 'elven_sky',
             demon_citadel: 'demon_citadel',
             astral_cosmos: 'astral_cosmos',
+            ant_nest: 'ant_nest',
+            sunken_bay: 'sunken_bay',
+            elder_forest: 'elder_forest',
+            sky_citadel: 'sky_citadel',
+            blood_temple: 'blood_temple',
+            celestial_throne: 'celestial_throne',
         };
         return aliases[key] || 'green_valley';
     }
@@ -1639,7 +1675,31 @@
                                             }
 
                                             if (!res.is_dodge && res.damage > 0) {
-                                                const newHp = Math.max(0, tInfo.getHp() - res.damage);
+                                                // Boss Nature Shield damage absorption (Sylphina)
+                                                if (tInfo.isEnemy && rObj.natureShieldHp > 0) {
+                                                    const absorbed = Math.min(rObj.natureShieldHp, res.damage);
+                                                    rObj.natureShieldHp -= absorbed;
+                                                    res.damage = Math.max(0, res.damage - absorbed);
+                                                    this.floatingTexts.push({ x: tInfo.pos.x, y: tInfo.pos.y - 68, text: `เกราะพฤกษาดูดซับ -${absorbed}`, color: '#4ade80', size: 15, life: 1.3, maxLife: 1.3 });
+                                                }
+                                                // Boss Energy Reflect Shield (Omega Mecha Titan)
+                                                if (tInfo.isEnemy && shooterRole === 'host' && rObj.reflectShieldTurns > 0 && res.damage > 0) {
+                                                    const reflected = Math.max(10, Math.round(res.damage * 0.35));
+                                                    hps.host = Math.max(1, hps.host - reflected);
+                                                    this.floatingTexts.push({ x: positions.host.x, y: positions.host.y - 65, text: `โล่สะท้อน -${reflected}!`, color: '#38bdf8', size: 16, life: 1.4, maxLife: 1.4 });
+                                                }
+
+                                                let newHp = Math.max(0, tInfo.getHp() - res.damage);
+                                                // Bahamut Phase 2 Awakening when HP first reaches 0
+                                                const bSkills = (rObj.bossData && rObj.bossData.skills) || {};
+                                                if (tInfo.isEnemy && rObj.isBoss && bSkills.phase2_awakening && !rObj.phase2Triggered && newHp <= 0) {
+                                                    rObj.phase2Triggered = true;
+                                                    newHp = Math.round(rObj.max_hp * 0.6);
+                                                    rObj.stats.atk = Math.round((rObj.stats.atk || 250) * 1.3);
+                                                    this._showTurnBanner('บาฮามุทปลุกพลังร่างที่ 2! (PHASE 2 AWAKENING)');
+                                                    this.floatingTexts.push({ x: tInfo.pos.x, y: tInfo.pos.y - 82, text: 'PHASE 2 AWAKENING! +60% HP', color: '#fde047', size: 20, life: 2.2, maxLife: 2.2 });
+                                                    if (typeof global.playMonsterSFX === 'function') global.playMonsterSFX('bahamut_roar', 'roar');
+                                                }
                                                 tInfo.setHp(newHp);
                                                 if (shooterRole === 'host' && tInfo.isEnemy) {
                                                     this.sandboxStats.damageDealt += res.damage;
@@ -1970,7 +2030,7 @@
                         username: tpl.id,
                         display_name: tpl.name + (cnt > 1 ? ` #${i + 1}` : ''),
                         dungeonSprite: tpl.sprite,
-                        dungeonSize: isBoss ? 96 : (tpl.size || 48),
+                        dungeonSize: isBoss ? Math.min(138, Number(tpl.size || 96)) : (tpl.size || 48),
                         flying: Boolean(tpl.flying),
                         isBoss,
                         bossData: isBoss ? tpl : null,
@@ -2055,6 +2115,144 @@
                 if (bot.isBoss) {
                     const enrageThreshold = Number(sk.enrage_pct || 45) / 100;
                     const isEnraged = (bot.hp / Math.max(1, bot.max_hp)) <= enrageThreshold;
+                    const playBossFx = (key, fallbackAct) => {
+                        if (typeof global.playMonsterSFX === 'function') global.playMonsterSFX(key || bot.username, fallbackAct || 'attack');
+                    };
+                    if (bot.reflectShieldTurns > 0) bot.reflectShieldTurns--;
+
+                    // 1. Queen Ant Carmin: Acid Pit, Summon Worker Ants, Self-Heal
+                    if (sk.summon_ants && !this.dungeonMode.bossSummoned && (bot.hp < bot.max_hp * 0.75) && global.DungeonDataStore) {
+                        this.dungeonMode.bossSummoned = true;
+                        const tpl = global.DungeonDataStore.MONSTER_TEMPLATES.worker_ant || global.DungeonDataStore.MONSTER_TEMPLATES.slime_green;
+                        for (let s = 0; s < 2; s++) {
+                            const sx = clamp(bot.x - 110 - s * 75, 560, 1120);
+                            const sy = getTerrainHeight(this.mapId, sx);
+                            this.dungeonEnemies.push({
+                                user_id: -2100 - s, role: 'guest', username: tpl.id, display_name: tpl.name + ` #${s + 1}`,
+                                dungeonSprite: tpl.sprite, dungeonSize: 48, flying: false, isBoss: false, accuracy: 66,
+                                level: 12, hp: 380, max_hp: 380, x: sx, y: sy, renderY: sy, facing: -1, delay: 800, move_used: 0, maxMove: 400,
+                                skillRuntime: this._createSkillRuntime(), stats: { atk: 82, def: 22, agi: 22, luck: 10, crit_rate: 5, dodge_rate: 2, penetration: 0, lifesteal: 0 },
+                            });
+                        }
+                        playBossFx('queen_ant_screech', 'roar');
+                        this._showTurnBanner('คาร์มินเรียกฝูงมดงานเพลิงออกช่วยรบ!');
+                    }
+                    if (sk.boss_heal && bot.hp < bot.max_hp * 0.65 && Math.random() < 0.38) {
+                        const healAmt = Math.round(bot.max_hp * 0.14);
+                        bot.hp = Math.min(bot.max_hp, bot.hp + healAmt);
+                        playBossFx('queen_ant_screech', 'heal');
+                        this.floatingTexts.push({ x: bot.x, y: bot.y - 70, text: `ฟื้นฟู +${healAmt} HP`, color: '#4ade80', size: 18, life: 1.6, maxLife: 1.6 });
+                    }
+                    if (sk.acid_pit && Math.random() < 0.55) {
+                        mods.radiusMultiplier = 2.25;
+                        mods.damageMultiplier = 1.12;
+                        mods.burnTurns = 2;
+                        playBossFx('queen_ant_acid', 'acid');
+                        this._showTurnBanner('พ่นกรดพิษขุดหลุมลึก!');
+                    }
+
+                    // 2. Ironbeard Pirate King: Enrage +40% ATK, Triple Cannon, Powder Keg
+                    if (sk.pirate_enrage && isEnraged && !bot.pirateEnraged) {
+                        bot.pirateEnraged = true;
+                        bot.stats.atk = Math.round((bot.stats.atk || 150) * 1.4);
+                        playBossFx('pirate_laugh', 'laugh');
+                        this._showTurnBanner('บาร์บอสซ่าคลั่ง! พลังโจมตี +40%!');
+                        this.floatingTexts.push({ x: bot.x, y: bot.y - 78, text: 'ENRAGE ATK +40%!', color: '#f43f5e', size: 19, life: 1.8, maxLife: 1.8 });
+                    }
+                    if (sk.triple_cannon && Math.random() < 0.52) {
+                        mods.splitWays = 3;
+                        mods.damageMultiplier = 0.72;
+                        playBossFx('pirate_cannon_blast', 'attack');
+                        this._showTurnBanner('ปืนใหญ่ 3 ลำกล้องวิถีโค้ง!');
+                    } else if (sk.powder_keg && Math.random() < 0.5) {
+                        mods.radiusMultiplier = 2.05;
+                        mods.damageMultiplier = 1.25;
+                        playBossFx('pirate_cannon_blast', 'attack');
+                        this._showTurnBanner('ระเบิดถังดินปืนยักษ์!');
+                    }
+
+                    // 3. Sylphina Forest Queen: Reverse-Wind Leaf Storm, Vine Bind (0 Stamina), Nature Shield
+                    if (sk.nature_shield && (!bot.natureShieldHp || bot.natureShieldHp <= 0) && Math.random() < 0.35) {
+                        bot.natureShieldHp = Math.round(bot.max_hp * 0.18);
+                        playBossFx('sylphina_wind', 'cast');
+                        this._showTurnBanner('ซิลวาเนียกางเกราะพฤกษาดูดซับดาเมจ!');
+                        this.floatingTexts.push({ x: bot.x, y: bot.y - 75, text: `เกราะพฤกษา +${bot.natureShieldHp}`, color: '#34d399', size: 17, life: 1.6, maxLife: 1.6 });
+                    }
+                    if (sk.vine_bind && Math.random() < 0.42) {
+                        this.dungeonMode.vineBindPending = true;
+                        playBossFx('sylphina_vine', 'vine');
+                        this.floatingTexts.push({ x: player.x, y: player.y - 68, text: 'เถาวัลย์พันธนาการ! Stamina 0', color: '#4ade80', size: 17, life: 1.6, maxLife: 1.6 });
+                    }
+                    if (sk.razor_leaf_wind && Math.random() < 0.55) {
+                        this.windDirection = -(this.windDirection || 1);
+                        this.windSpeed = 3.8;
+                        mods.splitWays = 3;
+                        mods.damageMultiplier = 0.74;
+                        playBossFx('sylphina_wind', 'wind');
+                        this._showTurnBanner('พายุใบไม้มีดย้อนลม!');
+                    }
+
+                    // 4. Omega Mecha Titan: Piercing Linear Laser, Homing Missiles, Reflect Shield
+                    if (sk.reflect_shield && (!bot.reflectShieldTurns || bot.reflectShieldTurns <= 0) && Math.random() < 0.35) {
+                        bot.reflectShieldTurns = 2;
+                        playBossFx('mecha_stomp', 'stomp');
+                        this._showTurnBanner('โอเมก้าไททันกางโล่พลังงานสะท้อนดาเมจ!');
+                        this.floatingTexts.push({ x: bot.x, y: bot.y - 78, text: 'REFLECT SHIELD 2 เทิร์น', color: '#38bdf8', size: 16, life: 1.6, maxLife: 1.6 });
+                    }
+                    if (sk.pierce_laser && Math.random() < 0.45) {
+                        playBossFx('mecha_laser', 'laser');
+                        this._showTurnBanner('ลำแสงเลเซอร์โอเมก้าทะลุสิ่งกีดขวาง!');
+                        if (!this.laserBeams) this.laserBeams = [];
+                        this.laserBeams.push({ x1: bot.x - 36, y1: bot.y - 42, x2: player.x, y2: player.y - 22, color: '#38bdf8', life: 0.75, maxLife: 0.75 });
+                        mods.ignoreDef = true;
+                        mods.damageMultiplier = 1.18;
+                    } else if (sk.homing_missiles && Math.random() < 0.5) {
+                        mods.burstCount = 2;
+                        mods.damageMultiplier = 0.78;
+                        playBossFx('mecha_stomp', 'attack');
+                        this._showTurnBanner('ปล่อยมิสไซล์นำวิถีติดตามเป้าหมาย!');
+                    }
+
+                    // 5. Shadow Lord Malakor: Shadow Teleport, Wind Curse, Dark Meteor
+                    if (sk.shadow_teleport && Math.random() < 0.45) {
+                        const newX = clamp(bot.x > 860 ? (580 + Math.random() * 180) : (920 + Math.random() * 200), 540, 1140);
+                        const gY = getTerrainHeight(this.mapId, newX);
+                        bot.x = newX;
+                        bot.y = Math.max(150, gY - 95);
+                        bot.renderY = bot.y;
+                        playBossFx('malakor_teleport', 'teleport');
+                        this._showTurnBanner('มัลคอร์เทเลพอร์ตข้ามฝั่งสนาม!');
+                        this.floatingTexts.push({ x: bot.x, y: bot.y - 72, text: 'SHADOW TELEPORT!', color: '#c084fc', size: 17, life: 1.5, maxLife: 1.5 });
+                    }
+                    if (sk.wind_curse && Math.random() < 0.5) {
+                        this.windDirection = -(this.windDirection || 1);
+                        this.windSpeed = 4.5;
+                        this._showTurnBanner('คำสาปจันทราสีเลือด! แรงลมสลับทิศ 4.5');
+                    }
+                    if (sk.dark_meteor && Math.random() < 0.58) {
+                        mods.burstCount = 2;
+                        mods.radiusMultiplier = 2.1;
+                        mods.damageMultiplier = 0.88;
+                        playBossFx('malakor_meteor', 'attack');
+                        this._showTurnBanner('อุกกาบาตความมืดถล่มเป็นวงกว้าง!');
+                    }
+
+                    // 6. Primordial Dragon Bahamut: Solar Breath, Lightning Crystal
+                    if (sk.lightning_crystal && Math.random() < 0.44) {
+                        playBossFx('bahamut_roar', 'roar');
+                        this._showTurnBanner('บาฮามุทเรียกผลึกคริสตัลสายฟ้าผ่า!');
+                        if (!this.laserBeams) this.laserBeams = [];
+                        this.laserBeams.push({ x1: player.x, y1: 0, x2: player.x, y2: player.y - 10, color: '#fde047', life: 0.85, maxLife: 0.85 });
+                        mods.damageMultiplier = 1.25;
+                        mods.forceCrit = true;
+                    } else if (sk.solar_breath && Math.random() < 0.58) {
+                        mods.splitWays = 3;
+                        mods.radiusMultiplier = 2.2;
+                        mods.damageMultiplier = 0.84;
+                        mods.burnTurns = 2;
+                        playBossFx('bahamut_nova', 'nova');
+                        this._showTurnBanner('ลมหายใจมังกรสุริยันเผาผลาญทั้งฉาก!');
+                    }
 
                     // King Slime Summon Minions
                     if (sk.summon_slimes && isEnraged && !this.dungeonMode.bossSummoned && global.DungeonDataStore) {
@@ -2820,6 +3018,11 @@
                         nextPlayer.skillRuntime.currentMana = Math.max(0, nextPlayer.skillRuntime.currentMana - this.dungeonMode.manaDrainPending);
                         this.dungeonMode.manaDrainPending = 0;
                     }
+                    if (this.dungeonMode.vineBindPending) {
+                        nextPlayer.move_used = nextPlayer.maxMove || MAX_MOVE_PER_TURN;
+                        this.dungeonMode.vineBindPending = false;
+                        this.floatingTexts.push({ x: nextPlayer.x, y: nextPlayer.y - 68, text: 'ติดเถาวัลย์! เดินไม่ได้เทิร์นนี้', color: '#4ade80', size: 17, life: 1.6, maxLife: 1.6 });
+                    }
                 }
             }
 
@@ -3192,14 +3395,31 @@
                 ctx.translate(sx, sy);
             }
 
-            // 1. Sky gradient & parallax mountains
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-            skyGrad.addColorStop(0, theme.skyTop);
-            skyGrad.addColorStop(1, theme.skyBottom);
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            // 1. Sky gradient & parallax mountains OR custom 1280x720 Dungeon Stage Background
+            const stageBgPath = this.dungeonMode && this.dungeonMode.dungeon && this.dungeonMode.dungeon.stageBg;
+            let drewStageBg = false;
+            if (stageBgPath) {
+                if (!this._stageBgCache) this._stageBgCache = {};
+                if (!this._stageBgCache[stageBgPath]) {
+                    const bgImg = new Image();
+                    bgImg.src = stageBgPath;
+                    this._stageBgCache[stageBgPath] = bgImg;
+                }
+                const bgImg = this._stageBgCache[stageBgPath];
+                if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+                    ctx.drawImage(bgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                    drewStageBg = true;
+                }
+            }
+            if (!drewStageBg) {
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+                skyGrad.addColorStop(0, theme.skyTop);
+                skyGrad.addColorStop(1, theme.skyBottom);
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-            this._drawParallaxHills(ctx, theme);
+                this._drawParallaxHills(ctx, theme);
+            }
             this._drawCloudsAndWind(ctx);
 
             // 2. Destructible terrain canvas
@@ -3219,10 +3439,46 @@
             if (this.players.host) this._drawCharacter(ctx, this.players.host, '#38bdf8');
             if (this.dungeonMode && Array.isArray(this.dungeonEnemies) && this.dungeonEnemies.length > 0) {
                 for (const en of this.dungeonEnemies) {
-                    if (en.hp > 0) this._drawCharacter(ctx, en, '#f43f5e');
+                    if (en.hp > 0) {
+                        this._drawCharacter(ctx, en, '#f43f5e');
+                        if (en.natureShieldHp > 0 || en.reflectShieldTurns > 0 || en.phase2Triggered) {
+                            ctx.save();
+                            ctx.strokeStyle = en.phase2Triggered ? 'rgba(253, 224, 71, 0.85)' : (en.reflectShieldTurns > 0 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(74, 222, 128, 0.85)');
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(en.x, en.renderY - (en.dungeonSize || 96) * 0.45, (en.dungeonSize || 96) * 0.56, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    }
                 }
             } else if (this.players.guest) {
                 this._drawCharacter(ctx, this.players.guest, '#f43f5e');
+            }
+            // Render active Boss Piercing Laser / Lightning Crystal Beams
+            if (Array.isArray(this.laserBeams) && this.laserBeams.length > 0) {
+                const dtBeam = 1 / 60;
+                this.laserBeams = this.laserBeams.filter((b) => {
+                    b.life -= dtBeam;
+                    if (b.life <= 0) return false;
+                    const alpha = Math.max(0, b.life / (b.maxLife || 0.8));
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = b.color || '#38bdf8';
+                    ctx.lineWidth = 14 * alpha + 4;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x1, b.y1);
+                    ctx.lineTo(b.x2, b.y2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 4 * alpha + 1;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x1, b.y1);
+                    ctx.lineTo(b.x2, b.y2);
+                    ctx.stroke();
+                    ctx.restore();
+                    return true;
+                });
             }
             if (this._isMyTurn() && !this.isAnimating && this.status === 'active') {
                 this._drawAimingGuide(ctx);

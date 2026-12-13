@@ -2373,16 +2373,26 @@
   }
 
   /* =========================================================================
-     9. QUESTS MODAL
+     9. QUESTS & STORY CAMPAIGN MODAL (4-TAB + DAILY ACTIVITY CHESTS)
      ========================================================================= */
 
-  async function openQuestModal() {
+  async function openQuestModal(initialTab) {
     openModal('modal-quests');
+    if (initialTab && ['main', 'daily', 'bounty', 'achievement'].includes(initialTab)) {
+      LobbyState.questTab = initialTab;
+    } else if (!['main', 'daily', 'bounty', 'achievement'].includes(LobbyState.questTab)) {
+      LobbyState.questTab = 'main';
+    }
+    document.querySelectorAll('[data-quest-tab]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-quest-tab') === LobbyState.questTab);
+    });
     const container = document.getElementById('quest-list-container');
-    if (container) container.innerHTML = '<div style="text-align:center; padding:30px;">กำลังโหลดภารกิจ...</div>';
+    if (container) container.innerHTML = '<div style="text-align:center; padding:30px;">กำลังโหลดภารกิจและเนื้อเรื่อง...</div>';
     try {
       const data = await apiFetch('api/quest.php?action=list');
       LobbyState.quests = data.quests || [];
+      LobbyState.dailyActivity = data.daily_activity || null;
+      LobbyState.storyProgress = data.story || { chapter: 1, stage: 1 };
     } catch (err) {
       LobbyState.quests = [];
     }
@@ -2396,7 +2406,104 @@
     renderQuestList();
   }
 
+  function warpToQuestTarget(goTarget) {
+    const tgt = String(goTarget || '').trim();
+    closeModal('modal-quests');
+    if (tgt.startsWith('dungeon:')) {
+      const stageId = tgt.slice('dungeon:'.length);
+      if (typeof window.openDungeonModal === 'function') {
+        window.openDungeonModal(stageId);
+        return;
+      }
+    }
+    if (tgt === 'dungeon') {
+      if (typeof window.openDungeonModal === 'function') window.openDungeonModal();
+      return;
+    }
+    if (tgt === 'blacksmith') {
+      if (typeof openBlacksmithModal === 'function') openBlacksmithModal();
+      return;
+    }
+    if (tgt === 'arena') {
+      if (typeof openArenaModal === 'function') openArenaModal();
+      return;
+    }
+    if (tgt === 'auction') {
+      if (window.AuctionUI && typeof window.AuctionUI.open === 'function') window.AuctionUI.open();
+      else if (typeof openShopModal === 'function') openShopModal();
+      return;
+    }
+    if (tgt === 'vip') {
+      if (typeof window.openVipModal === 'function') window.openVipModal();
+      return;
+    }
+    if (typeof window.openDungeonModal === 'function') window.openDungeonModal();
+  }
+
+  function renderQuestContextBanner() {
+    const banner = document.getElementById('quest-context-banner');
+    if (!banner) return;
+    if (LobbyState.questTab === 'main') {
+      const sp = LobbyState.storyProgress || { chapter: 1, stage: 1 };
+      const chNum = Math.max(1, Math.min(6, Number(sp.chapter || 1)));
+      const clearedAll = Number(sp.chapter || 1) > 6;
+      const chDef = (window.StoryCampaignUI && window.StoryCampaignUI.STORY_CHAPTERS[chNum]) || {
+        title: `บทที่ ${chNum}: เนื้อเรื่องหลัก`,
+        bossName: 'บอสประจำบท',
+        dungeonId: 'story_ch1_ant_nest',
+        bossPortrait: 'assets/sprites/bosses/boss_queen_ant.png?v=boss_story_quest_v1',
+      };
+      banner.innerHTML = `
+        <div class="quest-story-banner">
+          <div class="quest-story-left">
+            <img src="${escapeHtml(chDef.bossPortrait)}" class="quest-story-boss-ico" alt="">
+            <div>
+              <div style="font-size:11px; color:#38bdf8; font-weight:800;">
+                ${clearedAll ? 'พิชิตเนื้อเรื่องหลักครบทั้ง 6 บทแล้ว!' : `เนื้อเรื่องหลักปัจจุบัน • บทที่ ${chNum} / 6`}
+              </div>
+              <div style="font-size:13.5px; font-weight:900; color:#fde047;">${escapeHtml(chDef.title)}</div>
+              <div style="font-size:11px; color:#cbd5e1;">บอสประจำบท: ${escapeHtml(chDef.bossName)}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:5px 10px; font-size:11px;"
+              onclick="if(window.StoryCampaignUI) window.StoryCampaignUI.playCutscene(${chNum}, 'intro')">ดูเนื้อเรื่อง</button>
+            <button type="button" class="rpg-btn rpg-btn-gold" style="padding:5px 12px; font-size:11.5px;"
+              onclick="warpToQuestTarget('dungeon:${escapeHtml(chDef.dungeonId)}')">ลุยด่านบทนี้</button>
+          </div>
+        </div>
+      `;
+    } else if (LobbyState.questTab === 'daily') {
+      const act = LobbyState.dailyActivity || { points: 0, max_points: 100, chests: [] };
+      const pct = Math.min(100, Math.round((Number(act.points || 0) / 100) * 100));
+      const chestsHtml = (act.chests || []).map((ch) => {
+        const cls = ch.is_claimed ? 'is-claimed' : (ch.can_claim ? 'can-claim' : '');
+        const ico = ch.is_claimed ? 'assets/ui/icons/ic_check_64.png' : 'assets/ui/icons/ic_bag_64.png';
+        const statusTxt = ch.is_claimed ? 'รับแล้ว' : (ch.can_claim ? 'กดรับ!' : `${ch.threshold} แต้ม`);
+        return `
+          <button type="button" class="quest-chest-node ${cls}" ${ch.can_claim ? `onclick="claimDailyActivityChest(${ch.threshold})"` : 'disabled'}
+            title="รางวัล: ${Number(ch.gold).toLocaleString()} Gold • ${ch.diamond} เพชร • หินตีบวก x${ch.stones}">
+            <img src="${ico}" alt="">
+            <span>${statusTxt}</span>
+          </button>`;
+      }).join('');
+      banner.innerHTML = `
+        <div class="quest-activity-box">
+          <div class="quest-activity-head">
+            <span>แต้มความขยันรายวัน (รีเซ็ต 00:00 น.)</span>
+            <span>${Number(act.points || 0)} / 100 แต้ม</span>
+          </div>
+          <div class="quest-activity-track"><div class="quest-activity-fill" style="width:${pct}%;"></div></div>
+          <div class="quest-chests-row">${chestsHtml}</div>
+        </div>
+      `;
+    } else {
+      banner.innerHTML = '';
+    }
+  }
+
   function renderQuestList() {
+    renderQuestContextBanner();
     const container = document.getElementById('quest-list-container');
     if (!container) return;
     container.innerHTML = '';
@@ -2410,44 +2517,56 @@
     list.forEach((q) => {
       const pct = Math.min(100, Math.round((Number(q.progress || 0) / Math.max(1, Number(q.target_count || 1))) * 100));
       const card = document.createElement('div');
-      card.style.cssText = 'background:#130f20; border:1.5px solid var(--border-iron); border-radius:6px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:12px;';
+      card.className = `quest-card-128 ${q.can_claim ? 'ready-claim' : ''} ${q.is_claimed ? 'is-claimed' : ''}`;
 
-      let rewardText = [];
-      if (q.reward_coins) rewardText.push(`${iconImg('icon_coin.png')} ${q.reward_coins}`);
-      if (q.reward_gems) rewardText.push(`${iconImg('icon_gem.png')} ${q.reward_gems}`);
-      if (q.reward_exp) rewardText.push(`${iconImg('icon_success.png')} ${q.reward_exp} EXP`);
-      if (q.reward_item_name) rewardText.push(`${iconImg('icon_gift.png')} ${escapeHtml(q.reward_item_name)} x${q.reward_item_qty || 1}`);
+      const chips = [];
+      if (q.reward_coins) chips.push(`<span class="quest-rw-chip"><img src="assets/ui/icons/ic_gold.png" alt=""> ${Number(q.reward_coins).toLocaleString()}</span>`);
+      if (q.reward_gems) chips.push(`<span class="quest-rw-chip"><img src="assets/ui/icons/ic_diamond.png" alt=""> ${Number(q.reward_gems).toLocaleString()}</span>`);
+      if (q.reward_exp) chips.push(`<span class="quest-rw-chip"><img src="assets/ui/icons/ic_fc_power_64.png" alt=""> ${Number(q.reward_exp).toLocaleString()} EXP</span>`);
+      if (q.reward_item_name) chips.push(`<span class="quest-rw-chip"><img src="assets/ui/icons/ic_anvil_64.png" alt=""> ${escapeHtml(q.reward_item_name)} x${q.reward_item_qty || 1}</span>`);
+      if (q.category === 'daily' && q.activity_points > 0) {
+        chips.push(`<span class="quest-rw-chip" style="color:#67e8f9;">+${q.activity_points} แต้มความขยัน</span>`);
+      }
 
       card.innerHTML = `
-        <div style="flex:1;">
-          <div style="font-weight:700; color:var(--text-gold); font-size:14px;">${escapeHtml(q.title)}</div>
-          <div style="font-size:12px; color:var(--text-muted); margin:2px 0 6px;">${escapeHtml(q.description)}</div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div style="flex:1; height:8px; background:#090710; border-radius:4px; overflow:hidden;">
-              <div style="width:${pct}%; height:100%; background:${q.can_claim ? '#47d176' : '#3b9eff'};"></div>
-            </div>
-            <span style="font-size:11px; color:#cfc7df;">${q.progress}/${q.target_count}</span>
+        <div class="quest-card-info">
+          <div class="quest-card-title">${escapeHtml(q.title)}</div>
+          <div class="quest-card-desc">${escapeHtml(q.description)}</div>
+          <div class="quest-prog-row">
+            <div class="quest-prog-bar"><div class="quest-prog-fill" style="width:${pct}%;"></div></div>
+            <span style="font-size:11px; font-weight:700; color:#e2e8f0; min-width:54px; text-align:right;">${Number(q.progress).toLocaleString()} / ${Number(q.target_count).toLocaleString()}</span>
           </div>
-          <div style="font-size:11px; color:#ffd966; margin-top:6px;">รางวัล: ${rewardText.join(' • ') || '-'}</div>
+          <div class="quest-rewards-row">${chips.join('')}</div>
         </div>
       `;
 
+      const actCol = document.createElement('div');
+      actCol.className = 'quest-card-actions';
       const btn = document.createElement('button');
       btn.type = 'button';
       if (q.is_claimed) {
         btn.className = 'rpg-btn rpg-btn-ghost';
-        btn.innerHTML = `${iconImg('icon_success.png')} รับแล้ว`;
+        btn.style.cssText = 'padding:6px 12px; font-size:11.5px;';
+        btn.innerHTML = `<img src="assets/ui/icons/ic_check_64.png" class="ui-icon ui-icon-sm" alt=""> รับแล้ว`;
         btn.disabled = true;
       } else if (q.can_claim) {
         btn.className = 'rpg-btn rpg-btn-emerald';
-        btn.innerHTML = `${iconImg('icon_gift.png')} รับรางวัล`;
+        btn.style.cssText = 'padding:6px 14px; font-size:12px;';
+        btn.innerHTML = `<img src="assets/ui/icons/ic_check_64.png" class="ui-icon ui-icon-sm" alt=""> รับรางวัล`;
         btn.onclick = () => claimQuestReward(q.id);
+      } else if (q.go_target) {
+        btn.className = 'rpg-btn rpg-btn-gold';
+        btn.style.cssText = 'padding:6px 12px; font-size:11.5px;';
+        btn.textContent = 'ไปทำภารกิจ (Go)';
+        btn.onclick = () => warpToQuestTarget(q.go_target);
       } else {
         btn.className = 'rpg-btn rpg-btn-ghost';
+        btn.style.cssText = 'padding:6px 12px; font-size:11.5px;';
         btn.textContent = 'กำลังทำ';
         btn.disabled = true;
       }
-      card.appendChild(btn);
+      actCol.appendChild(btn);
+      card.appendChild(actCol);
       container.appendChild(card);
     });
   }
@@ -2459,12 +2578,36 @@
         body: JSON.stringify({ action: 'claim', quest_id: questId }),
       });
       await refreshCharacterHUD();
-      await openQuestModal();
-      showRpgAlert(data.leveled_up ? 'LEVEL UP!' : 'รับรางวัลภารกิจสำเร็จ!', data.message, data.leveled_up ? 'images/icon_trophy.png' : 'images/icon_gift.png');
+      await openQuestModal(LobbyState.questTab);
+      if (typeof window.showGameAlert === 'function') {
+        await window.showGameAlert(data.leveled_up ? 'LEVEL UP!' : 'รับรางวัลภารกิจสำเร็จ!', data.message, 'success');
+      }
     } catch (err) {
-      showRpgAlert('รับรางวัลไม่สำเร็จ', err.message, 'images/icon_alert.png');
+      if (typeof window.showGameAlert === 'function') {
+        await window.showGameAlert('รับรางวัลไม่สำเร็จ', err.message, 'error');
+      }
     }
   }
+
+  async function claimDailyActivityChest(threshold) {
+    try {
+      const data = await apiFetch('api/quest.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'claim_activity_chest', threshold }),
+      });
+      await refreshCharacterHUD();
+      await openQuestModal('daily');
+      if (typeof window.showGameAlert === 'function') {
+        await window.showGameAlert('เปิดหีบแต้มความขยันสำเร็จ!', data.message, 'success');
+      }
+    } catch (err) {
+      if (typeof window.showGameAlert === 'function') {
+        await window.showGameAlert('เปิดหีบไม่สำเร็จ', err.message, 'error');
+      }
+    }
+  }
+  window.warpToQuestTarget = warpToQuestTarget;
+  window.claimDailyActivityChest = claimDailyActivityChest;
 
   /* =========================================================================
      9B. MAILBOX & SHOP GIFT SYSTEM

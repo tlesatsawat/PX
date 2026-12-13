@@ -833,3 +833,123 @@ function ploApplyStarterConfig(PDO $pdo, int $charId, string $classType = 'gunne
 
     return $cfg;
 }
+
+/**
+ * Ensures Story Campaign columns (users.story_chapter, story_stage),
+ * Daily Activity Chest claims table, extended quests columns, and seeds the
+ * 6-chapter Story Campaign + Daily + 6 Boss Bounties + Achievements quests.
+ * MUST be called OUTSIDE any PDO transaction.
+ */
+function ploEnsureStoryAndQuestSchema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+
+    ploEnsureQuestSchema($pdo);
+
+    try {
+        $uCols = [];
+        foreach ($pdo->query("SHOW COLUMNS FROM users")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+            $uCols[strtolower((string)$c['Field'])] = true;
+        }
+        if (!isset($uCols['story_chapter'])) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN story_chapter INT NOT NULL DEFAULT 1");
+        }
+        if (!isset($uCols['story_stage'])) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN story_stage INT NOT NULL DEFAULT 1");
+        }
+    } catch (Throwable $e) {
+    }
+
+    try {
+        $qCols = [];
+        foreach ($pdo->query("SHOW COLUMNS FROM quests")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+            $qCols[strtolower((string)$c['Field'])] = true;
+        }
+        if (!isset($qCols['activity_points'])) {
+            $pdo->exec("ALTER TABLE quests ADD COLUMN activity_points INT NOT NULL DEFAULT 20");
+        }
+        if (!isset($qCols['go_target'])) {
+            $pdo->exec("ALTER TABLE quests ADD COLUMN go_target VARCHAR(64) NULL");
+        }
+    } catch (Throwable $e) {
+    }
+
+    try {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS daily_activity_claims (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                character_id INT NOT NULL,
+                claim_date DATE NOT NULL,
+                threshold INT NOT NULL,
+                claimed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_dac (character_id, claim_date, threshold),
+                INDEX idx_dac_char_date (character_id, claim_date)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+    } catch (Throwable $e) {
+    }
+
+    ploSeedStoryAndQuests($pdo);
+}
+
+function ploSeedStoryAndQuests(PDO $pdo): void
+{
+    try {
+        $stoneId = (int)($pdo->query("SELECT id FROM items WHERE category = 'stone_enhance' ORDER BY id ASC LIMIT 1")->fetchColumn() ?: 0);
+        // [code, title, desc, category, cond, target_count, target_id, gold, gems, exp, item_qty, activity_pts, go_target]
+        $catalog = [
+            // MAIN STORY (Chapters 1-6 + Enhance milestone)
+            ['q_story_ch1', 'บทที่ 1: วิกฤตรังมดใต้พิภพ', 'บุกรังมดใต้พิภพและปราบจักรพรรดิมดเพลิง คาร์มิน 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch1_ant_nest', 2000, 80, 800, 3, 0, 'dungeon:story_ch1_ant_nest'],
+            ['q_story_enhance5', 'เสริมแกร่งศาสตรา (+5)', 'ตีบวกอุปกรณ์ชิ้นใดก็ได้ให้ถึงระดับ +5 ที่โรงตีเหล็ก', 'MAIN', 'REACH_ENHANCE', 5, null, 1500, 60, 500, 2, 0, 'blacksmith'],
+            ['q_story_ch2', 'บทที่ 2: ขุมทรัพย์อ่าวเรืออับปาง', 'ทวงคืนแผนที่ศิลาแห่งแสงจากราชันย์โจรสลัด บาร์บอสซ่า 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch2_sunken_bay', 3200, 120, 1400, 4, 0, 'dungeon:story_ch2_sunken_bay'],
+            ['q_story_ch3', 'บทที่ 3: เสียงกระซิบแห่งป่าต้องห้าม', 'ปลดปล่อยราชินีภูตพฤกษา ซิลวาเนีย จากคำสาปความมืด 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch3_elder_forest', 4800, 160, 2200, 5, 0, 'dungeon:story_ch3_elder_forest'],
+            ['q_story_ch4', 'บทที่ 4: กบฏหอคอยจักรกลลอยฟ้า', 'บุกยึดหอคอยลอยฟ้าและหยุดยั้งจักรกล โอเมก้าไททัน 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch4_sky_citadel', 6500, 220, 3200, 6, 0, 'dungeon:story_ch4_sky_citadel'],
+            ['q_story_ch5', 'บทที่ 5: พิธีกรรมจันทราสีเลือด', 'ขัดขวางจอมมารเงาจันทรา มัลคอร์ ไม่ให้ปลุกผนึกหายนะ 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch5_blood_temple', 9000, 300, 4500, 8, 0, 'dungeon:story_ch5_blood_temple'],
+            ['q_story_ch6', 'บทที่ 6: มหาสงครามบัลลังก์บรรพกาล', 'พิชิตเทพมังกรบรรพกาล บาฮามุท เพื่อกอบกู้อาณาจักร 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch6_celestial_throne', 15000, 500, 8000, 12, 0, 'dungeon:story_ch6_celestial_throne'],
+
+            // DAILY QUESTS (Reset 00:00, 5 x 20 pts = 100 Activity Points)
+            ['q_daily_login', 'รายงานตัวนักรบประจำวัน', 'ล็อกอินเข้าสู่เกม Pixel Legends Online ประจำวันนี้', 'DAILY', 'DAILY_LOGIN', 1, null, 500, 20, 200, 1, 20, ''],
+            ['q_daily_pvp2', 'เจ้าสังเวียนรายวัน', 'ชนะการประลองโหมด PvP ครบ 2 ครั้งในวันนี้', 'DAILY', 'WIN_PVP', 2, null, 1000, 40, 400, 2, 20, 'arena'],
+            ['q_daily_dgn2', 'ผู้พิชิตดันเจี้ยนรายวัน', 'ลงดันเจี้ยนและผ่านด่านใดก็ได้ครบ 2 ครั้งในวันนี้', 'DAILY', 'CLEAR_DUNGEON', 2, null, 1000, 40, 450, 2, 20, 'dungeon'],
+            ['q_daily_enh1', 'ตีบวกเสริมพลังประจำวัน', 'กดตีบวกอุปกรณ์ที่โรงตีเหล็กอย่างน้อย 1 ครั้ง', 'DAILY', 'ENHANCE_ATTEMPT', 1, null, 700, 25, 250, 2, 20, 'blacksmith'],
+            ['q_daily_market1', 'พ่อค้าและนักประมูล', 'ซื้อไอเทมในร้านค้าหรือเข้าร่วมประมูลที่ลานประมูล 1 ครั้ง', 'DAILY', 'SPEND_GOLD', 1, null, 800, 30, 300, 1, 20, 'auction'],
+
+            // BOSS BOUNTIES (6 New Bosses)
+            ['q_bounty_queen_ant', 'ล่าค่าหัว: จักรพรรดิมดเพลิง คาร์มิน', 'สังหารบอส Queen Ant Carmin ในรังมดใต้พิภพ 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_queen_ant', 3000, 120, 1200, 4, 0, 'dungeon:story_ch1_ant_nest'],
+            ['q_bounty_pirate_king', 'ล่าค่าหัว: ราชันย์โจรสลัด บาร์บอสซ่า', 'สังหารบอส Ironbeard Pirate King ในอ่าวเรืออับปาง 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_pirate_king', 4500, 160, 1800, 5, 0, 'dungeon:story_ch2_sunken_bay'],
+            ['q_bounty_forest_queen', 'ล่าค่าหัว: ราชินีภูตพฤกษา ซิลวาเนีย', 'สังหารบอส Sylphina Forest Queen ในป่าต้องห้ามเอลเดอร์ 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_forest_queen', 6000, 220, 2500, 6, 0, 'dungeon:story_ch3_elder_forest'],
+            ['q_bounty_mecha_titan', 'ล่าค่าหัว: จักรกลสังหาร โอเมก้าไททัน', 'สังหารบอส Omega Mecha Titan ในหอคอยจักรกลลอยฟ้า 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_mecha_titan', 8500, 280, 3600, 8, 0, 'dungeon:story_ch4_sky_citadel'],
+            ['q_bounty_shadow_lord', 'ล่าค่าหัว: จอมมารเงาจันทรา มัลคอร์', 'สังหารบอส Shadow Lord Malakor ในวิหารจันทราสีเลือด 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_shadow_lord', 12000, 380, 5000, 10, 0, 'dungeon:story_ch5_blood_temple'],
+            ['q_bounty_bahamut', 'ล่าค่าหัวตำนาน: เทพมังกร บาฮามุท', 'สังหารบอส Primordial Dragon Bahamut ที่บัลลังก์สวรรค์ล่มสลาย 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_bahamut', 20000, 600, 10000, 15, 0, 'dungeon:story_ch6_celestial_throne'],
+
+            // ACHIEVEMENTS (Long-term milestones)
+            ['q_ach_lv20', 'นักรบผู้ช่ำชอง (Lv.20)', 'พัฒนาเลเวลตัวละครของคุณให้ถึงเลเวล 20', 'ACHIEVEMENT', 'REACH_LEVEL', 20, null, 5000, 200, 1500, 5, 0, 'dungeon'],
+            ['q_ach_lv50', 'ตำนานแห่งอาณาจักร (Lv.50)', 'พัฒนาเลเวลตัวละครของคุณให้ถึงเลเวล 50', 'ACHIEVEMENT', 'REACH_LEVEL', 50, null, 20000, 600, 5000, 12, 0, 'dungeon'],
+            ['q_ach_fc10k', 'พลังรบทะลุหมื่น (FC 10,000+)', 'เสริมแกร่งอุปกรณ์และสัตว์เลี้ยงจนพลังรบ FC ถึง 10,000', 'ACHIEVEMENT', 'REACH_FC', 10000, null, 8000, 250, 2000, 6, 0, 'blacksmith'],
+            ['q_ach_pvp10', 'จ้าวยุทธภพสังเวียน (ชนะ 10 ครั้ง)', 'สะสมชัยชนะในโหมดต่อสู้ครบ 10 ครั้ง', 'ACHIEVEMENT', 'TOTAL_WINS', 10, null, 10000, 300, 3000, 8, 0, 'arena'],
+            ['q_ach_vip1', 'เกียรติยศสมาชิก VIP', 'ปลดล็อกสิทธิ์ VIP ตั้งแต่ระดับ VIP 1 ขึ้นไป', 'ACHIEVEMENT', 'REACH_VIP', 1, null, 5000, 150, 1000, 4, 0, 'vip'],
+        ];
+
+        $ins = $pdo->prepare("
+            INSERT IGNORE INTO quests (
+                code, title, description, category, condition_type, quest_type,
+                target_count, target_id, rewards_json, reward_gold, reward_gems, reward_exp,
+                reward_item_id, reward_item_qty, is_daily, is_active, activity_points, go_target
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+        ");
+        foreach ($catalog as $q) {
+            [$code, $title, $desc, $cat, $cond, $cnt, $tid, $gold, $gems, $exp, $iqty, $apts, $go] = $q;
+            $rItems = ($stoneId > 0 && $iqty > 0) ? [['item_id' => $stoneId, 'qty' => $iqty]] : [];
+            $rJson = json_encode(['gold' => $gold, 'diamond' => $gems, 'exp' => $exp, 'items' => $rItems], JSON_UNESCAPED_UNICODE);
+            $ins->execute([
+                $code, $title, $desc, $cat, $cond, $cond,
+                $cnt, $tid, $rJson, $gold, $gems, $exp,
+                $stoneId > 0 ? $stoneId : null, $iqty,
+                $cat === 'DAILY' ? 1 : 0, $apts, $go !== '' ? $go : null,
+            ]);
+        }
+    } catch (Throwable $e) {
+    }
+}

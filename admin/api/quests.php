@@ -47,11 +47,11 @@ try {
         $catFilter = strtoupper(trim((string)($_GET['category'] ?? 'ALL')));
         $sql = "SELECT * FROM quests";
         $params = [];
-        if (in_array($catFilter, ['DAILY', 'MAIN', 'EVENT'], true)) {
+        if (in_array($catFilter, ['MAIN', 'DAILY', 'BOUNTY', 'ACHIEVEMENT', 'EVENT'], true)) {
             $sql .= " WHERE UPPER(category) = ?";
             $params[] = $catFilter;
         }
-        $sql .= " ORDER BY FIELD(UPPER(category), 'DAILY', 'MAIN', 'EVENT'), id DESC";
+        $sql .= " ORDER BY FIELD(UPPER(category), 'MAIN', 'DAILY', 'BOUNTY', 'ACHIEVEMENT', 'EVENT'), id DESC";
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $rows = $stmt->fetchAll();
@@ -121,10 +121,10 @@ try {
         $title = trim((string)($input['title'] ?? ''));
         $desc = trim((string)($input['description'] ?? ''));
         $category = strtoupper(trim((string)($input['category'] ?? 'DAILY')));
-        if (!in_array($category, ['DAILY', 'MAIN', 'EVENT'], true)) $category = 'DAILY';
+        if (!in_array($category, ['MAIN', 'DAILY', 'BOUNTY', 'ACHIEVEMENT', 'EVENT'], true)) $category = 'DAILY';
 
         $condType = strtoupper(trim((string)($input['condition_type'] ?? 'KILL_MONSTER')));
-        $allowedConds = ['KILL_MONSTER', 'CLEAR_DUNGEON', 'WIN_PVP', 'ENHANCE_ATTEMPT', 'FEED_PET', 'SPEND_GOLD'];
+        $allowedConds = ['KILL_MONSTER', 'KILL_BOSS', 'CLEAR_DUNGEON', 'WIN_PVP', 'ENHANCE_ATTEMPT', 'FEED_PET', 'SPEND_GOLD', 'DAILY_LOGIN', 'REACH_LEVEL', 'REACH_FC', 'REACH_ENHANCE', 'TOTAL_WINS', 'REACH_VIP'];
         if (!in_array($condType, $allowedConds, true)) $condType = 'KILL_MONSTER';
 
         $targetCount = max(1, (int)($input['target_count'] ?? 1));
@@ -172,7 +172,7 @@ try {
                 $rGold, $rDiamond, $rExp, $firstItemId, $firstItemQty,
                 $isDaily, $isActive, $id,
             ]);
-            adminLogAction($pdo, 'quest_update', "Updated quest #{$id}: {$title}");
+            try { adminLogAction($pdo, $admin['id'], $admin['username'], 'quest_update', 'quest', (string)$id, ['title' => $title]); } catch (Throwable $e) {}
             adminJsonResponse(['ok' => true, 'success' => true, 'id' => $id, 'message' => 'บันทึกการแก้ไขภารกิจเรียบร้อย']);
         } else {
             $code = 'q_' . strtolower($condType) . '_' . bin2hex(random_bytes(3));
@@ -186,7 +186,7 @@ try {
                 $isDaily, $isActive,
             ]);
             $newId = (int)$pdo->lastInsertId();
-            adminLogAction($pdo, 'quest_create', "Created quest #{$newId}: {$title}");
+            try { adminLogAction($pdo, $admin['id'], $admin['username'], 'quest_create', 'quest', (string)$newId, ['title' => $title]); } catch (Throwable $e) {}
             adminJsonResponse(['ok' => true, 'success' => true, 'id' => $newId, 'message' => 'สร้างภารกิจใหม่เรียบร้อย']);
         }
     }
@@ -202,20 +202,32 @@ try {
         $input = adminReadInput();
         $id = (int)($input['id'] ?? 0);
         $pdo->prepare("DELETE FROM quests WHERE id = ?")->execute([$id]);
-        adminLogAction($pdo, 'quest_delete', "Deleted quest #{$id}");
+        try { adminLogAction($pdo, $admin['id'], $admin['username'], 'quest_delete', 'quest', (string)$id); } catch (Throwable $e) {}
         adminJsonResponse(['ok' => true, 'success' => true, 'message' => 'ลบภารกิจแล้ว']);
     }
 
     if ($action === 'seed') {
         $stoneId = (int)$pdo->query("SELECT id FROM items WHERE category = 'stone_enhance' ORDER BY id ASC LIMIT 1")->fetchColumn();
         $defaults = [
-            ['q_seed_slime_hunter', 'นักล่าสไลม์มือใหม่', 'กำจัดมอนสเตอร์ลูกสมุนในดันเจี้ยนครบ 5 ตัว', 'DAILY', 'KILL_MONSTER', 5, null, 400, 15, 180],
-            ['q_seed_dungeon_clear', 'ผู้พิชิตดันเจี้ยนรายวัน', 'ผ่านด่านดันเจี้ยนใดก็ได้ครบ 2 ครั้ง', 'DAILY', 'CLEAR_DUNGEON', 2, null, 600, 25, 250],
-            ['q_seed_enhance_daily', 'จอมตีบวกผู้ไม่ย่อท้อ', 'กดตีบวกอุปกรณ์ที่โรงตีเหล็กครบ 3 ครั้ง', 'DAILY', 'ENHANCE_ATTEMPT', 3, null, 350, 20, 150],
-            ['q_seed_pet_feed', 'ผู้ดูแลสัตว์เลี้ยงแสนรัก', 'ให้อาหารสัตว์เลี้ยงคู่ใจครบ 2 ครั้ง', 'DAILY', 'FEED_PET', 2, null, 300, 15, 120],
-            ['q_seed_gold_spender', 'นักช้อปแห่งเมืองหลวง', 'ใช้จ่ายเหรียญทองในร้านค้าครบ 1,000 เหรียญ', 'DAILY', 'SPEND_GOLD', 1000, null, 500, 30, 200],
-            ['q_seed_pvp_champion', 'ราชาสังเวียนประลอง', 'ชนะการประลอง PvP ครบ 5 ครั้ง', 'MAIN', 'WIN_PVP', 5, null, 1500, 100, 800],
-            ['q_seed_king_slime', 'ปราบราชาสไลม์มงกุฎทอง', 'พิชิตด่านป่าเยลลี่มรกต (Slime Forest) ให้สำเร็จ', 'EVENT', 'CLEAR_DUNGEON', 1, 'slime_forest', 2000, 120, 1000],
+            ['q_story_ch1', 'บทที่ 1: วิกฤตรังมดใต้พิภพ', 'บุกรังมดใต้พิภพและปราบจักรพรรดิมดเพลิง คาร์มิน 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch1_ant_nest', 2000, 80, 800],
+            ['q_story_ch2', 'บทที่ 2: ขุมทรัพย์อ่าวเรืออับปาง', 'ทวงคืนแผนที่ศิลาแห่งแสงจากราชันย์โจรสลัด บาร์บอสซ่า 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch2_sunken_bay', 3200, 120, 1400],
+            ['q_story_ch3', 'บทที่ 3: เสียงกระซิบแห่งป่าต้องห้าม', 'ปลดปล่อยราชินีภูตพฤกษา ซิลวาเนีย จากคำสาปความมืด 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch3_elder_forest', 4800, 160, 2200],
+            ['q_story_ch4', 'บทที่ 4: กบฏหอคอยจักรกลลอยฟ้า', 'บุกยึดหอคอยลอยฟ้าและหยุดยั้งจักรกล โอเมก้าไททัน 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch4_sky_citadel', 6500, 220, 3200],
+            ['q_story_ch5', 'บทที่ 5: พิธีกรรมจันทราสีเลือด', 'ขัดขวางจอมมารเงาจันทรา มัลคอร์ ไม่ให้ปลุกผนึกหายนะ 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch5_blood_temple', 9000, 300, 4500],
+            ['q_story_ch6', 'บทที่ 6: มหาสงครามบัลลังก์บรรพกาล', 'พิชิตเทพมังกรบรรพกาล บาฮามุท เพื่อกอบกู้อาณาจักร 1 ครั้ง', 'MAIN', 'CLEAR_DUNGEON', 1, 'story_ch6_celestial_throne', 15000, 500, 8000],
+            ['q_bounty_queen_ant', 'ล่าค่าหัว: จักรพรรดิมดเพลิง คาร์มิน', 'สังหารบอส Queen Ant Carmin 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_queen_ant', 3000, 120, 1200],
+            ['q_bounty_pirate_king', 'ล่าค่าหัว: ราชันย์โจรสลัด บาร์บอสซ่า', 'สังหารบอส Ironbeard Pirate King 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_pirate_king', 4500, 160, 1800],
+            ['q_bounty_forest_queen', 'ล่าค่าหัว: ราชินีภูตพฤกษา ซิลวาเนีย', 'สังหารบอส Sylphina Forest Queen 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_forest_queen', 6000, 220, 2500],
+            ['q_bounty_mecha_titan', 'ล่าค่าหัว: จักรกลสังหาร โอเมก้าไททัน', 'สังหารบอส Omega Mecha Titan 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_mecha_titan', 8500, 280, 3600],
+            ['q_bounty_shadow_lord', 'ล่าค่าหัว: จอมมารเงาจันทรา มัลคอร์', 'สังหารบอส Shadow Lord Malakor 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_shadow_lord', 12000, 380, 5000],
+            ['q_bounty_bahamut', 'ล่าค่าหัวตำนาน: เทพมังกร บาฮามุท', 'สังหารบอส Primordial Dragon Bahamut 1 ครั้ง', 'BOUNTY', 'KILL_BOSS', 1, 'boss_bahamut', 20000, 600, 10000],
+            ['q_daily_login', 'รายงานตัวนักรบประจำวัน', 'ล็อกอินเข้าสู่เกมประจำวันนี้', 'DAILY', 'DAILY_LOGIN', 1, null, 500, 20, 200],
+            ['q_daily_pvp2', 'เจ้าสังเวียนรายวัน', 'ชนะการประลอง PvP ครบ 2 ครั้งในวันนี้', 'DAILY', 'WIN_PVP', 2, null, 1000, 40, 400],
+            ['q_daily_dgn2', 'ผู้พิชิตดันเจี้ยนรายวัน', 'ลงดันเจี้ยนและผ่านด่านใดก็ได้ครบ 2 ครั้ง', 'DAILY', 'CLEAR_DUNGEON', 2, null, 1000, 40, 450],
+            ['q_daily_enh1', 'ตีบวกเสริมพลังประจำวัน', 'กดตีบวกอุปกรณ์ที่โรงตีเหล็ก 1 ครั้ง', 'DAILY', 'ENHANCE_ATTEMPT', 1, null, 700, 25, 250],
+            ['q_daily_market1', 'พ่อค้าและนักประมูล', 'ซื้อของในร้านค้าหรือเข้าร่วมประมูล 1 ครั้ง', 'DAILY', 'SPEND_GOLD', 1, null, 800, 30, 300],
+            ['q_ach_lv20', 'นักรบผู้ช่ำชอง (Lv.20)', 'พัฒนาเลเวลตัวละครถึงเลเวล 20', 'ACHIEVEMENT', 'REACH_LEVEL', 20, null, 5000, 200, 1500],
+            ['q_ach_lv50', 'ตำนานแห่งอาณาจักร (Lv.50)', 'พัฒนาเลเวลตัวละครถึงเลเวล 50', 'ACHIEVEMENT', 'REACH_LEVEL', 50, null, 20000, 600, 5000],
         ];
         $inserted = 0;
         foreach ($defaults as $d) {

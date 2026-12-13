@@ -1826,9 +1826,9 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
         </div>
     </div>
 
-    <script src="../js/dungeonConfig.js?v=global_modal_v2"></script>
-    <script src="js/dungeons_admin.js?v=global_modal_v2"></script>
-    <script src="js/quests_admin.js?v=global_modal_v2"></script>
+    <script src="../js/dungeonConfig.js?v=boss_story_quest_v1"></script>
+    <script src="js/dungeons_admin.js?v=boss_story_quest_v1"></script>
+    <script src="js/quests_admin.js?v=boss_story_quest_v1"></script>
     <script src="js/mail_admin.js?v=starter_cfg_v1"></script>
     <script src="js/pets_admin.js?v=starter_cfg_v1"></script>
     <script src="js/starter_admin.js?v=starter_cfg_v1"></script>
