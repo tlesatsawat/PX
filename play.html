@@ -6200,44 +6200,50 @@
   <div id="modal-shop" class="modal-overlay">
     <div class="rpg-panel modal-box lg">
       <div class="modal-header">
-        <div class="modal-title"><img src="images/icon_shop.png" class="ui-icon" alt=""> ร้านค้าพ่อค้าแห่ง Pixel Legends
-        </div>
+        <div class="modal-title"><img src="assets/ui/icons/ic_shop.png" class="ui-icon" alt=""> ร้านค้า • SHOP</div>
         <button class="modal-close" onclick="closeModal('modal-shop')">×</button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" id="shop-modal-body">
         <div class="shop-layout">
-          <!-- Left: Categories -->
-          <div class="shop-cat-list">
-            <button type="button" class="shop-cat-btn active" onclick="filterShopCategory('featured', this)"><img
-                src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> สินค้าแนะนำ</button>
-            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('weapon', this)"><img
-                src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> อาวุธ</button>
-            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('armor', this)"><img
-                src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""> ชุดเกราะ &amp; หมวก</button>
-            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('stone', this)"><img
-                src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> หินตีบวก &amp; อัญมณี</button>
-            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('consumable', this)"><img
-                src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""> ยา &amp; ไอเทมเสริม</button>
-            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('fashion', this)"><img
-                src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ปีก &amp; แฟชั่น</button>
-            <button type="button" class="shop-cat-btn" onclick="filterShopCategory('pet', this)"><img
-                src="images/icon_pet.png" class="ui-icon ui-icon-sm" alt=""> สัตว์เลี้ยง &amp; อาหาร</button>
+          <!-- Left (36%): Dressing Room + Currencies -->
+          <div class="shop-dressing-col">
+            <div class="shop-dressing-title">ห้องลองชุด (Dressing Room)</div>
+            <div class="shop-dressing-stage">
+              <canvas id="shop-dressing-canvas" width="128" height="128"></canvas>
+              <div class="shop-dressing-controls">
+                <button type="button" class="shop-ctrl-btn" id="shop-dress-reset">ถอดหมด<br><small>(Reset)</small></button>
+                <button type="button" class="shop-ctrl-btn" id="shop-dress-random">สุ่มชุด<br><small>(Random)</small></button>
+                <label class="shop-ctrl-chk"><input type="checkbox" id="shop-hide-hat"> ซ่อนหมวก</label>
+                <label class="shop-ctrl-chk"><input type="checkbox" id="shop-hide-wings"> ซ่อนปีก</label>
+              </div>
+            </div>
+            <button type="button" class="shop-buy-tried-btn" onclick="if(window.showToast)showToast('กรุณากดซื้อที่รายการสินค้าที่เลือก');">
+              <img src="assets/ui/icons/ic_shop.png" class="ui-icon ui-icon-sm" alt=""> ซื้อชุดที่ลอง (Buy Tried Items)
+            </button>
+            <div class="shop-balance-bar">
+              <div class="shop-bal-item"><img src="assets/ui/icons/ic_gold.png" alt=""> เหรียญทอง: <strong id="shop-balance-coins">0</strong></div>
+              <div class="shop-bal-item"><img src="assets/ui/icons/ic_diamond.png" alt=""> เพชร: <strong id="shop-balance-gems">0</strong></div>
+            </div>
           </div>
 
-          <!-- Center: Featured / Popular Items -->
-          <div id="shop-items-grid" class="shop-items-grid"></div>
-
-          <!-- Right: Balance & Info -->
-          <div class="inv-stats-box">
-            <h3 style="margin:0 0 6px; font-size:15px; color:var(--text-gold);">กระเป๋าเงินของคุณ</h3>
-            <div class="currency-chip gold" style="justify-content:space-between;">
-              <span><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> เหรียญทอง</span><strong
-                id="shop-balance-coins">0</strong>
+          <!-- Right (64%): 6 Horizontal Tabs + 2x2 Grid + Pagination -->
+          <div class="shop-catalog-col">
+            <div class="shop-cat-list">
+              <button type="button" class="shop-cat-btn active" onclick="filterShopCategory('featured', this)"><img src="assets/ui/icons/ic_crown.png" class="ui-icon ui-icon-sm" alt=""> แนะนำ</button>
+              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('weapon', this)"><img src="assets/ui/icons/ic_stat_atk.png" class="ui-icon ui-icon-sm" alt=""> อาวุธ</button>
+              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('armor', this)"><img src="assets/ui/icons/ic_stat_def.png" class="ui-icon ui-icon-sm" alt=""> เสื้อผ้า</button>
+              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('fashion', this)"><img src="assets/ui/icons/ic_bag.png" class="ui-icon ui-icon-sm" alt=""> หมวก</button>
+              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('stone', this)"><img src="assets/ui/icons/ic_diamond.png" class="ui-icon ui-icon-sm" alt=""> เครื่องประดับ</button>
+              <button type="button" class="shop-cat-btn" onclick="filterShopCategory('consumable', this)"><img src="assets/ui/icons/ic_potion.png" class="ui-icon ui-icon-sm" alt=""> ไอเทม/หิน</button>
             </div>
-            <div class="currency-chip gem" style="justify-content:space-between;">
-              <span><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> เพชร</span><strong
-                id="shop-balance-gems">0</strong>
+            <div id="shop-items-grid" class="shop-items-grid"></div>
+            <div class="shop-pager-bar">
+              <button type="button" class="shop-page-btn" id="shop-page-prev">◀</button>
+              <span id="shop-page-label">1 / 1</span>
+              <button type="button" class="shop-page-btn" id="shop-page-next">▶</button>
             </div>
+          </div>
+        </div>
             <div
               style="margin-top:10px; padding:10px; background:#0d0a16; border:1px solid var(--border-iron); border-radius:6px; font-size:12px; color:var(--text-muted); line-height:1.5;">
               ไอเทมที่ซื้อจะถูกส่งเข้าสู่ช่องกระเป๋าของคุณทันที
@@ -6844,6 +6850,7 @@
   <script src="js/dungeon_lobby.js?v=hibit_128_v20261213"></script>
   <script src="js/marriage.js?v=hibit_128_v20261213"></script>
   <script src="js/onsen.js?v=hibit_128_v20261213"></script>
+  <script src="js/shop_dressing.js?v=hibit_128_v20261213"></script>
   <script src="js/vip.js?v=hibit_128_v20261213"></script>
   <script src="js/uiTheme.js?v=hibit_128_v20261213"></script>
   <script>

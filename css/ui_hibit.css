@@ -4891,3 +4891,211 @@ body.has-ui-hof-stage .hof-stage-wrap {
   font-weight: 900 !important;
   text-shadow: 0 2px 3px #000 !important;
 }
+
+/* ==================== SHOP 2-COL DRESSING ROOM + 2x2 ZERO-SCROLL OVERRIDE ==================== */
+#modal-shop .modal-box {
+  width: min(95dvw, 980px) !important;
+  max-width: min(95dvw, 980px) !important;
+  height: min(92dvh, 530px) !important;
+  max-height: min(92dvh, 530px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-image-source: url('../assets/ui/shop/shop_frame_9slice.png?v=128bit_v3') !important;
+  border-image-slice: 32 fill !important;
+}
+#modal-shop .modal-header {
+  border-image-source: url('../assets/ui/shop/shop_ribbon_header.png?v=128bit_v3') !important;
+}
+#modal-shop #shop-modal-body {
+  flex: 1 !important;
+  min-height: 0 !important;
+  padding: clamp(6px, 1.3dvh, 12px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+}
+#modal-shop .shop-layout {
+  flex: 1 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: clamp(8px, 1.4dvw, 14px) !important;
+  overflow: hidden !important;
+}
+#modal-shop .shop-dressing-col {
+  flex: 0 0 36% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  overflow: hidden !important;
+}
+#modal-shop .shop-dressing-title {
+  text-align: center;
+  font-size: clamp(10px, 2.5dvh, 12.5px);
+  font-weight: 900;
+  color: #fef08a;
+  background: rgba(25, 17, 43, 0.9);
+  border: 1.5px solid #eab308;
+  border-radius: 5px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+#modal-shop .shop-dressing-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: url('../assets/ui/shop/dressing_stage_bg.png?v=128bit_v3') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #a16207;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#shop-dressing-canvas {
+  width: clamp(96px, 28dvh, 136px);
+  height: clamp(96px, 28dvh, 136px);
+  image-rendering: pixelated;
+}
+#modal-shop .shop-dressing-controls {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#modal-shop .shop-ctrl-btn {
+  padding: 2px 6px;
+  background: rgba(22, 16, 40, 0.88);
+  border: 1px solid #eab308;
+  color: #fef08a;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.05;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#modal-shop .shop-ctrl-chk {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  color: #f8fafc;
+  background: rgba(22, 16, 40, 0.78);
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+#modal-shop .shop-buy-tried-btn {
+  flex-shrink: 0;
+  height: clamp(28px, 7.6dvh, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-style: solid;
+  border-width: 5px;
+  border-color: transparent;
+  border-image-source: url('../assets/ui/shop/btn_buy_gold.png?v=128bit_v3');
+  border-image-slice: 10 fill;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #1e102a;
+  font-size: clamp(9.5px, 2.3dvh, 11.5px);
+  font-weight: 900;
+  cursor: pointer;
+}
+#modal-shop .shop-balance-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 8px;
+  background: rgba(16, 12, 30, 0.88);
+  border: 1px solid #a16207;
+  border-radius: 6px;
+  font-size: clamp(9px, 2.1dvh, 11px);
+  color: #fef08a;
+}
+#modal-shop .shop-bal-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#modal-shop .shop-bal-item img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+#modal-shop .shop-catalog-col {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  overflow: hidden;
+}
+#modal-shop .shop-cat-list {
+  flex-shrink: 0;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100% !important;
+  height: clamp(30px, 8.5dvh, 38px) !important;
+}
+#modal-shop .shop-cat-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2px !important;
+  font-size: clamp(8.5px, 2dvh, 10.5px) !important;
+  font-weight: 800 !important;
+  background: rgba(25, 17, 43, 0.9) !important;
+  border: 1.5px solid #a16207 !important;
+  color: #fde68a !important;
+  border-radius: 5px !important;
+}
+#modal-shop .shop-cat-btn.active {
+  background: linear-gradient(180deg, #fde047, #ca8a04) !important;
+  color: #1e102a !important;
+  border-color: #fef08a !important;
+}
+#modal-shop #shop-items-grid.shop-items-grid {
+  flex: 1 !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+}
+#modal-shop .shop-pager-bar {
+  flex-shrink: 0;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef08a;
+}
+#modal-shop .shop-page-btn {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #eab308;
+  background: #2b1d45;
+  color: #fef08a;
+  border-radius: 4px;
+  cursor: pointer;
+}
