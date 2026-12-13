@@ -181,7 +181,7 @@
           <div class="dl-card-bot">
             <img class="dl-boss-img" src="assets/icons/bosses/boss_${escapeHtml(bossKey)}.png?v=dlobby_mobile_128bit_v1" alt="" />
             <div class="dl-card-meta">
-              <div class="dl-host">${escapeHtml(r.host_name)} (Lv.${Number(r.host_level) || 1})</div>
+              <div class="dl-host">${typeof window.renderLevelBadge === 'function' ? window.renderLevelBadge(Number(r.host_level) || 1, 'xs') : `(Lv.${Number(r.host_level) || 1})`} <span>${escapeHtml(r.host_name)}</span></div>
               <div class="dl-boss">บอส: ${escapeHtml(r.boss_name)}</div>
               <div class="dl-status ${isFull ? 'full' : 'wait'}">${statusText}</div>
             </div>
@@ -258,8 +258,11 @@
     const modal = ensureModal();
     const ch = getLocalChar();
     const pwr = Number(ch.power || ch.combat_power || ((Number(ch.level) || 1) * 4500));
-    document.getElementById('dl-player-info').textContent =
-      `ผู้เล่น: ${ch.name || 'Player'} (Lv.${Number(ch.level) || 1}) | พลังรบ FC: ${pwr.toLocaleString()}`;
+    const myLvBadge = typeof window.renderLevelBadge === 'function' ? window.renderLevelBadge(Number(ch.level) || 1, 'xs') : `(Lv.${Number(ch.level) || 1})`;
+    const infoEl = document.getElementById('dl-player-info');
+    if (infoEl) {
+      infoEl.innerHTML = `<span class="lv-inline-wrap">${myLvBadge} <span>ผู้เล่น: ${escapeHtml(ch.name || 'Player')} | พลังรบ FC: ${pwr.toLocaleString()}</span></span>`;
+    }
     modal.style.display = 'flex';
     fetchRooms();
   }

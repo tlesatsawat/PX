@@ -3890,16 +3890,33 @@
             ctx.fill();
             ctx.stroke();
 
+            const pLv = Math.max(1, parseInt(player.level, 10) || 1);
+            const lvImg = (typeof global.getLevelFrameImage === 'function') ? global.getLevelFrameImage(pLv) : null;
+            const badgeSize = 44;
+            const badgeX = alignRight ? (x + w - 10 - badgeSize) : (x + 10);
+            const badgeY = y + 12;
+            if (lvImg && lvImg.complete && lvImg.naturalWidth > 0) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(lvImg, badgeX, badgeY, badgeSize, badgeSize);
+                ctx.font = 'bold 13px "Chakra Petch", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#1f0d04';
+                ctx.strokeText(String(pLv), badgeX + badgeSize / 2, badgeY + badgeSize * 0.66);
+                ctx.fillStyle = pLv < 10 ? '#ffd8a8' : (pLv < 20 ? '#f1f5f9' : '#ffe875');
+                ctx.fillText(String(pLv), badgeX + badgeSize / 2, badgeY + badgeSize * 0.66);
+            }
+
             ctx.font = 'bold 14px system-ui, sans-serif';
             ctx.fillStyle = color;
             ctx.textAlign = alignRight ? 'right' : 'left';
-            const nameX = alignRight ? x + w - 14 : x + 14;
-            ctx.fillText(`${player.display_name || player.username} (Lv.${player.level || 1})`, nameX, y + 23);
+            const nameX = alignRight ? (x + w - 14 - badgeSize - 4) : (x + 14 + badgeSize + 4);
+            ctx.fillText(`${player.display_name || player.username}`, nameX, y + 23);
 
             // HP Bar
-            const barX = x + 14;
+            const barX = alignRight ? x + 14 : x + 14 + badgeSize + 4;
             const barY = y + 32;
-            const barW = w - 28;
+            const barW = w - 28 - badgeSize - 4;
             const barH = 16;
             const pct = clamp(player.hp / Math.max(1, player.max_hp), 0, 1);
 
@@ -4306,6 +4323,20 @@
 
             // Sync Mana, Rage, and 8-Skill Bar Buttons
             const me = this._me();
+            if (me) {
+                const avName = document.getElementById('hud-avatar-name');
+                const avLv = document.getElementById('hud-avatar-vip');
+                if (avName && (me.display_name || me.username)) {
+                    avName.textContent = me.display_name || me.username;
+                }
+                const myLvNum = Math.max(1, parseInt(me.level, 10) || 1);
+                if (avLv && avLv.dataset.renderedLv !== String(myLvNum)) {
+                    avLv.dataset.renderedLv = String(myLvNum);
+                    avLv.innerHTML = typeof global.renderLevelBadge === 'function'
+                        ? global.renderLevelBadge(myLvNum, 'sm')
+                        : `Lv.${myLvNum}`;
+                }
+            }
             if (me && me.skillRuntime) {
                 const rt = me.skillRuntime;
                 const manaCur = Math.round(rt.currentMana || 0);

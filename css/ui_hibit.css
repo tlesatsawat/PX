@@ -6755,3 +6755,130 @@ body.has-ui-hof-stage .hof-stage-wrap {
   background-size: cover !important;
   background-position: center !important;
 }
+
+/* ==================== PROGRESSIVE 7-TIER LEVEL FRAME BADGES (v=lv_frame_v1) ==================== */
+.hibit-lv-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  vertical-align: middle;
+  line-height: 1;
+}
+.hibit-lv-badge.hibit-lv-xs { width: 28px; height: 28px; }
+.hibit-lv-badge.hibit-lv-sm { width: 34px; height: 34px; }
+.hibit-lv-badge.hibit-lv-md { width: 46px; height: 46px; }
+.hibit-lv-badge.hibit-lv-lg { width: 64px; height: 64px; }
+
+.hibit-lv-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+  pointer-events: none;
+}
+
+.hibit-lv-num {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  transform: translate(-50%, -50%);
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  font-weight: 900;
+  color: #ffe875;
+  text-shadow:
+    1px 1px 0 #1f0d04,
+    -1px -1px 0 #1f0d04,
+    1px -1px 0 #1f0d04,
+    -1px 1px 0 #1f0d04,
+    0 0 5px rgba(255, 215, 0, 0.78);
+  line-height: 1;
+  letter-spacing: -0.4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.hibit-lv-xs .hibit-lv-num { font-size: 8.5px; }
+.hibit-lv-sm .hibit-lv-num { font-size: 10.5px; }
+.hibit-lv-md .hibit-lv-num { font-size: 13px; }
+.hibit-lv-lg .hibit-lv-num { font-size: 18px; }
+
+.hibit-lv-xs.is-3digit .hibit-lv-num { font-size: 7px; }
+.hibit-lv-sm.is-3digit .hibit-lv-num { font-size: 8.5px; }
+.hibit-lv-md.is-3digit .hibit-lv-num { font-size: 10.5px; }
+.hibit-lv-lg.is-3digit .hibit-lv-num { font-size: 14.5px; }
+
+.hibit-lv-badge.lv-tier-1 .hibit-lv-num {
+  color: #ffd8a8;
+  text-shadow: 1px 1px 0 #261208, -1px -1px 0 #261208, 0 0 3px rgba(234, 152, 82, 0.55);
+}
+.hibit-lv-badge.lv-tier-2 .hibit-lv-num {
+  color: #f1f5f9;
+  text-shadow: 1px 1px 0 #0f172a, -1px -1px 0 #0f172a, 0 0 4px rgba(148, 197, 255, 0.65);
+}
+.hibit-lv-badge.lv-tier-5 img {
+  filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.55));
+}
+.hibit-lv-badge.lv-tier-6 img {
+  filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.72));
+}
+.hibit-lv-badge.lv-tier-7 img {
+  animation: hibitLvTier7Pulse 2.4s ease-in-out infinite;
+}
+@keyframes hibitLvTier7Pulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 215, 75, 0.72)); }
+  50% { filter: drop-shadow(0 0 9px rgba(255, 232, 117, 0.96)); }
+}
+
+/* Lobby Top-Left Profile HUD Level Frame Placement */
+.hud-level-frame-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: -4px;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  .hud-level-frame-slot .hibit-lv-badge.hibit-lv-md {
+    width: 38px;
+    height: 38px;
+  }
+  .hud-level-frame-slot .hibit-lv-badge.hibit-lv-md .hibit-lv-num {
+    font-size: 12px;
+  }
+}
+
+/* Inline badge alignment helpers across Modals & Battle HUD */
+.lv-inline-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+#inv-player-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#inv-char-meta,
+#hof-top-meta,
+#room-host-meta,
+#room-guest-meta,
+.arena-slot-sub,
+.mm-ally-lv,
+.dl-host,
+#screen-game #hud-avatar-vip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.hof-lb-table td .hibit-lv-badge,
+.guild-member-table td .hibit-lv-badge {
+  margin: -3px 0;
+}

@@ -2,7 +2,7 @@
 <html lang="th">
 
 <head>
-  <script src="js/uiTheme.js?v=global_modal_v2"></script>
+  <script src="js/uiTheme.js?v=lv_frame_v1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -5205,7 +5205,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=global_modal_v2" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=lv_frame_v1" />
 </head>
 
 <body>
@@ -5264,8 +5264,9 @@
         style="cursor:pointer;">
         <div class="hud-avatar-frame">
           <canvas id="lobby-char-canvas" width="48" height="48"></canvas>
-          <span class="hud-level-badge">Lv.<span id="lobby-level">1</span></span>
+          <span id="lobby-level" style="display:none;">1</span>
         </div>
+        <div id="lobby-level-badge-slot" class="hud-level-frame-slot"></div>
         <div class="hud-char-meta">
           <div class="hud-char-name">
             <span id="lobby-char-name">อัศวินนิรนาม</span>
@@ -6842,10 +6843,10 @@
   <script src="js/dungeonUI.js?v=global_modal_v2"></script>
   <script src="js/weaponConfig.js?v=global_modal_v2"></script>
   <script src="js/auth.js?v=global_modal_v2"></script>
-  <script src="js/game.js?v=global_modal_v2"></script>
-  <script src="js/lobby.js?v=global_modal_v2"></script>
-  <script src="js/matchmaking.js?v=global_modal_v2"></script>
-  <script src="js/dungeon_lobby.js?v=global_modal_v2"></script>
+  <script src="js/game.js?v=lv_frame_v1"></script>
+  <script src="js/lobby.js?v=lv_frame_v1"></script>
+  <script src="js/matchmaking.js?v=lv_frame_v1"></script>
+  <script src="js/dungeon_lobby.js?v=lv_frame_v1"></script>
   <script src="js/marriage.js?v=global_modal_v2"></script>
   <script src="js/auction.js?v=global_modal_v2"></script>
   <script src="js/shop_dressing.js?v=global_modal_v2"></script>

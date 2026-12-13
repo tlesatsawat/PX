@@ -348,4 +348,58 @@
       inputType,
     });
   };
+
+  /* ==================== PROGRESSIVE 7-TIER LEVEL FRAME ENGINE ==================== */
+  const LV_FRAME_VER = 'lv_frame_v1';
+  const LV_FRAME_DIR = IS_ADMIN ? '../assets/ui/level_frames/' : 'assets/ui/level_frames/';
+  const LV_TIER_NAMES = {
+    1: 'Bronze Novice (Lv.1-9)',
+    2: 'Silver Knight (Lv.10-19)',
+    3: 'Royal Gold (Lv.20-29)',
+    4: 'Platinum Ruby (Lv.30-44)',
+    5: 'Imperial Emerald (Lv.45-59)',
+    6: 'Mythic Amethyst (Lv.60-79)',
+    7: 'Eternal Dragon Sovereign (Lv.80+)',
+  };
+  const lvFrameImgCache = {};
+
+  global.getLevelFrameTier = function (level) {
+    const lv = Math.max(1, parseInt(level, 10) || 1);
+    if (lv >= 80) return 7;
+    if (lv >= 60) return 6;
+    if (lv >= 45) return 5;
+    if (lv >= 30) return 4;
+    if (lv >= 20) return 3;
+    if (lv >= 10) return 2;
+    return 1;
+  };
+
+  global.getLevelFrameInfo = function (level) {
+    const lv = Math.max(1, parseInt(level, 10) || 1);
+    const tier = global.getLevelFrameTier(lv);
+    return {
+      level: lv,
+      tier,
+      name: LV_TIER_NAMES[tier] || LV_TIER_NAMES[1],
+      src: `${LV_FRAME_DIR}lv_frame_tier_${tier}.png?v=${LV_FRAME_VER}`,
+    };
+  };
+
+  global.getLevelFrameImage = function (levelOrTier, isTier = false) {
+    const tier = isTier ? Math.max(1, Math.min(7, parseInt(levelOrTier, 10) || 1)) : global.getLevelFrameTier(levelOrTier);
+    if (!lvFrameImgCache[tier] && typeof Image !== 'undefined') {
+      const img = new Image();
+      img.src = `${LV_FRAME_DIR}lv_frame_tier_${tier}.png?v=${LV_FRAME_VER}`;
+      lvFrameImgCache[tier] = img;
+    }
+    return lvFrameImgCache[tier] || null;
+  };
+
+  global.renderLevelBadge = function (level, size = 'md') {
+    const info = global.getLevelFrameInfo(level);
+    const sz = ['xs', 'sm', 'md', 'lg'].includes(String(size)) ? String(size) : 'md';
+    const digits = String(info.level).length;
+    const digitCls = digits >= 3 ? ' is-3digit' : (digits === 1 ? ' is-1digit' : '');
+    return `<div class="hibit-lv-badge hibit-lv-${sz} lv-tier-${info.tier}${digitCls}" data-level="${info.level}" data-tier="${info.tier}" title="Level ${info.level} • ${info.name}"><img src="${info.src}" alt="LV ${info.level}"><span class="hibit-lv-num">${info.level}</span></div>`;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

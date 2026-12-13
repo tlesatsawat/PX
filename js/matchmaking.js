@@ -134,7 +134,7 @@
             <img src="assets/icons/icon_profile.png" onerror="this.style.visibility='hidden'" alt="" />
           </div>
           <div class="mm-ally-name">${escapeHtml(p.name || myName)}</div>
-          <div class="mm-ally-lv">(Lv.${Number(p.level) || myLv})</div>
+          <div class="mm-ally-lv">${typeof window.renderLevelBadge === 'function' ? window.renderLevelBadge(Number(p.level) || myLv, 'sm') : `(Lv.${Number(p.level) || myLv})`}</div>
           <div class="mm-ally-weapon">${escapeHtml(isHost ? wName + (wEnh ? ' (+' + wEnh + ')' : '') : 'Battle Weapon')}</div>
           <div class="mm-ally-role">${roleText}</div>
           <div class="mm-ally-power">พลังรบ: ${pwr.toLocaleString()}</div>
@@ -152,7 +152,8 @@
     let html = '';
     for (let i = 0; i < totalNeeded; i++) {
       if (i < q.length) {
-        html += `<div class="mm-q-item ready"><img src="assets/icons/matchmaking/icon_check_queue.png?v=mm_mobile_128bit_v1" alt="" /><span>${escapeHtml(q[i].name)} (Lv.${q[i].level})</span></div>`;
+        const qLvBadge = typeof window.renderLevelBadge === 'function' ? window.renderLevelBadge(q[i].level, 'xs') : `(Lv.${q[i].level})`;
+        html += `<div class="mm-q-item ready"><img src="assets/icons/matchmaking/icon_check_queue.png?v=mm_mobile_128bit_v1" alt="" />${qLvBadge}<span>${escapeHtml(q[i].name)}</span></div>`;
       } else {
         html += `<div class="mm-q-item searching"><img src="assets/icons/matchmaking/icon_search_queue.png?v=mm_mobile_128bit_v1" alt="" /><span>กำลังค้นหา...</span></div>`;
       }

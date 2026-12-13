@@ -694,6 +694,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function lvBadge(level, size = 'sm') {
+    if (typeof window.renderLevelBadge === 'function') {
+      return window.renderLevelBadge(level, size);
+    }
+    return `Lv.${Math.max(1, parseInt(level, 10) || 1)}`;
+  }
+
   function updateLobbyHudUI() {
     const c = LobbyState.character || {};
     const st = LobbyState.stats || {};
@@ -709,6 +716,12 @@
 
     setTxt('lobby-char-name', c.name || 'อัศวินนิรนาม');
     setTxt('lobby-level', lvl);
+    const lvSlot = document.getElementById('lobby-level-badge-slot');
+    if (lvSlot) lvSlot.innerHTML = lvBadge(lvl, 'md');
+    const battleVipEl = document.getElementById('hud-avatar-vip');
+    if (battleVipEl) battleVipEl.innerHTML = lvBadge(lvl, 'sm');
+    const battleNameEl = document.getElementById('hud-avatar-name');
+    if (battleNameEl && c.name) battleNameEl.textContent = c.name;
     setTxt('lobby-power', Number(st.combat_power || c.combat_power || c.power || 100).toLocaleString());
     setTxt('lobby-exp-text', `${exp} / ${expNeed}`);
     setTxt('lobby-coins', Number(c.coins || 0).toLocaleString());
@@ -1013,7 +1026,7 @@
     const nameEl = document.getElementById('inv-char-name');
     const metaEl = document.getElementById('inv-char-meta');
     if (nameEl) nameEl.textContent = ch.name || 'Hero';
-    if (metaEl) metaEl.textContent = `Lv.${Number(ch.level || 1)} • ${ch.guild_name || 'ไม่มีสังกัด'}`;
+    if (metaEl) metaEl.innerHTML = `${lvBadge(ch.level || 1, 'sm')} <span>${escapeHtml(ch.guild_name || 'ไม่มีสังกัด')}</span>`;
     const invGoldValEl = document.getElementById('inv-gold-val');
     const invGemValEl = document.getElementById('inv-diamond-val');
     if (invGoldValEl) invGoldValEl.textContent = Number(ch.gold ?? ch.coins ?? 0).toLocaleString();
@@ -3113,7 +3126,7 @@
     LobbyState.roomGuest = guest;
 
     document.getElementById('room-host-name').textContent = host.name || 'Host';
-    document.getElementById('room-host-meta').innerHTML = `Lv.${host.level || 1} | ${iconImg('icon_battle.png')} พลังรบ ${host.combat_power || host.power || 100}`;
+    document.getElementById('room-host-meta').innerHTML = `${lvBadge(host.level || 1, 'sm')} <span>${iconImg('icon_battle.png')} พลังรบ ${host.combat_power || host.power || 100}</span>`;
     document.getElementById('room-host-weapon').textContent = `อาวุธ: ${host.weapon_name || 'อาวุธประจำกาย'}`;
     renderCharacterSprite(document.getElementById('room-host-canvas'), host, host.equipped || LobbyState.equipped);
 
@@ -3122,7 +3135,7 @@
     if (guest) {
       guestCard.classList.remove('empty');
       document.getElementById('room-guest-name').textContent = guest.name || 'ผู้ท้าชิง';
-      document.getElementById('room-guest-meta').innerHTML = `Lv.${guest.level || 1} | ${iconImg('icon_battle.png')} พลังรบ ${guest.combat_power || guest.power || 100}`;
+      document.getElementById('room-guest-meta').innerHTML = `${lvBadge(guest.level || 1, 'sm')} <span>${iconImg('icon_battle.png')} พลังรบ ${guest.combat_power || guest.power || 100}</span>`;
       document.getElementById('room-guest-weapon').textContent = `อาวุธ: ${guest.weapon_name || 'อาวุธประจำกาย'}`;
       renderCharacterSprite(guestCv, guest, guest.equipped || {});
       document.getElementById('room-status-hint').textContent = 'ผู้ท้าชิงพร้อมแล้ว! กดปุ่มเริ่มการแข่งขันได้เลย';
@@ -3521,7 +3534,7 @@
       </div>
       ${crown}${readyBadge}
       <div class="arena-slot-name">${escapeHtml(slot.name || '-')}${botTag}</div>
-      <div class="arena-slot-sub">Lv.${Number(slot.level || 1)} · FC ${Number(slot.combat_power || 0).toLocaleString()}</div>
+      <div class="arena-slot-sub">${lvBadge(slot.level || 1, 'sm')} <span>FC ${Number(slot.combat_power || 0).toLocaleString()}</span></div>
       <div class="arena-slot-guild">${escapeHtml(slot.guild_name || 'ไม่มีสังกัด')}</div>
       ${(isBot && ArenaState.state && ArenaState.state.is_leader) ? `<button type="button" class="arena-slot-remove" onclick="event.stopPropagation(); arenaRemoveBot('${team}',${slot.slot})">×</button>` : ''}
     </div>`;
@@ -4131,8 +4144,8 @@
     const opp = summary.opponent || {};
     document.getElementById('go-col-me').textContent = me.display_name || 'You';
     document.getElementById('go-col-opp').textContent = opp.display_name || 'Opponent';
-    document.getElementById('go-me-level').textContent = `Lv.${String(me.level || 1).padStart(2, '0')}`;
-    document.getElementById('go-opp-level').textContent = `Lv.${String(opp.level || 1).padStart(2, '0')}`;
+    document.getElementById('go-me-level').innerHTML = lvBadge(me.level || 1, 'sm');
+    document.getElementById('go-opp-level').innerHTML = lvBadge(opp.level || 1, 'sm');
     document.getElementById('go-me-damage').textContent = Number(me.damage || 0).toLocaleString();
     document.getElementById('go-opp-damage').textContent = Number(opp.damage || 0).toLocaleString();
     document.getElementById('go-me-heal').textContent = Number(me.heal || 0).toLocaleString();
@@ -4780,7 +4793,7 @@
           <td><img src="${rankIco}" alt="" class="guild-token-ico"> ${idx}</td>
           <td class="gm-name">${escapeHtml(m.name)}</td>
           <td><span class="gm-role role-${escapeHtml(m.role)}">${roleLabel}</span></td>
-          <td>Lv.${Number(m.level || 1)}</td>
+          <td>${lvBadge(m.level || 1, 'sm')}</td>
           <td>${Number(m.fc || 0).toLocaleString()}</td>
           <td class="gm-contrib">${Number(m.contribution || 0).toLocaleString()}</td>
         </tr>`;
@@ -4808,7 +4821,7 @@
       const partyHtml = party.map((p) => `
         <div class="guild-member-row">
           <span class="gm-name">${escapeHtml(p.name)}</span>
-          <span class="gm-meta">โหมด ${escapeHtml(p.mode)} · Lv.${p.level} · FC ${Number(p.power_rating || 0).toLocaleString()}</span>
+          <span class="gm-meta lv-inline-wrap">โหมด ${escapeHtml(p.mode)} ${lvBadge(p.level || 1, 'xs')} FC ${Number(p.power_rating || 0).toLocaleString()}</span>
         </div>`).join('') || '<div class="guild-empty-sub">ยังไม่มีสมาชิกในปาร์ตี้ — กดเข้าร่วมปาร์ตี้เพื่อรอสมาชิกกิลด์</div>';
       const lb = (d.leaderboard || []).map((r) => `
         <div class="guild-war-row ${r.is_mine ? 'mine' : ''}">
@@ -4851,7 +4864,7 @@
       const apps = (d.applications || []).map((a) => `
         <div class="guild-member-row">
           <span class="gm-name">${escapeHtml(a.name)}</span>
-          <span class="gm-meta">Lv.${a.level} · FC ${Number(a.power_rating || 0).toLocaleString()}</span>
+          <span class="gm-meta lv-inline-wrap">${lvBadge(a.level || 1, 'xs')} FC ${Number(a.power_rating || 0).toLocaleString()}</span>
           <div style="display:flex; gap:6px;">
             <button type="button" class="rpg-btn rpg-btn-emerald" style="padding:3px 10px; font-size:11px;" onclick="guildHandleApplication(${a.id}, 'accept')">อนุมัติ</button>
             <button type="button" class="rpg-btn rpg-btn-ghost" style="padding:3px 10px; font-size:11px;" onclick="guildHandleApplication(${a.id}, 'reject')">ปฏิเสธ</button>
@@ -4908,7 +4921,7 @@
             <div class="guild-name-plate">${escapeHtml(g.name)} <span class="guild-tag">[${escapeHtml(g.tag)}]</span></div>
           </div>
           <div class="guild-parchment-card">
-            <div class="guild-stat-line"><span>หัวหน้ากิลด์:</span><strong>${escapeHtml(leaderRow.name)} (Lv.${Number(leaderRow.level || 1)})</strong></div>
+            <div class="guild-stat-line"><span>หัวหน้ากิลด์:</span><strong class="lv-inline-wrap">${lvBadge(leaderRow.level || 1, 'xs')} ${escapeHtml(leaderRow.name)}</strong></div>
             <div class="guild-stat-line"><span>เลเวลกิลด์:</span><strong>Lv.${Number(g.level || 1)}</strong></div>
             <div class="guild-exp-bar"><span style="width:${pct}%"></span></div>
             <div class="guild-exp-text">EXP ${Number(g.exp || 0).toLocaleString()} / ${Number(g.exp_next || 1).toLocaleString()}</div>
@@ -5289,9 +5302,9 @@
     const fcBar = document.getElementById('hof-fc-bar');
     if (topName) topName.textContent = sel ? sel.name : '—';
     if (topMeta) {
-      topMeta.textContent = sel
-        ? `Lv.${Number(sel.level || 1)} • ${sel.guild_name || 'ไม่มีสังกัด'}`
-        : 'Lv.1 • ไม่มีสังกัด';
+      topMeta.innerHTML = sel
+        ? `${lvBadge(sel.level || 1, 'sm')} <span>${escapeHtml(sel.guild_name || 'ไม่มีสังกัด')}</span>`
+        : `${lvBadge(1, 'sm')} <span>ไม่มีสังกัด</span>`;
     }
     if (fcBar) {
       fcBar.textContent = `พลังต่อสู้ (FC): ${Number((sel && sel.combat_power) || 0).toLocaleString()}`;
@@ -5338,7 +5351,7 @@
         <td style="font-weight:800; color:${active ? '#fef08a' : '#7dd3fc'};">
           <img src="images/icon_profile.png" class="hof-row-avatar" alt="">${escapeHtml(r.name)}
         </td>
-        <td>Lv.${Number(r.level || 1)}</td>
+        <td>${lvBadge(r.level || 1, 'sm')}</td>
         <td>${escapeHtml(r.guild_name || '-')}</td>
         <td style="font-weight:800; color:#fde047;">${val.toLocaleString()}</td>
       </tr>`;
@@ -5366,7 +5379,7 @@
       const myFc = Number((LobbyState.stats || {}).combat_power || 0).toLocaleString();
       mine.innerHTML = `
         <div>อันดับของฉัน (My Ranking)<strong>${myRank ? `#${myRank}` : '-'}</strong></div>
-        <div>เลเวล<strong>Lv.${Number(c.level || 1)}</strong></div>
+        <div>เลเวล${lvBadge(c.level || 1, 'sm')}</div>
         <div>พลังรบ FC<strong>${myFc}</strong></div>
         <div>ตำแหน่งเซิร์ฟเวอร์<strong>${myRank ? `อันดับที่ ${myRank}` : 'ยังไม่ติดอันดับ'}</strong></div>`;
     }
@@ -5437,7 +5450,7 @@
           <button class="modal-close" onclick="document.getElementById('hof-inspect-modal').remove()">×</button>
         </div>
         <div class="modal-body">
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Lv.${Number(sel.level || 1)} · กิลด์ ${escapeHtml(sel.guild_name || 'ไม่มีสังกัด')}</div>
+          <div class="lv-inline-wrap" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">${lvBadge(sel.level || 1, 'sm')} <span>กิลด์ ${escapeHtml(sel.guild_name || 'ไม่มีสังกัด')}</span></div>
           ${statBar}
           ${rows}
         </div>
