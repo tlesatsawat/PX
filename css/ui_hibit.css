@@ -314,7 +314,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/mobile_9slice/frame_royal_purple_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/mobile_9slice/frame_royal_purple_9s.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -328,7 +328,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/mobile_9slice/frame_slot_gold_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/mobile_9slice/frame_slot_gold_9s.png?v=128bit_v2') !important;
   border-image-slice: 8 fill !important;
   border-image-width: 6px !important;
   border-image-repeat: stretch !important;
@@ -338,7 +338,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
 .rpg-btn-gold {
   border-style: solid !important;
   border-width: 5px !important;
-  border-image-source: url('../assets/ui/mobile_9slice/btn_gold_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/mobile_9slice/btn_gold_9s.png?v=128bit_v2') !important;
   border-image-slice: 8 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -351,7 +351,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
 .rpg-btn-danger {
   border-style: solid !important;
   border-width: 5px !important;
-  border-image-source: url('../assets/ui/mobile_9slice/btn_crimson_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/mobile_9slice/btn_crimson_9s.png?v=128bit_v2') !important;
   border-image-slice: 8 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -2326,7 +2326,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/modal_frame_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/modal_frame_mobile.png?v=128bit_v2') !important;
   border-image-slice: 28 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -2337,7 +2337,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 16px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/header_ribbon_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/header_ribbon_mobile.png?v=128bit_v2') !important;
   border-image-slice: 16 32 fill !important;
   border-image-width: 8px 16px !important;
   border-image-repeat: stretch !important;
@@ -2347,7 +2347,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/btn_gold_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/btn_gold_mobile.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 6px !important;
   border-image-repeat: stretch !important;
@@ -2359,7 +2359,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/btn_crimson_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/btn_crimson_mobile.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 6px !important;
   border-image-repeat: stretch !important;
@@ -2371,7 +2371,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/btn_emerald_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/btn_emerald_mobile.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 6px !important;
   border-image-repeat: stretch !important;
@@ -2390,7 +2390,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=128bit_v2') !important;
   border-image-slice: 16 fill !important;
   border-image-width: 8px !important;
   border-image-repeat: stretch !important;
@@ -2483,7 +2483,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/btn_crimson_mobile.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/btn_crimson_mobile.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 6px !important;
   border-image-repeat: stretch !important;
@@ -2510,7 +2510,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 8px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=1');
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=128bit_v2');
   border-image-slice: 16 fill;
   border-image-width: 8px;
   border-image-repeat: stretch;
@@ -2542,7 +2542,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 10px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/hud_panel_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/hud_panel_9s.png?v=128bit_v2') !important;
   border-image-slice: 24 fill !important;
   border-image-width: 10px 14px !important;
   border-image-repeat: stretch !important;
@@ -2553,7 +2553,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 10px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/hud_panel_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/hud_panel_9s.png?v=128bit_v2') !important;
   border-image-slice: 24 fill !important;
   border-image-width: 10px !important;
   border-image-repeat: stretch !important;
@@ -2564,7 +2564,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/hud_wind_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/hud_wind_9s.png?v=128bit_v2') !important;
   border-image-slice: 18 24 fill !important;
   border-image-width: 8px 14px !important;
   border-image-repeat: stretch !important;
@@ -2576,7 +2576,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/hud_slot_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/hud_slot_9s.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -2588,7 +2588,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 4px 8px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/9slice/hud_gauge_track_9s.png?v=1') !important;
+  border-image-source: url('../assets/ui/9slice/hud_gauge_track_9s.png?v=128bit_v2') !important;
   border-image-slice: 10 18 fill !important;
   border-image-width: 4px 8px !important;
   border-image-repeat: stretch !important;
@@ -2808,7 +2808,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 6px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=1');
+  border-image-source: url('../assets/ui/9slice/card_panel_mobile.png?v=128bit_v2');
   border-image-slice: 16 fill;
   border-image-width: 6px;
   border-image-repeat: stretch;
@@ -2858,7 +2858,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/forge/forge_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/forge/forge_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -2870,7 +2870,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/forge/forge_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/forge/forge_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -2904,7 +2904,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   padding: 6px 8px !important;
   border-radius: 8px !important;
   border: 1.5px solid #d4af37 !important;
-  background-image: url('../assets/ui/forge/forge_anvil_bg.png?v=1') !important;
+  background-image: url('../assets/ui/forge/forge_anvil_bg.png?v=128bit_v2') !important;
   background-size: cover !important;
   background-position: center !important;
   overflow-y: auto !important;
@@ -2922,7 +2922,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/forge/btn_enhance_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/forge/btn_enhance_crimson.png?v=128bit_v2') !important;
   border-image-slice: 16 32 fill !important;
   border-image-width: 6px 14px !important;
   border-image-repeat: stretch !important;
@@ -2937,7 +2937,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/room_card_waiting_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/room_card_waiting_9slice.png?v=128bit_v2') !important;
   border-image-slice: 16 fill !important;
   border-image-width: 8px !important;
   border-image-repeat: stretch !important;
@@ -2946,13 +2946,13 @@ body.has-ui-hof-stage .hof-stage-wrap {
 }
 #modal-arena .arena-room-row.is-full,
 #modal-arena .arena-room-row.is-playing {
-  border-image-source: url('../assets/ui/arena/room_card_full_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/room_card_full_9slice.png?v=128bit_v2') !important;
 }
 #modal-arena .arena-quick-join-btn {
   border-style: solid !important;
   border-width: 6px 12px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/btn_quickjoin_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/btn_quickjoin_crimson.png?v=128bit_v2') !important;
   border-image-slice: 12 24 fill !important;
   border-image-width: 6px 12px !important;
   border-image-repeat: stretch !important;
@@ -2964,7 +2964,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/btn_join_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/btn_join_gold.png?v=128bit_v2') !important;
   border-image-slice: 10 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -2974,7 +2974,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/btn_full_stone.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/btn_full_stone.png?v=128bit_v2') !important;
   border-image-slice: 10 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -2993,7 +2993,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3005,7 +3005,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -3015,7 +3015,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=128bit_v2') !important;
   border-image-slice: 16 32 fill !important;
   border-image-width: 6px 14px !important;
   border-image-repeat: stretch !important;
@@ -3027,7 +3027,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3046,7 +3046,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3058,7 +3058,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -3068,7 +3068,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=128bit_v2') !important;
   border-image-slice: 16 32 fill !important;
   border-image-width: 6px 14px !important;
   border-image-repeat: stretch !important;
@@ -3080,7 +3080,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3097,7 +3097,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=1') !important;
+  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=128bit_v2') !important;
   border-image-slice: 14 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3131,7 +3131,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/shop/shop_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/shop/shop_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3143,7 +3143,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/shop/shop_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/shop/shop_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -3167,7 +3167,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/shop/product_card_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/shop/product_card_9slice.png?v=128bit_v2') !important;
   border-image-slice: 18 fill !important;
   border-image-width: 8px !important;
   border-image-repeat: stretch !important;
@@ -3180,7 +3180,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/shop/btn_tryon_emerald.png?v=1') !important;
+  border-image-source: url('../assets/ui/shop/btn_tryon_emerald.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3191,14 +3191,14 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/shop/btn_buy_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/shop/btn_buy_gold.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
   background: transparent !important;
 }
 #modal-shop .inv-stats-box {
-  background-image: url('../assets/ui/shop/dressing_stage_bg.png?v=1') !important;
+  background-image: url('../assets/ui/shop/dressing_stage_bg.png?v=128bit_v2') !important;
   background-size: cover !important;
   background-position: center !important;
   border: 1.5px solid #d4af37 !important;
@@ -3229,7 +3229,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/guild/guild_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/guild/guild_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3241,7 +3241,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/guild/guild_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/guild/guild_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -3251,7 +3251,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/guild/guild_parchment_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/guild/guild_parchment_9slice.png?v=128bit_v2') !important;
   border-image-slice: 16 fill !important;
   border-image-width: 8px !important;
   border-image-repeat: stretch !important;
@@ -3262,7 +3262,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/guild/btn_guild_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/guild/btn_guild_gold.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3273,7 +3273,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/guild/btn_guild_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/guild/btn_guild_crimson.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3286,7 +3286,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/room/room_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/room/room_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3298,7 +3298,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/room/room_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/room/room_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -3309,7 +3309,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 10px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/room/card_team_blue_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/room/card_team_blue_9slice.png?v=128bit_v2') !important;
   border-image-slice: 20 fill !important;
   border-image-width: 10px !important;
   border-image-repeat: stretch !important;
@@ -3320,7 +3320,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 10px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/room/card_team_red_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/room/card_team_red_9slice.png?v=128bit_v2') !important;
   border-image-slice: 20 fill !important;
   border-image-width: 10px !important;
   border-image-repeat: stretch !important;
@@ -3331,7 +3331,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/room/btn_start_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/room/btn_start_crimson.png?v=128bit_v2') !important;
   border-image-slice: 16 32 fill !important;
   border-image-width: 6px 14px !important;
   border-image-repeat: stretch !important;
@@ -3346,7 +3346,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/room_card_waiting_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/room_card_waiting_9slice.png?v=128bit_v2') !important;
   border-image-slice: 16 fill !important;
   border-image-width: 8px !important;
   border-image-repeat: stretch !important;
@@ -3355,13 +3355,13 @@ body.has-ui-hof-stage .hof-stage-wrap {
 }
 #modal-arena .arena-room-row.is-full,
 #modal-arena .arena-room-row.is-playing {
-  border-image-source: url('../assets/ui/arena/room_card_full_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/room_card_full_9slice.png?v=128bit_v2') !important;
 }
 #modal-arena .arena-quick-join-btn {
   border-style: solid !important;
   border-width: 6px 12px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/btn_quickjoin_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/btn_quickjoin_crimson.png?v=128bit_v2') !important;
   border-image-slice: 12 24 fill !important;
   border-image-width: 6px 12px !important;
   border-image-repeat: stretch !important;
@@ -3373,7 +3373,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/btn_join_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/btn_join_gold.png?v=128bit_v2') !important;
   border-image-slice: 10 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3383,7 +3383,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/arena/btn_full_stone.png?v=1') !important;
+  border-image-source: url('../assets/ui/arena/btn_full_stone.png?v=128bit_v2') !important;
   border-image-slice: 10 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3402,7 +3402,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3414,7 +3414,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 8px 20px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/dungeon_ribbon_header.png?v=128bit_v2') !important;
   border-image-slice: 16 40 fill !important;
   border-image-width: 8px 20px !important;
   border-image-repeat: stretch !important;
@@ -3424,7 +3424,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 6px 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_crimson.png?v=128bit_v2') !important;
   border-image-slice: 16 32 fill !important;
   border-image-width: 6px 14px !important;
   border-image-repeat: stretch !important;
@@ -3436,7 +3436,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 5px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=1') !important;
+  border-image-source: url('../assets/ui/dungeon/btn_dungeon_gold.png?v=128bit_v2') !important;
   border-image-slice: 12 fill !important;
   border-image-width: 5px !important;
   border-image-repeat: stretch !important;
@@ -3463,7 +3463,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/matchmaking/mm_frame_9slice.png?v=mm_mobile_128bit_v1') !important;
+  border-image-source: url('../assets/ui/matchmaking/mm_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3484,7 +3484,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 8px 24px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/matchmaking/mm_ribbon_header.png?v=mm_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/matchmaking/mm_ribbon_header.png?v=128bit_v2');
   border-image-slice: 16 40 fill;
   border-image-width: 8px 24px;
   border-image-repeat: stretch;
@@ -3573,10 +3573,10 @@ body.has-ui-hof-stage .hof-stage-wrap {
   overflow: hidden;
 }
 #matchmaking-modal .mm-ally-card.is-host {
-  border-image-source: url('../assets/ui/matchmaking/card_ally_host_9slice.png?v=mm_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/matchmaking/card_ally_host_9slice.png?v=128bit_v2');
 }
 #matchmaking-modal .mm-ally-card.is-member {
-  border-image-source: url('../assets/ui/matchmaking/card_ally_member_9slice.png?v=mm_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/matchmaking/card_ally_member_9slice.png?v=128bit_v2');
 }
 #matchmaking-modal .mm-ally-avatar img {
   width: clamp(40px, 13dvh, 68px);
@@ -3706,7 +3706,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
 }
 #matchmaking-modal .mm-opponent-card {
   width: 100%;
-  background: url('../assets/ui/matchmaking/card_opponent_mystery.png?v=mm_mobile_128bit_v1') center / 100% 100% no-repeat;
+  background: url('../assets/ui/matchmaking/card_opponent_mystery.png?v=128bit_v2') center / 100% 100% no-repeat;
   image-rendering: pixelated;
   display: flex;
   flex-direction: column;
@@ -3781,7 +3781,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 6px 12px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/matchmaking/btn_cancel_crimson.png?v=mm_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/matchmaking/btn_cancel_crimson.png?v=128bit_v2');
   border-image-slice: 12 24 fill;
   border-image-width: 6px 12px;
   border-image-repeat: stretch;
@@ -3799,7 +3799,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 6px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/matchmaking/btn_invite_gold.png?v=mm_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/matchmaking/btn_invite_gold.png?v=128bit_v2');
   border-image-slice: 12 fill;
   border-image-width: 6px;
   border-image-repeat: stretch;
@@ -3827,7 +3827,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/dungeon_lobby/dlobby_frame_9slice.png?v=dlobby_mobile_128bit_v1') !important;
+  border-image-source: url('../assets/ui/dungeon_lobby/dlobby_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -3848,7 +3848,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 8px 24px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/dungeon_lobby/dlobby_ribbon_header.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/dlobby_ribbon_header.png?v=128bit_v2');
   border-image-slice: 16 40 fill;
   border-image-width: 8px 24px;
   border-image-repeat: stretch;
@@ -3964,7 +3964,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 4px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/dungeon_lobby/btn_djoin_gold.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/btn_djoin_gold.png?v=128bit_v2');
   border-image-slice: 10 fill;
   border-image-width: 4px;
   border-image-repeat: stretch;
@@ -4005,10 +4005,10 @@ body.has-ui-hof-stage .hof-stage-wrap {
   overflow: hidden;
 }
 #dungeon-lobby-modal .dl-card.is-waiting {
-  border-image-source: url('../assets/ui/dungeon_lobby/droom_card_waiting_9slice.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/droom_card_waiting_9slice.png?v=128bit_v2');
 }
 #dungeon-lobby-modal .dl-card.is-full {
-  border-image-source: url('../assets/ui/dungeon_lobby/droom_card_full_9slice.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/droom_card_full_9slice.png?v=128bit_v2');
 }
 #dungeon-lobby-modal .dl-card-top {
   display: flex;
@@ -4098,12 +4098,12 @@ body.has-ui-hof-stage .hof-stage-wrap {
   line-height: 1.0;
 }
 #dungeon-lobby-modal .dl-btn-join {
-  border-image-source: url('../assets/ui/dungeon_lobby/btn_djoin_gold.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/btn_djoin_gold.png?v=128bit_v2');
   color: #1e102a;
   cursor: pointer;
 }
 #dungeon-lobby-modal .dl-btn-full {
-  border-image-source: url('../assets/ui/dungeon_lobby/btn_dfull_stone.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/btn_dfull_stone.png?v=128bit_v2');
   color: #e2e8f0;
   opacity: 0.78;
   cursor: not-allowed;
@@ -4166,7 +4166,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
 }
 #dungeon-lobby-modal .dl-btn-create {
   border-width: 5px;
-  border-image-source: url('../assets/ui/dungeon_lobby/btn_djoin_gold.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/btn_djoin_gold.png?v=128bit_v2');
   border-image-slice: 10 fill;
   border-image-width: 5px;
   border-image-repeat: stretch;
@@ -4174,7 +4174,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
 }
 #dungeon-lobby-modal .dl-btn-quick {
   border-width: 6px 12px;
-  border-image-source: url('../assets/ui/dungeon_lobby/btn_dquickjoin_crimson.png?v=dlobby_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/dungeon_lobby/btn_dquickjoin_crimson.png?v=128bit_v2');
   border-image-slice: 12 24 fill;
   border-image-width: 6px 12px;
   border-image-repeat: stretch;
@@ -4204,7 +4204,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/marriage/marriage_frame_9slice.png?v=marriage_mobile_128bit_v1') !important;
+  border-image-source: url('../assets/ui/marriage/marriage_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -4225,7 +4225,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 8px 24px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/marriage/marriage_ribbon_header.png?v=marriage_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/marriage/marriage_ribbon_header.png?v=128bit_v2');
   border-image-slice: 16 40 fill;
   border-image-width: 8px 24px;
   border-image-repeat: stretch;
@@ -4265,7 +4265,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   flex: 0 0 38%;
   min-width: 0;
   min-height: 0;
-  background: url('../assets/ui/marriage/couple_stage_bg.png?v=marriage_mobile_128bit_v1') center / 100% 100% no-repeat;
+  background: url('../assets/ui/marriage/couple_stage_bg.png?v=128bit_v2') center / 100% 100% no-repeat;
   image-rendering: pixelated;
   display: flex;
   flex-direction: column;
@@ -4432,7 +4432,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 8px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/marriage/subpanel_gold_9slice.png?v=marriage_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/marriage/subpanel_gold_9slice.png?v=128bit_v2');
   border-image-slice: 16 fill;
   border-image-width: 8px;
   border-image-repeat: stretch;
@@ -4550,15 +4550,15 @@ body.has-ui-hof-stage .hof-stage-wrap {
   cursor: pointer;
 }
 #marriage-modal .mar-btn-rose {
-  border-image-source: url('../assets/ui/marriage/btn_gift_rose.png?v=marriage_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/marriage/btn_gift_rose.png?v=128bit_v2');
   color: #fff;
 }
 #marriage-modal .mar-btn-gold {
-  border-image-source: url('../assets/ui/marriage/btn_wedding_gold.png?v=marriage_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/marriage/btn_wedding_gold.png?v=128bit_v2');
   color: #1e102a;
 }
 #marriage-modal .mar-btn-divorce {
-  border-image-source: url('../assets/ui/marriage/btn_divorce_crimson.png?v=marriage_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/marriage/btn_divorce_crimson.png?v=128bit_v2');
   color: #fef08a;
 }
 #marriage-modal .mar-btn-divorce:disabled {
@@ -4586,7 +4586,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid !important;
   border-width: 14px !important;
   border-color: transparent !important;
-  border-image-source: url('../assets/ui/onsen/onsen_frame_9slice.png?v=onsen_mobile_128bit_v1') !important;
+  border-image-source: url('../assets/ui/onsen/onsen_frame_9slice.png?v=128bit_v2') !important;
   border-image-slice: 32 fill !important;
   border-image-width: 14px !important;
   border-image-repeat: stretch !important;
@@ -4607,7 +4607,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 8px 24px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/onsen/onsen_ribbon_header.png?v=onsen_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/onsen/onsen_ribbon_header.png?v=128bit_v2');
   border-image-slice: 16 40 fill;
   border-image-width: 8px 24px;
   border-image-repeat: stretch;
@@ -4646,7 +4646,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   flex: 1;
   min-height: 0;
   position: relative;
-  background: url('../assets/ui/onsen/onsen_pool_bg.png?v=onsen_mobile_128bit_v1') center / cover no-repeat;
+  background: url('../assets/ui/onsen/onsen_pool_bg.png?v=128bit_v2') center / cover no-repeat;
   image-rendering: pixelated;
   overflow: hidden;
   border-radius: 6px;
@@ -4663,7 +4663,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 6px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/onsen/hud_card_9slice.png?v=onsen_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/onsen/hud_card_9slice.png?v=128bit_v2');
   border-image-slice: 14 fill;
   border-image-width: 6px;
   border-image-repeat: stretch;
@@ -4702,7 +4702,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 6px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/onsen/hud_card_9slice.png?v=onsen_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/onsen/hud_card_9slice.png?v=128bit_v2');
   border-image-slice: 14 fill;
   border-image-width: 6px;
   border-image-repeat: stretch;
@@ -4721,7 +4721,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 5px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/onsen/btn_action_gold.png?v=onsen_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/onsen/btn_action_gold.png?v=128bit_v2');
   border-image-slice: 12 fill;
   border-image-width: 5px;
   border-image-repeat: stretch;
@@ -4834,7 +4834,7 @@ body.has-ui-hof-stage .hof-stage-wrap {
   border-style: solid;
   border-width: 5px;
   border-color: transparent;
-  border-image-source: url('../assets/ui/onsen/btn_action_gold.png?v=onsen_mobile_128bit_v1');
+  border-image-source: url('../assets/ui/onsen/btn_action_gold.png?v=128bit_v2');
   border-image-slice: 12 fill;
   border-image-width: 5px;
   border-image-repeat: stretch;
@@ -4850,4 +4850,21 @@ body.has-ui-hof-stage .hof-stage-wrap {
   height: clamp(20px, 5.8dvh, 28px);
   flex-shrink: 0;
   image-rendering: pixelated;
+}
+
+/* ==================== FORGE STAGE TRANSPARENCY & 9-SLICE POLISH ==================== */
+#modal-forge .forge-canvas-wrap {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#modal-forge .forge-rune-node {
+  border-style: solid !important;
+  border-width: 4px !important;
+  border-color: transparent !important;
+  border-image-source: url('../assets/ui/forge/forge_socket_slot.png?v=128bit_v2') !important;
+  border-image-slice: 12 fill !important;
+  border-image-width: 4px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
 }
