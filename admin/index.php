@@ -14,6 +14,7 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
 <!DOCTYPE html>
 <html lang="th">
 <head>
+  <script src="../js/uiTheme.js?v=global_modal_v2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../images/icon-192.png">
@@ -1811,11 +1812,11 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
         </div>
     </div>
 
-    <script src="../js/dungeonConfig.js?v=2"></script>
-    <script src="js/dungeons_admin.js?v=1"></script>
-    <script src="js/quests_admin.js?v=1"></script>
-    <script src="js/mail_admin.js?v=3"></script>
-    <script src="js/pets_admin.js?v=2"></script>
-    <script src="js/admin.js?v=11"></script>
+    <script src="../js/dungeonConfig.js?v=global_modal_v2"></script>
+    <script src="js/dungeons_admin.js?v=global_modal_v2"></script>
+    <script src="js/quests_admin.js?v=global_modal_v2"></script>
+    <script src="js/mail_admin.js?v=global_modal_v2"></script>
+    <script src="js/pets_admin.js?v=global_modal_v2"></script>
+    <script src="js/admin.js?v=global_modal_v2"></script>
 </body>
 </html>

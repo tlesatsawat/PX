@@ -618,10 +618,10 @@
           if (probe.ok) {
             window.location.href = 'play.html';
           } else {
-            alert('ตัวละครพร้อมแล้ว! (หน้าเมือง play.html จะถูกสร้างใน Phase 3)');
+            await showGameAlert('แจ้งเตือนระบบ', 'ตัวละครพร้อมแล้ว! (หน้าเมือง play.html จะถูกสร้างใน Phase 3)', 'info');
           }
         } catch (_) {
-          alert('ไม่สามารถตรวจสอบหน้าเมืองได้ในขณะนี้');
+          await showGameAlert('เกิดข้อผิดพลาด', 'ไม่สามารถตรวจสอบหน้าเมืองได้ในขณะนี้', 'error');
         }
       };
     }

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+  <script src="../js/uiTheme.js?v=global_modal_v2"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin - Town Hotspot Editor | Pixel Legends Online</title>
@@ -396,8 +397,8 @@
         navigator.clipboard.writeText(cssEl.textContent).then(() => showToast('คัดลอก CSS เรียบร้อยแล้ว'));
       });
 
-      document.getElementById('btnReset').addEventListener('click', () => {
-        if (!window.confirm('รีเซ็ตตำแหน่งอาคารทั้งหมดกลับเป็นค่าเริ่มต้น?')) return;
+      document.getElementById('btnReset').addEventListener('click', async () => {
+        if (!(await showGameConfirm('รีเซ็ตพิกัด', 'รีเซ็ตตำแหน่งอาคารทั้งหมดกลับเป็นค่าเริ่มต้น?'))) return;
         hotspots = JSON.parse(JSON.stringify(defaults));
         renderAll();
         showToast('รีเซ็ตค่าเริ่มต้นแล้ว (กดบันทึกเพื่อใช้งานจริง)');

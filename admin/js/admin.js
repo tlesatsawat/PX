@@ -1827,7 +1827,7 @@
                 $('banReasonInput').value = '';
                 openModal('banUserModal');
             } else if (act === 'unban') {
-                if (!confirm(`ต้องการปลดแบนผู้เล่น "${user.username}" ใช่หรือไม่?`)) return;
+                if (!(await showGameConfirm('ยืนยันการปลดแบน', `ต้องการปลดแบนผู้เล่น "${user.username}" ใช่หรือไม่?`))) return;
                 try {
                     const res = await apiFetch('api/users.php?action=unban', {
                         method: 'POST',
@@ -1996,7 +1996,7 @@
             if (btn.dataset.itemAction === 'edit') {
                 loadItemIntoForm(item);
             } else if (btn.dataset.itemAction === 'delete') {
-                if (!confirm(`ยืนยันการลบไอเทม "${item.name}" (#${id}) ออกจากระบบถาวร?`)) return;
+                if (!(await showGameConfirm('ยืนยันการลบไอเทม', `ยืนยันการลบไอเทม "${item.name}" (#${id}) ออกจากระบบถาวร?`))) return;
                 try {
                     const res = await apiFetch('api/items.php?action=delete', {
                         method: 'POST',
@@ -2016,7 +2016,7 @@
         // Enhancement Rates
         $('saveRatesBtn').addEventListener('click', saveRates);
         $('resetRatesBtn').addEventListener('click', async () => {
-            if (!confirm('รีเซ็ตตารางเรทตีบวก +0 ถึง +14 กลับเป็นค่ามาตรฐาน?')) return;
+            if (!(await showGameConfirm('รีเซ็ตเรทตีบวก', 'รีเซ็ตตารางเรทตีบวก +0 ถึง +14 กลับเป็นค่ามาตรฐาน?'))) return;
             try {
                 const res = await apiFetch('api/system.php?action=reset_enhancement_rates', {
                     method: 'POST',
@@ -2201,7 +2201,7 @@
             if (btn.dataset.newsAction === 'edit') {
                 loadNewsIntoForm(item);
             } else if (btn.dataset.newsAction === 'delete') {
-                if (!confirm(`ยืนยันการลบข่าว "${item.title}" ถาวร?`)) return;
+                if (!(await showGameConfirm('ยืนยันการลบข่าว', `ยืนยันการลบข่าว "${item.title}" ถาวร?`))) return;
                 try {
                     const res = await apiFetch('api/news.php?action=delete', {
                         method: 'POST',

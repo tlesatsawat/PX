@@ -444,7 +444,7 @@
       if (typeof global.AdminToast === 'function') global.AdminToast(data.message, 'success');
       await loadAndRender();
     } catch (err) {
-      alert(`อัปโหลดสไปรท์ไม่สำเร็จ: ${err.message}`);
+      await showGameAlert('อัปโหลดไม่สำเร็จ', `อัปโหลดสไปรท์ไม่สำเร็จ: ${err.message}`, 'error');
     }
   }
 
@@ -689,7 +689,7 @@
       resetForm();
       await loadAndRender();
     } catch (err) {
-      alert(`บันทึกสัตว์เลี้ยงไม่สำเร็จ: ${err.message}`);
+      await showGameAlert('บันทึกไม่สำเร็จ', `บันทึกสัตว์เลี้ยงไม่สำเร็จ: ${err.message}`, 'error');
     } finally {
       State.saving = false;
       if (btn) {
@@ -712,12 +712,12 @@
       if (typeof global.AdminToast === 'function') global.AdminToast(data.message, 'success');
       await loadAndRender();
     } catch (err) {
-      alert(err.message);
+      await showGameAlert('เกิดข้อผิดพลาด', err.message, 'error');
     }
   }
 
   async function deletePet(id, name) {
-    if (!confirm(`ยืนยันการลบสัตว์เลี้ยง "${name}" ออกจากระบบ?`)) return;
+    if (!(await showGameConfirm('ยืนยันการลบสัตว์เลี้ยง', `ยืนยันการลบสัตว์เลี้ยง "${name}" ออกจากระบบ?`))) return;
     try {
       const res = await fetch('api/pets.php?action=delete', {
         method: 'POST',
@@ -731,7 +731,7 @@
       if (Number(State.editingId) === Number(id)) resetForm();
       await loadAndRender();
     } catch (err) {
-      alert(err.message);
+      await showGameAlert('เกิดข้อผิดพลาด', err.message, 'error');
     }
   }
 

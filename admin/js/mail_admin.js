@@ -97,7 +97,7 @@
 
   function addAttachmentRow() {
     if (State.attachedItems.length >= 5) {
-      alert('แนบไอเทมได้สูงสุด 5 รายการต่อจดหมาย 1 ฉบับ (เพื่อให้พอดีช่องแสดงผลในเกม)');
+      showGameAlert('แจ้งเตือน', 'แนบไอเทมได้สูงสุด 5 รายการต่อจดหมาย 1 ฉบับ (เพื่อให้พอดีช่องแสดงผลในเกม)', 'info');
       return;
     }
     const firstItemId = State.items.length > 0 ? Number(State.items[0].id) : 0;
@@ -171,15 +171,15 @@
     const expireDays = Math.max(1, Math.min(90, Number((document.getElementById('mail-admin-days') || {}).value || 30)));
 
     if (!title) {
-      alert('กรุณาระบุหัวข้อจดหมาย');
+      await showGameAlert('ข้อมูลไม่ครบ', 'กรุณาระบุหัวข้อจดหมาย', 'error');
       return;
     }
     if (State.targetType === 'MULTI' && !recipientName) {
-      alert('กรุณาระบุชื่อหรือ ID ตัวละครผู้รับ');
+      await showGameAlert('ข้อมูลไม่ครบ', 'กรุณาระบุชื่อหรือ ID ตัวละครผู้รับ', 'error');
       return;
     }
     if (State.targetType === 'GUILD' && guildId <= 0) {
-      alert('กรุณาเลือกกิลด์เป้าหมาย');
+      await showGameAlert('ข้อมูลไม่ครบ', 'กรุณาเลือกกิลด์เป้าหมาย', 'error');
       return;
     }
 
@@ -216,11 +216,11 @@
       if (!res.ok || (!data.ok && !data.success)) {
         throw new Error(data.error || data.message || `HTTP ${res.status}`);
       }
-      alert(data.message || 'ส่งจดหมายสำเร็จ!');
+      await showGameAlert('ส่งจดหมายสำเร็จ', data.message || 'ส่งจดหมายสำเร็จ!', 'success');
       State.attachedItems = [];
       await loadAndRender();
     } catch (err) {
-      alert('เกิดข้อผิดพลาด: ' + err.message);
+      await showGameAlert('เกิดข้อผิดพลาด', 'เกิดข้อผิดพลาด: ' + err.message, 'error');
     } finally {
       State.sending = false;
       if (btn) {
@@ -231,7 +231,7 @@
   }
 
   async function deleteHistory(id) {
-    if (!confirm(`ยืนยันลบประวัติจดหมาย #${id} (ผู้เล่นที่ยังไม่กดรับจะไม่สามารถรับฉบับนี้ได้อีก)?`)) return;
+    if (!(await showGameConfirm('ยืนยันการลบจดหมาย', `ยืนยันลบประวัติจดหมาย #${id} (ผู้เล่นที่ยังไม่กดรับจะไม่สามารถรับฉบับนี้ได้อีก)?`))) return;
     try {
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       const headers = { 'Content-Type': 'application/json' };
@@ -246,7 +246,7 @@
       if (!res.ok || !data.ok) throw new Error(data.error || 'ลบไม่สำเร็จ');
       await loadAndRender();
     } catch (err) {
-      alert('ลบไม่สำเร็จ: ' + err.message);
+      await showGameAlert('ลบไม่สำเร็จ', 'ลบไม่สำเร็จ: ' + err.message, 'error');
     }
   }
 

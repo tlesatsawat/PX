@@ -38,10 +38,10 @@
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        alert(json.error || 'บันทึกไม่สำเร็จ');
+        await showGameAlert('บันทึกไม่สำเร็จ', json.error || 'บันทึกไม่สำเร็จ', 'error');
       }
     } catch (err) {
-      alert('เชื่อมต่อ API ไม่ได้: ' + err.message);
+      await showGameAlert('เกิดข้อผิดพลาด', 'เชื่อมต่อ API ไม่ได้: ' + err.message, 'error');
     }
   }
 
@@ -305,7 +305,7 @@
       data.bosses[cur.id] = cur;
       ds.save(data, false);
       saveToAdminApi(data);
-      alert('บันทึกค่าพลังบอสเรียบร้อยแล้ว!');
+      showGameAlert('บันทึกสำเร็จ', 'บันทึกค่าพลังบอสเรียบร้อยแล้ว!', 'success');
     },
     createSpecialDungeon() {
       const ds = global.DungeonDataStore;
@@ -379,10 +379,10 @@
       if (idx >= 0) data.dungeons[idx] = cur;
       ds.save(data, false);
       saveToAdminApi(data);
-      alert('บันทึกด่านดันเจี้ยนเรียบร้อยแล้ว!');
+      showGameAlert('บันทึกสำเร็จ', 'บันทึกด่านดันเจี้ยนเรียบร้อยแล้ว!', 'success');
     },
-    deleteDungeon(id) {
-      if (!confirm('ต้องการลบด่านนี้ใช่หรือไม่?')) return;
+    async deleteDungeon(id) {
+      if (!(await showGameConfirm('ยืนยันการลบ', 'ต้องการลบด่านนี้ใช่หรือไม่?'))) return;
       const ds = global.DungeonDataStore;
       const data = ds.load();
       data.dungeons = data.dungeons.filter((x) => x.id !== id);
@@ -391,24 +391,24 @@
       State.selectedDungeonId = data.dungeons[0] ? data.dungeons[0].id : null;
       renderAdminDungeonsTab();
     },
-    exportJson() {
+    async exportJson() {
       const json = global.DungeonDataStore.exportJson();
-      prompt('คัดลอก JSON สำรองข้อมูล:', json);
+      await showGamePrompt('สำรองข้อมูล JSON', 'คัดลอก JSON สำรองข้อมูล:', json);
     },
-    importJson() {
-      const raw = prompt('วาง JSON ที่ต้องการนำเข้า:');
+    async importJson() {
+      const raw = await showGamePrompt('นำเข้าข้อมูล JSON', 'วาง JSON ที่ต้องการนำเข้า:', '');
       if (!raw) return;
       try {
         const parsed = global.DungeonDataStore.importJson(raw);
         saveToAdminApi(parsed);
         renderAdminDungeonsTab();
-        alert('นำเข้าข้อมูลสำเร็จ!');
+        await showGameAlert('นำเข้าสำเร็จ', 'นำเข้าข้อมูลสำเร็จ!', 'success');
       } catch (e) {
-        alert('JSON ไม่ถูกต้อง: ' + e.message);
+        await showGameAlert('เกิดข้อผิดพลาด', 'JSON ไม่ถูกต้อง: ' + e.message, 'error');
       }
     },
     async resetAll() {
-      if (!confirm('คืนค่าเริ่มต้นทั้งหมดของดันเจี้ยนและบอส?')) return;
+      if (!(await showGameConfirm('รีเซ็ตค่าเริ่มต้น', 'คืนค่าเริ่มต้นทั้งหมดของดันเจี้ยนและบอส?'))) return;
       const def = global.DungeonDataStore.resetDefault();
       await fetch('api/dungeons.php?action=cms_reset', { method: 'POST', credentials: 'include' }).catch(() => {});
       saveToAdminApi(def);

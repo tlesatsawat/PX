@@ -90,3 +90,262 @@
     hasAsset: (name) => availableSet.has(name),
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ==================== GLOBAL 128-BIT CUSTOM MODAL ENGINE ==================== */
+(function (global) {
+  'use strict';
+
+  const V = 'global_modal_v2';
+  const IS_ADMIN = typeof location !== 'undefined' && /\/admin(\/|$)/.test(location.pathname || '');
+  const ASSET_BASE = IS_ADMIN ? '../assets/ui/' : 'assets/ui/';
+
+  function ensureStyles() {
+    if (document.getElementById('gm128-modal-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'gm128-modal-styles';
+    style.textContent = `
+      .gm128-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 99999 !important;
+        background: rgba(8, 5, 18, 0.78) !important;
+        backdrop-filter: blur(2px);
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 14px !important;
+        box-sizing: border-box !important;
+      }
+      .gm128-box {
+        width: min(92vw, 430px) !important;
+        max-height: 88vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        padding: 12px 16px 14px !important;
+        box-sizing: border-box !important;
+        border-style: solid !important;
+        border-width: 14px !important;
+        border-color: transparent !important;
+        border-image-source: url('${ASSET_BASE}128bit/modal_frame_128.png?v=${V}') !important;
+        border-image-slice: 32 fill !important;
+        border-image-width: 14px !important;
+        border-image-repeat: stretch !important;
+        background: transparent !important;
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.9) !important;
+        color: #f8fafc !important;
+        font-family: 'Chakra Petch', 'Kanit', system-ui, sans-serif !important;
+        image-rendering: pixelated;
+      }
+      .gm128-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid rgba(234, 179, 8, 0.4);
+        padding-bottom: 8px;
+      }
+      .gm128-head img {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        image-rendering: pixelated;
+      }
+      .gm128-title {
+        font-size: 15px;
+        font-weight: 900;
+        color: #fef08a;
+        text-shadow: 0 2px 3px #000;
+        flex: 1;
+        min-width: 0;
+      }
+      .gm128-msg {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #f1f5f9;
+        word-break: break-word;
+        white-space: pre-wrap;
+        max-height: 44vh;
+        overflow-y: auto;
+      }
+      .gm128-input-wrap {
+        border-style: solid;
+        border-width: 6px;
+        border-color: transparent;
+        border-image-source: url('${ASSET_BASE}128bit/input_slot_128.png?v=${V}');
+        border-image-slice: 12 fill;
+        border-image-width: 6px;
+        border-image-repeat: stretch;
+        padding: 2px 6px;
+      }
+      .gm128-input {
+        width: 100%;
+        height: 30px;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #fef08a;
+        font-size: 14px;
+        font-weight: 700;
+        font-family: inherit;
+      }
+      .gm128-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 2px;
+      }
+      .gm128-btn {
+        min-width: 96px;
+        height: 36px;
+        padding: 0 14px;
+        border-style: solid;
+        border-width: 6px;
+        border-color: transparent;
+        border-image-slice: 12 fill;
+        border-image-width: 6px;
+        border-image-repeat: stretch;
+        background: transparent;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 900;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .gm128-btn:hover { filter: brightness(1.12); }
+      .gm128-btn-gold {
+        border-image-source: url('${ASSET_BASE}128bit/btn_gold_128.png?v=${V}');
+        color: #1e102a;
+      }
+      .gm128-btn-crimson {
+        border-image-source: url('${ASSET_BASE}128bit/btn_crimson_128.png?v=${V}');
+        color: #fef08a;
+        text-shadow: 0 1px 2px #000;
+      }
+      .gm128-btn-emerald {
+        border-image-source: url('${ASSET_BASE}128bit/btn_emerald_128.png?v=${V}');
+        color: #ffffff;
+        text-shadow: 0 1px 2px #000;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function iconForType(type) {
+    const t = String(type || 'info').toLowerCase();
+    if (t === 'success' || t === 'ok') return `${ASSET_BASE}icons/ic_check.png`;
+    if (t === 'error' || t === 'danger' || t === 'warn') return `${ASSET_BASE}icons/ic_cancel.png`;
+    return `${ASSET_BASE}icons/ic_bell.png`;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function openDialog({ title, message, type, mode, confirmLabel, cancelLabel, defaultValue, inputType }) {
+    ensureStyles();
+    return new Promise((resolve) => {
+      let settled = false;
+      const backdrop = document.createElement('div');
+      backdrop.className = 'gm128-backdrop';
+      backdrop.style.zIndex = '99999';
+
+      const iconUrl = iconForType(type);
+      const isPrompt = mode === 'prompt';
+      const isConfirm = mode === 'confirm';
+
+      backdrop.innerHTML = `
+        <div class="gm128-box" role="dialog" aria-modal="true">
+          <div class="gm128-head">
+            <img src="${iconUrl}" alt="" />
+            <div class="gm128-title">${esc(title)}</div>
+          </div>
+          <div class="gm128-msg">${esc(message)}</div>
+          ${isPrompt ? `<div class="gm128-input-wrap"><input class="gm128-input" type="${esc(inputType || 'text')}" value="${esc(defaultValue || '')}" /></div>` : ''}
+          <div class="gm128-actions">
+            ${(isConfirm || isPrompt) ? `<button type="button" class="gm128-btn gm128-btn-crimson" data-act="cancel">${esc(cancelLabel || 'ยกเลิก')}</button>` : ''}
+            <button type="button" class="gm128-btn ${(isConfirm || isPrompt) ? 'gm128-btn-emerald' : 'gm128-btn-gold'}" data-act="ok">${esc(confirmLabel || 'ตกลง')}</button>
+          </div>
+        </div>
+      `;
+
+      const inp = backdrop.querySelector('.gm128-input');
+      const okBtn = backdrop.querySelector('[data-act="ok"]');
+      const cancelBtn = backdrop.querySelector('[data-act="cancel"]');
+
+      function finish(val) {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('keydown', onKey, true);
+        if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+        resolve(val);
+      }
+
+      function onKey(e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          finish(isPrompt ? null : (isConfirm ? false : undefined));
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          finish(isPrompt ? (inp ? inp.value : '') : (isConfirm ? true : undefined));
+        }
+      }
+
+      if (okBtn) okBtn.addEventListener('click', () => finish(isPrompt ? (inp ? inp.value : '') : (isConfirm ? true : undefined)));
+      if (cancelBtn) cancelBtn.addEventListener('click', () => finish(isPrompt ? null : false));
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) finish(isPrompt ? null : (isConfirm ? false : undefined));
+      });
+      window.addEventListener('keydown', onKey, true);
+
+      document.body.appendChild(backdrop);
+      if (inp) {
+        inp.focus();
+        inp.select();
+      } else if (okBtn) {
+        okBtn.focus();
+      }
+    });
+  }
+
+  global.showGameAlert = function (titleOrMsg, message, type = 'info') {
+    const hasTwo = message !== undefined;
+    return openDialog({
+      title: hasTwo ? titleOrMsg : 'แจ้งเตือนระบบ',
+      message: hasTwo ? message : titleOrMsg,
+      type,
+      mode: 'alert',
+      confirmLabel: 'ตกลง',
+    });
+  };
+
+  global.showGameConfirm = function (titleOrMsg, message, confirmLabel = 'ตกลง', cancelLabel = 'ยกเลิก') {
+    const hasTwo = message !== undefined;
+    return openDialog({
+      title: hasTwo ? titleOrMsg : 'ยืนยันการดำเนินการ',
+      message: hasTwo ? message : titleOrMsg,
+      type: 'info',
+      mode: 'confirm',
+      confirmLabel,
+      cancelLabel,
+    });
+  };
+
+  global.showGamePrompt = function (titleOrMsg, message, defaultValue = '', inputType = 'text') {
+    const hasTwo = message !== undefined && typeof message === 'string' && arguments.length >= 2;
+    return openDialog({
+      title: hasTwo ? titleOrMsg : 'กรอกข้อมูล',
+      message: hasTwo ? message : titleOrMsg,
+      type: 'info',
+      mode: 'prompt',
+      confirmLabel: 'ตกลง',
+      cancelLabel: 'ยกเลิก',
+      defaultValue: hasTwo ? defaultValue : '',
+      inputType,
+    });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

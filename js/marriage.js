@@ -118,8 +118,8 @@
     return modal;
   }
 
-  function proposeFlow() {
-    const target = window.prompt('กรอกชื่อเพื่อนหรือสมาชิกกิลด์ที่ต้องการขอแต่งงาน:', 'Ciel_Star');
+  async function proposeFlow() {
+    const target = await showGamePrompt('ขอแต่งงาน', 'กรอกชื่อเพื่อนหรือสมาชิกกิลด์ที่ต้องการขอแต่งงาน:', 'Ciel_Star');
     if (!target || !target.trim()) return;
     apiPost('propose', { spouse_name: target.trim() });
   }

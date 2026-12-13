@@ -3355,7 +3355,7 @@
   async function arenaJoinRoom(roomId, hasPassword) {
     let password = '';
     if (hasPassword) {
-      password = window.prompt('ห้องนี้มีรหัสผ่าน กรุณากรอกรหัสผ่าน') || '';
+      password = (await showGamePrompt('ห้องมีรหัสผ่าน', 'ห้องนี้มีรหัสผ่าน กรุณากรอกรหัสผ่าน', '', 'password')) || '';
       if (!password) return;
     }
     try {
@@ -4641,7 +4641,7 @@
   async function petRename(petId) {
     const pet = (petPanelState.pets || []).find((p) => Number(p.id) === Number(petId));
     if (!pet) return;
-    const name = window.prompt('ชื่อเล่นสัตว์เลี้ยง', pet.nickname || petDisplayName(pet));
+    const name = await showGamePrompt('เปลี่ยนชื่อเล่นสัตว์เลี้ยง', 'ชื่อเล่นสัตว์เลี้ยง:', pet.nickname || petDisplayName(pet));
     if (!name || !String(name).trim()) return;
     await petAction('rename_pet', { pet_id: petId, char_pet_id: petId, nickname: String(name).trim() }, 'เปลี่ยนชื่อสัตว์เลี้ยงเรียบร้อย');
   }
@@ -5008,7 +5008,7 @@
 
   async function guildEditNotice() {
     const cur = GuildHallState.data?.guild?.notice || '';
-    const notice = window.prompt('แก้ไขประกาศกิลด์:', cur);
+    const notice = await showGamePrompt('แก้ไขประกาศกิลด์', 'แก้ไขประกาศกิลด์:', cur);
     if (notice === null) return;
     try {
       const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'update_notice', notice }) });
@@ -5070,7 +5070,7 @@
 
   async function guildRename() {
     const current = GuildHallState.data && GuildHallState.data.guild ? GuildHallState.data.guild.name : '';
-    const name = window.prompt('ชื่อกิลด์ใหม่ (ต้องมีบัตรเปลี่ยนชื่อกิลด์ item_rename_guild อย่างน้อย 1 ใบ)', current) || '';
+    const name = (await showGamePrompt('เปลี่ยนชื่อกิลด์', 'ชื่อกิลด์ใหม่ (ต้องมีบัตรเปลี่ยนชื่อกิลด์ item_rename_guild อย่างน้อย 1 ใบ)', current)) || '';
     if (!name.trim()) return;
     try {
       const data = await apiFetch('api/guild.php', { method: 'POST', body: JSON.stringify({ action: 'rename_guild', name: name.trim() }) });

@@ -296,9 +296,9 @@
         if (!res.ok || !data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
         this.closeForm();
         await loadAndRender();
-        alert(data.message || 'บันทึกภารกิจเรียบร้อย');
+        await showGameAlert('บันทึกสำเร็จ', data.message || 'บันทึกภารกิจเรียบร้อย', 'success');
       } catch (e) {
-        alert(e.message);
+        await showGameAlert('เกิดข้อผิดพลาด', e.message, 'error');
       }
     },
     async toggleActive(id) {
@@ -311,7 +311,7 @@
       loadAndRender();
     },
     async removeQuest(id) {
-      if (!confirm('ต้องการลบภารกิจนี้ใช่หรือไม่?')) return;
+      if (!(await showGameConfirm('ยืนยันการลบภารกิจ', 'ต้องการลบภารกิจนี้ใช่หรือไม่?'))) return;
       await fetch('api/quests.php?action=delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -324,7 +324,7 @@
       const res = await fetch('api/quests.php?action=seed', { method: 'POST', credentials: 'include' });
       const data = await res.json();
       await loadAndRender();
-      alert(data.message || 'สร้างภารกิจเริ่มต้นแล้ว');
+      await showGameAlert('สำเร็จ', data.message || 'สร้างภารกิจเริ่มต้นแล้ว', 'success');
     },
   };
 })(window);

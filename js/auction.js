@@ -268,7 +268,7 @@
     box.querySelectorAll('.auc-btn-bid').forEach((b) => {
       b.addEventListener('click', async () => {
         const minVal = Number(b.dataset.min || 100);
-        const raw = window.prompt(`กรอกราคาที่ต้องการเสนอ (ขั้นต่ำ ${minVal.toLocaleString()}):`, String(minVal));
+        const raw = await showGamePrompt('เสนอราคาประมูล', `กรอกราคาที่ต้องการเสนอ (ขั้นต่ำ ${minVal.toLocaleString()}):`, String(minVal), 'number');
         if (!raw) return;
         const val = Math.floor(Number(raw));
         if (!val || val < minVal) { toast(`ต้องเสนอราคาขั้นต่ำ ${minVal.toLocaleString()}`); return; }
@@ -284,7 +284,7 @@
     box.querySelectorAll('.auc-btn-buyout').forEach((b) => {
       b.addEventListener('click', async () => {
         const p = Number(b.dataset.price || 0);
-        if (!window.confirm(`ยืนยันซื้อทันทีในราคา ${p.toLocaleString()} ?`)) return;
+        if (!(await showGameConfirm('ยืนยันการซื้อทันที', `ยืนยันซื้อทันทีในราคา ${p.toLocaleString()} ?`))) return;
         try {
           const r = await apiPost({ action: 'buyout', auction_id: Number(b.dataset.id) });
           toast(r.message || 'ซื้อทันทีสำเร็จ');

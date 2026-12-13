@@ -184,7 +184,7 @@
       }
       if ($('btnDeletePost')) {
         $('btnDeletePost').onclick = async () => {
-          if (!confirm('ยืนยันการลบกระทู้นี้ถาวร?')) return;
+          if (!(await showGameConfirm('ยืนยันการลบกระทู้', 'ยืนยันการลบกระทู้นี้ถาวร?'))) return;
           await apiFetch('api/board.php?action=delete_post', { method: 'POST', body: { id: post.id } });
           backToBoardList();
         };
@@ -271,9 +271,9 @@
     return (tmp.textContent || '').trim();
   }
 
-  function openPostModal(editPost = null) {
+  async function openPostModal(editPost = null) {
     if (!state.viewer || !state.viewer.authenticated) {
-      alert('กรุณาเข้าสู่ระบบที่หน้าแรกก่อนตั้งกระทู้');
+      await showGameAlert('กรุณาเข้าสู่ระบบ', 'กรุณาเข้าสู่ระบบที่หน้าแรกก่อนตั้งกระทู้', 'info');
       window.location.href = 'index.html';
       return;
     }
@@ -301,10 +301,10 @@
     $('postModal').classList.add('hidden');
   }
 
-  function insertLinkMarkdown(textarea) {
-    const label = prompt('ข้อความที่ต้องการแสดงสำหรับลิงก์:');
+  async function insertLinkMarkdown(textarea) {
+    const label = await showGamePrompt('แทรกลิงก์', 'ข้อความที่ต้องการแสดงสำหรับลิงก์:', '');
     if (!label) return;
-    const url = prompt('วาง URL ลิงก์ปลายทาง (เช่น https://...):');
+    const url = await showGamePrompt('แทรกลิงก์', 'วาง URL ลิงก์ปลายทาง (เช่น https://...):', 'https://');
     if (!url) return;
     const snippet = `[${label.trim()}](${url.trim()})`;
     const start = textarea.selectionStart || textarea.value.length;
@@ -427,7 +427,7 @@
         $('commentInput').value = '';
         openThread(state.currentPost.id, false);
       } catch (err) {
-        alert(err.message);
+        await showGameAlert('เกิดข้อผิดพลาด', err.message, 'error');
       } finally {
         btn.disabled = false;
       }
@@ -436,7 +436,7 @@
     $('commentsListContainer').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-del-comment]');
       if (!btn || !state.currentPost) return;
-      if (!confirm('ยืนยันการลบความคิดเห็นนี้?')) return;
+      if (!(await showGameConfirm('ยืนยันการลบ', 'ยืนยันการลบความคิดเห็นนี้?'))) return;
       try {
         await apiFetch('api/board.php?action=delete_comment', {
           method: 'POST',
@@ -444,7 +444,7 @@
         });
         openThread(state.currentPost.id, false);
       } catch (err) {
-        alert(err.message);
+        await showGameAlert('เกิดข้อผิดพลาด', err.message, 'error');
       }
     });
   }
