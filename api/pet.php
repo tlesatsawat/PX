@@ -146,7 +146,7 @@ try {
                     $pdo->prepare('UPDATE character_pets SET is_deployed = 0 WHERE character_id = ?')->execute([$charId]);
                     $pdo->prepare('UPDATE characters SET active_pet_id = NULL WHERE id = ?')->execute([$charId]);
                     $pdo->commit();
-                    computeCharacterFullStats($pdo, $charId);
+                    computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
                     jsonResponse(['ok' => true, 'success' => true, 'message' => 'พักสัตว์เลี้ยงเรียบร้อย']);
                 }
                 if ($petCharId <= 0) {
@@ -161,7 +161,7 @@ try {
                 $pdo->prepare('UPDATE character_pets SET is_deployed = 1 WHERE id = ?')->execute([$petCharId]);
                 $pdo->prepare('UPDATE characters SET active_pet_id = ? WHERE id = ?')->execute([$petCharId, $charId]);
                 $pdo->commit();
-                computeCharacterFullStats($pdo, $charId);
+                computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
                 jsonResponse(['ok' => true, 'success' => true, 'message' => 'นำสัตว์เลี้ยงออกรบเรียบร้อย', 'active_pet_id' => $petCharId]);
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
@@ -212,7 +212,7 @@ try {
                 $pdo->prepare('UPDATE character_pets SET level = ?, exp = ? WHERE id = ?')->execute([$level, $exp, $petCharId]);
                 $pdo->commit();
                 ploTrackQuestProgress($pdo, $charId, 'FEED_PET', $qty);
-                computeCharacterFullStats($pdo, $charId);
+                computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
                 jsonResponse([
                     'ok' => true, 'success' => true,
                     'message' => "ให้อาหารสำเร็จ +{$expGain} EXP",
@@ -246,7 +246,7 @@ try {
                 $newStars = min(5, max(1, (int)($pet['stars'] ?? 1)) + 1);
                 $pdo->prepare('UPDATE character_pets SET evolution_stage = 2, stars = ? WHERE id = ?')->execute([$newStars, $petCharId]);
                 $pdo->commit();
-                computeCharacterFullStats($pdo, $charId);
+                computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
                 jsonResponse([
                     'ok' => true, 'success' => true,
                     'message' => 'วิวัฒนาการสำเร็จ! สัตว์เลี้ยงกลายเป็นร่าง 2',
@@ -302,7 +302,7 @@ try {
                     $current = $gearId;
                 }
                 $pdo->commit();
-                computeCharacterFullStats($pdo, $charId);
+                computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
                 jsonResponse([
                     'ok' => true, 'success' => true,
                     'message' => $unequip ? 'ถอดอุปกรณ์สัตว์เลี้ยงเรียบร้อย' : 'สวมอุปกรณ์สัตว์เลี้ยงเรียบร้อย',
@@ -456,7 +456,7 @@ try {
                 }
 
                 $pdo->commit();
-                computeCharacterFullStats($pdo, $charId);
+                computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
 
                 $newPetRow = array_merge($chosenPet, [
                     'id' => $newCharPetId,

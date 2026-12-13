@@ -180,7 +180,7 @@ try {
                     $pdo->prepare('UPDATE character_pets SET level = ?, exp = ? WHERE id = ?')->execute([$level, $exp, (int)$activePet['id']]);
                     $pdo->commit();
                     ploTrackQuestProgress($pdo, $charId, 'FEED_PET', $qty);
-                    computeCharacterFullStats($pdo, $charId);
+                    computeCharacterFullStats($pdo, getCharacterByUserId($pdo, (int)$char['user_id']) ?: $char);
 
                     $petDisplay = ($activePet['nickname'] ?: $activePet['pet_name']);
                     jsonResponse([
