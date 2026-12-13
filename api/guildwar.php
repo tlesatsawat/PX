@@ -240,6 +240,7 @@ $week = gwWeekStart();
 
 try {
     switch ($action) {
+        case 'guild_war':
         case 'overview': {
             $char = requireCharacter($pdo);
             $charId = (int) $char['id'];
@@ -711,6 +712,186 @@ try {
             $pdo->prepare('UPDATE guild_members SET contribution = contribution + ? WHERE character_id = ?')->execute([$amount, (int) $char['id']]);
             gwAddScore($pdo, (int) $guild['id'], 0, (int) floor($amount / 20), false);
             jsonResponse(['ok' => true, 'success' => true, 'message' => 'บริจาค ' . number_format($amount) . ' เหรียญเข้ากองทุนกิลด์สำเร็จ']);
+        }
+
+        case 'list': {
+            requireCharacter($pdo);
+            $q = trim((string) ($input['q'] ?? $_GET['q'] ?? ''));
+            $sql = 'SELECT g.id, g.name, g.tag, g.level, g.exp, g.funds_gold, g.notice,
+                           (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = g.id) AS member_count
+                    FROM guilds g';
+            $params = [];
+            if ($q !== '') { $sql .= ' WHERE g.name LIKE ? OR g.tag LIKE ?'; $params = ['%' . $q . '%', '%' . $q . '%']; }
+            $sql .= ' ORDER BY g.level DESC, g.exp DESC LIMIT 50';
+            $st = $pdo->prepare($sql);
+            $st->execute($params);
+            jsonResponse(['ok' => true, 'guilds' => $st->fetchAll()]);
+        }
+
+        case 'create': {
+            $char = requireCharacter($pdo);
+            $cid = (int) $char['id'];
+            if (gwGuildOf($pdo, $cid)) jsonError('คุณอยู่ในกิลด์แล้ว', 400);
+            $name = trim((string) ($input['name'] ?? ''));
+            $tag = strtoupper(trim((string) ($input['tag'] ?? '')));
+            if (mb_strlen($name) < 3 || mb_strlen($name) > 40) jsonError('ชื่อกิลด์ต้องยาว 3-40 ตัวอักษร', 400);
+            if ($tag === '') $tag = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name) ?: 'GLD', 0, 4));
+            if (!preg_match('/^[A-Z0-9]{2,8}$/', $tag)) jsonError('Tag กิลด์ต้องเป็น A-Z/0-9 2-8 ตัว', 400);
+            $cost = 50000;
+            $gold = (int) $pdo->query('SELECT gold FROM characters WHERE id = ' . $cid)->fetchColumn();
+            if ($gold < $cost) jsonError('ต้องใช้ ' . number_format($cost) . ' เหรียญทองในการสร้างกิลด์', 400);
+            $pdo->beginTransaction();
+            try {
+                $pdo->prepare('INSERT INTO guilds (name, tag, leader_char_id) VALUES (?,?,?)')->execute([$name, $tag, $cid]);
+                $gid = (int) $pdo->lastInsertId();
+                $pdo->prepare('INSERT INTO guild_members (guild_id, character_id, role) VALUES (?,?,\'leader\')')->execute([$gid, $cid]);
+                $pdo->prepare('UPDATE characters SET gold = gold - ? WHERE id = ?')->execute([$cost, $cid]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                jsonError('ชื่อหรือ Tag กิลด์ซ้ำ กรุณาเปลี่ยนใหม่', 400);
+            }
+            jsonResponse(['ok' => true, 'success' => true, 'guild_id' => $gid, 'message' => 'ก่อตั้งกิลด์ ' . $name . ' สำเร็จ!']);
+        }
+
+        case 'join': {
+            $char = requireCharacter($pdo);
+            $cid = (int) $char['id'];
+            if (gwGuildOf($pdo, $cid)) jsonError('คุณอยู่ในกิลด์แล้ว', 400);
+            $gid = (int) ($input['guild_id'] ?? 0);
+            $cnt = (int) $pdo->query('SELECT COUNT(*) FROM guild_members WHERE guild_id = ' . $gid)->fetchColumn();
+            $lv = (int) $pdo->query('SELECT level FROM guilds WHERE id = ' . $gid)->fetchColumn();
+            if ($lv <= 0) jsonError('ไม่พบกิลด์', 404);
+            if ($cnt >= 20 + $lv * 5) jsonError('กิลด์เต็มแล้ว', 400);
+            $pdo->prepare('INSERT INTO guild_members (guild_id, character_id, role) VALUES (?,?,\'member\')')->execute([$gid, $cid]);
+            jsonResponse(['ok' => true, 'success' => true, 'message' => 'เข้าร่วมกิลด์สำเร็จ']);
+        }
+
+        case 'leave': {
+            $char = requireCharacter($pdo);
+            $cid = (int) $char['id'];
+            $guild = gwGuildOf($pdo, $cid);
+            if (!$guild) jsonError('คุณไม่ได้อยู่ในกิลด์', 400);
+            $gid = (int) $guild['id'];
+            $pdo->prepare('DELETE FROM guild_members WHERE character_id = ?')->execute([$cid]);
+            if ($guild['my_role'] === 'leader') {
+                $next = $pdo->query("SELECT character_id FROM guild_members WHERE guild_id = $gid ORDER BY FIELD(role,'officer','member'), contribution DESC LIMIT 1")->fetchColumn();
+                if ($next) {
+                    $pdo->prepare("UPDATE guild_members SET role='leader' WHERE character_id = ?")->execute([(int) $next]);
+                    $pdo->prepare('UPDATE guilds SET leader_char_id = ? WHERE id = ?')->execute([(int) $next, $gid]);
+                } else {
+                    $pdo->prepare('DELETE FROM guilds WHERE id = ?')->execute([$gid]);
+                }
+            }
+            jsonResponse(['ok' => true, 'success' => true, 'message' => 'ออกจากกิลด์เรียบร้อย']);
+        }
+
+        case 'manage_member': {
+            $char = requireCharacter($pdo);
+            $guild = gwGuildOf($pdo, (int) $char['id']);
+            if (!$guild || !in_array($guild['my_role'], ['leader', 'officer'], true)) jsonError('ไม่มีสิทธิ์จัดการสมาชิก', 403);
+            $target = (int) ($input['character_id'] ?? 0);
+            $op = (string) ($input['op'] ?? '');
+            $st = $pdo->prepare('SELECT role FROM guild_members WHERE character_id = ? AND guild_id = ?');
+            $st->execute([$target, (int) $guild['id']]);
+            $tRole = $st->fetchColumn();
+            if (!$tRole || $target === (int) $char['id']) jsonError('ไม่พบสมาชิกเป้าหมาย', 404);
+            if ($tRole === 'leader' || ($guild['my_role'] === 'officer' && $tRole === 'officer')) jsonError('ไม่มีสิทธิ์จัดการสมาชิกระดับนี้', 403);
+            if ($op === 'kick') {
+                $pdo->prepare('DELETE FROM guild_members WHERE character_id = ?')->execute([$target]);
+            } elseif ($op === 'promote' && $guild['my_role'] === 'leader') {
+                $pdo->prepare("UPDATE guild_members SET role='officer' WHERE character_id = ?")->execute([$target]);
+            } elseif ($op === 'demote' && $guild['my_role'] === 'leader') {
+                $pdo->prepare("UPDATE guild_members SET role='member' WHERE character_id = ?")->execute([$target]);
+            } elseif ($op === 'transfer' && $guild['my_role'] === 'leader') {
+                $pdo->prepare("UPDATE guild_members SET role='officer' WHERE character_id = ?")->execute([(int) $char['id']]);
+                $pdo->prepare("UPDATE guild_members SET role='leader' WHERE character_id = ?")->execute([$target]);
+                $pdo->prepare('UPDATE guilds SET leader_char_id = ? WHERE id = ?')->execute([$target, (int) $guild['id']]);
+            } else {
+                jsonError('คำสั่งจัดการสมาชิกไม่ถูกต้อง', 400);
+            }
+            jsonResponse(['ok' => true, 'success' => true, 'message' => 'อัปเดตสมาชิกเรียบร้อย']);
+        }
+
+        case 'members': {
+            $char = requireCharacter($pdo);
+            $guild = gwGuildOf($pdo, (int) $char['id']);
+            if (!$guild) jsonResponse(['ok' => true, 'members' => []]);
+            $st = $pdo->prepare('SELECT c.id AS character_id, c.name, c.level, c.power_rating, gm.role, gm.contribution
+                                 FROM guild_members gm JOIN characters c ON c.id = gm.character_id
+                                 WHERE gm.guild_id = ? ORDER BY FIELD(gm.role,\'leader\',\'officer\',\'member\'), gm.contribution DESC');
+            $st->execute([(int) $guild['id']]);
+            jsonResponse(['ok' => true, 'members' => $st->fetchAll(), 'my_role' => $guild['my_role']]);
+        }
+
+        case 'guild_quests': {
+            $char = requireCharacter($pdo);
+            $cid = (int) $char['id'];
+            $guild = gwGuildOf($pdo, $cid);
+            if (!$guild) jsonError('คุณไม่ได้อยู่ในกิลด์', 400);
+            $pdo->exec('CREATE TABLE IF NOT EXISTS guild_quest_claims (
+                id INT AUTO_INCREMENT PRIMARY KEY, character_id INT NOT NULL, quest_key VARCHAR(32) NOT NULL,
+                claim_date DATE NOT NULL, UNIQUE KEY uk_gq (character_id, quest_key, claim_date)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+            $quests = [
+                'daily_checkin' => ['title' => 'เช็กอินกิลด์ประจำวัน', 'gexp' => 50, 'contrib' => 100],
+                'donate_gold'   => ['title' => 'บริจาคทองให้กิลด์ 1,000', 'gexp' => 120, 'contrib' => 300, 'cost' => 1000],
+                'war_ready'     => ['title' => 'เตรียมพร้อมสงครามกิลด์', 'gexp' => 80, 'contrib' => 200],
+            ];
+            $today = date('Y-m-d');
+            $claimKey = (string) ($input['claim'] ?? '');
+            if ($claimKey !== '') {
+                if (!isset($quests[$claimKey])) jsonError('ไม่พบภารกิจ', 404);
+                $q = $quests[$claimKey];
+                if (!empty($q['cost'])) {
+                    $gold = (int) $pdo->query('SELECT gold FROM characters WHERE id = ' . $cid)->fetchColumn();
+                    if ($gold < $q['cost']) jsonError('เหรียญทองไม่พอ', 400);
+                }
+                $ins = $pdo->prepare('INSERT IGNORE INTO guild_quest_claims (character_id, quest_key, claim_date) VALUES (?,?,?)');
+                $ins->execute([$cid, $claimKey, $today]);
+                if ($ins->rowCount() === 0) jsonError('รับรางวัลภารกิจนี้ไปแล้ววันนี้', 400);
+                if (!empty($q['cost'])) {
+                    $pdo->prepare('UPDATE characters SET gold = gold - ? WHERE id = ?')->execute([$q['cost'], $cid]);
+                    $pdo->prepare('UPDATE guilds SET funds_gold = funds_gold + ? WHERE id = ?')->execute([$q['cost'], (int) $guild['id']]);
+                }
+                $pdo->prepare('UPDATE guilds SET exp = exp + ?, level = GREATEST(level, FLOOR((exp + ?) / 5000) + 1) WHERE id = ?')->execute([$q['gexp'], $q['gexp'], (int) $guild['id']]);
+                $pdo->prepare('UPDATE guild_members SET contribution = contribution + ? WHERE character_id = ?')->execute([$q['contrib'], $cid]);
+            }
+            $st = $pdo->prepare('SELECT quest_key FROM guild_quest_claims WHERE character_id = ? AND claim_date = ?');
+            $st->execute([$cid, $today]);
+            $done = array_flip($st->fetchAll(PDO::FETCH_COLUMN));
+            $out = [];
+            foreach ($quests as $k => $q) { $out[] = $q + ['key' => $k, 'claimed' => isset($done[$k])]; }
+            jsonResponse(['ok' => true, 'quests' => $out, 'message' => $claimKey ? 'รับรางวัลภารกิจกิลด์สำเร็จ' : null]);
+        }
+
+        case 'guild_vault': {
+            $char = requireCharacter($pdo);
+            $cid = (int) $char['id'];
+            $guild = gwGuildOf($pdo, $cid);
+            if (!$guild) jsonError('คุณไม่ได้อยู่ในกิลด์', 400);
+            $gid = (int) $guild['id'];
+            $op = (string) ($input['op'] ?? 'view');
+            $amount = max(0, (int) ($input['amount'] ?? 0));
+            if ($op === 'deposit' && $amount > 0) {
+                $gold = (int) $pdo->query('SELECT gold FROM characters WHERE id = ' . $cid)->fetchColumn();
+                if ($gold < $amount) jsonError('เหรียญทองไม่พอ', 400);
+                $pdo->prepare('UPDATE characters SET gold = gold - ? WHERE id = ?')->execute([$amount, $cid]);
+                $pdo->prepare('UPDATE guilds SET funds_gold = funds_gold + ? WHERE id = ?')->execute([$amount, $gid]);
+            } elseif ($op === 'withdraw' && $amount > 0) {
+                if ($guild['my_role'] !== 'leader') jsonError('เฉพาะหัวหน้ากิลด์ที่ถอนคลังได้', 403);
+                if ((int) $guild['funds_gold'] < $amount) jsonError('ทองในคลังกิลด์ไม่พอ', 400);
+                $pdo->prepare('UPDATE guilds SET funds_gold = funds_gold - ? WHERE id = ?')->execute([$amount, $gid]);
+                $pdo->prepare('UPDATE characters SET gold = gold + ? WHERE id = ?')->execute([$amount, $cid]);
+            }
+            $funds = (int) $pdo->query('SELECT funds_gold FROM guilds WHERE id = ' . $gid)->fetchColumn();
+            jsonResponse(['ok' => true, 'funds_gold' => $funds, 'my_role' => $guild['my_role']]);
+        }
+
+        case 'guild_shop': {
+            requireCharacter($pdo);
+            $items = $pdo->query('SELECT * FROM guild_war_shop ORDER BY id ASC')->fetchAll();
+            jsonResponse(['ok' => true, 'items' => $items]);
         }
 
         default:

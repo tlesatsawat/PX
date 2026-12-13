@@ -2160,7 +2160,10 @@
             const dir = dx > 0 ? 1 : -1;
             const startX = bot.x;
             const startY = bot.y;
-            const total = Math.abs(dx);
+            // Paced approach: melee minions cover ~18-25% of the field per turn
+            // (140-200px) so they need 3-4 turns to reach the player; bosses 80-120px.
+            const turnBudget = bot.isBoss ? (80 + Math.random() * 40) : (140 + Math.random() * 60);
+            const total = Math.min(Math.abs(dx), Math.round(turnBudget));
             let moved = 0;
             for (let i = 0; i < total; i++) {
                 const nx = bot.x + dir;
@@ -2179,6 +2182,9 @@
             bot.move_used = Math.min(MAX_MOVE_PER_TURN, (bot.move_used || 0) + moved);
             bot.facing = player.x >= bot.x ? 1 : -1;
             if (moved > 0) {
+                if (typeof global.playMonsterSFX === 'function') {
+                    global.playMonsterSFX(bot.monsterType || bot.name || 'slime', 'step');
+                }
                 const dist = Math.abs(bot.x - startX);
                 bot.walkAnim = {
                     fromX: startX,

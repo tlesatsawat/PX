@@ -616,6 +616,34 @@
       this.stopBgm();
     },
 
+    playMonsterSFX(monsterType = 'slime', action = 'attack') {
+      if (this.muted || this.sfxVolume <= 0.01) return;
+      const t = String(monsterType || 'slime').toLowerCase();
+      const a = String(action || 'attack').toLowerCase();
+      let file = 'slime_attack.wav';
+      if (a === 'death' || a === 'die') {
+        file = 'boss_death.wav';
+      } else if (a === 'step' || a === 'walk' || a === 'move') {
+        file = (t.includes('golem') || t.includes('yeti') || t.includes('boss')) ? 'golem_step.wav' : 'slime_step.wav';
+      } else if (t.includes('dragon') || t.includes('ignis')) {
+        file = (a === 'roar') ? 'dragon_roar.wav' : 'dragon_firebreath.wav';
+      } else if (t.includes('witch') || t.includes('anubis') || t.includes('chronos')) {
+        file = 'witch_cast.wav';
+      } else if (t.includes('yeti')) {
+        file = 'yeti_roar.wav';
+      } else if (t.includes('golem')) {
+        file = 'golem_smash.wav';
+      } else if (t.includes('ant') || t.includes('bee')) {
+        file = 'ant_bite.wav';
+      }
+      try {
+        const audio = new Audio('sfx/monsters/' + file);
+        audio.volume = Math.max(0, Math.min(1, Number(this.sfxVolume || 0.7)));
+        audio.playbackRate = 0.92 + Math.random() * 0.16;
+        audio.play().catch(() => {});
+      } catch (_) {}
+    },
+
     playBGM(type = 'lobby') {
       const mode = String(type || 'lobby').toLowerCase();
       if (this.currentBgm && this.currentBgmType === mode) {
@@ -721,4 +749,7 @@
   }
 
   global.AudioEngine = AudioEngine;
+  global.playMonsterSFX = function (monsterType, action) {
+    return AudioEngine.playMonsterSFX(monsterType, action);
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
