@@ -1,10 +1,10 @@
 /**
- * Pixel Legends Online - Curated Isekai Pixel Art Manifest (+ Hero Skins)
+ * Pixel Legends Online - Curated Isekai Pixel Art Manifest (Assets 3 Integrated)
  */
 (function (global) {
   'use strict';
   global.ASSET_MANIFEST = {
-  "version": "isekai_skins_v1",
+  "version": "assets3_ddtank_skill_v1",
   "heroes": {
     "hero_tank": {
       "frameWidth": 96,
@@ -451,7 +451,23 @@
     "relic_05": "assets/ui/items/relic_05.png",
     "relic_06": "assets/ui/items/relic_06.png",
     "relic_07": "assets/ui/items/relic_07.png",
-    "relic_08": "assets/ui/items/relic_08.png"
+    "relic_08": "assets/ui/items/relic_08.png",
+    "elem_01": "assets/ui/items/elem_01.png",
+    "elem_02": "assets/ui/items/elem_02.png",
+    "elem_03": "assets/ui/items/elem_03.png",
+    "elem_04": "assets/ui/items/elem_04.png",
+    "elem_05": "assets/ui/items/elem_05.png",
+    "elem_06": "assets/ui/items/elem_06.png",
+    "elem_07": "assets/ui/items/elem_07.png",
+    "elem_08": "assets/ui/items/elem_08.png",
+    "elem_09": "assets/ui/items/elem_09.png",
+    "elem_10": "assets/ui/items/elem_10.png",
+    "elem_11": "assets/ui/items/elem_11.png",
+    "elem_12": "assets/ui/items/elem_12.png",
+    "elem_13": "assets/ui/items/elem_13.png",
+    "elem_14": "assets/ui/items/elem_14.png",
+    "elem_15": "assets/ui/items/elem_15.png",
+    "elem_16": "assets/ui/items/elem_16.png"
   },
   "skills": {
     "tank_basic": "assets/ui/skills/tank_basic.png",
@@ -506,8 +522,8 @@
       "src": "assets/sprites/vfx/vfx_shield_buff.png",
       "frameWidth": 128,
       "frameHeight": 128,
-      "frames": 10,
-      "fps": 12
+      "frames": 8,
+      "fps": 14
     },
     "vfx_shadow_crit": {
       "src": "assets/sprites/vfx/vfx_shadow_crit.png",
@@ -534,8 +550,57 @@
       "src": "assets/sprites/vfx/vfx_lightning.png",
       "frameWidth": 128,
       "frameHeight": 128,
-      "frames": 6,
-      "fps": 12
+      "frames": 12,
+      "fps": 14
+    },
+    "vfx_slash": {
+      "src": "assets/sprites/vfx/vfx_slash.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 7,
+      "fps": 14
+    },
+    "vfx_heavy_hit": {
+      "src": "assets/sprites/vfx/vfx_heavy_hit.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 12,
+      "fps": 14
+    },
+    "vfx_fire_aoe": {
+      "src": "assets/sprites/vfx/vfx_fire_aoe.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 12,
+      "fps": 14
+    },
+    "vfx_ice_burst": {
+      "src": "assets/sprites/vfx/vfx_ice_burst.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 12,
+      "fps": 14
+    },
+    "vfx_holy_heal": {
+      "src": "assets/sprites/vfx/vfx_holy_heal.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 12,
+      "fps": 14
+    },
+    "vfx_shadow_strike": {
+      "src": "assets/sprites/vfx/vfx_shadow_strike.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 12,
+      "fps": 14
+    },
+    "vfx_crit_slash": {
+      "src": "assets/sprites/vfx/vfx_crit_slash.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 7,
+      "fps": 14
     }
   },
   "skins": {
@@ -1148,6 +1213,24 @@
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_61.png",
       "src": "assets/sprites/skins/skin_61.png"
+    }
+  },
+  "coins": {
+    "gold": {
+      "icon32": "images/icon_coin.png",
+      "icon64": "assets/ui/icons/coin_gold_64.png"
+    },
+    "diamond": {
+      "icon32": "images/icon_gem.png",
+      "icon64": "assets/ui/icons/coin_diamond_64.png"
+    },
+    "guild": {
+      "icon32": "assets/ui/icons/coin_guild_32.png",
+      "icon64": "assets/ui/icons/coin_guild_64.png"
+    },
+    "token": {
+      "icon32": "assets/ui/icons/coin_token_32.png",
+      "icon64": "assets/ui/icons/coin_token_64.png"
     }
   }
 };

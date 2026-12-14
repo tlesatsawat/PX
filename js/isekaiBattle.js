@@ -691,7 +691,7 @@
         if (skill.target === 'ally_single' || skill.target === 'ally_all') {
           const targets = skill.target === 'ally_all' ? alliesOfCaster : [targetAlly || caster];
           targets.forEach((t) => {
-            this.vfxList.push(new global.VfxInstance(skill.vfx || 'vfx_heal_aura', t.x, t.y - 48, 1.15));
+            this.vfxList.push(new global.VfxInstance(skill.vfx || 'vfx_holy_heal', t.x, t.y - 48, 1.15));
             if (skill.mult > 0) {
               const healAmt = Math.round(caster.atk * skill.mult * 1.45);
               t.hp = Math.min(t.maxHp, t.hp + healAmt);
@@ -716,7 +716,7 @@
           targets.forEach((t) => {
             if (!t || t.hp <= 0) return;
             this._focusCameraOn(t.x);
-            this.vfxList.push(new global.VfxInstance(skill.vfx || 'vfx_explosion', t.x, t.y - (t.isBoss ? 78 : 48), skill.isUltimate ? 1.55 : 1.15));
+            this.vfxList.push(new global.VfxInstance(skill.vfx || 'vfx_heavy_hit', t.x, t.y - (t.isBoss ? 78 : 48), skill.isUltimate ? 1.55 : 1.15));
             const atkBuff = caster.statuses.atkUp > 0 ? 1.25 : 1.0;
             const effDef = skill.effect === 'armor_pierce' ? t.def * 0.6 : t.def;
             const critChance = (caster.crit + (skill.effect === 'crit_burst' ? 45 : 0)) / 100;
@@ -839,7 +839,7 @@
         const sideCls = u.side === 'ally' ? 'is-ally' : 'is-enemy';
         const portrait = u.portraitUrl || (u.animator && u.animator.entry && u.animator.entry.portrait) || 'assets/sprites/heroes/hero_swordsman.png';
         return `<div class="itq-chip ${sideCls} ${isCur ? 'active' : ''}" title="${esc(u.name)}">
-          <img src="${esc(portrait)}?v=ddtank_walk_skill_v1" alt="">
+          <img src="${esc(portrait)}?v=assets3_ddtank_skill_v1" alt="">
           <span>${isCur ? 'NOW' : (u.side === 'ally' ? u.classDef.roleTag.replace(/[\[\]]/g, '').slice(0, 3) : 'FOE')}</span>
         </div>`;
       }).join('');
@@ -874,7 +874,7 @@
             title="${esc(s.desc)}">
             <span class="isk-key">${s.key}</span>
             <span class="isk-range-tag" style="background:${rMeta.color};">${rMeta.label}</span>
-            <img src="${esc(s.icon)}?v=ddtank_walk_skill_v1" alt="">
+            <img src="${esc(s.icon)}?v=assets3_ddtank_skill_v1" alt="">
             <span class="isk-name">${esc(s.name)}</span>
             <span class="isk-cost">${costLabel}</span>
           </button>
@@ -1302,7 +1302,7 @@
       const col = rCol[sk.rarity] || '#cbd5e1';
       return `
         <button type="button" class="icm-card ${active ? 'active' : ''}" data-skin="${esc(sk.id)}" style="border-color:${active ? '#facc15' : col + '77'};">
-          <img src="${esc(sk.portrait)}?v=ddtank_walk_skill_v1" alt="${esc(sk.name)}">
+          <img src="${esc(sk.portrait)}?v=assets3_ddtank_skill_v1" alt="${esc(sk.name)}">
           <div class="icm-role" style="color:${col}; text-transform:uppercase;">${esc(sk.rarity || 'skin')}</div>
           <div class="icm-name" style="font-size:10.5px;">${esc(sk.name)}</div>
         </button>`;
