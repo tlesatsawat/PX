@@ -192,7 +192,7 @@
       const pc = Math.max(1, Math.min(4, Number(r.player_count) || 1));
       const isFull = pc >= 4 || r.status !== 'waiting';
       const boss = ds && r.dungeon_id ? ds.getBoss((ds.getDungeon(r.dungeon_id) || {}).bossId) : null;
-      const bossImg = boss && boss.sprite ? esc(boss.sprite) : 'assets/sprites/bosses/boss_bahamut.png';
+      const bossImg = boss && boss.sprite ? esc(boss.sprite) : 'assets/sprites/bosses/boss_cthulhu.png';
       const diffMeta = ds && ds.DIFFICULTY_META ? ds.DIFFICULTY_META[r.difficulty] : null;
       const diffLabel = diffMeta ? (diffMeta.label + ' (' + diffMeta.th + ')') : (r.difficulty || 'NORMAL');
       const btn = isFull
@@ -375,7 +375,7 @@
     const info = document.getElementById('dr-info-bar');
     if (info) {
       info.innerHTML =
-        '<span class="dr-info-boss"><img src="' + esc(boss.sprite || 'assets/sprites/bosses/boss_queen_ant.png') + '" alt="" />' +
+        '<span class="dr-info-boss"><img src="' + esc(boss.sprite || 'assets/sprites/bosses/boss_demon_slime.png') + '" alt="" />' +
         '<span>บอส: <strong>' + esc(room.boss_name || boss.name || '') + '</strong></span></span>' +
         '<span class="dr-info-mid">ห้อง #' + String(room.id).padStart(3, '0') + ' | ดันเจี้ยน: ' + esc((dungeon && dungeon.name) || room.title || '') +
         ' | ด่าน 1/' + waveTotal + '</span>' +

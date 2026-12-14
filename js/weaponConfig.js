@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  const SPRITE_VERSION = '4';
+  const SPRITE_VERSION = 'boss_art_new_v3';
 
   const BODIES = [
     {
@@ -482,35 +482,18 @@
 
     // Layer 1.5: Weapon in Hand, behind the head so the face stays readable
     if (!opts.hideWeaponHand) {
-      // Float weapon beside/behind character so fashion armor stays unobstructed
-      const wepScale = drawSize / 64;
-      const wepFacing = Number(opts.facing || 1) >= 0 ? 1 : -1;
-      const floatBob = Math.sin(timeSec * 3.0) * 3 * wepScale;
-      const floatOffX = -26 * wepFacing * wepScale;
-      const floatOffY = -6 * wepScale + floatBob;
-      const idleTilt = 0.32 * wepFacing; // ~18 deg idle tilt
-      const wepRot = opts.isAiming && typeof opts.aimAngle === 'number' ? opts.aimAngle : idleTilt;
-
-      const drawFloatingWeapon = (imgObj, wx, wy, ww, wh) => {
-        if (!imgObj) return;
-        ctx.save();
-        ctx.translate(wx + ww / 2, wy + wh / 2);
-        ctx.rotate(wepRot);
-        drawLayer(ctx, imgObj, -ww / 2, -wh / 2, ww, wh);
-        ctx.restore();
-      };
-
       if (weaponItem && weaponItem.wear_sprite) {
         const customWepImg = getSpriteImage(weaponItem.wear_sprite);
-        drawFloatingWeapon(customWepImg, drawX + floatOffX, drawY + floatOffY, drawSize * 0.72, drawSize * 0.72);
+        drawLayer(ctx, customWepImg, drawX, drawY, drawSize, drawSize);
       } else {
         const wielded = eq.weapon || weaponItem;
         const form = getWeaponSprites(loadout.weapon, wielded && wielded.enhance_level, (wielded && wielded.evolution_stages) || null);
         const wepImg = getTintedSprite(form.handSrc, skinHex, null);
+        // 128px arsenal sprites are drawn smaller so they sit in the hand like the 64px ones
         const isArsenal = Boolean(loadout.weaponDef && loadout.weaponDef.arsenal);
-        const wSize = isArsenal ? drawSize * 0.58 : drawSize * 0.72;
+        const wSize = isArsenal ? drawSize * 0.6 : drawSize;
         const wOff = (drawSize - wSize) / 2;
-        drawFloatingWeapon(wepImg, drawX + wOff + floatOffX, drawY + wOff + floatOffY, wSize, wSize);
+        drawLayer(ctx, wepImg, drawX + wOff, drawY + wOff, wSize, wSize);
       }
     }
 

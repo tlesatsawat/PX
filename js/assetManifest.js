@@ -1,11 +1,10 @@
 /**
- * Pixel Legends Online - Curated Isekai Pixel Art Manifest (Auto-generated)
- * All frames normalized with Nearest-Neighbor scaling for unified crisp style.
+ * Pixel Legends Online - Curated Isekai Pixel Art Manifest (Purged)
  */
 (function (global) {
   'use strict';
   global.ASSET_MANIFEST = {
-  "version": "isekai_curated_v1",
+  "version": "isekai_purged_v1",
   "heroes": {
     "hero_tank": {
       "frameWidth": 96,
@@ -144,34 +143,6 @@
           "src": "assets/sprites/heroes/hero_assassin_death.png",
           "frames": 3,
           "fps": 5
-        }
-      }
-    },
-    "hero_assassin_shadow": {
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/heroes/hero_assassin_shadow.png",
-      "animations": {
-        "idle": {
-          "src": "assets/sprites/heroes/hero_assassin_shadow_idle.png",
-          "frames": 10,
-          "fps": 8
-        },
-        "attack": {
-          "src": "assets/sprites/heroes/hero_assassin_shadow_attack.png",
-          "frames": 3,
-          "fps": 12
-        },
-        "hurt": {
-          "src": "assets/sprites/heroes/hero_assassin_shadow_hurt.png",
-          "frames": 1,
-          "fps": 8
-        },
-        "death": {
-          "src": "assets/sprites/heroes/hero_assassin_shadow_death.png",
-          "frames": 10,
-          "fps": 8
         }
       }
     }

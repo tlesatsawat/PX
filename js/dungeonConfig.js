@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'plo_dungeon_cms_v2';
+  const STORAGE_KEY = 'plo_dungeon_cms_v4'; // v3: new 6-chapter artwork + fix dead extraStages return (was 3 dungeons)
   const ADMIN_PIN_KEY = 'plo_dungeon_admin_pin';
   const DIFFICULTY_ORDER = ['easy', 'normal', 'hard', 'heroic'];
 
@@ -32,12 +32,6 @@
     elven_sky:       { id: 'elven_sky',       name: 'สวนลอยฟ้าเอลฟ์ (Elven Sky Garden)',     mapId: 'elven_sky' },
     demon_citadel:   { id: 'demon_citadel',   name: 'ป้อมปราการจอมมาร (Demon Citadel)',      mapId: 'demon_citadel' },
     astral_cosmos:   { id: 'astral_cosmos',   name: 'มิติแห่งดวงดาว (Astral Cosmos)',        mapId: 'astral_cosmos' },
-    ant_nest:        { id: 'ant_nest',        name: 'รังมดใต้พิภพ (Subterranean Ant Nest)',  mapId: 'ant_nest' },
-    sunken_bay:      { id: 'sunken_bay',      name: 'อ่าวเรืออับปาง (Sunken Shipwreck Bay)', mapId: 'sunken_bay' },
-    elder_forest:    { id: 'elder_forest',    name: 'ป่าต้องห้ามเอลเดอร์ (Elder Forest)',    mapId: 'elder_forest' },
-    sky_citadel:     { id: 'sky_citadel',     name: 'หอคอยจักรกลลอยฟ้า (Sky Citadel)',       mapId: 'sky_citadel' },
-    blood_temple:    { id: 'blood_temple',    name: 'วิหารจันทราสีเลือด (Blood Temple)',     mapId: 'blood_temple' },
-    celestial_throne:{ id: 'celestial_throne',name: 'บัลลังก์สวรรค์ล่มสลาย (Celestial Throne)', mapId: 'celestial_throne' },
   };
 
   const MONSTER_TEMPLATES = {
@@ -163,11 +157,6 @@
       sprite: 'assets/pve_stages/minion_star_wisp.png', size: 48, flying: true,
       baseHP: 1550, baseATK: 235, DEF: 68, accuracy: 92, skill: 'gravity_pull',
     },
-    worker_ant: {
-      id: 'worker_ant', name: 'มดงานเพลิงกลายพันธุ์',
-      sprite: 'assets/pve_stages/minion_desert_scarab.png', size: 48, flying: false,
-      baseHP: 520, baseATK: 95, DEF: 26, accuracy: 68, skill: 'acid_bite',
-    },
   };
 
   function makeDiffStats(baseHp, baseAtk, baseDef) {
@@ -190,10 +179,10 @@
       bosses: {
         boss_king_slime: {
           id: 'boss_king_slime',
-          name: 'ราชาสไลม์มงกุฎทอง',
-          sprite: 'assets/sprites/dungeons/boss_king_slime.png?v=boss_assets_v2',
-          flying: false,
-          size: 96,
+          name: 'ราชินีป่าผู้พิทักษ์ (Forest Queen)',
+          sprite: 'assets/sprites/bosses/boss_gorgon.png',
+          flying: true,
+          size: 160,
           stats: makeDiffStats(1800, 115, 42),
           skills: {
             quake_jump: true,
@@ -208,10 +197,10 @@
         },
         boss_phoenix_griffin: {
           id: 'boss_phoenix_griffin',
-          name: 'พญาอินทรีเพลิงสุริยัน',
-          sprite: 'assets/sprites/dungeons/boss_phoenix_griffin.png?v=boss_assets_v2',
-          flying: true,
-          size: 96,
+          name: 'เมคาไททันเหล็กกล้า (Mecha Titan)',
+          sprite: 'assets/sprites/bosses/boss_frost_guardian.png',
+          flying: false,
+          size: 180,
           stats: makeDiffStats(2600, 155, 58),
           skills: {
             gale_wind: true,
@@ -227,10 +216,10 @@
         },
         boss_leviathan_fish: {
           id: 'boss_leviathan_fish',
-          name: 'จักรพรรดิมังกรปลาเลวีอาธาน',
-          sprite: 'assets/sprites/dungeons/boss_leviathan_fish.png?v=boss_assets_v2',
+          name: 'ราชาโจรสลัดผู้ไร้เงา (Pirate King)',
+          sprite: 'assets/sprites/bosses/boss_minotaur.png',
           flying: false,
-          size: 96,
+          size: 160,
           stats: makeDiffStats(3600, 205, 82),
           skills: {
             tsunami_wave: true,
@@ -245,10 +234,10 @@
         },
         boss_lava_demon: {
           id: 'boss_lava_demon',
-          name: 'ราชาปีศาจลาวา',
-          sprite: 'assets/sprites/dungeons/boss_lava_demon.png',
+          name: 'ราชินีมดเหล็กเพลิง (Queen Ant)',
+          sprite: 'assets/sprites/bosses/boss_demon_slime.png',
           flying: false,
-          size: 96,
+          size: 160,
           stats: makeDiffStats(3200, 190, 75),
           skills: {
             quake_jump: true,
@@ -336,28 +325,30 @@
     };
 
     const extraStages = [
-      { n: 4, id: 'stage_4_crystal', name: 'เหมืองคริสตัลใต้พิภพ (Crystal Cavern)', desc: 'ถ้ำผลึกคริสตัลสีม่วง-ฟ้าเรืองแสง เหนือเหวลึก ระวังลำแสงเลเซอร์ทำลายพื้นดิน', theme: 'crystal_cavern', minDiff: 'easy', diffs: ['easy','normal','hard','heroic'], minion: 'crystal_bat', bossId: 'boss_crystal_golem', bossName: 'โกเลมศิลาคริสตัล (Crystal Golem)', bossSprite: 'assets/pve_stages/boss_crystal_golem.png', flying: false, hp: 2000, atk: 125, def: 48, skills: { spread3: true, stickySlime: false, summonSlimes: false, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: true }, drops: { easy: ['หมวกนักผจญภัย'], normal: ['ผลึกคริสตัลม่วง'], hard: ['คทาเวทมนตร์'], heroic: ['เกราะคริสตัลโบราณ'] } },
-      { n: 5, id: 'stage_5_pirate', name: 'เรือโจรสลัดผีสิง (Ghost Pirate Galleon)', desc: 'ดาดฟ้าเรือโจรสลัดกลางพายุฝนและฟ้าผ่า ระวังปืนใหญ่ชุด 3 นัดและลูกเรือผีดิบ', theme: 'ghost_galleon', minDiff: 'easy', diffs: ['easy','normal','hard','heroic'], minion: 'skeleton_pirate', bossId: 'boss_pirate_captain', bossName: 'กัปตันโครงกระดูกเคราแดง (Redbeard)', bossSprite: 'assets/pve_stages/boss_pirate_captain.png', flying: false, hp: 2200, atk: 135, def: 42, skills: { spread3: true, stickySlime: false, summonSlimes: true, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: false }, drops: { easy: ['ผ้าโพกหัวโจรสลัด'], normal: ['ปืนใหญ่โบราณ'], hard: ['หมวกกัปตันเคราแดง'], heroic: ['ดาบโจรสลัดต้องคำสาป'] } },
-      { n: 6, id: 'stage_6_clockwork', name: 'หอคอยนาฬิกากลไก (Clockwork Gear Tower)', desc: 'ฟันเฟืองทองเหลืองขนาดยักษ์และลูกตุ้มนาฬิกา พบอัศวินจักรกลไอน้ำพร้อมบาเรีย', theme: 'clockwork_tower', minDiff: 'normal', diffs: ['normal','hard','heroic'], minion: 'clock_drone', bossId: 'boss_clockwork_knight', bossName: 'อัศวินจักรกลไอน้ำ (Steampunk Automaton)', bossSprite: 'assets/pve_stages/boss_clockwork_knight.png', flying: false, hp: 2700, atk: 155, def: 65, skills: { spread3: true, stickySlime: false, summonSlimes: false, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: true }, drops: { normal: ['แว่นตานักประดิษฐ์'], hard: ['เกราะอัศวินกลไก'], heroic: ['ปีกเฟืองทองเหลือง'] } },
-      { n: 7, id: 'stage_7_pharaoh', name: 'วิหารทะเลทรายฟาโรห์ (Pharaoh Mirage Pyramid)', desc: 'พีระมิดทรายสีทองและพายุทรายเปลี่ยนทิศลม ระวังคำสาปทรายดูดจากอนูบิส', theme: 'pharaoh_pyramid', minDiff: 'normal', diffs: ['normal','hard','heroic'], minion: 'desert_scarab', bossId: 'boss_anubis_pharaoh', bossName: 'มัมมี่จักรพรรดิอนูบิส (Anubis Pharaoh)', bossSprite: 'assets/pve_stages/boss_anubis_pharaoh.png', flying: false, hp: 2900, atk: 165, def: 58, skills: { spread3: false, stickySlime: true, summonSlimes: false, galeWind: true, feather5: false, tsunamiKnockback: false, enrageDouble: false }, drops: { normal: ['ผ้าคลุมทะเลทราย'], hard: ['คทาอนูบิส'], heroic: ['มงกุฎฟาโรห์ทองคำ'] } },
-      { n: 8, id: 'stage_8_witch', name: 'ป่าต้องสาปแม่มดรัตติกาล (Cursed Witch Woods)', desc: 'ป่าไม้ยืนต้นสีม่วงทึบ หมอกพิษลอยต่ำ แม่มดวาลเพอร์กิสบินลอยกลางอากาศ', theme: 'cursed_woods', minDiff: 'normal', diffs: ['normal','hard','heroic'], minion: 'cursed_pumpkin', bossId: 'boss_night_witch', bossName: 'แม่มดรัตติกาลวาลเพอร์กิส (Night Witch)', bossSprite: 'assets/pve_stages/boss_night_witch.png', flying: true, hp: 2650, atk: 175, def: 48, skills: { spread3: true, stickySlime: true, summonSlimes: false, galeWind: false, feather5: true, tsunamiKnockback: false, enrageDouble: false }, drops: { normal: ['หมวกพ่อมด'], hard: ['ไม้กวาดรัตติกาล'], heroic: ['ชุดคลุมแม่มดดำ'] } },
+      { n: 4, id: 'stage_4_crystal', name: 'เหมืองคริสตัลใต้พิภพ (Crystal Cavern)', desc: 'ถ้ำผลึกคริสตัลสีม่วง-ฟ้าเรืองแสง เหนือเหวลึก ระวังลำแสงเลเซอร์ทำลายพื้นดิน', theme: 'crystal_cavern', minDiff: 'easy', diffs: ['easy','normal','hard','heroic'], minion: 'crystal_bat', bossId: 'boss_crystal_golem', bossName: 'ราชินีมดเหล็กเพลิง (Queen Ant)', bossSprite: 'assets/sprites/bosses/boss_demon_slime.png', flying: false, hp: 2000, atk: 125, def: 48, skills: { spread3: true, stickySlime: false, summonSlimes: false, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: true }, drops: { easy: ['หมวกนักผจญภัย'], normal: ['ผลึกคริสตัลม่วง'], hard: ['คทาเวทมนตร์'], heroic: ['เกราะคริสตัลโบราณ'] } },
+      { n: 5, id: 'stage_5_pirate', name: 'เรือโจรสลัดผีสิง (Ghost Pirate Galleon)', desc: 'ดาดฟ้าเรือโจรสลัดกลางพายุฝนและฟ้าผ่า ระวังปืนใหญ่ชุด 3 นัดและลูกเรือผีดิบ', theme: 'ghost_galleon', minDiff: 'easy', diffs: ['easy','normal','hard','heroic'], minion: 'skeleton_pirate', bossId: 'boss_pirate_captain', bossName: 'ราชาโจรสลัดผู้ไร้เงา (Pirate King)', bossSprite: 'assets/sprites/bosses/boss_minotaur.png', flying: false, hp: 2200, atk: 135, def: 42, skills: { spread3: true, stickySlime: false, summonSlimes: true, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: false }, drops: { easy: ['ผ้าโพกหัวโจรสลัด'], normal: ['ปืนใหญ่โบราณ'], hard: ['หมวกกัปตันเคราแดง'], heroic: ['ดาบโจรสลัดต้องคำสาป'] } },
+      { n: 6, id: 'stage_6_clockwork', name: 'หอคอยนาฬิกากลไก (Clockwork Gear Tower)', desc: 'ฟันเฟืองทองเหลืองขนาดยักษ์และลูกตุ้มนาฬิกา พบอัศวินจักรกลไอน้ำพร้อมบาเรีย', theme: 'clockwork_tower', minDiff: 'normal', diffs: ['normal','hard','heroic'], minion: 'clock_drone', bossId: 'boss_clockwork_knight', bossName: 'เมคาไททันเหล็กกล้า (Mecha Titan)', bossSprite: 'assets/sprites/bosses/boss_frost_guardian.png', flying: false, hp: 2700, atk: 155, def: 65, skills: { spread3: true, stickySlime: false, summonSlimes: false, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: true }, drops: { normal: ['แว่นตานักประดิษฐ์'], hard: ['เกราะอัศวินกลไก'], heroic: ['ปีกเฟืองทองเหลือง'] } },
+      { n: 7, id: 'stage_7_pharaoh', name: 'วิหารทะเลทรายฟาโรห์ (Pharaoh Mirage Pyramid)', desc: 'พีระมิดทรายสีทองและพายุทรายเปลี่ยนทิศลม ระวังคำสาปทรายดูดจากอนูบิส', theme: 'pharaoh_pyramid', minDiff: 'normal', diffs: ['normal','hard','heroic'], minion: 'desert_scarab', bossId: 'boss_anubis_pharaoh', bossName: 'ราชินีป่าผู้พิทักษ์ (Forest Queen)', bossSprite: 'assets/sprites/bosses/boss_gorgon.png', flying: false, hp: 2900, atk: 165, def: 58, skills: { spread3: false, stickySlime: true, summonSlimes: false, galeWind: true, feather5: false, tsunamiKnockback: false, enrageDouble: false }, drops: { normal: ['ผ้าคลุมทะเลทราย'], hard: ['คทาอนูบิส'], heroic: ['มงกุฎฟาโรห์ทองคำ'] } },
+      { n: 8, id: 'stage_8_witch', name: 'ป่าต้องสาปแม่มดรัตติกาล (Cursed Witch Woods)', desc: 'ป่าไม้ยืนต้นสีม่วงทึบ หมอกพิษลอยต่ำ แม่มดวาลเพอร์กิสบินลอยกลางอากาศ', theme: 'cursed_woods', minDiff: 'normal', diffs: ['normal','hard','heroic'], minion: 'cursed_pumpkin', bossId: 'boss_night_witch', bossName: 'จอมเงามรณะ (Shadow Lord)', bossSprite: 'assets/sprites/bosses/boss_evil_wizard.png', flying: true, hp: 2650, atk: 175, def: 48, skills: { spread3: true, stickySlime: true, summonSlimes: false, galeWind: false, feather5: true, tsunamiKnockback: false, enrageDouble: false }, drops: { normal: ['หมวกพ่อมด'], hard: ['ไม้กวาดรัตติกาล'], heroic: ['ชุดคลุมแม่มดดำ'] } },
       { n: 9, id: 'stage_9_yeti', name: 'ยอดเขาหิมะเยือกแข็ง (Frostpeak Glacier)', desc: 'หน้าผาน้ำแข็งสีฟ้าใส พื้นดินเปราะบางแตกง่าย ระวังเยติเขี้ยวเงินแช่แข็ง', theme: 'frost_glacier', minDiff: 'hard', diffs: ['hard','heroic'], minion: 'ice_wolf', bossId: 'boss_frost_yeti', bossName: 'ราชันย์เยติเขี้ยวเงิน (Frost Yeti King)', bossSprite: 'assets/pve_stages/boss_frost_yeti.png', flying: false, hp: 3600, atk: 205, def: 78, skills: { spread3: false, stickySlime: true, summonSlimes: false, galeWind: true, feather5: false, tsunamiKnockback: true, enrageDouble: false }, drops: { hard: ['เกราะขนสัตว์หิมะ'], heroic: ['ขวานน้ำแข็งนิรันดร์'] } },
       { n: 10, id: 'stage_10_dragon', name: 'ปล่องภูเขาไฟมังกรเพลิง (Molten Caldera)', desc: 'โขดหินลาวาสีดำเหนือบ่อแมกมา ระวังมังกรเพลิงอิกนิสยิงอุกกาบาต 5 ลูก', theme: 'molten_caldera', minDiff: 'hard', diffs: ['hard','heroic'], minion: 'magma_imp', bossId: 'boss_ignis_dragon', bossName: 'มังกรเพลิงอิกนิส (Ignis Lava Dragon)', bossSprite: 'assets/pve_stages/boss_ignis_dragon.png', flying: true, hp: 3900, atk: 225, def: 72, skills: { spread3: true, stickySlime: false, summonSlimes: false, galeWind: false, feather5: true, tsunamiKnockback: false, enrageDouble: true }, drops: { hard: ['ดาบเพลิงอเวจี'], heroic: ['ปีกเพลิงสุริยัน', 'เกราะเกล็ดมังกร'] } },
       { n: 11, id: 'stage_11_treant', name: 'สวนลอยฟ้าเอลฟ์โบราณ (Elven Sky Garden)', desc: 'เกาะลอยฟ้าหลายชั้นเหนือสายน้ำตก ผู้พิทักษ์พฤกษาศักดิ์สิทธิ์ฟื้นฟูเลือดได้', theme: 'elven_sky', minDiff: 'hard', diffs: ['hard','heroic'], minion: 'forest_sprite', bossId: 'boss_elder_treant', bossName: 'ผู้พิทักษ์พฤกษาศักดิ์สิทธิ์ (Elder Treant)', bossSprite: 'assets/pve_stages/boss_elder_treant.png', flying: false, hp: 4200, atk: 195, def: 85, skills: { spread3: true, stickySlime: true, summonSlimes: true, galeWind: false, feather5: false, tsunamiKnockback: false, enrageDouble: false }, drops: { hard: ['มงกุฎใบไม้เอลฟ์'], heroic: ['คทาพฤกษาโบราณ'] } },
       { n: 12, id: 'stage_12_lucifer', name: 'ป้อมปราการจอมมารอเวจี (Abyssal Citadel)', desc: 'ปราสาทหินออบซิเดียนใต้ท้องฟ้าสีเลือด จอมมารลูซิเฟอร์พร้อมคลื่นพลังเจาะเกราะ', theme: 'demon_citadel', minDiff: 'heroic', diffs: ['heroic'], minion: 'void_imp', bossId: 'boss_demon_lucifer', bossName: 'จอมมารลูซิเฟอร์ (Demon Lord Lucifer)', bossSprite: 'assets/pve_stages/boss_demon_lucifer.png', flying: true, hp: 5200, atk: 270, def: 95, skills: { spread3: true, stickySlime: false, summonSlimes: true, galeWind: true, feather5: true, tsunamiKnockback: true, enrageDouble: true }, drops: { heroic: ['ปีกจอมมารอเวจี', 'ดาบมรณะลูซิเฟอร์'] } },
-      { n: 13, id: 'stage_13_cosmos', name: 'มิติแห่งกาลเวลาและดวงดาว (Astral Cosmos)', desc: 'ห้วงอวกาศเนบิวลาแรงโน้มถ่วงต่ำ ปะทะเทพเจ้าแห่งดวงดาวโครนอสและฝนดาวตก', theme: 'astral_cosmos', minDiff: 'heroic', diffs: ['heroic'], minion: 'star_wisp', bossId: 'boss_god_chronos', bossName: 'เทพเจ้าแห่งดวงดาวโครนอส (God Chronos)', bossSprite: 'assets/pve_stages/boss_god_chronos.png', flying: true, hp: 6200, atk: 310, def: 105, skills: { spread3: true, stickySlime: true, summonSlimes: false, galeWind: true, feather5: true, tsunamiKnockback: true, enrageDouble: true }, drops: { heroic: ['รัศมีแห่งดวงดาว', 'คทากาลเวลาโครนอส'] } },
+      { n: 13, id: 'stage_13_cosmos', name: 'มิติแห่งกาลเวลาและดวงดาว (Astral Cosmos)', desc: 'ห้วงอวกาศเนบิวลาแรงโน้มถ่วงต่ำ ปะทะเทพเจ้าแห่งดวงดาวโครนอสและฝนดาวตก', theme: 'astral_cosmos', minDiff: 'heroic', diffs: ['heroic'], minion: 'star_wisp', bossId: 'boss_god_chronos', bossName: 'มังกรจักรกลบาฮามุต (Bahamut)', bossSprite: 'assets/sprites/bosses/boss_cthulhu.png', flying: true, hp: 6200, atk: 310, def: 105, skills: { spread3: true, stickySlime: true, summonSlimes: false, galeWind: true, feather5: true, tsunamiKnockback: true, enrageDouble: true }, drops: { heroic: ['รัศมีแห่งดวงดาว', 'คทากาลเวลาโครนอส'] } },
     ];
 
-    // Attach stageBg to core dungeons 1-3
-    data.dungeons[0].stageBg = 'assets/pve_stages/stage_1_bg.png?v=boss_assets_v2';
-    data.dungeons[1].stageBg = 'assets/pve_stages/stage_2_bg.png?v=boss_assets_v2';
-    data.dungeons[2].stageBg = 'assets/pve_stages/stage_3_bg.png?v=boss_assets_v2';
+    // Attach stageBg to core dungeons 1-3 (new 6-chapter artwork)
+    data.dungeons[0].stageBg = 'assets/pve_stages/stage_elder_forest.png';
+    data.dungeons[1].stageBg = 'assets/pve_stages/stage_sky_citadel.png';
+    data.dungeons[2].stageBg = 'assets/pve_stages/stage_sunken_bay.png';
 
+    const NEW_STAGE_BG = { 4: 'stage_ant_nest', 5: 'stage_sunken_bay', 6: 'stage_sky_citadel', 7: 'stage_elder_forest', 8: 'stage_blood_temple', 13: 'stage_celestial_throne' };
     extraStages.forEach((s) => {
       data.bosses[s.bossId] = {
         id: s.bossId,
         name: s.bossName,
-        sprite: s.bossSprite + '?v=boss_assets_v2',
+        sprite: s.bossSprite,
+        size: (s.bossSprite.indexOf('boss_bahamut') >= 0 ? 200 : (s.bossSprite.indexOf('boss_mecha_titan') >= 0 || s.bossSprite.indexOf('boss_shadow_lord') >= 0 ? 180 : 160)),
         flying: s.flying,
         enrageThreshold: 40,
         skills: s.skills,
@@ -367,9 +358,9 @@
         id: s.id,
         name: s.name,
         desc: s.desc,
-        badge: 'DUNGEON ' + s.n,
+        badge: 'STAGE ' + s.n,
         theme: s.theme,
-        stageBg: `assets/pve_stages/stage_${s.n}_bg.png?v=boss_assets_v2`,
+        stageBg: 'assets/pve_stages/' + (NEW_STAGE_BG[s.n] || ('stage_' + s.n + '_bg')) + '.png',
         minDifficulty: s.minDiff,
         enabledDifficulties: s.diffs,
         bossId: s.bossId,
@@ -389,166 +380,7 @@
       });
     });
 
-    const storyCampaignStages = [
-      {
-        chapter: 1, n: 14, id: 'story_ch1_ant_nest',
-        name: 'บทที่ 1: รังมดใต้พิภพ (Subterranean Ant Nest)',
-        desc: 'ปกป้องหมู่บ้านชายแดนจากฝูงมดเพลิงกลายพันธุ์และจักรพรรดิมดเพลิง คาร์มิน ผู้พ่นกรดขุดหลุมลึก',
-        theme: 'ant_nest', stageBg: 'assets/pve_stages/stage_ant_nest.png?v=boss_assets_v2',
-        minDiff: 'easy', diffs: ['easy', 'normal', 'hard', 'heroic'],
-        minion: 'worker_ant',
-        bossId: 'boss_queen_ant',
-        bossName: 'จักรพรรดิมดเพลิง คาร์มิน (Queen Ant Carmin)',
-        bossSprite: 'assets/sprites/bosses/boss_queen_ant.png?v=boss_assets_v2',
-        bossSize: 112, flying: false, hp: 2400, atk: 140, def: 48,
-        skills: { acid_pit: true, summon_ants: true, boss_heal: true, enrage_pct: 45 },
-        sfx: { attack: 'queen_ant_acid', special: 'queen_ant_screech' },
-        drops: { easy: ['หมวกหนังนักรบ', 'หินตีบวก (Enhance Stone)'], normal: ['เกราะเปลือกมดเพลิง'], hard: ['เขี้ยวกรดคาร์มิน'], heroic: ['มงกุฎจักรพรรดิมดเพลิง'] },
-      },
-      {
-        chapter: 2, n: 15, id: 'story_ch2_sunken_bay',
-        name: 'บทที่ 2: อ่าวเรืออับปาง (Sunken Shipwreck Bay)',
-        desc: 'ทวงคืนแผนที่ศิลาแห่งแสงจากราชันย์โจรสลัดกระดูกเหล็ก บาร์บอสซ่า ระวังปืนใหญ่ 3 ลำกล้องและโหมดคลั่ง +40%!',
-        theme: 'sunken_bay', stageBg: 'assets/pve_stages/stage_sunken_bay.png?v=boss_assets_v2',
-        minDiff: 'easy', diffs: ['easy', 'normal', 'hard', 'heroic'],
-        minion: 'skeleton_pirate',
-        bossId: 'boss_pirate_king',
-        bossName: 'ราชันย์โจรสลัดกระดูกเหล็ก บาร์บอสซ่า (Ironbeard Pirate King)',
-        bossSprite: 'assets/sprites/bosses/boss_pirate_king.png?v=boss_assets_v2',
-        bossSize: 114, flying: false, hp: 3100, atk: 168, def: 58,
-        skills: { triple_cannon: true, powder_keg: true, pirate_enrage: true, enrage_pct: 40 },
-        sfx: { attack: 'pirate_cannon_blast', special: 'pirate_laugh' },
-        drops: { easy: ['ผ้าคลุมกะลาสี'], normal: ['ปืนใหญ่สามลำกล้องบาร์บอสซ่า'], hard: ['หมวกกัปตันกระดูกเหล็ก'], heroic: ['ศาสตราโจรสลัดในตำนาน'] },
-      },
-      {
-        chapter: 3, n: 16, id: 'story_ch3_elder_forest',
-        name: 'บทที่ 3: ป่าต้องห้ามเอลเดอร์ (Forbidden Elder Forest)',
-        desc: 'ปลดปล่อยราชินีภูตพฤกษา ซิลวาเนีย จากคำสาปความมืด ระวังพายุใบไม้ย้อนลม เถาวัลย์พันธนาการ และเกราะพฤกษา',
-        theme: 'elder_forest', stageBg: 'assets/pve_stages/stage_elder_forest.png?v=boss_assets_v2',
-        minDiff: 'normal', diffs: ['normal', 'hard', 'heroic'],
-        minion: 'forest_sprite',
-        bossId: 'boss_forest_queen',
-        bossName: 'ราชินีภูตพฤกษา ซิลวาเนีย (Sylphina Forest Queen)',
-        bossSprite: 'assets/sprites/bosses/boss_forest_queen.png?v=boss_assets_v2',
-        bossSize: 118, flying: true, hp: 3800, atk: 192, def: 68,
-        skills: { razor_leaf_wind: true, vine_bind: true, nature_shield: true, enrage_pct: 45 },
-        sfx: { attack: 'sylphina_wind', special: 'sylphina_vine' },
-        drops: { normal: ['มงกุฎดอกไม้เอลเดอร์'], hard: ['คทาผลึกซิลวาเนีย'], heroic: ['ปีกภูตพฤกษาแห่งแสง'] },
-      },
-      {
-        chapter: 4, n: 17, id: 'story_ch4_sky_citadel',
-        name: 'บทที่ 4: หอคอยจักรกลลอยฟ้า (Floating Sky Citadel)',
-        desc: 'บุกยึดหอคอยลอยฟ้าและหยุดยั้งจักรกลสังหาร โอเมก้าไททัน ระวังเลเซอร์ทะลุสิ่งกีดขวาง มิสไซล์นำวิถี และโล่สะท้อนดาเมจ!',
-        theme: 'sky_citadel', stageBg: 'assets/pve_stages/stage_sky_citadel.png?v=boss_assets_v2',
-        minDiff: 'normal', diffs: ['normal', 'hard', 'heroic'],
-        minion: 'clock_drone',
-        bossId: 'boss_mecha_titan',
-        bossName: 'จักรกลสังหาร โอเมก้าไททัน (Omega Mecha Titan)',
-        bossSprite: 'assets/sprites/bosses/boss_mecha_titan.png?v=boss_assets_v2',
-        bossSize: 126, flying: false, hp: 4600, atk: 225, def: 86,
-        skills: { pierce_laser: true, homing_missiles: true, reflect_shield: true, enrage_pct: 45 },
-        sfx: { attack: 'mecha_laser', special: 'mecha_stomp' },
-        drops: { normal: ['แกนพลังงานโอเมก้า'], hard: ['ปืนใหญ่เลเซอร์ไททัน'], heroic: ['ชุดเกราะจักรกลสวรรค์'] },
-      },
-      {
-        chapter: 5, n: 18, id: 'story_ch5_blood_temple',
-        name: 'บทที่ 5: วิหารจันทราสีเลือด (Blood Moon Temple)',
-        desc: 'ขัดขวางพิธีกรรมจันทราสีเลือดของจอมมารมัลคอร์ ระวังอุกกาบาตความมืด เทเลพอร์ตข้ามฝั่ง และคำสาปสลับทิศลม!',
-        theme: 'blood_temple', stageBg: 'assets/pve_stages/stage_blood_temple.png?v=boss_assets_v2',
-        minDiff: 'hard', diffs: ['hard', 'heroic'],
-        minion: 'void_imp',
-        bossId: 'boss_shadow_lord',
-        bossName: 'จอมมารเงาจันทรา มัลคอร์ (Shadow Lord Malakor)',
-        bossSprite: 'assets/sprites/bosses/boss_shadow_lord.png?v=boss_assets_v2',
-        bossSize: 126, flying: true, hp: 5600, atk: 265, def: 96,
-        skills: { dark_meteor: true, shadow_teleport: true, wind_curse: true, enrage_pct: 45 },
-        sfx: { attack: 'malakor_meteor', special: 'malakor_teleport' },
-        drops: { hard: ['คทาเงาจันทราสีเลือด'], heroic: ['ปีกจอมมารมัลคอร์', 'ผ้าคลุมจันทราทมิฬ'] },
-      },
-      {
-        chapter: 6, n: 19, id: 'story_ch6_celestial_throne',
-        name: 'บทที่ 6: บัลลังก์สวรรค์ล่มสลาย (Fallen Celestial Throne)',
-        desc: 'ศึกตัดสินชะตาอาณาจักรกับเทพมังกรบรรพกาล บาฮามุท! ระวังลมหายใจสุริยัน คริสตัลสายฟ้า และร่างที่ 2 (Phase 2 Awakening)',
-        theme: 'celestial_throne', stageBg: 'assets/pve_stages/stage_celestial_throne.png?v=boss_assets_v2',
-        minDiff: 'hard', diffs: ['hard', 'heroic'],
-        minion: 'star_wisp',
-        bossId: 'boss_bahamut',
-        bossName: 'เทพมังกรบรรพกาล บาฮามุท (Primordial Dragon Bahamut)',
-        bossSprite: 'assets/sprites/bosses/boss_bahamut.png?v=boss_assets_v2',
-        bossSize: 138, flying: true, hp: 6800, atk: 320, def: 112,
-        skills: { solar_breath: true, lightning_crystal: true, phase2_awakening: true, enrage_pct: 50 },
-        sfx: { attack: 'bahamut_nova', special: 'bahamut_roar' },
-        drops: { hard: ['เกล็ดเทพมังกรบาฮามุท'], heroic: ['ปืนใหญ่สุริยันบาฮามุท', 'ปีกเทพมังกรบรรพกาล', 'มงกุฎราชันย์สวรรค์'] },
-      },
-    ];
-
-    storyCampaignStages.forEach((s) => {
-      data.bosses[s.bossId] = {
-        id: s.bossId,
-        name: s.bossName,
-        sprite: s.bossSprite,
-        size: s.bossSize,
-        flying: s.flying,
-        storyChapter: s.chapter,
-        enrageThreshold: s.skills.enrage_pct || 45,
-        skills: s.skills,
-        sfx: s.sfx,
-        stats: makeDiffStats(s.hp, s.atk, s.def),
-      };
-      data.dungeons.push({
-        id: s.id,
-        name: s.name,
-        desc: s.desc,
-        badge: 'CHAPTER ' + s.chapter + ' BOSS',
-        storyChapter: s.chapter,
-        theme: s.theme,
-        stageBg: s.stageBg,
-        minDifficulty: s.minDiff,
-        enabledDifficulties: s.diffs,
-        bossId: s.bossId,
-        visible: true,
-        isCore: true,
-        isStory: true,
-        waves: [
-          { wave: 1, enemies: [{ kind: 'minion', id: s.minion, count: 2 }] },
-          { wave: 2, enemies: [{ kind: 'minion', id: s.minion, count: 3 }] },
-          { wave: 3, enemies: [{ kind: 'boss', id: s.bossId, count: 1 }] },
-        ],
-        lootTable: {
-          easy:   { goldMin: 400 + s.chapter * 120,  goldMax: 700 + s.chapter * 180,  stoneLv: 1, stoneQty: 3, drops: s.drops.easy || [] },
-          normal: { goldMin: 900 + s.chapter * 200,  goldMax: 1400 + s.chapter * 280, stoneLv: 2, stoneQty: 4, drops: s.drops.normal || [] },
-          hard:   { goldMin: 1800 + s.chapter * 350, goldMax: 2800 + s.chapter * 450, stoneLv: 3, stoneQty: 5, drops: s.drops.hard || [] },
-          heroic: { goldMin: 3600 + s.chapter * 600, goldMax: 5600 + s.chapter * 850, stoneLv: 4, stoneQty: 7, drops: s.drops.heroic || [] },
-        },
-      });
-    });
-
     attachArsenalDrops(data);
-    return data;
-  }
-
-  /** Ensures newly added core/story bosses & stages always appear even when localStorage/server cache holds older CMS data. */
-  function mergeDefaultStoryContent(data) {
-    if (!data || !data.bosses || !Array.isArray(data.dungeons)) return data;
-    const fresh = createDefaultData();
-    Object.keys(fresh.bosses).forEach((bid) => {
-      if (!data.bosses[bid]) {
-        data.bosses[bid] = fresh.bosses[bid];
-      } else if (fresh.bosses[bid].sprite) {
-        data.bosses[bid].sprite = fresh.bosses[bid].sprite;
-      }
-    });
-    const byId = new Map(data.dungeons.map((d) => [d.id, d]));
-    fresh.dungeons.forEach((fd) => {
-      const ex = byId.get(fd.id);
-      if (!ex) {
-        data.dungeons.push(fd);
-      } else {
-        if (fd.stageBg) ex.stageBg = fd.stageBg;
-        if (fd.badge) ex.badge = fd.badge;
-        if (fd.storyChapter) ex.storyChapter = fd.storyChapter;
-      }
-    });
     return data;
   }
 
@@ -639,7 +471,6 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.bosses && Array.isArray(parsed.dungeons)) {
-          mergeDefaultStoryContent(parsed);
           attachArsenalDrops(parsed);
           attachClassicDrops(parsed);
           attachPetDrops(parsed);
@@ -680,10 +511,6 @@
       const res = await fetch('api/dungeon.php?action=cms_get', { credentials: 'include' });
       const json = await res.json();
       if (json && json.cms && json.cms.bosses && Array.isArray(json.cms.dungeons)) {
-        mergeDefaultStoryContent(json.cms);
-        attachArsenalDrops(json.cms);
-        attachClassicDrops(json.cms);
-        attachPetDrops(json.cms);
         cachedData = json.cms;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedData)); } catch (_) {}
         return cachedData;
