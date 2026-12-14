@@ -332,14 +332,17 @@
   }
 
   function avatarOpts(m) {
+    const HC = window.HeroConfig;
+    const rawCls = m.hero_class || m.class_type || m.cls || (m.is_bot ? 'swordsman' : (me().hero_class || me().class_type || 'swordsman'));
+    const normCls = HC ? HC.normalizeClass(rawCls) : 'swordsman';
     if (m.is_bot) {
       const f = BOT_FASHION[m.cls] || BOT_FASHION.gunner;
-      return Object.assign({}, AVATAR_BASE, f, { equipped: {}, noEnhanceEffects: true, hideAura: true, showAura: false });
+      return Object.assign({}, AVATAR_BASE, f, { hero_class: normCls, class_type: normCls, equipped: {}, noEnhanceEffects: true, hideAura: true, showAura: false });
     }
     const p = me();
     return {
       skin_color: '#f1c27d', hair_color: p.hair_color, hair_style: p.hair_style,
-      gender: p.gender, class_type: p.class_type, fashion_body: null, fashion_head: null,
+      gender: p.gender, hero_class: normCls, class_type: normCls, fashion_body: null, fashion_head: null,
       fashion_weapon: 'cannon', equipped: p.equipped || {},
       noEnhanceEffects: true, hideAura: true, showAura: false,
     };
@@ -380,6 +383,22 @@
     }
 
     const members = Array.isArray(room.members) ? room.members : [];
+    const HC = window.HeroConfig;
+    // Assign balanced Isekai roles to any bots missing explicit hero_class
+    if (HC) {
+      const humanClasses = members.filter((m) => !m.is_bot).map((m) => HC.normalizeClass(m.hero_class || m.class_type || (me().hero_class || me().class_type || 'swordsman')));
+      const botsNeedingRole = members.filter((m) => m.is_bot && !m.hero_class);
+      const missingRoles = HC.pickMissingClasses(humanClasses, botsNeedingRole.length);
+      botsNeedingRole.forEach((b, i) => { b.hero_class = missingRoles[i] || 'swordsman'; b.class_type = b.hero_class; });
+    }
+    const partyClasses = members.map((m) => (HC ? HC.normalizeClass(m.hero_class || m.class_type || m.cls || (me().hero_class || 'swordsman')) : 'swordsman'));
+    const hasSynergy = HC ? HC.hasPartySynergy(partyClasses) : false;
+
+    const infoBarEl = document.getElementById('dr-info-bar');
+    if (infoBarEl && hasSynergy) {
+      infoBarEl.innerHTML += '<span class="dr-synergy-pill">สมดุลปาร์ตี้ Isekai: ATK/DEF/HP +10%</span>';
+    }
+
     const grid = document.getElementById('dungeon-room-grid');
     const host = isHost();
     if (grid) {
@@ -390,10 +409,13 @@
           const isBot = !!m.is_bot;
           const fc = Number(m.fc) || ((Number(m.level) || 1) * 4500);
           const ready = m.ready || m.kind === 'host' || isBot;
+          const clsDef = HC ? HC.getClass(m.hero_class || m.class_type || m.cls || (isBot ? 'swordsman' : (me().hero_class || 'swordsman'))) : null;
+          const rolePill = clsDef ? ('<span class="dr-role-badge" style="color:' + clsDef.color + ';border-color:' + clsDef.color + ';">' + clsDef.roleTag + '</span>') : '';
           html += '<div class="dr-card ' + (m.kind === 'host' ? 'is-host' : (isBot ? 'is-bot' : 'is-member')) + '">' +
             '<div class="dr-card-head">' + kindLabel(m) + (isBot ? ' <span class="dr-bot-tag">[BOT]</span>' : '') + '</div>' +
             ((host && slot > 0) ? '<button type="button" class="dr-kick" data-slot="' + slot + '" title="เตะออก">×</button>' : '') +
             '<div class="dr-name-row">' + lvlBadge(m.level) + '<span class="dr-name">' + esc(m.name) + '</span></div>' +
+            rolePill +
             '<canvas class="dr-avatar" width="110" height="110" data-slot="' + slot + '"></canvas>' +
             '<div class="dr-fc">พลังรบ FC: ' + fc.toLocaleString() + '</div>' +
             '<div class="dr-ready ' + (ready ? 'on' : 'off') + '">' + (ready ? 'พร้อม (READY)' : 'ยังไม่พร้อม') + '</div>' +

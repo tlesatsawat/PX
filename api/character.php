@@ -35,6 +35,21 @@ function ensureFashionColumns(PDO $pdo): void
             if (!in_array('fashion_weapon', $cols, true)) {
                 $pdo->exec("ALTER TABLE characters ADD COLUMN fashion_weapon VARCHAR(32) NOT NULL DEFAULT 'cannon'");
             }
+            if (!in_array('hero_class', $cols, true)) {
+                $pdo->exec("ALTER TABLE characters ADD COLUMN hero_class VARCHAR(32) NOT NULL DEFAULT 'swordsman'");
+            }
+            if (!in_array('hero_skin', $cols, true)) {
+                $pdo->exec("ALTER TABLE characters ADD COLUMN hero_skin VARCHAR(64) NOT NULL DEFAULT 'hero_swordsman'");
+            }
+        }
+        $uCols = $pdo->query("SHOW COLUMNS FROM users")->fetchAll(PDO::FETCH_COLUMN);
+        if (is_array($uCols)) {
+            if (!in_array('hero_class', $uCols, true)) {
+                $pdo->exec("ALTER TABLE users ADD COLUMN hero_class VARCHAR(32) NOT NULL DEFAULT 'swordsman'");
+            }
+            if (!in_array('hero_skin', $uCols, true)) {
+                $pdo->exec("ALTER TABLE users ADD COLUMN hero_skin VARCHAR(64) NOT NULL DEFAULT 'hero_swordsman'");
+            }
         }
     } catch (Throwable $e) {
         // Ignore non-fatal schema check
@@ -123,6 +138,10 @@ switch ($action) {
 
     case 'customize':
         handleCustomize($pdo);
+        break;
+
+    case 'change_class':
+        handleChangeClass($pdo);
         break;
 
     case 'leaderboard':
@@ -377,6 +396,43 @@ function handleCustomize(PDO $pdo): void
     jsonResponse([
         'ok'        => true,
         'message'   => 'อัปเดตรูปลักษณ์ตัวละครแล้ว',
+        'character' => array_merge($updated, [
+            'exp_next' => expRequiredForLevel((int)$updated['level']),
+            'stats'    => $stats,
+            'slots'    => buildEquipmentSlotMap($stats['equipped_items']),
+        ]),
+    ]);
+}
+
+function handleChangeClass(PDO $pdo): void
+{
+    $char = requireCharacter($pdo);
+    $input = readJsonInput();
+    $allowed = ['tank', 'swordsman', 'mage', 'support', 'assassin'];
+    $heroClass = strtolower(trim((string)($input['hero_class'] ?? 'swordsman')));
+    if (!in_array($heroClass, $allowed, true)) {
+        jsonError('อาชีพที่เลือกไม่ถูกต้อง (รองรับ: tank, swordsman, mage, support, assassin)', 400);
+    }
+    $heroSkin = trim((string)($input['hero_skin'] ?? ('hero_' . $heroClass)));
+    if ($heroSkin === '' || strlen($heroSkin) > 64) {
+        $heroSkin = 'hero_' . $heroClass;
+    }
+
+    $pdo->prepare("UPDATE characters SET hero_class = ?, hero_skin = ? WHERE id = ?")
+        ->execute([$heroClass, $heroSkin, (int)$char['id']]);
+    try {
+        $pdo->prepare("UPDATE users SET hero_class = ?, hero_skin = ? WHERE id = ?")
+            ->execute([$heroClass, $heroSkin, (int)$char['user_id']]);
+    } catch (Throwable $e) {
+        // Non-fatal if users column differs
+    }
+
+    $updated = getCharacterByUserId($pdo, (int)$char['user_id']);
+    $stats = computeCharacterFullStats($pdo, $updated);
+    jsonResponse([
+        'ok'        => true,
+        'success'   => true,
+        'message'   => 'เปลี่ยนอาชีพผู้กล้าเรียบร้อยแล้ว!',
         'character' => array_merge($updated, [
             'exp_next' => expRequiredForLevel((int)$updated['level']),
             'stats'    => $stats,

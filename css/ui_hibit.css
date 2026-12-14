@@ -8252,3 +8252,223 @@ body.has-ui-hof-stage .hof-stage-wrap {
   position: relative !important;
   z-index: 2 !important;
 }
+
+/* ==================== ISEKAI TURN-BASED SKILL PARTY RPG UI (v=isekai_curated_v1) ==================== */
+#screen-game.isekai-turn-mode #hud-zone-top-left,
+#screen-game.isekai-turn-mode #hud-zone-top-center,
+#screen-game.isekai-turn-mode #hud-zone-top-right,
+#screen-game.isekai-turn-mode #hud-zone-right-props,
+#screen-game.isekai-turn-mode #hud-zone-bottom-cockpit {
+  display: none !important;
+}
+#isekai-turn-queue {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+.itq-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(18, 10, 34, 0.92);
+  border: 2px solid #d4af37;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+}
+.itq-round {
+  font-size: 11px;
+  font-weight: 900;
+  color: #fde047;
+  white-space: nowrap;
+}
+.itq-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.itq-chip {
+  width: 34px;
+  height: 38px;
+  border-radius: 6px;
+  background: #1a1030;
+  border: 1.5px solid #475569;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.itq-chip.is-ally { border-color: #38bdf8; }
+.itq-chip.is-enemy { border-color: #f43f5e; }
+.itq-chip.active { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.85); transform: scale(1.08); }
+.itq-chip img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+.itq-chip span { font-size: 7.5px; font-weight: 900; color: #f8fafc; line-height: 1; }
+.itq-exit-btn { padding: 4px 10px !important; font-size: 11px !important; }
+.itq-synergy-pill,
+.dr-synergy-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.9), rgba(234, 179, 8, 0.9));
+  color: #0b1120;
+  font-size: 10.5px;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.dr-role-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: rgba(12, 8, 24, 0.85);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+#isekai-skill-deck {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  height: 102px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, rgba(24, 14, 46, 0.95) 0%, rgba(11, 6, 24, 0.98) 100%);
+  border-top: 2px solid #eab308;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.7);
+}
+.isk-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 245px;
+  flex-shrink: 0;
+}
+.isk-hero-ava {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  border: 2px solid #eab308;
+  background: #140b26;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.isk-hero-bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.isk-hero-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fde047;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.isk-bar {
+  position: relative;
+  height: 13px;
+  border-radius: 999px;
+  background: #0b0716;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  overflow: hidden;
+}
+.isk-bar > div { position: absolute; left: 0; top: 0; bottom: 0; transition: width 0.2s ease; }
+.isk-bar.hp > div { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.isk-bar.mp > div { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.isk-bar.rage > div { background: linear-gradient(90deg, #ea580c, #facc15); }
+.isk-bar > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+.isk-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.isk-turn-hint {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef08a;
+  text-shadow: 0 1px 2px #000;
+}
+.isk-skills-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.isk-btn {
+  position: relative;
+  width: 96px;
+  height: 68px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 2px solid #d4af37;
+  background: linear-gradient(180deg, #321f59 0%, #170e2e 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.isk-btn:hover:not(:disabled) { filter: brightness(1.18); transform: translateY(-2px); border-color: #fef08a; }
+.isk-btn.is-ult { border-color: #f97316; background: linear-gradient(180deg, #7c2d12 0%, #3b0d0c 100%); }
+.isk-btn.is-locked, .isk-btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.5); }
+.isk-btn img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.isk-key { position: absolute; left: 4px; top: 2px; font-size: 9px; font-weight: 900; color: #facc15; }
+.isk-name { font-size: 9.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.isk-cost { font-size: 8.5px; font-weight: 800; color: #7dd3fc; }
+.isk-btn.is-ult .isk-cost { color: #fde047; }
+
+/* Class Switcher Modal */
+.icm-box {
+  width: min(94vw, 820px);
+  background: linear-gradient(180deg, #251542 0%, #120921 100%);
+  border: 2px solid #eab308;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #f8fafc;
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.8);
+}
+.icm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 16px; color: #fde047; }
+.icm-close { width: 30px; height: 30px; border-radius: 6px; border: 1.5px solid #eab308; background: #7f1d1d; color: #fff; font-size: 18px; cursor: pointer; }
+.icm-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.icm-card {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px;
+  border-radius: 8px; border: 2px solid rgba(212, 175, 55, 0.4); background: rgba(16, 10, 30, 0.88);
+  color: #f8fafc; cursor: pointer; text-align: center;
+}
+.icm-card.active { background: rgba(65, 38, 105, 0.92); box-shadow: 0 0 14px rgba(250, 204, 21, 0.45); }
+.icm-card img { width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated; }
+.icm-role { font-size: 10px; font-weight: 900; }
+.icm-name { font-size: 12px; font-weight: 800; color: #fde047; }
+.icm-desc { font-size: 9.5px; color: #cbd5e1; line-height: 1.3; }

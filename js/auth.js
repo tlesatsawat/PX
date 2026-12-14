@@ -112,6 +112,48 @@
    * using a virtual integer pixel grid with 3-tone shading and a unified 1px dark outline.
    */
   function drawPixelAvatar(ctx, cx, cy, scale, opts = {}, tick = 0) {
+    // Isekai Curated Hero Sprite Mode (Stat-Only Equipment + Aura Effect preserved)
+    if (global.HeroConfig && typeof global.getCuratedImage === 'function') {
+      const rawCls = opts.hero_class || opts.class_type || (global.LobbyState && global.LobbyState.character && global.LobbyState.character.hero_class) || 'swordsman';
+      const clsDef = global.HeroConfig.getClass(rawCls);
+      const heroImg = global.getCuratedImage(clsDef.portrait);
+      const s = Number(scale || 2);
+      const bobOffset = tick > 0 ? Math.round(Math.sin(tick * 0.25) * 2) : 0;
+      const facing = opts.facing === -1 ? -1 : 1;
+      const eq = opts.equipped || {};
+      const timeSec = opts.timeSec !== undefined ? Number(opts.timeSec) : (performance.now() / 1000);
+      const allowAura = !opts.noEnhanceEffects && !opts.hideAura && opts.showAura !== false;
+
+      if (allowAura && global.EnhanceEffects && typeof global.EnhanceEffects.drawBehindEffects === 'function') {
+        global.EnhanceEffects.drawBehindEffects(ctx, cx, cy + bobOffset - 2 * s, 22 * s, eq, timeSec, {
+          facing,
+          weapon_enhance: opts.weapon_enhance,
+          armor_enhance: opts.armor_enhance,
+          hat_enhance: opts.hat_enhance,
+        });
+      }
+
+      if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+        const drawSize = Math.round(38 * s);
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(Math.round(cx), Math.round(cy + bobOffset));
+        if (facing === -1) ctx.scale(-1, 1);
+        ctx.drawImage(heroImg, Math.round(-drawSize / 2), Math.round(-drawSize * 0.56), drawSize, drawSize);
+        ctx.restore();
+      }
+
+      if (allowAura && global.EnhanceEffects && typeof global.EnhanceEffects.drawFrontEffects === 'function') {
+        global.EnhanceEffects.drawFrontEffects(ctx, cx, cy + bobOffset - 2 * s, 22 * s, eq, timeSec, {
+          facing,
+          weapon_enhance: opts.weapon_enhance,
+          armor_enhance: opts.armor_enhance,
+          hat_enhance: opts.hat_enhance,
+        });
+      }
+      return;
+    }
+
     if (global.WeaponConfig && typeof global.WeaponConfig.drawPaperDoll === 'function') {
       global.WeaponConfig.drawPaperDoll(ctx, cx, cy, scale, opts, tick);
       return;
