@@ -150,9 +150,16 @@
       this.synergyActive = HC.hasPartySynergy(allAllyClasses);
       const synMult = this.synergyActive ? 1.10 : 1.0;
 
-      const makeHeroUnit = (id, name, level, clsId, isPlayer, hp, atk, def) => {
+      const allSkinKeys = (global.ASSET_MANIFEST && global.ASSET_MANIFEST.skins) ? Object.keys(global.ASSET_MANIFEST.skins) : [];
+      const makeHeroUnit = (id, name, level, clsId, isPlayer, hp, atk, def, explicitSkin = '') => {
         const cDef = HC.getClass(clsId);
         const maxHp = Math.round(hp * synMult);
+        const skinKey = explicitSkin || (!isPlayer && allSkinKeys.length ? allSkinKeys[Math.floor(Math.random() * allSkinKeys.length)] : '');
+        const hasSkin = Boolean(skinKey && global.ASSET_MANIFEST && global.ASSET_MANIFEST.skins && global.ASSET_MANIFEST.skins[skinKey]);
+        const animator = hasSkin
+          ? new global.SpriteAnimator('skins', skinKey)
+          : new global.SpriteAnimator('heroes', cDef.heroKey);
+        const portraitUrl = hasSkin ? global.ASSET_MANIFEST.skins[skinKey].portrait : cDef.portrait;
         return {
           id,
           side: 'ally',
@@ -161,6 +168,8 @@
           name,
           level: Math.max(1, Number(level || 1)),
           heroClass: cDef.id,
+          heroSkin: hasSkin ? skinKey : cDef.heroKey,
+          portraitUrl,
           classDef: cDef,
           hp: maxHp,
           maxHp,
@@ -174,7 +183,7 @@
           crit: cDef.baseStats.crit,
           delay: Math.max(50, 1000 - cDef.baseStats.spd * 4),
           statuses: { taunt: 0, shield: 0, atkUp: 0, burn: 0, frozen: 0 },
-          animator: new global.SpriteAnimator('heroes', cDef.heroKey),
+          animator,
           scale: 1.45,
           x: 240,
           y: 440,
@@ -182,7 +191,7 @@
       };
 
       const units = [
-        makeHeroUnit('ally_0', myChar.name || 'ผู้กล้า', myChar.level || 1, myClass, true, playerBaseHp, playerBaseAtk, playerBaseDef),
+        makeHeroUnit('ally_0', myChar.name || 'ผู้กล้า', myChar.level || 1, myClass, true, playerBaseHp, playerBaseAtk, playerBaseDef, myChar.hero_skin || ''),
       ];
       rawAllies.slice(0, 3).forEach((a, i) => {
         const clsId = HC.normalizeClass(a.hero_class || a.class_type || a.cls || 'swordsman');
@@ -742,7 +751,7 @@
 
       deck.innerHTML = `
         <div class="isk-hero-meta">
-          <img src="${esc(me.classDef.portrait)}" alt="" class="isk-hero-ava">
+          <img src="${esc(me.portraitUrl || me.classDef.portrait)}" alt="" class="isk-hero-ava">
           <div class="isk-hero-bars">
             <div class="isk-hero-name">${esc(me.name)} <span style="color:${me.classDef.color};">${me.classDef.roleTag}</span></div>
             <div class="isk-bar hp"><div style="width:${Math.round((me.hp / Math.max(1, me.maxHp)) * 100)}%"></div><span>HP ${me.hp}/${me.maxHp}</span></div>
@@ -937,68 +946,156 @@
     });
   };
 
-  // Class Switcher Modal (5 Isekai Classes)
-  global.openClassChangeModal = function () {
+  // Hero Class & 61-Skin Wardrobe Modal (Zero-Scroll with Pagination)
+  let skinWardrobeTab = 'class';
+  let skinWardrobePage = 1;
+
+  global.setSkinWardrobePage = function (p) {
+    skinWardrobePage = Math.max(1, parseInt(p, 10) || 1);
+    renderHeroSkinWardrobeBody();
+  };
+
+  function renderHeroSkinWardrobeBody() {
+    const body = document.getElementById('icm-body-content');
+    const pager = document.getElementById('icm-skin-pager');
+    const tabs = document.querySelectorAll('#isekai-class-modal .icm-tab-btn');
+    if (!body) return;
+    tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === skinWardrobeTab));
+
+    const HC = global.HeroConfig;
+    const ch = (global.LobbyState && global.LobbyState.character) || {};
+    const curCls = HC.normalizeClass(ch.hero_class || ch.class_type || 'swordsman');
+    const curSkin = ch.hero_skin || ('hero_' + curCls);
+
+    if (skinWardrobeTab === 'class') {
+      if (pager) pager.innerHTML = '';
+      body.innerHTML = `<div class="icm-grid">${HC.CLASS_ORDER.map((cid) => {
+        const c = HC.HERO_CLASSES[cid];
+        const active = cid === curCls;
+        return `
+          <button type="button" class="icm-card ${active ? 'active' : ''}" data-cid="${cid}" style="border-color:${active ? '#facc15' : 'rgba(212,175,55,0.4)'};">
+            <img src="${esc(c.portrait)}" alt="${esc(c.nameTh)}">
+            <div class="icm-role" style="color:${c.color};">${c.roleTag}</div>
+            <div class="icm-name">${esc(c.nameTh)}</div>
+            <div class="icm-desc">${esc(c.desc)}</div>
+          </button>`;
+      }).join('')}</div>`;
+      body.querySelectorAll('.icm-card[data-cid]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.dataset.cid;
+          try {
+            const res = await fetch('api/character.php?action=change_class', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ hero_class: cid, hero_skin: curSkin.startsWith('skin_') ? curSkin : ('hero_' + cid) }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.error || 'เปลี่ยนอาชีพไม่สำเร็จ');
+            if (global.LobbyState && global.LobbyState.character) {
+              global.LobbyState.character.hero_class = cid;
+              if (!curSkin.startsWith('skin_')) global.LobbyState.character.hero_skin = 'hero_' + cid;
+            }
+            if (typeof global.refreshCharacterHUD === 'function') await global.refreshCharacterHUD();
+            if (typeof global.renderInventoryModal === 'function') global.renderInventoryModal();
+            renderHeroSkinWardrobeBody();
+            if (typeof global.showGameAlert === 'function') {
+              global.showGameAlert('เปลี่ยนอาชีพสำเร็จ', `เปลี่ยนอาชีพเป็น ${HC.getClass(cid).nameTh} (${HC.getClass(cid).roleTag}) แล้ว!`, 'info');
+            }
+          } catch (err) {
+            if (typeof global.showGameAlert === 'function') global.showGameAlert('เปลี่ยนอาชีพไม่สำเร็จ', err.message, 'error');
+          }
+        });
+      });
+      return;
+    }
+
+    // Tab 2: Curated Hero Skins (10 per page, 5x2 grid)
+    const skinsObj = (global.ASSET_MANIFEST && global.ASSET_MANIFEST.skins) || {};
+    const allSkins = [
+      { id: 'hero_' + curCls, name: 'ชุดพื้นฐาน (' + HC.getClass(curCls).nameTh + ')', rarity: 'common', portrait: HC.getClass(curCls).portrait },
+      ...Object.values(skinsObj),
+    ];
+    const PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(allSkins.length / PER_PAGE));
+    if (skinWardrobePage > totalPages) skinWardrobePage = totalPages;
+    const slice = allSkins.slice((skinWardrobePage - 1) * PER_PAGE, skinWardrobePage * PER_PAGE);
+
+    const rCol = { legendary: '#facc15', epic: '#c084fc', rare: '#38bdf8', common: '#cbd5e1' };
+    body.innerHTML = `<div class="icm-grid">${slice.map((sk) => {
+      const active = sk.id === curSkin;
+      const col = rCol[sk.rarity] || '#cbd5e1';
+      return `
+        <button type="button" class="icm-card ${active ? 'active' : ''}" data-skin="${esc(sk.id)}" style="border-color:${active ? '#facc15' : col + '77'};">
+          <img src="${esc(sk.portrait)}?v=isekai_skins_v1" alt="${esc(sk.name)}">
+          <div class="icm-role" style="color:${col}; text-transform:uppercase;">${esc(sk.rarity || 'skin')}</div>
+          <div class="icm-name" style="font-size:10.5px;">${esc(sk.name)}</div>
+        </button>`;
+    }).join('')}</div>`;
+
+    if (pager && typeof global.renderPaginationBar === 'function') {
+      pager.innerHTML = global.renderPaginationBar(skinWardrobePage, totalPages, 'setSkinWardrobePage');
+    }
+
+    body.querySelectorAll('.icm-card[data-skin]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const skId = btn.dataset.skin;
+        try {
+          const res = await fetch('api/character.php?action=change_skin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ hero_skin: skId }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'เปลี่ยนสกินไม่สำเร็จ');
+          if (global.LobbyState && global.LobbyState.character) {
+            global.LobbyState.character.hero_skin = skId;
+          }
+          if (typeof global.refreshCharacterHUD === 'function') await global.refreshCharacterHUD();
+          if (typeof global.renderInventoryModal === 'function') global.renderInventoryModal();
+          renderHeroSkinWardrobeBody();
+        } catch (err) {
+          if (typeof global.showGameAlert === 'function') global.showGameAlert('เปลี่ยนสกินไม่สำเร็จ', err.message, 'error');
+        }
+      });
+    });
+  }
+
+  global.openClassChangeModal = function (initialTab = 'class') {
     const existing = document.getElementById('isekai-class-modal');
     if (existing) existing.remove();
-    const HC = global.HeroConfig;
-    if (!HC) return;
-    const curCls = HC.normalizeClass((global.LobbyState && global.LobbyState.character && (global.LobbyState.character.hero_class || global.LobbyState.character.class_type)) || 'swordsman');
+    if (!global.HeroConfig) return;
+    skinWardrobeTab = initialTab === 'skins' ? 'skins' : 'class';
+    skinWardrobePage = 1;
 
     const overlay = document.createElement('div');
     overlay.id = 'isekai-class-modal';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(8,4,18,0.84);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;';
-    const cardsHtml = HC.CLASS_ORDER.map((cid) => {
-      const c = HC.HERO_CLASSES[cid];
-      const active = cid === curCls;
-      return `
-        <button type="button" class="icm-card ${active ? 'active' : ''}" data-cid="${cid}" style="border-color:${active ? '#facc15' : 'rgba(212,175,55,0.4)'};">
-          <img src="${esc(c.portrait)}" alt="${esc(c.nameTh)}">
-          <div class="icm-role" style="color:${c.color};">${c.roleTag}</div>
-          <div class="icm-name">${esc(c.nameTh)}</div>
-          <div class="icm-desc">${esc(c.desc)}</div>
-        </button>
-      `;
-    }).join('');
-
     overlay.innerHTML = `
       <div class="icm-box">
         <div class="icm-head">
-          <strong>เลือกอาชีพผู้กล้า Isekai (5 Classes)</strong>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong>อาชีพ &amp; คลังสกินผู้กล้า Isekai</strong>
+            <button type="button" class="rpg-btn rpg-btn-gold icm-tab-btn" data-tab="class" style="padding:4px 10px;font-size:11px;">เลือกอาชีพ (5 สาย)</button>
+            <button type="button" class="rpg-btn rpg-btn-azure icm-tab-btn" data-tab="skins" style="padding:4px 10px;font-size:11px;">คลังสกิน (Hero Skins)</button>
+          </div>
           <button type="button" class="icm-close">×</button>
         </div>
-        <div class="icm-grid">${cardsHtml}</div>
+        <div id="icm-body-content"></div>
+        <div id="icm-skin-pager" style="margin-top:8px;display:flex;justify-content:center;"></div>
       </div>
     `;
     document.body.appendChild(overlay);
     overlay.querySelector('.icm-close')?.addEventListener('click', () => overlay.remove());
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
-    overlay.querySelectorAll('.icm-card').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const cid = btn.dataset.cid;
-        try {
-          const res = await fetch('api/character.php?action=change_class', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ hero_class: cid, hero_skin: 'hero_' + cid }),
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok) throw new Error(data.error || 'เปลี่ยนอาชีพไม่สำเร็จ');
-          if (global.LobbyState && global.LobbyState.character) {
-            global.LobbyState.character.hero_class = cid;
-            global.LobbyState.character.hero_skin = 'hero_' + cid;
-          }
-          if (typeof global.refreshCharacterHUD === 'function') await global.refreshCharacterHUD();
-          if (typeof global.renderInventoryModal === 'function') global.renderInventoryModal();
-          overlay.remove();
-          if (typeof global.showGameAlert === 'function') {
-            global.showGameAlert('เปลี่ยนอาชีพสำเร็จ', `คุณเปลี่ยนอาชีพเป็น ${HC.getClass(cid).nameTh} (${HC.getClass(cid).roleTag}) เรียบร้อยแล้ว!`, 'info');
-          }
-        } catch (err) {
-          if (typeof global.showGameAlert === 'function') global.showGameAlert('เปลี่ยนอาชีพไม่สำเร็จ', err.message, 'error');
-        }
+    overlay.querySelectorAll('.icm-tab-btn').forEach((t) => {
+      t.addEventListener('click', () => {
+        skinWardrobeTab = t.dataset.tab;
+        skinWardrobePage = 1;
+        renderHeroSkinWardrobeBody();
       });
     });
+    renderHeroSkinWardrobeBody();
   };
 })(typeof window !== 'undefined' ? window : globalThis);

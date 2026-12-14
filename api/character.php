@@ -41,6 +41,9 @@ function ensureFashionColumns(PDO $pdo): void
             if (!in_array('hero_skin', $cols, true)) {
                 $pdo->exec("ALTER TABLE characters ADD COLUMN hero_skin VARCHAR(64) NOT NULL DEFAULT 'hero_swordsman'");
             }
+            if (!in_array('unlocked_skins', $cols, true)) {
+                $pdo->exec("ALTER TABLE characters ADD COLUMN unlocked_skins TEXT NULL");
+            }
         }
         $uCols = $pdo->query("SHOW COLUMNS FROM users")->fetchAll(PDO::FETCH_COLUMN);
         if (is_array($uCols)) {
@@ -49,6 +52,9 @@ function ensureFashionColumns(PDO $pdo): void
             }
             if (!in_array('hero_skin', $uCols, true)) {
                 $pdo->exec("ALTER TABLE users ADD COLUMN hero_skin VARCHAR(64) NOT NULL DEFAULT 'hero_swordsman'");
+            }
+            if (!in_array('unlocked_skins', $uCols, true)) {
+                $pdo->exec("ALTER TABLE users ADD COLUMN unlocked_skins TEXT NULL");
             }
         }
     } catch (Throwable $e) {
@@ -142,6 +148,10 @@ switch ($action) {
 
     case 'change_class':
         handleChangeClass($pdo);
+        break;
+
+    case 'change_skin':
+        handleChangeSkin($pdo);
         break;
 
     case 'leaderboard':
@@ -433,6 +443,48 @@ function handleChangeClass(PDO $pdo): void
         'ok'        => true,
         'success'   => true,
         'message'   => 'เปลี่ยนอาชีพผู้กล้าเรียบร้อยแล้ว!',
+        'character' => array_merge($updated, [
+            'exp_next' => expRequiredForLevel((int)$updated['level']),
+            'stats'    => $stats,
+            'slots'    => buildEquipmentSlotMap($stats['equipped_items']),
+        ]),
+    ]);
+}
+
+function handleChangeSkin(PDO $pdo): void
+{
+    $char = requireCharacter($pdo);
+    $input = readJsonInput();
+    $heroSkin = trim((string)($input['hero_skin'] ?? ''));
+    if ($heroSkin === '' || !preg_match('/^(hero_[a-z_]+|skin_\d{2,3})$/', $heroSkin)) {
+        jsonError('รหัสสกินไม่ถูกต้อง', 400);
+    }
+
+    $unlocked = [];
+    if (!empty($char['unlocked_skins'])) {
+        $dec = json_decode((string)$char['unlocked_skins'], true);
+        if (is_array($dec)) $unlocked = $dec;
+    }
+    if (!in_array($heroSkin, $unlocked, true)) {
+        $unlocked[] = $heroSkin;
+    }
+    $unlockedJson = json_encode(array_values($unlocked), JSON_UNESCAPED_UNICODE);
+
+    $pdo->prepare("UPDATE characters SET hero_skin = ?, unlocked_skins = ? WHERE id = ?")
+        ->execute([$heroSkin, $unlockedJson, (int)$char['id']]);
+    try {
+        $pdo->prepare("UPDATE users SET hero_skin = ?, unlocked_skins = ? WHERE id = ?")
+            ->execute([$heroSkin, $unlockedJson, (int)$char['user_id']]);
+    } catch (Throwable $e) {
+        // Non-fatal
+    }
+
+    $updated = getCharacterByUserId($pdo, (int)$char['user_id']);
+    $stats = computeCharacterFullStats($pdo, $updated);
+    jsonResponse([
+        'ok'        => true,
+        'success'   => true,
+        'message'   => 'เปลี่ยนสกินตัวละครเรียบร้อยแล้ว!',
         'character' => array_merge($updated, [
             'exp_next' => expRequiredForLevel((int)$updated['level']),
             'stats'    => $stats,

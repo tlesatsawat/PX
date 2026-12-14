@@ -1,10 +1,10 @@
 /**
- * Pixel Legends Online - Curated Isekai Pixel Art Manifest (Purged)
+ * Pixel Legends Online - Curated Isekai Pixel Art Manifest (+ Hero Skins)
  */
 (function (global) {
   'use strict';
   global.ASSET_MANIFEST = {
-  "version": "isekai_purged_v1",
+  "version": "isekai_skins_v1",
   "heroes": {
     "hero_tank": {
       "frameWidth": 96,
@@ -536,6 +536,618 @@
       "frameHeight": 128,
       "frames": 6,
       "fps": 12
+    }
+  },
+  "skins": {
+    "skin_01": {
+      "id": "skin_01",
+      "name": "ฮอบบิทนักผจญภัย (Hobbit)",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_01.png",
+      "src": "assets/sprites/skins/skin_01.png"
+    },
+    "skin_02": {
+      "id": "skin_02",
+      "name": "นักล่าเงาไร้นัยน์ตา (Blind Huntress)",
+      "rarity": "legendary",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_02.png",
+      "src": "assets/sprites/skins/skin_02.png"
+    },
+    "skin_03": {
+      "id": "skin_03",
+      "name": "Knight Steel Plate Red",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_03.png",
+      "src": "assets/sprites/skins/skin_03.png"
+    },
+    "skin_04": {
+      "id": "skin_04",
+      "name": "Knight Orange Plume Silver",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_04.png",
+      "src": "assets/sprites/skins/skin_04.png"
+    },
+    "skin_05": {
+      "id": "skin_05",
+      "name": "Veteran Knight Silver Shield",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_05.png",
+      "src": "assets/sprites/skins/skin_05.png"
+    },
+    "skin_06": {
+      "id": "skin_06",
+      "name": "Knight Pointed Helmet Shield",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_06.png",
+      "src": "assets/sprites/skins/skin_06.png"
+    },
+    "skin_07": {
+      "id": "skin_07",
+      "name": "Blond Bearded Warrior Golden",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_07.png",
+      "src": "assets/sprites/skins/skin_07.png"
+    },
+    "skin_08": {
+      "id": "skin_08",
+      "name": "Paladin Blue Gold Cross",
+      "rarity": "legendary",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_08.png",
+      "src": "assets/sprites/skins/skin_08.png"
+    },
+    "skin_09": {
+      "id": "skin_09",
+      "name": "Red Wizard Wooden Staff",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_09.png",
+      "src": "assets/sprites/skins/skin_09.png"
+    },
+    "skin_10": {
+      "id": "skin_10",
+      "name": "Blue Wizard Wooden Staff",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_10.png",
+      "src": "assets/sprites/skins/skin_10.png"
+    },
+    "skin_11": {
+      "id": "skin_11",
+      "name": "Purple Wizard Holding Stone",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_11.png",
+      "src": "assets/sprites/skins/skin_11.png"
+    },
+    "skin_12": {
+      "id": "skin_12",
+      "name": "Witch Purple Hat Magic",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_12.png",
+      "src": "assets/sprites/skins/skin_12.png"
+    },
+    "skin_13": {
+      "id": "skin_13",
+      "name": "Purple Hooded Sorceress Crystal",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_13.png",
+      "src": "assets/sprites/skins/skin_13.png"
+    },
+    "skin_14": {
+      "id": "skin_14",
+      "name": "Green Hooded Mage Gem",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_14.png",
+      "src": "assets/sprites/skins/skin_14.png"
+    },
+    "skin_15": {
+      "id": "skin_15",
+      "name": "Masked Shadow Assassin Curved",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_15.png",
+      "src": "assets/sprites/skins/skin_15.png"
+    },
+    "skin_16": {
+      "id": "skin_16",
+      "name": "Masked Rogue Indigo Cloak",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_16.png",
+      "src": "assets/sprites/skins/skin_16.png"
+    },
+    "skin_17": {
+      "id": "skin_17",
+      "name": "Masked Rogue Brown Cloak",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_17.png",
+      "src": "assets/sprites/skins/skin_17.png"
+    },
+    "skin_18": {
+      "id": "skin_18",
+      "name": "Hooded Bandit Twin Blades",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_18.png",
+      "src": "assets/sprites/skins/skin_18.png"
+    },
+    "skin_19": {
+      "id": "skin_19",
+      "name": "Dark Haired Rogue Twin",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_19.png",
+      "src": "assets/sprites/skins/skin_19.png"
+    },
+    "skin_20": {
+      "id": "skin_20",
+      "name": "Masked Thief Twin Blades",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_20.png",
+      "src": "assets/sprites/skins/skin_20.png"
+    },
+    "skin_21": {
+      "id": "skin_21",
+      "name": "Red Haired Rogue Dark",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_21.png",
+      "src": "assets/sprites/skins/skin_21.png"
+    },
+    "skin_22": {
+      "id": "skin_22",
+      "name": "Olive Hooded Ranger Bow",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_22.png",
+      "src": "assets/sprites/skins/skin_22.png"
+    },
+    "skin_23": {
+      "id": "skin_23",
+      "name": "Red Haired Archer Drawing",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_23.png",
+      "src": "assets/sprites/skins/skin_23.png"
+    },
+    "skin_24": {
+      "id": "skin_24",
+      "name": "Green Hooded Archer Drawing",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_24.png",
+      "src": "assets/sprites/skins/skin_24.png"
+    },
+    "skin_25": {
+      "id": "skin_25",
+      "name": "Ranger Bright Green Hood",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_25.png",
+      "src": "assets/sprites/skins/skin_25.png"
+    },
+    "skin_26": {
+      "id": "skin_26",
+      "name": "Scout Bear Hood Bow",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_26.png",
+      "src": "assets/sprites/skins/skin_26.png"
+    },
+    "skin_27": {
+      "id": "skin_27",
+      "name": "Brown Haired Archer Aiming",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_27.png",
+      "src": "assets/sprites/skins/skin_27.png"
+    },
+    "skin_28": {
+      "id": "skin_28",
+      "name": "Hunter Green Scarf Crossbow",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_28.png",
+      "src": "assets/sprites/skins/skin_28.png"
+    },
+    "skin_29": {
+      "id": "skin_29",
+      "name": "Archer Feathered Headband",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_29.png",
+      "src": "assets/sprites/skins/skin_29.png"
+    },
+    "skin_30": {
+      "id": "skin_30",
+      "name": "Young Cleric Golden Cross",
+      "rarity": "legendary",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_30.png",
+      "src": "assets/sprites/skins/skin_30.png"
+    },
+    "skin_31": {
+      "id": "skin_31",
+      "name": "Blonde Priestess Golden Staff",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_31.png",
+      "src": "assets/sprites/skins/skin_31.png"
+    },
+    "skin_32": {
+      "id": "skin_32",
+      "name": "Blond Cleric Silver Staff",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_32.png",
+      "src": "assets/sprites/skins/skin_32.png"
+    },
+    "skin_33": {
+      "id": "skin_33",
+      "name": "Brown Haired Cleric Mace",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_33.png",
+      "src": "assets/sprites/skins/skin_33.png"
+    },
+    "skin_34": {
+      "id": "skin_34",
+      "name": "Blond Battle Cleric Flanged",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_34.png",
+      "src": "assets/sprites/skins/skin_34.png"
+    },
+    "skin_35": {
+      "id": "skin_35",
+      "name": "Blond Paladin Golden Cross",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_35.png",
+      "src": "assets/sprites/skins/skin_35.png"
+    },
+    "skin_36": {
+      "id": "skin_36",
+      "name": "Paladin Giant War Hammer",
+      "rarity": "legendary",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_36.png",
+      "src": "assets/sprites/skins/skin_36.png"
+    },
+    "skin_37": {
+      "id": "skin_37",
+      "name": "Helmeted Crusader Blue Cross",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_37.png",
+      "src": "assets/sprites/skins/skin_37.png"
+    },
+    "skin_38": {
+      "id": "skin_38",
+      "name": "Barbarian Horned Hood Axe",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_38.png",
+      "src": "assets/sprites/skins/skin_38.png"
+    },
+    "skin_39": {
+      "id": "skin_39",
+      "name": "Red Haired Barbarian Fur",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_39.png",
+      "src": "assets/sprites/skins/skin_39.png"
+    },
+    "skin_40": {
+      "id": "skin_40",
+      "name": "Barbarian Horned Helmet Battle",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_40.png",
+      "src": "assets/sprites/skins/skin_40.png"
+    },
+    "skin_41": {
+      "id": "skin_41",
+      "name": "Bearded Barbarian Axe Over",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_41.png",
+      "src": "assets/sprites/skins/skin_41.png"
+    },
+    "skin_42": {
+      "id": "skin_42",
+      "name": "Warrior Fur Shoulder Greatsword",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_42.png",
+      "src": "assets/sprites/skins/skin_42.png"
+    },
+    "skin_43": {
+      "id": "skin_43",
+      "name": "Bearded Barbarian Greatsword",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_43.png",
+      "src": "assets/sprites/skins/skin_43.png"
+    },
+    "skin_44": {
+      "id": "skin_44",
+      "name": "Mohawk Barbarian Greatsword",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_44.png",
+      "src": "assets/sprites/skins/skin_44.png"
+    },
+    "skin_45": {
+      "id": "skin_45",
+      "name": "Gladiator Golden Helmet Greatsword",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_45.png",
+      "src": "assets/sprites/skins/skin_45.png"
+    },
+    "skin_46": {
+      "id": "skin_46",
+      "name": "Bard Red Cap Lute",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_46.png",
+      "src": "assets/sprites/skins/skin_46.png"
+    },
+    "skin_47": {
+      "id": "skin_47",
+      "name": "Bard Grey Hat Lute",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_47.png",
+      "src": "assets/sprites/skins/skin_47.png"
+    },
+    "skin_48": {
+      "id": "skin_48",
+      "name": "Horned Bard Lute",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_48.png",
+      "src": "assets/sprites/skins/skin_48.png"
+    },
+    "skin_49": {
+      "id": "skin_49",
+      "name": "Antlered Druid Leaf Staff",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_49.png",
+      "src": "assets/sprites/skins/skin_49.png"
+    },
+    "skin_50": {
+      "id": "skin_50",
+      "name": "Bearded Druid Leaf Crown",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_50.png",
+      "src": "assets/sprites/skins/skin_50.png"
+    },
+    "skin_51": {
+      "id": "skin_51",
+      "name": "Monk Green Robes",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_51.png",
+      "src": "assets/sprites/skins/skin_51.png"
+    },
+    "skin_52": {
+      "id": "skin_52",
+      "name": "Monk Orange Robes",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_52.png",
+      "src": "assets/sprites/skins/skin_52.png"
+    },
+    "skin_53": {
+      "id": "skin_53",
+      "name": "Martial Artist White Gi",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_53.png",
+      "src": "assets/sprites/skins/skin_53.png"
+    },
+    "skin_54": {
+      "id": "skin_54",
+      "name": "Red Bearded Dwarf Two",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_54.png",
+      "src": "assets/sprites/skins/skin_54.png"
+    },
+    "skin_55": {
+      "id": "skin_55",
+      "name": "Golden Bearded Dwarf Hammer",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_55.png",
+      "src": "assets/sprites/skins/skin_55.png"
+    },
+    "skin_56": {
+      "id": "skin_56",
+      "name": "Blond Elf Archer Quiver",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_56.png",
+      "src": "assets/sprites/skins/skin_56.png"
+    },
+    "skin_57": {
+      "id": "skin_57",
+      "name": "Green Skinned Warrior Tail",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_57.png",
+      "src": "assets/sprites/skins/skin_57.png"
+    },
+    "skin_58": {
+      "id": "skin_58",
+      "name": "Bear Warrior Curved Blade",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_58.png",
+      "src": "assets/sprites/skins/skin_58.png"
+    },
+    "skin_59": {
+      "id": "skin_59",
+      "name": "Blond Hero Raised Sword",
+      "rarity": "common",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_59.png",
+      "src": "assets/sprites/skins/skin_59.png"
+    },
+    "skin_60": {
+      "id": "skin_60",
+      "name": "Armored Warlord Curved Greatsword",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_60.png",
+      "src": "assets/sprites/skins/skin_60.png"
+    },
+    "skin_61": {
+      "id": "skin_61",
+      "name": "Veteran Knight Red Plume",
+      "rarity": "rare",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_61.png",
+      "src": "assets/sprites/skins/skin_61.png"
     }
   }
 };

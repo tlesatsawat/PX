@@ -24,7 +24,7 @@
     const m = global.ASSET_MANIFEST;
     if (!m) return null;
     if (category && m[category] && m[category][key]) return m[category][key];
-    for (const cat of ['heroes', 'bosses', 'monsters']) {
+    for (const cat of ['heroes', 'skins', 'bosses', 'monsters']) {
       if (m[cat] && m[cat][key]) return m[cat][key];
     }
     return null;
@@ -43,6 +43,8 @@
       this.onComplete = null;
       if (this.entry && this.entry.animations) {
         Object.values(this.entry.animations).forEach((a) => getCachedImage(a.src));
+      } else if (this.entry && this.entry.src) {
+        getCachedImage(this.entry.src);
       }
     }
 
@@ -57,7 +59,9 @@
       const { loop = (animName === 'idle'), onComplete = null, force = false } = opts;
       if (!force && this.currentAnim === animName && !this.finished && loop) return;
       const anims = (this.entry && this.entry.animations) || {};
-      const resolved = anims[animName] ? animName : (anims.idle ? 'idle' : Object.keys(anims)[0] || 'idle');
+      const resolved = Object.keys(anims).length
+        ? (anims[animName] ? animName : (anims.idle ? 'idle' : Object.keys(anims)[0] || 'idle'))
+        : animName;
       this.currentAnim = resolved;
       this.frameIndex = 0;
       this.timer = 0;
@@ -67,7 +71,33 @@
     }
 
     update(dt) {
-      if (!this.entry || !this.entry.animations) return;
+      if (!this.entry) return;
+      if (!this.entry.animations && this.entry.src) {
+        // Procedural 4-frame animation for single-frame 96x96 curated skins
+        const count = this.currentAnim === 'hurt' ? 2 : 4;
+        const fps = this.currentAnim === 'attack' ? 10 : 6;
+        this.timer += dt;
+        const frameDur = 1 / fps;
+        while (this.timer >= frameDur) {
+          this.timer -= frameDur;
+          if (this.frameIndex + 1 < count) {
+            this.frameIndex += 1;
+          } else if (this.loop) {
+            this.frameIndex = 0;
+          } else {
+            this.frameIndex = count - 1;
+            if (!this.finished) {
+              this.finished = true;
+              const cb = this.onComplete;
+              this.onComplete = null;
+              if (cb) cb();
+            }
+            break;
+          }
+        }
+        return;
+      }
+      if (!this.entry.animations) return;
       const anim = this.entry.animations[this.currentAnim] || this.entry.animations.idle;
       if (!anim) return;
       const count = Math.max(1, Number(anim.frames || 1));
@@ -94,7 +124,40 @@
     }
 
     draw(ctx, x, y, opts = {}) {
-      if (!this.entry || !this.entry.animations) return false;
+      if (!this.entry) return false;
+      if (!this.entry.animations && this.entry.src) {
+        const img = getCachedImage(this.entry.src);
+        if (!img || !img.complete || img.naturalWidth === 0) return false;
+        const fw = Number(this.entry.frameWidth || 96);
+        const fh = Number(this.entry.frameHeight || 96);
+        const footY = Number(this.entry.footY || 88);
+        const scale = Number(opts.scale || 1);
+        const flipX = Boolean(opts.flipX);
+        const alpha = opts.alpha !== undefined ? Number(opts.alpha) : 1;
+        let ox = 0, oy = 0, aMult = 1;
+        if (this.currentAnim === 'idle') {
+          oy = [0, -2, -3, -1][this.frameIndex % 4] * scale;
+        } else if (this.currentAnim === 'attack') {
+          ox = [-4, 12, 16, 4][this.frameIndex % 4] * scale;
+          oy = [0, -5, -2, 0][this.frameIndex % 4] * scale;
+        } else if (this.currentAnim === 'hurt') {
+          ox = [-7, -3][this.frameIndex % 2] * scale;
+        } else if (this.currentAnim === 'death') {
+          oy = (this.frameIndex * 5) * scale;
+          aMult = Math.max(0.25, 1 - this.frameIndex * 0.25);
+        }
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * aMult));
+        ctx.translate(Math.round(x), Math.round(y));
+        if (flipX) ctx.scale(-1, 1);
+        const dw = Math.round(fw * scale);
+        const dh = Math.round(fh * scale);
+        ctx.drawImage(img, 0, 0, fw, fh, Math.round(-dw / 2 + ox), Math.round(-footY * scale + oy), dw, dh);
+        ctx.restore();
+        return true;
+      }
+      if (!this.entry.animations) return false;
       const anim = this.entry.animations[this.currentAnim] || this.entry.animations.idle;
       if (!anim) return false;
       const img = getCachedImage(anim.src);

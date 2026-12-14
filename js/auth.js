@@ -114,9 +114,13 @@
   function drawPixelAvatar(ctx, cx, cy, scale, opts = {}, tick = 0) {
     // Isekai Curated Hero Sprite Mode (Stat-Only Equipment + Aura Effect preserved)
     if (global.HeroConfig && typeof global.getCuratedImage === 'function') {
-      const rawCls = opts.hero_class || opts.class_type || (global.LobbyState && global.LobbyState.character && global.LobbyState.character.hero_class) || 'swordsman';
+      const chState = (global.LobbyState && global.LobbyState.character) || {};
+      const rawCls = opts.hero_class || opts.class_type || chState.hero_class || 'swordsman';
       const clsDef = global.HeroConfig.getClass(rawCls);
-      const heroImg = global.getCuratedImage(clsDef.portrait);
+      const skinId = opts.hero_skin || (opts.useLocalSkin !== false && !opts.is_bot ? chState.hero_skin : '') || '';
+      const skinEntry = skinId && global.ASSET_MANIFEST && global.ASSET_MANIFEST.skins && global.ASSET_MANIFEST.skins[skinId];
+      const spriteUrl = (skinEntry && skinEntry.portrait) ? skinEntry.portrait : clsDef.portrait;
+      const heroImg = global.getCuratedImage(spriteUrl);
       const s = Number(scale || 2);
       const bobOffset = tick > 0 ? Math.round(Math.sin(tick * 0.25) * 2) : 0;
       const facing = opts.facing === -1 ? -1 : 1;
