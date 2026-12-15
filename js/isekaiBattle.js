@@ -1022,7 +1022,7 @@
             u.y = getGroundY(u.x);
             u.facing = this.moveDir;
             u.energy = Math.max(0, u.energy - (moved / 100) * ENERGY_PER_100PX);
-            u.walkBob = Math.abs(Math.sin(performance.now() * 0.018)) * 3;
+            u.walkBob = 0;
             u.animator.play('walk', { loop: true });
             this._focusCameraOn(u.x);
             const fill = document.getElementById('isk-energy-fill');

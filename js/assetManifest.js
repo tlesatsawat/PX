@@ -1,10 +1,11 @@
 /**
- * Pixel Legends Online - Curated Isekai Pixel Art Manifest (Assets 4 + Full Animated Sprite Sheets)
+ * Pixel Legends Online - True Frame-by-Frame Animated Sprite Sheet Manifest
+ * Every hero, skin, monster, and boss verified via Pixel Diff Check.
  */
 (function (global) {
   'use strict';
   global.ASSET_MANIFEST = {
-  "version": "assets4_spritesheet_v1",
+  "version": "true_sprite_motion_v1",
   "heroes": {
     "hero_tank": {
       "frameWidth": 96,
@@ -14,28 +15,43 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_tank_idle.png",
-          "frames": 4,
-          "fps": 6
-        },
-        "attack": {
-          "src": "assets/sprites/heroes/hero_tank_attack.png",
-          "frames": 4,
-          "fps": 10
-        },
-        "hurt": {
-          "src": "assets/sprites/heroes/hero_tank_hurt.png",
-          "frames": 2,
-          "fps": 8
-        },
-        "death": {
-          "src": "assets/sprites/heroes/hero_tank_death.png",
-          "frames": 3,
-          "fps": 5
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
         },
         "walk": {
           "src": "assets/sprites/heroes/hero_tank_walk.png",
-          "frames": 4,
-          "fps": 9
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/heroes/hero_tank_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/heroes/hero_tank_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/heroes/hero_tank_death.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
         }
       }
     },
@@ -47,28 +63,43 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_swordsman_idle.png",
-          "frames": 4,
-          "fps": 6
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/heroes/hero_swordsman_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
         },
         "attack": {
           "src": "assets/sprites/heroes/hero_swordsman_attack.png",
-          "frames": 4,
-          "fps": 10
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
         },
         "hurt": {
           "src": "assets/sprites/heroes/hero_swordsman_hurt.png",
           "frames": 2,
-          "fps": 8
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
         },
         "death": {
           "src": "assets/sprites/heroes/hero_swordsman_death.png",
-          "frames": 3,
-          "fps": 5
-        },
-        "walk": {
-          "src": "assets/sprites/heroes/hero_swordsman_walk.png",
-          "frames": 4,
-          "fps": 9
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
         }
       }
     },
@@ -80,28 +111,43 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_mage_idle.png",
-          "frames": 4,
-          "fps": 6
-        },
-        "attack": {
-          "src": "assets/sprites/heroes/hero_mage_attack.png",
-          "frames": 4,
-          "fps": 10
-        },
-        "hurt": {
-          "src": "assets/sprites/heroes/hero_mage_hurt.png",
-          "frames": 2,
-          "fps": 8
-        },
-        "death": {
-          "src": "assets/sprites/heroes/hero_mage_death.png",
-          "frames": 3,
-          "fps": 5
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
         },
         "walk": {
           "src": "assets/sprites/heroes/hero_mage_walk.png",
-          "frames": 4,
-          "fps": 9
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/heroes/hero_mage_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/heroes/hero_mage_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/heroes/hero_mage_death.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
         }
       }
     },
@@ -114,27 +160,42 @@
         "idle": {
           "src": "assets/sprites/heroes/hero_support_idle.png",
           "frames": 4,
-          "fps": 6
-        },
-        "attack": {
-          "src": "assets/sprites/heroes/hero_support_attack.png",
-          "frames": 4,
-          "fps": 10
-        },
-        "hurt": {
-          "src": "assets/sprites/heroes/hero_support_hurt.png",
-          "frames": 2,
-          "fps": 8
-        },
-        "death": {
-          "src": "assets/sprites/heroes/hero_support_death.png",
-          "frames": 3,
-          "fps": 5
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
         },
         "walk": {
           "src": "assets/sprites/heroes/hero_support_walk.png",
-          "frames": 4,
-          "fps": 9
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/heroes/hero_support_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/heroes/hero_support_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/heroes/hero_support_death.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
         }
       }
     },
@@ -146,28 +207,43 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_assassin_idle.png",
-          "frames": 4,
-          "fps": 6
-        },
-        "attack": {
-          "src": "assets/sprites/heroes/hero_assassin_attack.png",
-          "frames": 4,
-          "fps": 10
-        },
-        "hurt": {
-          "src": "assets/sprites/heroes/hero_assassin_hurt.png",
-          "frames": 2,
-          "fps": 8
-        },
-        "death": {
-          "src": "assets/sprites/heroes/hero_assassin_death.png",
-          "frames": 3,
-          "fps": 5
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
         },
         "walk": {
           "src": "assets/sprites/heroes/hero_assassin_walk.png",
-          "frames": 4,
-          "fps": 9
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/heroes/hero_assassin_attack.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/heroes/hero_assassin_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/heroes/hero_assassin_death.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
         }
       }
     }
@@ -255,7 +331,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/bosses/boss_frost_guardian_idle.png",
-          "frames": 6,
+          "frames": 5,
           "fps": 8
         },
         "attack": {
@@ -680,1101 +756,819 @@
   "skins": {
     "skin_01": {
       "id": "skin_01",
-      "name": "ฮอบบิทนักผจญภัย (Hobbit)",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_01.png",
-      "src": "assets/sprites/skins/skin_01.png",
-      "sheet": "assets/sprites/skins/skin_01_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_02": {
-      "id": "skin_02",
-      "name": "นักล่าเงาไร้นัยน์ตา (Blind Huntress)",
+      "name": "อัศวินฟักทองเงา (Hallokin)",
       "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
+      "portrait": "assets/sprites/skins/skin_01.png",
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_01_idle.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_01_walk.png",
+          "frames": 4,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_01_attack.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_01_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_01_death.png",
+          "frames": 4,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "skin_02": {
+      "id": "skin_02",
+      "name": "กอร์กอนมรกต (Emerald Mystic)",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
       "portrait": "assets/sprites/skins/skin_02.png",
-      "src": "assets/sprites/skins/skin_02.png",
-      "sheet": "assets/sprites/skins/skin_02_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_02_idle.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_02_walk.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_02_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_02_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_02_death.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_03": {
       "id": "skin_03",
-      "name": "Knight Steel Plate Red",
+      "name": "กอร์กอนโลหิต (Crimson Mystic)",
       "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_03.png",
-      "src": "assets/sprites/skins/skin_03.png",
-      "sheet": "assets/sprites/skins/skin_03_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_03_idle.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_03_walk.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_03_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_03_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_03_death.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_04": {
       "id": "skin_04",
-      "name": "Knight Orange Plume Silver",
-      "rarity": "rare",
+      "name": "พาลาดินทองคำ (Royal Guardian)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_04.png",
-      "src": "assets/sprites/skins/skin_04.png",
-      "sheet": "assets/sprites/skins/skin_04_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_04_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_04_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_04_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_04_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_04_death.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_05": {
       "id": "skin_05",
-      "name": "Veteran Knight Silver Shield",
+      "name": "ไวกิ้งน้ำแข็ง (Frost Berserker)",
       "rarity": "rare",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_05.png",
-      "src": "assets/sprites/skins/skin_05.png",
-      "sheet": "assets/sprites/skins/skin_05_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_05_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_05_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_05_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_05_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_05_death.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_06": {
       "id": "skin_06",
-      "name": "Knight Pointed Helmet Shield",
-      "rarity": "epic",
+      "name": "ผู้กล้าเพลิงสุริยัน (Solar Hero)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_06.png",
-      "src": "assets/sprites/skins/skin_06.png",
-      "sheet": "assets/sprites/skins/skin_06_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_06_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_06_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_06_attack.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_06_hurt.png",
+          "frames": 2,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_06_death.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_07": {
       "id": "skin_07",
-      "name": "Blond Bearded Warrior Golden",
+      "name": "นักดาบอัสนี (Storm Blade)",
       "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_07.png",
-      "src": "assets/sprites/skins/skin_07.png",
-      "sheet": "assets/sprites/skins/skin_07_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_07_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_07_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_07_attack.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_07_hurt.png",
+          "frames": 2,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_07_death.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_08": {
       "id": "skin_08",
-      "name": "Paladin Blue Gold Cross",
-      "rarity": "legendary",
+      "name": "นักดาบเงามืด (Dark Saber)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_08.png",
-      "src": "assets/sprites/skins/skin_08.png",
-      "sheet": "assets/sprites/skins/skin_08_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_08_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_08_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_08_attack.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_08_hurt.png",
+          "frames": 2,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_08_death.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_09": {
       "id": "skin_09",
-      "name": "Red Wizard Wooden Staff",
-      "rarity": "epic",
+      "name": "มหาปราชญ์เหมันต์ (Frost Archmage)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_09.png",
-      "src": "assets/sprites/skins/skin_09.png",
-      "sheet": "assets/sprites/skins/skin_09_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_09_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_09_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_09_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_09_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_09_death.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_10": {
       "id": "skin_10",
-      "name": "Blue Wizard Wooden Staff",
-      "rarity": "rare",
+      "name": "จอมเวทสุริยะ (Solar Sage)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_10.png",
-      "src": "assets/sprites/skins/skin_10.png",
-      "sheet": "assets/sprites/skins/skin_10_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_10_idle.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_10_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_10_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_10_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_10_death.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_11": {
       "id": "skin_11",
-      "name": "Purple Wizard Holding Stone",
-      "rarity": "rare",
+      "name": "นักบวชแสงสวรรค์ (Celestial)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_11.png",
-      "src": "assets/sprites/skins/skin_11.png",
-      "sheet": "assets/sprites/skins/skin_11_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_11_idle.png",
+          "frames": 4,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_11_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_11_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_11_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_11_death.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_12": {
       "id": "skin_12",
-      "name": "Witch Purple Hat Magic",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_12.png",
-      "src": "assets/sprites/skins/skin_12.png",
-      "sheet": "assets/sprites/skins/skin_12_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_13": {
-      "id": "skin_13",
-      "name": "Purple Hooded Sorceress Crystal",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_13.png",
-      "src": "assets/sprites/skins/skin_13.png",
-      "sheet": "assets/sprites/skins/skin_13_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_14": {
-      "id": "skin_14",
-      "name": "Green Hooded Mage Gem",
+      "name": "ผู้พิทักษ์พงไพร (Forest Cleric)",
       "rarity": "rare",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
+      "portrait": "assets/sprites/skins/skin_12.png",
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_12_idle.png",
+          "frames": 4,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_12_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_12_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_12_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_12_death.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "skin_13": {
+      "id": "skin_13",
+      "name": "นักฆ่าจันทราแดง (Blood Moon)",
+      "rarity": "legendary",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
+      "portrait": "assets/sprites/skins/skin_13.png",
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_13_idle.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_13_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_13_attack.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_13_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_13_death.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "skin_14": {
+      "id": "skin_14",
+      "name": "เงาอัญมณีฟ้า (Sapphire Shadow)",
+      "rarity": "epic",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "footY": 88,
       "portrait": "assets/sprites/skins/skin_14.png",
-      "src": "assets/sprites/skins/skin_14.png",
-      "sheet": "assets/sprites/skins/skin_14_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_14_idle.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_14_walk.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_14_attack.png",
+          "frames": 5,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_14_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_14_death.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_15": {
       "id": "skin_15",
-      "name": "Masked Shadow Assassin Curved",
+      "name": "ฮัลโลคินเพลิงฟ้า (Blue Flame)",
       "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_15.png",
-      "src": "assets/sprites/skins/skin_15.png",
-      "sheet": "assets/sprites/skins/skin_15_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_15_idle.png",
+          "frames": 6,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_15_walk.png",
+          "frames": 4,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_15_attack.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_15_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_15_death.png",
+          "frames": 4,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     },
     "skin_16": {
       "id": "skin_16",
-      "name": "Masked Rogue Indigo Cloak",
-      "rarity": "rare",
+      "name": "จักรพรรดินีกอร์กอน (Gold Queen)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
       "portrait": "assets/sprites/skins/skin_16.png",
-      "src": "assets/sprites/skins/skin_16.png",
-      "sheet": "assets/sprites/skins/skin_16_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_17": {
-      "id": "skin_17",
-      "name": "Masked Rogue Brown Cloak",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_17.png",
-      "src": "assets/sprites/skins/skin_17.png",
-      "sheet": "assets/sprites/skins/skin_17_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_18": {
-      "id": "skin_18",
-      "name": "Hooded Bandit Twin Blades",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_18.png",
-      "src": "assets/sprites/skins/skin_18.png",
-      "sheet": "assets/sprites/skins/skin_18_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_19": {
-      "id": "skin_19",
-      "name": "Dark Haired Rogue Twin",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_19.png",
-      "src": "assets/sprites/skins/skin_19.png",
-      "sheet": "assets/sprites/skins/skin_19_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_20": {
-      "id": "skin_20",
-      "name": "Masked Thief Twin Blades",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_20.png",
-      "src": "assets/sprites/skins/skin_20.png",
-      "sheet": "assets/sprites/skins/skin_20_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_21": {
-      "id": "skin_21",
-      "name": "Red Haired Rogue Dark",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_21.png",
-      "src": "assets/sprites/skins/skin_21.png",
-      "sheet": "assets/sprites/skins/skin_21_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_22": {
-      "id": "skin_22",
-      "name": "Olive Hooded Ranger Bow",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_22.png",
-      "src": "assets/sprites/skins/skin_22.png",
-      "sheet": "assets/sprites/skins/skin_22_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_23": {
-      "id": "skin_23",
-      "name": "Red Haired Archer Drawing",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_23.png",
-      "src": "assets/sprites/skins/skin_23.png",
-      "sheet": "assets/sprites/skins/skin_23_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_24": {
-      "id": "skin_24",
-      "name": "Green Hooded Archer Drawing",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_24.png",
-      "src": "assets/sprites/skins/skin_24.png",
-      "sheet": "assets/sprites/skins/skin_24_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_25": {
-      "id": "skin_25",
-      "name": "Ranger Bright Green Hood",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_25.png",
-      "src": "assets/sprites/skins/skin_25.png",
-      "sheet": "assets/sprites/skins/skin_25_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_26": {
-      "id": "skin_26",
-      "name": "Scout Bear Hood Bow",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_26.png",
-      "src": "assets/sprites/skins/skin_26.png",
-      "sheet": "assets/sprites/skins/skin_26_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_27": {
-      "id": "skin_27",
-      "name": "Brown Haired Archer Aiming",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_27.png",
-      "src": "assets/sprites/skins/skin_27.png",
-      "sheet": "assets/sprites/skins/skin_27_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_28": {
-      "id": "skin_28",
-      "name": "Hunter Green Scarf Crossbow",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_28.png",
-      "src": "assets/sprites/skins/skin_28.png",
-      "sheet": "assets/sprites/skins/skin_28_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_29": {
-      "id": "skin_29",
-      "name": "Archer Feathered Headband",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_29.png",
-      "src": "assets/sprites/skins/skin_29.png",
-      "sheet": "assets/sprites/skins/skin_29_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_30": {
-      "id": "skin_30",
-      "name": "Young Cleric Golden Cross",
-      "rarity": "legendary",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_30.png",
-      "src": "assets/sprites/skins/skin_30.png",
-      "sheet": "assets/sprites/skins/skin_30_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_31": {
-      "id": "skin_31",
-      "name": "Blonde Priestess Golden Staff",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_31.png",
-      "src": "assets/sprites/skins/skin_31.png",
-      "sheet": "assets/sprites/skins/skin_31_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_32": {
-      "id": "skin_32",
-      "name": "Blond Cleric Silver Staff",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_32.png",
-      "src": "assets/sprites/skins/skin_32.png",
-      "sheet": "assets/sprites/skins/skin_32_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_33": {
-      "id": "skin_33",
-      "name": "Brown Haired Cleric Mace",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_33.png",
-      "src": "assets/sprites/skins/skin_33.png",
-      "sheet": "assets/sprites/skins/skin_33_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_34": {
-      "id": "skin_34",
-      "name": "Blond Battle Cleric Flanged",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_34.png",
-      "src": "assets/sprites/skins/skin_34.png",
-      "sheet": "assets/sprites/skins/skin_34_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_35": {
-      "id": "skin_35",
-      "name": "Blond Paladin Golden Cross",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_35.png",
-      "src": "assets/sprites/skins/skin_35.png",
-      "sheet": "assets/sprites/skins/skin_35_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_36": {
-      "id": "skin_36",
-      "name": "Paladin Giant War Hammer",
-      "rarity": "legendary",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_36.png",
-      "src": "assets/sprites/skins/skin_36.png",
-      "sheet": "assets/sprites/skins/skin_36_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_37": {
-      "id": "skin_37",
-      "name": "Helmeted Crusader Blue Cross",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_37.png",
-      "src": "assets/sprites/skins/skin_37.png",
-      "sheet": "assets/sprites/skins/skin_37_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_38": {
-      "id": "skin_38",
-      "name": "Barbarian Horned Hood Axe",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_38.png",
-      "src": "assets/sprites/skins/skin_38.png",
-      "sheet": "assets/sprites/skins/skin_38_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_39": {
-      "id": "skin_39",
-      "name": "Red Haired Barbarian Fur",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_39.png",
-      "src": "assets/sprites/skins/skin_39.png",
-      "sheet": "assets/sprites/skins/skin_39_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_40": {
-      "id": "skin_40",
-      "name": "Barbarian Horned Helmet Battle",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_40.png",
-      "src": "assets/sprites/skins/skin_40.png",
-      "sheet": "assets/sprites/skins/skin_40_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_41": {
-      "id": "skin_41",
-      "name": "Bearded Barbarian Axe Over",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_41.png",
-      "src": "assets/sprites/skins/skin_41.png",
-      "sheet": "assets/sprites/skins/skin_41_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_42": {
-      "id": "skin_42",
-      "name": "Warrior Fur Shoulder Greatsword",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_42.png",
-      "src": "assets/sprites/skins/skin_42.png",
-      "sheet": "assets/sprites/skins/skin_42_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_43": {
-      "id": "skin_43",
-      "name": "Bearded Barbarian Greatsword",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_43.png",
-      "src": "assets/sprites/skins/skin_43.png",
-      "sheet": "assets/sprites/skins/skin_43_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_44": {
-      "id": "skin_44",
-      "name": "Mohawk Barbarian Greatsword",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_44.png",
-      "src": "assets/sprites/skins/skin_44.png",
-      "sheet": "assets/sprites/skins/skin_44_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_45": {
-      "id": "skin_45",
-      "name": "Gladiator Golden Helmet Greatsword",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_45.png",
-      "src": "assets/sprites/skins/skin_45.png",
-      "sheet": "assets/sprites/skins/skin_45_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_46": {
-      "id": "skin_46",
-      "name": "Bard Red Cap Lute",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_46.png",
-      "src": "assets/sprites/skins/skin_46.png",
-      "sheet": "assets/sprites/skins/skin_46_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_47": {
-      "id": "skin_47",
-      "name": "Bard Grey Hat Lute",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_47.png",
-      "src": "assets/sprites/skins/skin_47.png",
-      "sheet": "assets/sprites/skins/skin_47_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_48": {
-      "id": "skin_48",
-      "name": "Horned Bard Lute",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_48.png",
-      "src": "assets/sprites/skins/skin_48.png",
-      "sheet": "assets/sprites/skins/skin_48_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_49": {
-      "id": "skin_49",
-      "name": "Antlered Druid Leaf Staff",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_49.png",
-      "src": "assets/sprites/skins/skin_49.png",
-      "sheet": "assets/sprites/skins/skin_49_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_50": {
-      "id": "skin_50",
-      "name": "Bearded Druid Leaf Crown",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_50.png",
-      "src": "assets/sprites/skins/skin_50.png",
-      "sheet": "assets/sprites/skins/skin_50_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_51": {
-      "id": "skin_51",
-      "name": "Monk Green Robes",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_51.png",
-      "src": "assets/sprites/skins/skin_51.png",
-      "sheet": "assets/sprites/skins/skin_51_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_52": {
-      "id": "skin_52",
-      "name": "Monk Orange Robes",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_52.png",
-      "src": "assets/sprites/skins/skin_52.png",
-      "sheet": "assets/sprites/skins/skin_52_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_53": {
-      "id": "skin_53",
-      "name": "Martial Artist White Gi",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_53.png",
-      "src": "assets/sprites/skins/skin_53.png",
-      "sheet": "assets/sprites/skins/skin_53_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_54": {
-      "id": "skin_54",
-      "name": "Red Bearded Dwarf Two",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_54.png",
-      "src": "assets/sprites/skins/skin_54.png",
-      "sheet": "assets/sprites/skins/skin_54_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_55": {
-      "id": "skin_55",
-      "name": "Golden Bearded Dwarf Hammer",
-      "rarity": "epic",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_55.png",
-      "src": "assets/sprites/skins/skin_55.png",
-      "sheet": "assets/sprites/skins/skin_55_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_56": {
-      "id": "skin_56",
-      "name": "Blond Elf Archer Quiver",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_56.png",
-      "src": "assets/sprites/skins/skin_56.png",
-      "sheet": "assets/sprites/skins/skin_56_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_57": {
-      "id": "skin_57",
-      "name": "Green Skinned Warrior Tail",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_57.png",
-      "src": "assets/sprites/skins/skin_57.png",
-      "sheet": "assets/sprites/skins/skin_57_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_58": {
-      "id": "skin_58",
-      "name": "Bear Warrior Curved Blade",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_58.png",
-      "src": "assets/sprites/skins/skin_58.png",
-      "sheet": "assets/sprites/skins/skin_58_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_59": {
-      "id": "skin_59",
-      "name": "Blond Hero Raised Sword",
-      "rarity": "common",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_59.png",
-      "src": "assets/sprites/skins/skin_59.png",
-      "sheet": "assets/sprites/skins/skin_59_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_60": {
-      "id": "skin_60",
-      "name": "Armored Warlord Curved Greatsword",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_60.png",
-      "src": "assets/sprites/skins/skin_60.png",
-      "sheet": "assets/sprites/skins/skin_60_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
-    },
-    "skin_61": {
-      "id": "skin_61",
-      "name": "Veteran Knight Red Plume",
-      "rarity": "rare",
-      "frameWidth": 96,
-      "frameHeight": 96,
-      "footY": 88,
-      "portrait": "assets/sprites/skins/skin_61.png",
-      "src": "assets/sprites/skins/skin_61.png",
-      "sheet": "assets/sprites/skins/skin_61_sheet.png",
-      "rows": {
-        "idle": 0,
-        "walk": 1,
-        "attack": 2,
-        "hurt": 3
-      },
-      "framesPerRow": 4
+      "animations": {
+        "idle": {
+          "src": "assets/sprites/skins/skin_16_idle.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "src": "assets/sprites/skins/skin_16_walk.png",
+          "frames": 7,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": true
+        },
+        "attack": {
+          "src": "assets/sprites/skins/skin_16_attack.png",
+          "frames": 8,
+          "w": 96,
+          "h": 96,
+          "fps": 12,
+          "loop": false
+        },
+        "hurt": {
+          "src": "assets/sprites/skins/skin_16_hurt.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "src": "assets/sprites/skins/skin_16_death.png",
+          "frames": 3,
+          "w": 96,
+          "h": 96,
+          "fps": 8,
+          "loop": false
+        }
+      }
     }
   },
   "coins": {

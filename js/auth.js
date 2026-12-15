@@ -137,32 +137,17 @@
         });
       }
 
-      // Draw frame-accurate Animated Sprite Sheet (4-frame Idle loop @ 6fps)
-      const frameIdx = Math.floor(timeSec * 6) % 4;
+      // Draw frame-accurate True-Motion Animated Sprite Sheet (Idle loop @ manifest fps)
+      const activeEntry = (skinEntry && skinEntry.animations && skinEntry.animations.idle) ? skinEntry : heroEntry;
       let drawn = false;
-      if (skinEntry && skinEntry.sheet) {
-        const sheetImg = global.getCuratedImage(skinEntry.sheet);
-        if (sheetImg && sheetImg.complete && sheetImg.naturalWidth >= 96) {
-          const fw = Number(skinEntry.frameWidth || 96);
-          const fh = Number(skinEntry.frameHeight || 96);
-          const col = frameIdx % Math.max(1, Math.floor(sheetImg.naturalWidth / fw));
-          const drawSize = Math.round(38 * s);
-          ctx.save();
-          ctx.imageSmoothingEnabled = false;
-          ctx.translate(Math.round(cx), Math.round(cy));
-          if (facing === -1) ctx.scale(-1, 1);
-          ctx.drawImage(sheetImg, col * fw, 0, fw, fh, Math.round(-drawSize / 2), Math.round(-drawSize * 0.56), drawSize, drawSize);
-          ctx.restore();
-          drawn = true;
-        }
-      } else if (heroEntry && heroEntry.animations && heroEntry.animations.idle) {
-        const idleAnim = heroEntry.animations.idle;
+      if (activeEntry && activeEntry.animations && activeEntry.animations.idle) {
+        const idleAnim = activeEntry.animations.idle;
         const sheetImg = global.getCuratedImage(idleAnim.src);
         if (sheetImg && sheetImg.complete && sheetImg.naturalWidth >= 96) {
-          const fw = Number(heroEntry.frameWidth || 96);
-          const fh = Number(heroEntry.frameHeight || 96);
+          const fw = Number(activeEntry.frameWidth || 96);
+          const fh = Number(activeEntry.frameHeight || 96);
           const frames = Math.max(1, Number(idleAnim.frames || Math.floor(sheetImg.naturalWidth / fw)));
-          const col = Math.floor(timeSec * Number(idleAnim.fps || 6)) % frames;
+          const col = Math.floor(timeSec * Number(idleAnim.fps || 8)) % frames;
           const drawSize = Math.round(38 * s);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
