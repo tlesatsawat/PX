@@ -780,6 +780,7 @@
 
             t.hp = Math.max(0, t.hp - dmg);
             t.rage = Math.min(t.maxRage, t.rage + 15);
+            caster.damageDealt = (caster.damageDealt || 0) + dmg;
             if (caster.side === 'ally') this.totalDamageDealt += dmg;
             if (isCrit || skill.isUltimate) this.screenShake = 10;
 
@@ -836,61 +837,53 @@
       this.status = 'finished';
       this.winnerSide = winnerSide;
       const isWin = winnerSide === 'ally';
+      this.moveDir = 0;
+      this.isBusy = true;
 
-      if (this.onMatchEnd) {
-        const myTeamKey = this.opts.myTeamKey || 'red';
-        const enemyTeamKey = myTeamKey === 'red' ? 'blue' : 'red';
-        this._allowAfterEnd = true;
-        this._schedule(() => {
-          this.destroy();
-          this.onMatchEnd({ winnerTeam: isWin ? myTeamKey : enemyTeamKey, isWin });
-        }, 900);
-        return;
-      }
+      // Snapshot party & battle stats before destroying Battle HUD
+      const snapshotAllies = this.allies.map((a) => ({
+        name: a.name,
+        heroKey: a.heroKey,
+        classDef: a.classDef,
+        damageDealt: a.damageDealt || 0,
+        isPlayer: a.isPlayer,
+      }));
+      const totalDmg = this.totalDamageDealt;
+      const synergyActive = this.synergyActive;
+      const mode = this.mode;
+      const difficulty = this.difficulty;
+      const dungeon = this.dungeon;
+      const onMatchEnd = this.onMatchEnd;
+      const myTeamKey = this.opts.myTeamKey || 'red';
+      const enemyTeamKey = myTeamKey === 'red' ? 'blue' : 'red';
 
       this._allowAfterEnd = true;
       this._schedule(() => {
-        const me = this.allies[0] || {};
-        const boss = this.enemies[this.enemies.length - 1] || this.enemies[0] || {};
-        const summary = {
-          mode: this.mode,
-          difficulty: this.difficulty,
-          isWin,
-          turns: this.round,
-          me: {
-            display_name: me.name || 'Hero',
-            level: me.level || 1,
-            damage: this.totalDamageDealt,
-            heal: this.totalHealDone,
-            accuracy: 100,
-            exp_gained: isWin ? 160 : 35,
-            coins_gained: isWin ? 350 : 50,
-            score: Math.round(this.totalDamageDealt * 0.5 + (isWin ? 1000 : 100)),
-          },
-          opponent: {
-            display_name: boss.name || 'Boss',
-            level: boss.level || 15,
-            damage: 0,
-            heal: 0,
-            accuracy: 90,
-            exp_gained: 0,
-            score: 0,
-          },
-        };
-        if (isWin && this.mode === 'dungeon' && this.dungeon && typeof global.showDungeonVictoryLoot === 'function') {
-          this.destroy();
-          global.showDungeonVictoryLoot(this.dungeon, this.difficulty);
-        } else if (typeof global.openGameOverScreen === 'function') {
-          this.destroy();
-          global.openGameOverScreen(summary);
-        } else {
-          this.destroy();
-          if (typeof global.showGameAlert === 'function') {
-            global.showGameAlert(isWin ? 'VICTORY!' : 'DEFEAT', isWin ? 'กำจัดศัตรูทั้งหมดสำเร็จ!' : 'ทีมของคุณพ่ายแพ้ในการต่อสู้', isWin ? 'info' : 'error');
-          }
-          if (typeof global.showScreen === 'function') global.showScreen('screen-lobby');
+        this.destroy();
+        if (typeof global.showPostBattleStage1 === 'function') {
+          global.showPostBattleStage1(isWin, {
+            mode,
+            difficulty,
+            dungeon,
+            allies: snapshotAllies,
+            totalDamage: totalDmg,
+            synergyActive,
+            onComplete: () => {
+              if (onMatchEnd) {
+                onMatchEnd({ winnerTeam: isWin ? myTeamKey : enemyTeamKey, isWin });
+              } else if (typeof global.showScreen === 'function') {
+                global.showScreen('screen-lobby');
+              }
+            },
+          });
+          return;
         }
-      }, 950);
+        if (onMatchEnd) {
+          onMatchEnd({ winnerTeam: isWin ? myTeamKey : enemyTeamKey, isWin });
+        } else if (typeof global.showScreen === 'function') {
+          global.showScreen('screen-lobby');
+        }
+      }, 650);
     }
 
     _spawnFloatingText(x, y, text, color, size = 16) {
