@@ -18,9 +18,17 @@ try {
 
     if ($action === 'claim_exp') {
         $isWin = !empty($input['is_win']);
-        $expGain = max(0, min(50000, (int)($input['exp_gain'] ?? ($isWin ? 350 : 60))));
-        $repGain = max(0, min(5000, (int)($input['rep_gain'] ?? ($isWin ? 15 : 3))));
-        $goldGain = max(0, min(500000, (int)($input['gold_gain'] ?? ($isWin ? 350 : 50))));
+        $difficulty = strtolower(trim((string)($input['difficulty'] ?? 'normal')));
+        $mode = strtolower(trim((string)($input['mode'] ?? 'dungeon')));
+        $ultimatesUsed = max(0, min(20, (int)($input['ultimates_used'] ?? 0)));
+
+        // Server-side anti-cheat caps by difficulty
+        $expCap = ['easy' => 600, 'normal' => 1100, 'hard' => 1800, 'heroic' => 3000][$difficulty] ?? 1100;
+        $goldCap = ['easy' => 500, 'normal' => 900, 'hard' => 1500, 'heroic' => 2500][$difficulty] ?? 900;
+
+        $expGain = max(0, min($expCap, (int)($input['exp_gain'] ?? ($isWin ? 350 : 60))));
+        $repGain = max(0, min(250, (int)($input['rep_gain'] ?? ($isWin ? 15 : 3))));
+        $goldGain = max(0, min($goldCap, (int)($input['gold_gain'] ?? ($isWin ? 350 : 50))));
 
         $newGold = (int)$char['gold'] + $goldGain;
         $newExp = (int)$char['exp'] + $expGain;
@@ -39,13 +47,15 @@ try {
         $pdo->prepare("UPDATE characters SET gold = ?, exp = ?, level = ?, stat_points = ?, {$winCol} WHERE id = ?")
             ->execute([$newGold, $newExp, $newLevel, $newStatPts, $charId]);
 
-        // Track dungeon/boss quest if provided
+        // Track Daily & Achievement Quests (Dungeon Clear, Boss Kill, Team Battle Win, Ultimate Used)
         $dungeonId = trim((string)($input['dungeon_id'] ?? ''));
         $bossId = trim((string)($input['boss_id'] ?? ''));
-        if ($isWin && function_exists('ploTrackQuestProgress')) {
+        if (function_exists('ploTrackQuestProgress')) {
             try {
-                if ($dungeonId !== '') ploTrackQuestProgress($pdo, $charId, 'CLEAR_DUNGEON', 1, $dungeonId);
-                if ($bossId !== '') ploTrackQuestProgress($pdo, $charId, 'KILL_BOSS', 1, $bossId);
+                if ($isWin && $mode === 'dungeon') ploTrackQuestProgress($pdo, $charId, 'CLEAR_DUNGEON', 1, $dungeonId);
+                if ($isWin && $bossId !== '') ploTrackQuestProgress($pdo, $charId, 'KILL_BOSS', 1, $bossId);
+                if ($isWin && ($mode === 'pvp' || $mode === 'team_battle')) ploTrackQuestProgress($pdo, $charId, 'WIN_PVP', 1, $mode);
+                if ($ultimatesUsed > 0) ploTrackQuestProgress($pdo, $charId, 'USE_ULTIMATE', $ultimatesUsed, 'battle');
             } catch (Throwable $qe) {
                 // Non-fatal
             }

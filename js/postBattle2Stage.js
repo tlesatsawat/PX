@@ -164,9 +164,12 @@
       credentials: 'include',
       body: JSON.stringify({
         is_win: currentPayload.isWin,
+        mode: currentPayload.mode,
+        difficulty: currentPayload.difficulty,
         exp_gain: totalExp,
         rep_gain: repGain,
         gold_gain: goldGain,
+        ultimates_used: Number(opts.ultimatesUsed || 0),
         dungeon_id: opts.dungeon ? (opts.dungeon.id || '') : '',
         boss_id: opts.dungeon ? (opts.dungeon.bossId || '') : '',
       }),
@@ -353,6 +356,9 @@
 
     const pickCardForPlayer = async (idx) => {
       if (phaseEnded || picksLeft <= 0 || flippedIndices.has(idx)) return;
+      if (global.AudioEngine && typeof global.AudioEngine.playCardFlip === 'function') {
+        global.AudioEngine.playCardFlip();
+      }
       flippedIndices.add(idx);
       picksLeft -= 1;
       const pill = document.getElementById('pb-picks-pill');

@@ -242,9 +242,62 @@
       });
       this.allies = units;
 
+      // Active Battle Pet Companion (64x64 animated sprite sheet following player)
+      const activePet = (global.LobbyState && global.LobbyState.activePet) || (myChar && myChar.active_pet) || null;
+      const petManifest = (global.ASSET_MANIFEST && global.ASSET_MANIFEST.pets) || {};
+      const petKeys = Object.keys(petManifest);
+      let petKey = activePet && activePet.sprite_key && petManifest[activePet.sprite_key]
+        ? activePet.sprite_key
+        : (petKeys.includes('mythical_phoenix') ? 'mythical_phoenix' : (petKeys[0] || ''));
+      if (petKey) {
+        this.battlePet = {
+          name: (activePet && activePet.name) || 'สัตว์เลี้ยงคู่ใจ',
+          key: petKey,
+          x: allyStartXs[0] - 58,
+          y: getGroundY(allyStartXs[0] - 58),
+          cooldown: 0,
+          animator: new global.SpriteAnimator('pets', petKey),
+        };
+      }
+      this.ultimatesUsed = 0;
+      this._lastStepSfx = 0;
+
       // Build Enemy Team strictly ON THE GROUND PLANE (right side, spaced horizontally)
       const diffMult = this.difficulty === 'heroic' ? 1.55 : (this.difficulty === 'hard' ? 1.25 : (this.difficulty === 'easy' ? 0.75 : 1.0));
-      if (this.mode === 'team_battle' && Array.isArray(this.opts.enemyTeam) && this.opts.enemyTeam.length > 0) {
+      if (this.mode === 'sandbox') {
+        const dummyHp = 999999;
+        const dx = 820;
+        this.enemies = [{
+          id: 'sandbox_dummy',
+          side: 'enemy',
+          isBoss: true,
+          isDummy: true,
+          name: 'หุ่นฟางฝึกซ้อมอมตะ (Training Dummy)',
+          level: 99,
+          heroClass: 'tank',
+          classDef: HC.getClass('tank'),
+          hp: dummyHp,
+          maxHp: dummyHp,
+          mp: 0,
+          maxMp: 100,
+          rage: 0,
+          maxRage: 100,
+          energy: 0,
+          maxEnergy: 100,
+          atk: 10,
+          def: Math.round(playerBaseDef * 0.5),
+          spd: 40,
+          crit: 0,
+          delay: 9999,
+          statuses: { taunt: 0, shield: 0, atkUp: 0, burn: 0, frozen: 0 },
+          animator: new global.SpriteAnimator('monsters', 'monster_mushroom'),
+          scale: 1.75,
+          facing: -1,
+          x: dx,
+          y: getGroundY(dx),
+          walkBob: 0,
+        }];
+      } else if (this.mode === 'team_battle' && Array.isArray(this.opts.enemyTeam) && this.opts.enemyTeam.length > 0) {
         const enemyXs = [920, 1045, 1170, 1295];
         const enemyClasses = HC.pickMissingClasses([], Math.min(4, Math.max(1, this.opts.enemyTeam.length)));
         this.enemies = this.opts.enemyTeam.slice(0, 4).map((e, idx) => {
@@ -590,6 +643,9 @@
       if (!livingAllies.some((a) => a.id === this.selectedAllyId)) this.selectedAllyId = livingAllies[0].id;
 
       // IMPORTANT: set isBusy BEFORE rendering the skill deck so player skills are never locked on their own turn!
+      if (next.isPlayer && this.battlePet && this.battlePet.cooldown > 0) {
+        this.battlePet.cooldown -= 1;
+      }
       this.isBusy = !next.isPlayer;
       this._renderTopQueue();
       this._renderSkillDeck();
@@ -597,6 +653,21 @@
       if (!next.isPlayer) {
         this._schedule(() => this._executeAiTurn(next), 450);
       }
+    }
+
+    triggerPetSkill() {
+      if (this.status !== 'active' || this.isBusy || !this.activeUnit || !this.activeUnit.isPlayer || !this.battlePet) return;
+      if (this.battlePet.cooldown > 0) return;
+      this.battlePet.cooldown = 3;
+      const me = this.activeUnit;
+      me.mp = Math.min(me.maxMp, me.mp + 30);
+      this._livingAllies().forEach((a) => {
+        a.statuses.atkUp = Math.max(a.statuses.atkUp || 0, 2);
+        this.vfxList.push(new global.VfxInstance('vfx_holy_nova', a.x, a.y - 48, 1.0));
+      });
+      if (global.AudioEngine && typeof global.AudioEngine.playHeal === 'function') global.AudioEngine.playHeal();
+      this._spawnFloatingText(this.battlePet.x, this.battlePet.y - 72, 'PET ROAR! ATK+ & +30 MP', '#f472b6', 16);
+      this._renderSkillDeck();
     }
 
     passTurn() {
@@ -730,8 +801,19 @@
       }
       if (skill.mpCost) caster.mp = Math.max(0, caster.mp - skill.mpCost);
       if (skill.mpGain) caster.mp = Math.min(caster.maxMp, caster.mp + skill.mpGain);
-      if (skill.rageCost) caster.rage = 0;
+      if (skill.rageCost) { caster.rage = 0; if (caster.isPlayer) this.ultimatesUsed = (this.ultimatesUsed || 0) + 1; }
       else if (skill.rageGain) caster.rage = Math.min(caster.maxRage, caster.rage + skill.rageGain);
+
+      // Audio SFX sync by skill type
+      if (global.AudioEngine) {
+        if (skill.target === 'ally_single' || skill.target === 'ally_all') {
+          if (typeof global.AudioEngine.playHeal === 'function') global.AudioEngine.playHeal();
+        } else if (['mage', 'support'].includes(caster.heroClass) || skill.isUltimate) {
+          if (typeof global.AudioEngine.playMagicThunder === 'function') global.AudioEngine.playMagicThunder();
+        } else if (typeof global.AudioEngine.playSlash === 'function') {
+          global.AudioEngine.playSlash();
+        }
+      }
 
       caster.animator.play('attack', { loop: false, onComplete: () => { if (caster.hp > 0) caster.animator.play('idle', { loop: true }); } });
       this._spawnFloatingText(caster.x, caster.y - (caster.isBoss ? 155 : 112), skill.name, '#fde047', 15);
@@ -795,6 +877,10 @@
               this._spawnFloatingText(t.x, t.y - 108, 'FREEZE!', '#7dd3fc', 14);
             }
             if (skill.effect === 'burn') t.statuses.burn = 2;
+            if (t.isDummy && t.hp <= 0) {
+              t.hp = t.maxHp;
+              this._spawnFloatingText(t.x, t.y - 120, 'DUMMY RESET!', '#4ade80', 14);
+            }
             if (t.hp <= 0) {
               t.hp = 0;
               t.isDead = true;
@@ -868,6 +954,7 @@
             allies: snapshotAllies,
             totalDamage: totalDmg,
             synergyActive,
+            ultimatesUsed: this.ultimatesUsed || 0,
             onComplete: () => {
               if (onMatchEnd) {
                 onMatchEnd({ winnerTeam: isWin ? myTeamKey : enemyTeamKey, isWin });
@@ -942,6 +1029,19 @@
       }).join('');
 
       const energyPct = Math.round((me.energy / Math.max(1, me.maxEnergy)) * 100);
+      const petCd = this.battlePet ? Math.max(0, Number(this.battlePet.cooldown || 0)) : 0;
+      const petBtnHtml = this.battlePet ? `
+          <button type="button" class="isk-btn isk-pet-btn ${(!myTurn || petCd > 0) ? 'is-locked' : ''}"
+            ${(!myTurn || petCd > 0) ? 'disabled' : ''}
+            onclick="if(window.BoomZGame && window.BoomZGame.triggerPetSkill) window.BoomZGame.triggerPetSkill()"
+            title="สกิลสัตว์เลี้ยง: คำรามปลุกใจ (+15% ATK ทีม & +30 MP)">
+            <span class="isk-key">P</span>
+            <span class="isk-range-tag" style="background:#db2777;">สัตว์เลี้ยง</span>
+            <img src="assets/ui/items/pet_egg_phoenix.png?v=isekai_complete_v1" alt="">
+            <span class="isk-name">ปลุกพลังสัตว์</span>
+            <span class="isk-cost">${petCd > 0 ? `CD ${petCd}` : '+30 MP'}</span>
+          </button>` : '';
+
       deck.innerHTML = `
         <div class="isk-hero-meta">
           <img src="${esc(me.portraitUrl || me.classDef.portrait)}" alt="" class="isk-hero-ava">
@@ -961,7 +1061,7 @@
             <div id="isk-energy-fill" style="width:${energyPct}%;"></div>
             <span id="isk-energy-txt">Energy / Stamina: ${Math.round(me.energy)} / ${me.maxEnergy} (กด A/D หรือ ◄/► เพื่อเดิน)</span>
           </div>
-          <div class="isk-skills-row">${skillsHtml}</div>
+          <div class="isk-skills-row">${skillsHtml}${petBtnHtml}</div>
         </div>
         <div class="isk-right-actions">
           <button type="button" class="rpg-btn rpg-btn-gold isk-pass-btn" ${!myTurn ? 'disabled' : ''}
@@ -1024,6 +1124,10 @@
             u.energy = Math.max(0, u.energy - (moved / 100) * ENERGY_PER_100PX);
             u.walkBob = 0;
             u.animator.play('walk', { loop: true });
+            if (global.AudioEngine && typeof global.AudioEngine.playStep === 'function' && performance.now() - (this._lastStepSfx || 0) > 220) {
+              this._lastStepSfx = performance.now();
+              global.AudioEngine.playStep();
+            }
             this._focusCameraOn(u.x);
             const fill = document.getElementById('isk-energy-fill');
             const txt = document.getElementById('isk-energy-txt');
@@ -1065,6 +1169,13 @@
 
       this.allies.forEach((u) => u.animator.update(dt));
       this.enemies.forEach((u) => u.animator.update(dt));
+      if (this.battlePet && this.allies[0]) {
+        const p = this.allies[0];
+        const targetPetX = p.x - (p.facing || 1) * 56;
+        this.battlePet.x += (targetPetX - this.battlePet.x) * Math.min(1, dt * 5.5);
+        this.battlePet.y = getGroundY(this.battlePet.x);
+        this.battlePet.animator.update(dt);
+      }
       this.vfxList.forEach((v) => v.update(dt));
       this.vfxList = this.vfxList.filter((v) => !v.done);
       this.floatingTexts.forEach((ft) => { ft.life -= dt; ft.y -= dt * 34; });
@@ -1139,7 +1250,13 @@
         ctx.restore();
       }
 
-      // 3. Draw all grounded units
+      // 3. Draw active Battle Pet & all grounded units
+      if (this.battlePet && this.allies[0] && this.allies[0].hp > 0) {
+        this.battlePet.animator.draw(ctx, this.battlePet.x, this.battlePet.y - 4, {
+          scale: 0.95,
+          flipX: (this.allies[0].facing || 1) < 0,
+        });
+      }
       const all = [...this.allies, ...this.enemies].sort((a, b) => a.x - b.x);
       all.forEach((u) => this._drawUnit(ctx, u));
 

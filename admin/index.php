@@ -813,6 +813,9 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 <button type="button" class="nav-item" data-tab="pets">
                     <img src="../assets/ui/icons/ic_pet_64.png" class="adm-ico" alt=""> จัดการสัตว์เลี้ยง (Pets)
                 </button>
+                <button type="button" class="nav-item" data-tab="heroes">
+                    <img src="../assets/ui/icons/ic_crown_64.png" class="adm-ico" alt=""> อาชีพ &amp; คลังสกิน (Heroes)
+                </button>
                 <div class="nav-group-label">เนื้อหาเกม (Content)</div>
                 <button type="button" class="nav-item" data-tab="dungeons">
                     <img src="../images/icon_portal.png" class="adm-ico" alt=""> ดันเจี้ยน &amp; บอส PVE
@@ -1626,6 +1629,64 @@ $csrfToken = (string) ($_SESSION['admin_csrf_token'] ?? '');
                 </div>
                 <div id="starterAdminMount"></div>
             </section>
+            <!-- TAB: HEROES & SKINS CMS -->
+            <section class="tab-panel" id="tab-heroes">
+                <div class="panel-card">
+                    <h2 style="color:#fde047;margin-bottom:10px;">จัดการอาชีพ 5 สาย &amp; คลังสกิน (Heroes &amp; Skins CMS)</h2>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                        <div style="background:rgba(15,8,34,0.6);padding:12px;border-radius:8px;border:1px solid rgba(245,197,66,0.3);">
+                            <h3 style="color:#fbbf24;margin-bottom:8px;">ปลดล็อกสกินให้ผู้เล่น</h3>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input type="text" id="admHeroCharName" placeholder="ชื่อตัวละคร (เช่น iTle)" class="form-input" style="flex:1;">
+                                <select id="admHeroSkinId" class="form-input">
+                                    <option value="skin_01">skin_01 (Hallokin)</option>
+                                    <option value="skin_02">skin_02 (Emerald Mystic)</option>
+                                    <option value="skin_03">skin_03 (Crimson Mystic)</option>
+                                    <option value="skin_04">skin_04 (Royal Guardian)</option>
+                                    <option value="skin_06">skin_06 (Solar Hero)</option>
+                                    <option value="skin_09">skin_09 (Frost Archmage)</option>
+                                    <option value="skin_11">skin_11 (Celestial Cleric)</option>
+                                    <option value="skin_13">skin_13 (Blood Moon)</option>
+                                    <option value="skin_16">skin_16 (Gold Queen)</option>
+                                </select>
+                                <button type="button" class="btn-primary" onclick="admGrantHeroSkin()">ปลดล็อกสกิน</button>
+                            </div>
+                        </div>
+                        <div style="background:rgba(15,8,34,0.6);padding:12px;border-radius:8px;border:1px solid rgba(245,197,66,0.3);">
+                            <h3 style="color:#fbbf24;margin-bottom:8px;">ตั้งค่าตัวคูณสกิล &amp; ราคาสกิน (JSON)</h3>
+                            <textarea id="admHeroCmsJson" rows="6" class="form-input" style="width:100%;font-family:monospace;font-size:12px;"></textarea>
+                            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+                                <button type="button" class="btn-secondary" onclick="admLoadHeroCms()">โหลดค่าปัจจุบัน</button>
+                                <button type="button" class="btn-primary" onclick="admSaveHeroCms()">บันทึกการตั้งค่า</button>
+                                <span id="admHeroMsg" style="font-size:12px;color:#4ade80;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <script>
+            function admSetHeroMsg(txt, err){ const el = document.getElementById('admHeroMsg'); if(el){ el.style.color = err ? '#f87171' : '#4ade80'; el.textContent = txt; } }
+            async function admLoadHeroCms(){
+              const r = await fetch('api/heroes.php?action=get', {credentials:'include'});
+              const d = await r.json();
+              if (d && d.ok){ document.getElementById('admHeroCmsJson').value = JSON.stringify(d.cms, null, 2); admSetHeroMsg('โหลดค่าล่าสุดแล้ว'); }
+            }
+            async function admSaveHeroCms(){
+              try {
+                const cms = JSON.parse(document.getElementById('admHeroCmsJson').value);
+                const r = await fetch('api/heroes.php?action=save', {method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({cms})});
+                const d = await r.json();
+                admSetHeroMsg(d.message || d.error || 'บันทึกแล้ว', !d.ok);
+              } catch(e){ admSetHeroMsg('JSON ไม่ถูกต้อง: ' + e.message, true); }
+            }
+            async function admGrantHeroSkin(){
+              const character_name = document.getElementById('admHeroCharName').value.trim();
+              const skin_id = document.getElementById('admHeroSkinId').value;
+              const r = await fetch('api/heroes.php?action=grant_skin', {method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({character_name, skin_id})});
+              const d = await r.json();
+              admSetHeroMsg(d.message || d.error || 'สำเร็จ', !d.ok);
+            }
+            </script>
         </main>
     </div>
 

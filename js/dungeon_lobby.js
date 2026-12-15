@@ -443,7 +443,11 @@
       grid.querySelectorAll('.dr-kick').forEach((b) => b.addEventListener('click', () => kickMember(Number(b.dataset.slot))));
       grid.querySelectorAll('.dr-addbot').forEach((b) => b.addEventListener('click', addBot));
       grid.querySelectorAll('.dr-invite').forEach((b) => b.addEventListener('click', () => {
-        alertBox('เชิญเพื่อน / ค้นหา', 'แชร์รหัสห้อง #' + String(room.id).padStart(3, '0') + ' ให้เพื่อน\nเพื่อนกดเข้าร่วมจากลานดันเจี้ยนได้เลย');
+        if (typeof window.openDungeonInviteModal === 'function') {
+          window.openDungeonInviteModal(room);
+        } else {
+          alertBox('เชิญเพื่อน / ค้นหา', 'แชร์รหัสห้อง #' + String(room.id).padStart(3, '0') + ' ให้เพื่อน\nเพื่อนกดเข้าร่วมจากลานดันเจี้ยนได้เลย');
+        }
       }));
       grid.querySelectorAll('.dr-item').forEach((b) => b.addEventListener('click', () => {
         if (!isHost() && Number(members[Number(b.dataset.slot)]?.char_id) !== Number(me().id)) return;
