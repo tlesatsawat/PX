@@ -481,41 +481,19 @@
     ctx.fillStyle = 'rgba(255,255,255,0.04)';
     ctx.fillRect(0, 0, w, h);
 
-    // Render custom Pixel Art sprite created in Admin Panel OR default True Pixel Art item sprite
-    let customSrc = item.pixel_sprite || item.sprite_data;
+      // Render Unified 64x64 Pixel Art item sprite across Bag, Shop, Forge, Auction & Rewards
+    let customSrc = (typeof window.resolveUnifiedItemIcon === 'function')
+      ? window.resolveUnifiedItemIcon(item)
+      : (item.pixel_sprite || item.sprite_data);
     const itemCode = String(item.code || '').toLowerCase();
-    if (itemCode.startsWith('pet_')) customSrc = `assets/sprites/pets/${itemCode}.png`;
-    if (!customSrc || typeof customSrc !== 'string' || !customSrc.trim()) {
-      const sl = String(item.slot_type || item.type || '').toLowerCase();
-      const cat = String(item.category || item.raw_category || '').toLowerCase();
-      const fallbackMap = {
-        weapon: 'assets/sprites/items/wpn_brass_cannon.png',
-        helmet: 'assets/sprites/items/hat_leather_cap.png',
-        hat: 'assets/sprites/items/hat_leather_cap.png',
-        armor: 'assets/sprites/items/cloth_novice_robe.png',
-        cloth: 'assets/sprites/items/cloth_novice_robe.png',
-        wings: 'assets/sprites/items/wing_feather_light.png',
-        wing: 'assets/sprites/items/wing_feather_light.png',
-        ring1: 'assets/sprites/items/ring_lucky_clover.png',
-        ring2: 'assets/sprites/items/ring_emperor_gold.png',
-        ring: 'assets/sprites/items/ring_lucky_clover.png',
-        necklace: 'assets/sprites/items/neck_silver_pendant.png',
-        gloves: 'assets/sprites/items/brac_steel_band.png',
-        bracelet: 'assets/sprites/items/brac_steel_band.png',
-        boots: 'assets/sprites/items/cloth_obsidian_mail.png',
-        gem: 'assets/sprites/items/stone_atk_1.png',
-        stone_socket: 'assets/sprites/items/stone_atk_1.png',
-        stone_enhance: 'assets/sprites/items/stone_enhance_basic.png',
-        enhance_stone: 'assets/sprites/items/stone_enhance_basic.png',
-        lucky_stone: 'assets/sprites/items/cons_lucky_charm.png',
-        protect_stone: 'assets/sprites/items/cons_lucky_charm.png',
-        consumable: 'assets/sprites/items/cons_hp_potion.png',
-        potion: 'assets/sprites/items/cons_hp_potion.png',
-      };
-      customSrc = fallbackMap[sl] || fallbackMap[cat] || 'assets/sprites/items/stone_enhance_basic.png';
+    if (itemCode.startsWith('pet_') && !itemCode.startsWith('pet_egg')) {
+      customSrc = `assets/sprites/pets/${itemCode}.png`;
     }
     if (customSrc && typeof customSrc === 'string') {
-      const trimmed = customSrc.trim();
+      const ver = (window.ASSET_MANIFEST && window.ASSET_MANIFEST.version) || 'assets4_spritesheet_v1';
+      const trimmed = customSrc.trim().startsWith('data:image/') || customSrc.includes('?')
+        ? customSrc.trim()
+        : `${customSrc.trim()}?v=${ver}`;
       if (trimmed.startsWith('data:image/') || /\.(png|webp|gif|svg)(\?.*)?$/i.test(trimmed)) {
         let entry = itemSpriteCache[trimmed];
         if (!entry) {
@@ -634,6 +612,7 @@
     const cv = document.createElement('canvas');
     cv.width = size;
     cv.height = size;
+    cv.style.imageRendering = 'pixelated';
     renderItemPixelIcon(cv, item);
     return cv;
   }

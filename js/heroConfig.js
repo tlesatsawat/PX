@@ -38,7 +38,7 @@
       desc: 'สมดุล ATK และ DEF เชี่ยวชาญดาบทะลุเกราะและการฟันต่อเนื่องอันดุดัน',
       baseStats: { hp: 1750, atk: 175, def: 95, spd: 108, crit: 16 },
       skills: [
-        { id: 'swordsman_basic', key: '1', name: 'ฟันดาบ', desc: 'โจมตีเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/swordsman_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_slash' },
+        { id: 'swordsman_basic', key: '1', name: 'ฟันดาบ', desc: 'โจมตีเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/swordsman_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_medieval_slash' },
         { id: 'swordsman_s1',    key: '2', name: 'ดาบทลายเกราะ', desc: 'ฟันทะลุเกราะ 40% + สร้างดาเมจหนัก', icon: 'assets/ui/skills/swordsman_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'armor_pierce', vfx: 'vfx_heavy_hit' },
         { id: 'swordsman_s2',    key: '3', name: 'คมดาบต่อเนื่อง', desc: 'ฟันต่อเนื่อง 2 ครั้งใส่เป้าหมายเดี่ยว', icon: 'assets/ui/skills/swordsman_s2.png', mpCost: 35, mpGain: 0, rageGain: 30, target: 'enemy_single', mult: 1.75, effect: 'multi_hit', vfx: 'vfx_crit_slash' },
         { id: 'swordsman_s3',    key: '4', name: 'คลื่นดาบเพลิง', desc: 'ฟันคลื่นดาบโจมตีศัตรูทั้งหมด', icon: 'assets/ui/skills/swordsman_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.25, vfx: 'vfx_fire_aoe' },
@@ -58,11 +58,11 @@
       desc: 'พลังเวทโจมตีหมู่ (AoE) รุนแรง พร้อมคำสาปแช่แข็งและเผาไหม้ศัตรูทั้งสนาม',
       baseStats: { hp: 1380, atk: 205, def: 68, spd: 104, crit: 18 },
       skills: [
-        { id: 'mage_basic', key: '1', name: 'ลูกแก้วเวท', desc: 'ยิงเวทเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/mage_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.0, vfx: 'vfx_lightning' },
+        { id: 'mage_basic', key: '1', name: 'ลูกแก้วเวท', desc: 'ยิงเวทเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/mage_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.0, vfx: 'vfx_lightning_orb' },
         { id: 'mage_s1',    key: '2', name: 'หอกน้ำแข็ง', desc: 'โจมตี + โอกาสแช่แข็งเป้าหมาย', icon: 'assets/ui/skills/mage_s1.png', mpCost: 30, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.5, effect: 'freeze', vfx: 'vfx_ice_burst' },
-        { id: 'mage_s2',    key: '3', name: 'พายุเพลิงผลาญ', desc: 'เวทไฟโจมตีหมู่ + เผาไหม้ (Burn)', icon: 'assets/ui/skills/mage_s2.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, effect: 'burn', vfx: 'vfx_fire_aoe' },
-        { id: 'mage_s3',    key: '4', name: 'อัสนีพิพากษา', desc: 'เรียกสายฟ้าฟาดศัตรูทั้งทีม', icon: 'assets/ui/skills/mage_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.5, vfx: 'vfx_lightning' },
-        { id: 'mage_ult',   key: '5', name: 'มหาเวทอุกกาบาต', desc: 'ท่าไม้ตาย: ถล่มศัตรูทุกตัวด้วยมหาเวท', icon: 'assets/ui/skills/mage_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 2.35, effect: 'burn', vfx: 'vfx_fire_aoe', isUltimate: true },
+        { id: 'mage_s2',    key: '3', name: 'พายุเพลิงผลาญ', desc: 'เวทไฟโจมตีหมู่ + เผาไหม้ (Burn)', icon: 'assets/ui/skills/mage_s2.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, effect: 'burn', vfx: 'vfx_medieval_fire' },
+        { id: 'mage_s3',    key: '4', name: 'อัสนีพิพากษา', desc: 'เรียกสายฟ้าฟาดศัตรูทั้งทีม', icon: 'assets/ui/skills/mage_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.5, vfx: 'vfx_lightning_strike' },
+        { id: 'mage_ult',   key: '5', name: 'มหาเวทอุกกาบาต', desc: 'ท่าไม้ตาย: ถล่มศัตรูทุกตัวด้วยมหาเวทสายฟ้า', icon: 'assets/ui/skills/mage_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 2.35, effect: 'burn', vfx: 'vfx_thunder_aoe', isUltimate: true },
       ],
     },
     support: {
@@ -80,9 +80,9 @@
       skills: [
         { id: 'support_basic', key: '1', name: 'ศรแห่งแสง', desc: 'โจมตีเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/support_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 0.95, vfx: 'vfx_holy_heal' },
         { id: 'support_s1',    key: '2', name: 'มนต์ฟื้นฟู', desc: 'ฮีลเพื่อนร่วมทีม 1 คน (เลือกเป้าได้)', icon: 'assets/ui/skills/support_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'ally_single', mult: 1.65, effect: 'heal', vfx: 'vfx_holy_heal' },
-        { id: 'support_s2',    key: '3', name: 'พรแห่งแสงสว่าง', desc: 'ฮีลทั้งทีม + ล้างดีบัฟทั้งหมด', icon: 'assets/ui/skills/support_s2.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'ally_all', mult: 1.15, effect: 'heal_cleanse', vfx: 'vfx_holy_heal' },
+        { id: 'support_s2',    key: '3', name: 'พรแห่งแสงสว่าง', desc: 'ฮีลทั้งทีม + ล้างดีบัฟทั้งหมด', icon: 'assets/ui/skills/support_s2.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'ally_all', mult: 1.15, effect: 'heal_cleanse', vfx: 'vfx_holy_nova' },
         { id: 'support_s3',    key: '4', name: 'บทสวดปลุกพลัง', desc: 'บัฟ ATK +25% ให้ทั้งปาร์ตี้ 2 เทิร์น', icon: 'assets/ui/skills/support_s3.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0, effect: 'atk_up', vfx: 'vfx_shield_buff' },
-        { id: 'support_ult',   key: '5', name: 'ปาฏิหาริย์นางฟ้า', desc: 'ท่าไม้ตาย: ฟื้นฟู HP หมู่มหาศาล + บัฟ ATK', icon: 'assets/ui/skills/support_ult.png', mpCost: 0, rageCost: 100, target: 'ally_all', mult: 2.1, effect: 'heal_buff', vfx: 'vfx_holy_heal', isUltimate: true },
+        { id: 'support_ult',   key: '5', name: 'ปาฏิหาริย์นางฟ้า', desc: 'ท่าไม้ตาย: ฟื้นฟู HP หมู่มหาศาล + บัฟ ATK', icon: 'assets/ui/skills/support_ult.png', mpCost: 0, rageCost: 100, target: 'ally_all', mult: 2.1, effect: 'heal_buff', vfx: 'vfx_holy_nova', isUltimate: true },
       ],
     },
     assassin: {

@@ -839,7 +839,7 @@
         const sideCls = u.side === 'ally' ? 'is-ally' : 'is-enemy';
         const portrait = u.portraitUrl || (u.animator && u.animator.entry && u.animator.entry.portrait) || 'assets/sprites/heroes/hero_swordsman.png';
         return `<div class="itq-chip ${sideCls} ${isCur ? 'active' : ''}" title="${esc(u.name)}">
-          <img src="${esc(portrait)}?v=assets3_ddtank_skill_v1" alt="">
+          <img src="${esc(portrait)}?v=assets4_spritesheet_v1" alt="">
           <span>${isCur ? 'NOW' : (u.side === 'ally' ? u.classDef.roleTag.replace(/[\[\]]/g, '').slice(0, 3) : 'FOE')}</span>
         </div>`;
       }).join('');
@@ -874,7 +874,7 @@
             title="${esc(s.desc)}">
             <span class="isk-key">${s.key}</span>
             <span class="isk-range-tag" style="background:${rMeta.color};">${rMeta.label}</span>
-            <img src="${esc(s.icon)}?v=assets3_ddtank_skill_v1" alt="">
+            <img src="${esc(s.icon)}?v=assets4_spritesheet_v1" alt="">
             <span class="isk-name">${esc(s.name)}</span>
             <span class="isk-cost">${costLabel}</span>
           </button>
@@ -944,6 +944,7 @@
         } else {
           u.x += Math.sign(dx) * step;
           u.y = getGroundY(u.x);
+          u.animator.play('walk', { loop: true });
           this._focusCameraOn(u.x);
         }
         return;
@@ -961,7 +962,8 @@
             u.y = getGroundY(u.x);
             u.facing = this.moveDir;
             u.energy = Math.max(0, u.energy - (moved / 100) * ENERGY_PER_100PX);
-            u.walkBob = Math.abs(Math.sin(performance.now() * 0.018)) * 5;
+            u.walkBob = Math.abs(Math.sin(performance.now() * 0.018)) * 3;
+            u.animator.play('walk', { loop: true });
             this._focusCameraOn(u.x);
             const fill = document.getElementById('isk-energy-fill');
             const txt = document.getElementById('isk-energy-txt');
@@ -970,9 +972,13 @@
           }
         } else {
           u.walkBob = 0;
+          if (u.animator.currentAnim === 'walk') u.animator.play('idle', { loop: true });
         }
       } else if (this.activeUnit) {
         this.activeUnit.walkBob = 0;
+        if (this.activeUnit.animator.currentAnim === 'walk') {
+          this.activeUnit.animator.play('idle', { loop: true });
+        }
       }
     }
 
@@ -1250,7 +1256,7 @@
         const active = cid === curCls;
         return `
           <button type="button" class="icm-card ${active ? 'active' : ''}" data-cid="${cid}" style="border-color:${active ? '#facc15' : 'rgba(212,175,55,0.4)'};">
-            <img src="${esc(c.portrait)}" alt="${esc(c.nameTh)}">
+            <canvas class="sprite-sheet-canvas" width="76" height="76" data-sprite-cat="heroes" data-sprite-key="${esc(c.heroKey)}" data-sprite-anim="idle"></canvas>
             <div class="icm-role" style="color:${c.color};">${c.roleTag}</div>
             <div class="icm-name">${esc(c.nameTh)}</div>
             <div class="icm-desc">${esc(c.desc)}</div>
@@ -1300,9 +1306,10 @@
     body.innerHTML = `<div class="icm-grid">${slice.map((sk) => {
       const active = sk.id === curSkin;
       const col = rCol[sk.rarity] || '#cbd5e1';
+      const isSkin = String(sk.id).startsWith('skin_');
       return `
         <button type="button" class="icm-card ${active ? 'active' : ''}" data-skin="${esc(sk.id)}" style="border-color:${active ? '#facc15' : col + '77'};">
-          <img src="${esc(sk.portrait)}?v=assets3_ddtank_skill_v1" alt="${esc(sk.name)}">
+          <canvas class="sprite-sheet-canvas" width="76" height="76" data-sprite-cat="${isSkin ? 'skins' : 'heroes'}" data-sprite-key="${esc(sk.id)}" data-sprite-anim="idle"></canvas>
           <div class="icm-role" style="color:${col}; text-transform:uppercase;">${esc(sk.rarity || 'skin')}</div>
           <div class="icm-name" style="font-size:10.5px;">${esc(sk.name)}</div>
         </button>`;

@@ -8564,3 +8564,27 @@ body.has-ui-hof-stage .hof-stage-wrap {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* === Unified 64x64 Pixel Art Items & Animated Sprite-Sheet Canvases === */
+canvas.sprite-sheet-canvas,
+.icm-card canvas,
+.inv-slot canvas,
+.bag-cell canvas,
+.shop-item-icon,
+.shop-card canvas,
+.forge-slot canvas,
+.auction-item-icon,
+.auction-card img,
+.pet-card img,
+.pet-card canvas,
+.pet-avatar-img,
+.item-icon-pixel {
+  image-rendering: pixelated !important;
+  image-rendering: crisp-edges !important;
+}
+.icm-card canvas.sprite-sheet-canvas {
+  width: 68px;
+  height: 68px;
+  display: block;
+  margin: 0 auto 2px;
+}

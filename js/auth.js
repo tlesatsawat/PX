@@ -112,24 +112,24 @@
    * using a virtual integer pixel grid with 3-tone shading and a unified 1px dark outline.
    */
   function drawPixelAvatar(ctx, cx, cy, scale, opts = {}, tick = 0) {
-    // Isekai Curated Hero Sprite Mode (Stat-Only Equipment + Aura Effect preserved)
+    // Isekai Curated Hero/Skin Animated Sprite Sheet Mode (Stat-Only Equipment + Aura Effect preserved)
     if (global.HeroConfig && typeof global.getCuratedImage === 'function') {
       const chState = (global.LobbyState && global.LobbyState.character) || {};
       const rawCls = opts.hero_class || opts.class_type || chState.hero_class || 'swordsman';
       const clsDef = global.HeroConfig.getClass(rawCls);
       const skinId = opts.hero_skin || (opts.useLocalSkin !== false && !opts.is_bot ? chState.hero_skin : '') || '';
-      const skinEntry = skinId && global.ASSET_MANIFEST && global.ASSET_MANIFEST.skins && global.ASSET_MANIFEST.skins[skinId];
-      const spriteUrl = (skinEntry && skinEntry.portrait) ? skinEntry.portrait : clsDef.portrait;
-      const heroImg = global.getCuratedImage(spriteUrl);
+      const manifest = global.ASSET_MANIFEST || {};
+      const skinEntry = skinId && manifest.skins && manifest.skins[skinId];
+      const heroEntry = manifest.heroes && manifest.heroes[clsDef.heroKey];
+
       const s = Number(scale || 2);
-      const bobOffset = tick > 0 ? Math.round(Math.sin(tick * 0.25) * 2) : 0;
       const facing = opts.facing === -1 ? -1 : 1;
       const eq = opts.equipped || {};
       const timeSec = opts.timeSec !== undefined ? Number(opts.timeSec) : (performance.now() / 1000);
       const allowAura = !opts.noEnhanceEffects && !opts.hideAura && opts.showAura !== false;
 
       if (allowAura && global.EnhanceEffects && typeof global.EnhanceEffects.drawBehindEffects === 'function') {
-        global.EnhanceEffects.drawBehindEffects(ctx, cx, cy + bobOffset - 2 * s, 22 * s, eq, timeSec, {
+        global.EnhanceEffects.drawBehindEffects(ctx, cx, cy - 2 * s, 22 * s, eq, timeSec, {
           facing,
           weapon_enhance: opts.weapon_enhance,
           armor_enhance: opts.armor_enhance,
@@ -137,18 +137,58 @@
         });
       }
 
-      if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
-        const drawSize = Math.round(38 * s);
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.translate(Math.round(cx), Math.round(cy + bobOffset));
-        if (facing === -1) ctx.scale(-1, 1);
-        ctx.drawImage(heroImg, Math.round(-drawSize / 2), Math.round(-drawSize * 0.56), drawSize, drawSize);
-        ctx.restore();
+      // Draw frame-accurate Animated Sprite Sheet (4-frame Idle loop @ 6fps)
+      const frameIdx = Math.floor(timeSec * 6) % 4;
+      let drawn = false;
+      if (skinEntry && skinEntry.sheet) {
+        const sheetImg = global.getCuratedImage(skinEntry.sheet);
+        if (sheetImg && sheetImg.complete && sheetImg.naturalWidth >= 96) {
+          const fw = Number(skinEntry.frameWidth || 96);
+          const fh = Number(skinEntry.frameHeight || 96);
+          const col = frameIdx % Math.max(1, Math.floor(sheetImg.naturalWidth / fw));
+          const drawSize = Math.round(38 * s);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.translate(Math.round(cx), Math.round(cy));
+          if (facing === -1) ctx.scale(-1, 1);
+          ctx.drawImage(sheetImg, col * fw, 0, fw, fh, Math.round(-drawSize / 2), Math.round(-drawSize * 0.56), drawSize, drawSize);
+          ctx.restore();
+          drawn = true;
+        }
+      } else if (heroEntry && heroEntry.animations && heroEntry.animations.idle) {
+        const idleAnim = heroEntry.animations.idle;
+        const sheetImg = global.getCuratedImage(idleAnim.src);
+        if (sheetImg && sheetImg.complete && sheetImg.naturalWidth >= 96) {
+          const fw = Number(heroEntry.frameWidth || 96);
+          const fh = Number(heroEntry.frameHeight || 96);
+          const frames = Math.max(1, Number(idleAnim.frames || Math.floor(sheetImg.naturalWidth / fw)));
+          const col = Math.floor(timeSec * Number(idleAnim.fps || 6)) % frames;
+          const drawSize = Math.round(38 * s);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.translate(Math.round(cx), Math.round(cy));
+          if (facing === -1) ctx.scale(-1, 1);
+          ctx.drawImage(sheetImg, col * fw, 0, fw, fh, Math.round(-drawSize / 2), Math.round(-drawSize * 0.56), drawSize, drawSize);
+          ctx.restore();
+          drawn = true;
+        }
+      }
+      if (!drawn) {
+        const fallbackUrl = (skinEntry && skinEntry.portrait) ? skinEntry.portrait : clsDef.portrait;
+        const heroImg = global.getCuratedImage(fallbackUrl);
+        if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+          const drawSize = Math.round(38 * s);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.translate(Math.round(cx), Math.round(cy));
+          if (facing === -1) ctx.scale(-1, 1);
+          ctx.drawImage(heroImg, Math.round(-drawSize / 2), Math.round(-drawSize * 0.56), drawSize, drawSize);
+          ctx.restore();
+        }
       }
 
       if (allowAura && global.EnhanceEffects && typeof global.EnhanceEffects.drawFrontEffects === 'function') {
-        global.EnhanceEffects.drawFrontEffects(ctx, cx, cy + bobOffset - 2 * s, 22 * s, eq, timeSec, {
+        global.EnhanceEffects.drawFrontEffects(ctx, cx, cy - 2 * s, 22 * s, eq, timeSec, {
           facing,
           weapon_enhance: opts.weapon_enhance,
           armor_enhance: opts.armor_enhance,
