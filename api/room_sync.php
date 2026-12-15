@@ -28,19 +28,24 @@ try {
 
     if ($action === 'online_players') {
         $stmt = $pdo->prepare("
-            SELECT c.id, c.name, c.level, c.class_type,
-                   COALESCE(c.hero_class, 'swordsman') AS hero_class,
-                   COALESCE(c.hero_skin, '') AS hero_skin,
-                   COALESCE(g.name, '') AS guild_name
+            SELECT c.*, COALESCE(g.name, '') AS guild_name
             FROM characters c
             LEFT JOIN guild_members gm ON gm.character_id = c.id
             LEFT JOIN guilds g ON g.id = gm.guild_id
             WHERE c.id <> ?
-            ORDER BY c.updated_at DESC, c.level DESC
+            ORDER BY c.level DESC, c.id DESC
             LIMIT 20
         ");
         $stmt->execute([$charId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $rawRows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $rows = array_map(fn($r) => [
+            'id' => (int)$r['id'],
+            'name' => (string)$r['name'],
+            'level' => (int)$r['level'],
+            'hero_class' => (string)($r['hero_class'] ?? 'swordsman'),
+            'hero_skin' => (string)($r['hero_skin'] ?? ''),
+            'guild_name' => (string)($r['guild_name'] ?? ''),
+        ], $rawRows);
         echo json_encode(['ok' => true, 'players' => $rows], JSON_UNESCAPED_UNICODE);
         exit;
     }

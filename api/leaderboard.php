@@ -17,14 +17,9 @@ try {
     }
 
     $stmt = $pdo->query("
-        SELECT c.id, c.user_id, c.name, c.level, c.exp, c.wins, c.losses,
-               c.class_type,
-               COALESCE(c.hero_class, 'swordsman') AS hero_class,
-               COALESCE(c.hero_skin, '') AS hero_skin,
-               COALESCE(u.vip_level, 0) AS vip_level,
+        SELECT c.*,
                COALESCE(g.name, '') AS guild_name
         FROM characters c
-        LEFT JOIN users u ON u.id = c.user_id
         LEFT JOIN guild_members gm ON gm.character_id = c.id
         LEFT JOIN guilds g ON g.id = gm.guild_id
         ORDER BY {$orderBy}
@@ -35,17 +30,21 @@ try {
     $list = [];
     foreach ($rows as $r) {
         $full = function_exists('computeCharacterFullStats') ? computeCharacterFullStats($pdo, $r) : [];
-        $fc = (int)($full['combat_power'] ?? ($r['level'] * 1200 + $r['wins'] * 150));
+        $fc = (int)($full['combat_power'] ?? ((int)$r['level'] * 1200 + (int)($r['wins'] ?? 0) * 150));
+        $hCls = (string)($r['hero_class'] ?? 'swordsman');
+        if ($hCls === '') $hCls = 'swordsman';
+        $hSkin = (string)($r['hero_skin'] ?? '');
+        if ($hSkin === '') $hSkin = 'hero_' . $hCls;
         $list[] = [
             'id' => (int)$r['id'],
             'name' => (string)$r['name'],
             'level' => (int)$r['level'],
-            'wins' => (int)$r['wins'],
+            'wins' => (int)($r['wins'] ?? 0),
             'fc' => $fc,
-            'hero_class' => (string)($r['hero_class'] ?: 'swordsman'),
-            'hero_skin' => (string)($r['hero_skin'] ?: ('hero_' . ($r['hero_class'] ?: 'swordsman'))),
-            'vip_level' => (int)$r['vip_level'],
-            'guild_name' => (string)$r['guild_name'],
+            'hero_class' => $hCls,
+            'hero_skin' => $hSkin,
+            'vip_level' => (int)($r['vip_level'] ?? 0),
+            'guild_name' => (string)($r['guild_name'] ?? ''),
         ];
     }
 
