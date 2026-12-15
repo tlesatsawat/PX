@@ -1,11 +1,10 @@
 /**
- * Pixel Legends Online - True Frame-by-Frame Animated Sprite Sheet Manifest
- * Every hero, skin, monster, and boss verified via Pixel Diff Check.
+ * Pixel Legends Online - Curated Charactor.zip True-Motion Animated Sprite Sheet Manifest
  */
 (function (global) {
   'use strict';
   global.ASSET_MANIFEST = {
-  "version": "true_sprite_motion_v1",
+  "version": "charactor_zip_update_v1",
   "heroes": {
     "hero_tank": {
       "frameWidth": 96,
@@ -31,7 +30,7 @@
         },
         "attack": {
           "src": "assets/sprites/heroes/hero_tank_attack.png",
-          "frames": 8,
+          "frames": 7,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -39,7 +38,7 @@
         },
         "hurt": {
           "src": "assets/sprites/heroes/hero_tank_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -47,7 +46,7 @@
         },
         "death": {
           "src": "assets/sprites/heroes/hero_tank_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -79,7 +78,7 @@
         },
         "attack": {
           "src": "assets/sprites/heroes/hero_swordsman_attack.png",
-          "frames": 7,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -87,7 +86,7 @@
         },
         "hurt": {
           "src": "assets/sprites/heroes/hero_swordsman_hurt.png",
-          "frames": 2,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -95,7 +94,7 @@
         },
         "death": {
           "src": "assets/sprites/heroes/hero_swordsman_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -111,7 +110,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_mage_idle.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -135,7 +134,7 @@
         },
         "hurt": {
           "src": "assets/sprites/heroes/hero_mage_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -159,7 +158,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_support_idle.png",
-          "frames": 4,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -175,7 +174,7 @@
         },
         "attack": {
           "src": "assets/sprites/heroes/hero_support_attack.png",
-          "frames": 8,
+          "frames": 7,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -183,7 +182,7 @@
         },
         "hurt": {
           "src": "assets/sprites/heroes/hero_support_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -207,7 +206,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/heroes/hero_assassin_idle.png",
-          "frames": 6,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -223,7 +222,7 @@
         },
         "attack": {
           "src": "assets/sprites/heroes/hero_assassin_attack.png",
-          "frames": 5,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -231,7 +230,7 @@
         },
         "hurt": {
           "src": "assets/sprites/heroes/hero_assassin_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -756,7 +755,7 @@
   "skins": {
     "skin_01": {
       "id": "skin_01",
-      "name": "อัศวินฟักทองเงา (Hallokin)",
+      "name": "อัศวินมังกรทมิฬ (Dark Knight)",
       "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
@@ -765,7 +764,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_01_idle.png",
-          "frames": 6,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -773,7 +772,7 @@
         },
         "walk": {
           "src": "assets/sprites/skins/skin_01_walk.png",
-          "frames": 4,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -781,7 +780,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_01_attack.png",
-          "frames": 7,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -789,7 +788,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_01_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -797,7 +796,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_01_death.png",
-          "frames": 4,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -807,8 +806,8 @@
     },
     "skin_02": {
       "id": "skin_02",
-      "name": "กอร์กอนมรกต (Emerald Mystic)",
-      "rarity": "epic",
+      "name": "ซามูไรคมดาบสายฟ้า (Thunder Samurai)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -816,7 +815,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_02_idle.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -824,7 +823,7 @@
         },
         "walk": {
           "src": "assets/sprites/skins/skin_02_walk.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -832,7 +831,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_02_attack.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -858,7 +857,7 @@
     },
     "skin_03": {
       "id": "skin_03",
-      "name": "กอร์กอนโลหิต (Crimson Mystic)",
+      "name": "เรนเจอร์พฤกษา (Leaf Ranger)",
       "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
@@ -867,7 +866,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_03_idle.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -875,7 +874,7 @@
         },
         "walk": {
           "src": "assets/sprites/skins/skin_03_walk.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -891,7 +890,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_03_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -899,7 +898,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_03_death.png",
-          "frames": 3,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -909,7 +908,7 @@
     },
     "skin_04": {
       "id": "skin_04",
-      "name": "พาลาดินทองคำ (Royal Guardian)",
+      "name": "จอมทุบผลึกคริสตัล (Crystal Mauler)",
       "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
@@ -918,7 +917,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_04_idle.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -934,7 +933,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_04_attack.png",
-          "frames": 8,
+          "frames": 7,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -950,7 +949,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_04_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -960,8 +959,8 @@
     },
     "skin_05": {
       "id": "skin_05",
-      "name": "ไวกิ้งน้ำแข็ง (Frost Berserker)",
-      "rarity": "rare",
+      "name": "นักบวชปฐพี (Earth Monk)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -969,7 +968,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_05_idle.png",
-          "frames": 8,
+          "frames": 5,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -985,7 +984,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_05_attack.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -993,7 +992,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_05_hurt.png",
-          "frames": 3,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1001,7 +1000,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_05_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1011,7 +1010,7 @@
     },
     "skin_06": {
       "id": "skin_06",
-      "name": "ผู้กล้าเพลิงสุริยัน (Solar Hero)",
+      "name": "ยอดยุทธ์ดาบเพลิง (Martial Blademaster)",
       "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
@@ -1036,7 +1035,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_06_attack.png",
-          "frames": 7,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1044,7 +1043,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_06_hurt.png",
-          "frames": 2,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1052,7 +1051,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_06_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1062,7 +1061,7 @@
     },
     "skin_07": {
       "id": "skin_07",
-      "name": "นักดาบอัสนี (Storm Blade)",
+      "name": "ซามูไรพเนจร (Wandering Ronin)",
       "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
@@ -1095,7 +1094,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_07_hurt.png",
-          "frames": 2,
+          "frames": 3,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1103,7 +1102,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_07_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1113,8 +1112,8 @@
     },
     "skin_08": {
       "id": "skin_08",
-      "name": "นักดาบเงามืด (Dark Saber)",
-      "rarity": "epic",
+      "name": "กษัตริย์ผู้พิชิต (Sovereign King)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1138,7 +1137,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_08_attack.png",
-          "frames": 7,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1146,7 +1145,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_08_hurt.png",
-          "frames": 2,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1154,7 +1153,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_08_death.png",
-          "frames": 5,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1164,8 +1163,8 @@
     },
     "skin_09": {
       "id": "skin_09",
-      "name": "มหาปราชญ์เหมันต์ (Frost Archmage)",
-      "rarity": "legendary",
+      "name": "พรานสาวหอกสายลม (Wind Huntress)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1173,7 +1172,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_09_idle.png",
-          "frames": 8,
+          "frames": 7,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1189,7 +1188,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_09_attack.png",
-          "frames": 8,
+          "frames": 5,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1205,7 +1204,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_09_death.png",
-          "frames": 7,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1215,8 +1214,8 @@
     },
     "skin_10": {
       "id": "skin_10",
-      "name": "จอมเวทสุริยะ (Solar Sage)",
-      "rarity": "epic",
+      "name": "นักรบโคโบลด์ (Kobold Warrior)",
+      "rarity": "rare",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1224,7 +1223,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_10_idle.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1240,7 +1239,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_10_attack.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1256,7 +1255,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_10_death.png",
-          "frames": 7,
+          "frames": 5,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1266,8 +1265,8 @@
     },
     "skin_11": {
       "id": "skin_11",
-      "name": "นักบวชแสงสวรรค์ (Celestial)",
-      "rarity": "legendary",
+      "name": "หมาป่าจันทราทมิฬ (Shadow Werewolf)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1275,7 +1274,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_11_idle.png",
-          "frames": 4,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1291,7 +1290,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_11_attack.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1299,7 +1298,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_11_hurt.png",
-          "frames": 3,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1307,7 +1306,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_11_death.png",
-          "frames": 6,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1317,8 +1316,8 @@
     },
     "skin_12": {
       "id": "skin_12",
-      "name": "ผู้พิทักษ์พงไพร (Forest Cleric)",
-      "rarity": "rare",
+      "name": "หมาป่าโลหิต (Crimson Werewolf)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1326,7 +1325,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_12_idle.png",
-          "frames": 4,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1342,7 +1341,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_12_attack.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1350,7 +1349,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_12_hurt.png",
-          "frames": 3,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1358,7 +1357,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_12_death.png",
-          "frames": 6,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1368,8 +1367,8 @@
     },
     "skin_13": {
       "id": "skin_13",
-      "name": "นักฆ่าจันทราแดง (Blood Moon)",
-      "rarity": "legendary",
+      "name": "จอมโจรเกราะหนัก (Heavy Bandit)",
+      "rarity": "rare",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1377,7 +1376,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_13_idle.png",
-          "frames": 6,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1393,7 +1392,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_13_attack.png",
-          "frames": 5,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1401,7 +1400,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_13_hurt.png",
-          "frames": 3,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1409,7 +1408,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_13_death.png",
-          "frames": 6,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1419,8 +1418,8 @@
     },
     "skin_14": {
       "id": "skin_14",
-      "name": "เงาอัญมณีฟ้า (Sapphire Shadow)",
-      "rarity": "epic",
+      "name": "จอมโจรเงา (Shadow Bandit)",
+      "rarity": "rare",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1428,7 +1427,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_14_idle.png",
-          "frames": 6,
+          "frames": 4,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1444,7 +1443,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_14_attack.png",
-          "frames": 5,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1452,7 +1451,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_14_hurt.png",
-          "frames": 3,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1460,7 +1459,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_14_death.png",
-          "frames": 6,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1470,8 +1469,8 @@
     },
     "skin_15": {
       "id": "skin_15",
-      "name": "ฮัลโลคินเพลิงฟ้า (Blue Flame)",
-      "rarity": "epic",
+      "name": "ยมทูตเงามรณะ (Bringer of Death)",
+      "rarity": "legendary",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1479,7 +1478,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_15_idle.png",
-          "frames": 6,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1487,7 +1486,7 @@
         },
         "walk": {
           "src": "assets/sprites/skins/skin_15_walk.png",
-          "frames": 4,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1495,7 +1494,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_15_attack.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1511,7 +1510,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_15_death.png",
-          "frames": 4,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1521,8 +1520,8 @@
     },
     "skin_16": {
       "id": "skin_16",
-      "name": "จักรพรรดินีกอร์กอน (Gold Queen)",
-      "rarity": "legendary",
+      "name": "หมาป่าหิมะขาว (Frost Werewolf)",
+      "rarity": "epic",
       "frameWidth": 96,
       "frameHeight": 96,
       "footY": 88,
@@ -1530,7 +1529,7 @@
       "animations": {
         "idle": {
           "src": "assets/sprites/skins/skin_16_idle.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 8,
@@ -1538,7 +1537,7 @@
         },
         "walk": {
           "src": "assets/sprites/skins/skin_16_walk.png",
-          "frames": 7,
+          "frames": 8,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1546,7 +1545,7 @@
         },
         "attack": {
           "src": "assets/sprites/skins/skin_16_attack.png",
-          "frames": 8,
+          "frames": 6,
           "w": 96,
           "h": 96,
           "fps": 12,
@@ -1554,7 +1553,7 @@
         },
         "hurt": {
           "src": "assets/sprites/skins/skin_16_hurt.png",
-          "frames": 3,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 10,
@@ -1562,7 +1561,7 @@
         },
         "death": {
           "src": "assets/sprites/skins/skin_16_death.png",
-          "frames": 3,
+          "frames": 2,
           "w": 96,
           "h": 96,
           "fps": 8,

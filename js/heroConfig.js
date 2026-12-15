@@ -1,5 +1,6 @@
 /**
  * Pixel Legends Online - Isekai Anime Fantasy 5-Class Hero Config & Party Synergy Engine
+ * Powered by Curated Charactor.zip True-Motion Heroes & Skins
  */
 (function (global) {
   'use strict';
@@ -8,101 +9,101 @@
     tank: {
       id: 'tank',
       heroKey: 'hero_tank',
-      nameTh: 'อัศวินโล่ศักดิ์สิทธิ์',
-      nameEn: 'Guardian',
+      nameTh: 'เลออนฮาร์ท • อัศวินปราการศิลา',
+      nameEn: 'Leonhart',
       roleTag: '[TANK]',
       roleGroup: 'tank',
       row: 'front',
       color: '#38bdf8',
-      portrait: 'assets/sprites/heroes/hero_tank.png?v=isekai_curated_v1',
-      desc: 'เน้น HP และ DEF สูง มีสกิลยั่วยุศัตรู (Taunt) และกางโล่ศักดิ์สิทธิ์ลดดาเมจให้เพื่อนทั้งทีม',
-      baseStats: { hp: 2200, atk: 120, def: 135, spd: 92, crit: 8 },
+      portrait: 'assets/sprites/heroes/hero_tank.png?v=charactor_zip_update_v1',
+      desc: 'อัศวินเกราะหนักถือโล่ศิลา เน้น HP/DEF สูง ยั่วยุศัตรู (Taunt) และกางปราการเหล็กพิทักษ์เพื่อนทั้งทีม',
+      baseStats: { hp: 2300, atk: 125, def: 145, spd: 92, crit: 8 },
       skills: [
-        { id: 'tank_basic', key: '1', name: 'ฟาดโล่', desc: 'โจมตีเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/tank_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.0, vfx: 'vfx_heavy_hit' },
-        { id: 'tank_s1',    key: '2', name: 'คำรามยั่วยุ', desc: 'โจมตี + ยั่วยุศัตรู (Taunt 2 เทิร์น)', icon: 'assets/ui/skills/tank_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.15, effect: 'taunt', vfx: 'vfx_shield_buff' },
-        { id: 'tank_s2',    key: '3', name: 'ปราการศักดิ์สิทธิ์', desc: 'กางโล่ลดดาเมจ 30% ให้ทีม 2 เทิร์น', icon: 'assets/ui/skills/tank_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0, effect: 'team_shield', vfx: 'vfx_shield_buff' },
-        { id: 'tank_s3',    key: '4', name: 'ทุบปฐพี', desc: 'โจมตีศัตรูทั้งหมด + ลดพลังโจมตี', icon: 'assets/ui/skills/tank_s3.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.05, effect: 'atk_down', vfx: 'vfx_heavy_hit' },
-        { id: 'tank_ult',   key: '5', name: 'โล่เทพพิทักษ์', desc: 'ท่าไม้ตาย: โจมตีหมู่ + โล่ใหญ่ทั้งทีม', icon: 'assets/ui/skills/tank_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 1.85, effect: 'team_shield', vfx: 'vfx_holy_heal', isUltimate: true },
+        { id: 'tank_basic', key: '1', name: 'โล่กระแทก', desc: 'ฟาดโล่สร้างดาเมจตาม DEF + ATK (+20 MP)', icon: 'assets/ui/skills/tank_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_heavy_hit' },
+        { id: 'tank_s1',    key: '2', name: 'คำรามยั่วยุ', desc: 'บังคับศัตรูโจมตีตนเอง 2 เทิร์น + เพิ่ม DEF 30%', icon: 'assets/ui/skills/tank_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.2, effect: 'taunt', vfx: 'vfx_shield_buff' },
+        { id: 'tank_s2',    key: '3', name: 'กำแพงเหล็กนิรันดร์', desc: 'กางโล่ลดดาเมจให้เพื่อนทั้งปาร์ตี้ 25%', icon: 'assets/ui/skills/tank_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0, effect: 'team_shield', vfx: 'vfx_shield_buff' },
+        { id: 'tank_s3',    key: '4', name: 'แผ่นดินสะเทือน', desc: 'ทุบพื้นสร้างดาเมจหมู่และลด ATK ศัตรู', icon: 'assets/ui/skills/tank_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.15, effect: 'atk_down', vfx: 'vfx_heavy_hit' },
+        { id: 'tank_ult',   key: '5', name: 'ปราการเทพเจ้าพิทักษ์', desc: 'ท่าไม้ตาย: อมตะ + โล่เทพและสะท้อนดาเมจกลับใส่ศัตรู', icon: 'assets/ui/skills/tank_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 1.95, effect: 'team_shield', vfx: 'vfx_holy_nova', isUltimate: true },
       ],
     },
     swordsman: {
       id: 'swordsman',
       heroKey: 'hero_swordsman',
-      nameTh: 'นักดาบผู้กล้า',
-      nameEn: 'Swordsman',
+      nameTh: 'ไคโตะ • ผู้กล้าคมดาบสุริยัน',
+      nameEn: 'Kaito',
       roleTag: '[SWORDSMAN]',
       roleGroup: 'dps',
       row: 'front',
       color: '#fbbf24',
-      portrait: 'assets/sprites/heroes/hero_swordsman.png?v=isekai_curated_v1',
-      desc: 'สมดุล ATK และ DEF เชี่ยวชาญดาบทะลุเกราะและการฟันต่อเนื่องอันดุดัน',
-      baseStats: { hp: 1750, atk: 175, def: 95, spd: 108, crit: 16 },
+      portrait: 'assets/sprites/heroes/hero_swordsman.png?v=charactor_zip_update_v1',
+      desc: 'นักดาบแนวหน้าสมดุล ATK/DEF เชี่ยวชาญดาบทะลายเกราะ พายุหมุน และคลื่นดาบเพลิงสุริยัน',
+      baseStats: { hp: 1800, atk: 180, def: 98, spd: 110, crit: 18 },
       skills: [
-        { id: 'swordsman_basic', key: '1', name: 'ฟันดาบ', desc: 'โจมตีเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/swordsman_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_medieval_slash' },
-        { id: 'swordsman_s1',    key: '2', name: 'ดาบทลายเกราะ', desc: 'ฟันทะลุเกราะ 40% + สร้างดาเมจหนัก', icon: 'assets/ui/skills/swordsman_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'armor_pierce', vfx: 'vfx_heavy_hit' },
-        { id: 'swordsman_s2',    key: '3', name: 'คมดาบต่อเนื่อง', desc: 'ฟันต่อเนื่อง 2 ครั้งใส่เป้าหมายเดี่ยว', icon: 'assets/ui/skills/swordsman_s2.png', mpCost: 35, mpGain: 0, rageGain: 30, target: 'enemy_single', mult: 1.75, effect: 'multi_hit', vfx: 'vfx_crit_slash' },
-        { id: 'swordsman_s3',    key: '4', name: 'คลื่นดาบเพลิง', desc: 'ฟันคลื่นดาบโจมตีศัตรูทั้งหมด', icon: 'assets/ui/skills/swordsman_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.25, vfx: 'vfx_fire_aoe' },
-        { id: 'swordsman_ult',   key: '5', name: 'ดาบผู้กล้าผ่ามิติ', desc: 'ท่าไม้ตาย: ดาเมจมหาศาลทะลุเกราะ', icon: 'assets/ui/skills/swordsman_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_single', mult: 2.85, effect: 'armor_pierce', vfx: 'vfx_crit_slash', isUltimate: true },
+        { id: 'swordsman_basic', key: '1', name: 'ฟันดาบผ่าศิลา', desc: 'ฟันต่อเนื่องรวดเร็ว (+20 MP)', icon: 'assets/ui/skills/swordsman_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.08, vfx: 'vfx_medieval_slash' },
+        { id: 'swordsman_s1',    key: '2', name: 'ดาบทะลายเกราะ', desc: 'ฟันเจาะเกราะลด DEF ศัตรู 35%', icon: 'assets/ui/skills/swordsman_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'armor_pierce', vfx: 'vfx_heavy_hit' },
+        { id: 'swordsman_s2',    key: '3', name: 'คมดาบพายุหมุน', desc: 'ฟันโจมตีศัตรูทั้งหมดที่อยู่ระยะใกล้', icon: 'assets/ui/skills/swordsman_s2.png', mpCost: 35, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, effect: 'multi_hit', vfx: 'vfx_crit_slash' },
+        { id: 'swordsman_s3',    key: '4', name: 'คลื่นดาบเพลิงสุริยัน', desc: 'ปล่อยคลื่นดาบยักษ์พุ่งทะลุศัตรูทั้งสนาม', icon: 'assets/ui/skills/swordsman_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.50, effect: 'burn', vfx: 'vfx_fire_aoe' },
+        { id: 'swordsman_ult',   key: '5', name: 'เพลงดาบพิชิตจอมมาร', desc: 'ท่าไม้ตาย: กระหน่ำฟัน 5 ครั้งซ้อนปิดฉากเป้าหมาย', icon: 'assets/ui/skills/swordsman_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_single', mult: 2.95, effect: 'armor_pierce', vfx: 'vfx_crit_slash', isUltimate: true },
       ],
     },
     mage: {
       id: 'mage',
       heroKey: 'hero_mage',
-      nameTh: 'จอมเวทมหาปราชญ์',
-      nameEn: 'Archmage',
+      nameTh: 'เซเรน่า • มหาปราชญ์ดาราจักร',
+      nameEn: 'Serena',
       roleTag: '[MAGE]',
       roleGroup: 'dps',
       row: 'back',
       color: '#c084fc',
-      portrait: 'assets/sprites/heroes/hero_mage.png?v=isekai_curated_v1',
-      desc: 'พลังเวทโจมตีหมู่ (AoE) รุนแรง พร้อมคำสาปแช่แข็งและเผาไหม้ศัตรูทั้งสนาม',
-      baseStats: { hp: 1380, atk: 205, def: 68, spd: 104, crit: 18 },
+      portrait: 'assets/sprites/heroes/hero_mage.png?v=charactor_zip_update_v1',
+      desc: 'จอมเวทผู้ควบคุมธาตุน้ำแข็ง สายฟ้า และอุกกาบาต โจมตีหมู่รุนแรงที่สุดในสนามรบ',
+      baseStats: { hp: 1400, atk: 210, def: 70, spd: 105, crit: 20 },
       skills: [
-        { id: 'mage_basic', key: '1', name: 'ลูกแก้วเวท', desc: 'ยิงเวทเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/mage_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.0, vfx: 'vfx_lightning_orb' },
-        { id: 'mage_s1',    key: '2', name: 'หอกน้ำแข็ง', desc: 'โจมตี + โอกาสแช่แข็งเป้าหมาย', icon: 'assets/ui/skills/mage_s1.png', mpCost: 30, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.5, effect: 'freeze', vfx: 'vfx_ice_burst' },
-        { id: 'mage_s2',    key: '3', name: 'พายุเพลิงผลาญ', desc: 'เวทไฟโจมตีหมู่ + เผาไหม้ (Burn)', icon: 'assets/ui/skills/mage_s2.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, effect: 'burn', vfx: 'vfx_medieval_fire' },
-        { id: 'mage_s3',    key: '4', name: 'อัสนีพิพากษา', desc: 'เรียกสายฟ้าฟาดศัตรูทั้งทีม', icon: 'assets/ui/skills/mage_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.5, vfx: 'vfx_lightning_strike' },
-        { id: 'mage_ult',   key: '5', name: 'มหาเวทอุกกาบาต', desc: 'ท่าไม้ตาย: ถล่มศัตรูทุกตัวด้วยมหาเวทสายฟ้า', icon: 'assets/ui/skills/mage_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 2.35, effect: 'burn', vfx: 'vfx_thunder_aoe', isUltimate: true },
+        { id: 'mage_basic', key: '1', name: 'ศรเวทมนตร์', desc: 'ยิงลูกบอลพลังเวทระยะไกล (+20 MP)', icon: 'assets/ui/skills/mage_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_lightning_orb' },
+        { id: 'mage_s1',    key: '2', name: 'หอกน้ำแข็งเยือกแข็ง', desc: 'ดาเมจเวทแรง + แช่แข็ง/ลดความเร็วศัตรู', icon: 'assets/ui/skills/mage_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'freeze', vfx: 'vfx_ice_burst' },
+        { id: 'mage_s2',    key: '3', name: 'สายฟ้าพิโรธ', desc: 'เรียกสายฟ้าฟาดเป้าหมายเดี่ยวรุนแรง', icon: 'assets/ui/skills/mage_s2.png', mpCost: 35, mpGain: 0, rageGain: 30, target: 'enemy_single', mult: 1.85, vfx: 'vfx_lightning_strike' },
+        { id: 'mage_s3',    key: '4', name: 'อุกกาบาตล้างผลาญ', desc: 'เรียกฝนดาวตกโจมตีศัตรูทุกตัวทั้งฉาก', icon: 'assets/ui/skills/mage_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.55, effect: 'burn', vfx: 'vfx_medieval_fire' },
+        { id: 'mage_ult',   key: '5', name: 'มหาเวทสุริยคราส', desc: 'ท่าไม้ตาย: ระเบิดพลังเวททำลายล้างขั้นสูงสุดทั้งสนาม', icon: 'assets/ui/skills/mage_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 2.50, effect: 'burn', vfx: 'vfx_thunder_aoe', isUltimate: true },
       ],
     },
     support: {
       id: 'support',
       heroKey: 'hero_support',
-      nameTh: 'นักบวชแห่งแสง',
-      nameEn: 'Cleric',
+      nameTh: 'เอลีน่า • นักบุญหญิงแห่งรุ่งอรุณ',
+      nameEn: 'Elena',
       roleTag: '[SUPPORT]',
       roleGroup: 'support',
       row: 'back',
       color: '#4ade80',
-      portrait: 'assets/sprites/heroes/hero_support.png?v=isekai_curated_v1',
-      desc: 'ฟื้นฟู HP เพื่อนร่วมทีม ล้างดีบัฟ และมอบพรเพิ่มพลังโจมตีให้ทั้งปาร์ตี้',
-      baseStats: { hp: 1620, atk: 125, def: 85, spd: 112, crit: 10 },
+      portrait: 'assets/sprites/heroes/hero_support.png?v=charactor_zip_update_v1',
+      desc: 'นักบุญหญิงแห่งสายน้ำและแสงศักดิ์สิทธิ์ ฟื้นฟู HP ล้างดีบัฟ และมอบพรปลุกพลังให้ทั้งปาร์ตี้',
+      baseStats: { hp: 1680, atk: 130, def: 88, spd: 114, crit: 10 },
       skills: [
-        { id: 'support_basic', key: '1', name: 'ศรแห่งแสง', desc: 'โจมตีเป้าหมายเดี่ยว +20 MP', icon: 'assets/ui/skills/support_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 0.95, vfx: 'vfx_holy_heal' },
-        { id: 'support_s1',    key: '2', name: 'มนต์ฟื้นฟู', desc: 'ฮีลเพื่อนร่วมทีม 1 คน (เลือกเป้าได้)', icon: 'assets/ui/skills/support_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'ally_single', mult: 1.65, effect: 'heal', vfx: 'vfx_holy_heal' },
-        { id: 'support_s2',    key: '3', name: 'พรแห่งแสงสว่าง', desc: 'ฮีลทั้งทีม + ล้างดีบัฟทั้งหมด', icon: 'assets/ui/skills/support_s2.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'ally_all', mult: 1.15, effect: 'heal_cleanse', vfx: 'vfx_holy_nova' },
-        { id: 'support_s3',    key: '4', name: 'บทสวดปลุกพลัง', desc: 'บัฟ ATK +25% ให้ทั้งปาร์ตี้ 2 เทิร์น', icon: 'assets/ui/skills/support_s3.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0, effect: 'atk_up', vfx: 'vfx_shield_buff' },
-        { id: 'support_ult',   key: '5', name: 'ปาฏิหาริย์นางฟ้า', desc: 'ท่าไม้ตาย: ฟื้นฟู HP หมู่มหาศาล + บัฟ ATK', icon: 'assets/ui/skills/support_ult.png', mpCost: 0, rageCost: 100, target: 'ally_all', mult: 2.1, effect: 'heal_buff', vfx: 'vfx_holy_nova', isUltimate: true },
+        { id: 'support_basic', key: '1', name: 'ลำแสงชำระล้าง', desc: 'ยิงแสงศักดิ์สิทธิ์ระยะไกล (+20 MP)', icon: 'assets/ui/skills/support_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 0.98, vfx: 'vfx_holy_heal' },
+        { id: 'support_s1',    key: '2', name: 'พรแห่งการฟื้นฟู', desc: 'ฮีล HP เพื่อนร่วมทีมอย่างรุนแรง', icon: 'assets/ui/skills/support_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'ally_single', mult: 1.75, effect: 'heal', vfx: 'vfx_holy_heal' },
+        { id: 'support_s2',    key: '3', name: 'บทเพลงปลุกใจ', desc: 'ล้างสถานะผิดปกติ + เพิ่ม ATK & SPD ทั้งทีม', icon: 'assets/ui/skills/support_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0.65, effect: 'heal_buff', vfx: 'vfx_holy_nova' },
+        { id: 'support_s3',    key: '4', name: 'ม่านแสงพิทักษ์', desc: 'ฟื้นฟู HP หมู่ + มอบเกราะป้องกันทั้งทีม', icon: 'assets/ui/skills/support_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'ally_all', mult: 1.25, effect: 'team_shield', vfx: 'vfx_shield_buff' },
+        { id: 'support_ult',   key: '5', name: 'ปาฏิหาริย์คืนชีพสวรรค์', desc: 'ท่าไม้ตาย: ฟื้นฟู HP มหาศาลทั้งทีม + พรสวรรค์', icon: 'assets/ui/skills/support_ult.png', mpCost: 0, rageCost: 100, target: 'ally_all', mult: 2.35, effect: 'heal_buff', vfx: 'vfx_holy_nova', isUltimate: true },
       ],
     },
     assassin: {
       id: 'assassin',
       heroKey: 'hero_assassin',
-      nameTh: 'นักล่าเงา',
-      nameEn: 'Assassin',
+      nameTh: 'เซฟีรอส • นักล่าเงาจันทรา',
+      nameEn: 'Zephyros',
       roleTag: '[ASSASSIN]',
       roleGroup: 'dps',
       row: 'back',
       color: '#f43f5e',
-      portrait: 'assets/sprites/heroes/hero_assassin.png?v=isekai_curated_v1',
-      desc: 'ความเร็วสูงสุด ออกเทิร์นไว ปิดฉากเป้าหมายเดี่ยวด้วยคริติคอลสุดรุนแรง',
-      baseStats: { hp: 1450, atk: 195, def: 72, spd: 132, crit: 32 },
+      portrait: 'assets/sprites/heroes/hero_assassin.png?v=charactor_zip_update_v1',
+      desc: 'มือสังหารสายลมความเร็วสูงสุด ออกเทิร์นไว พุ่งแทงจุดตายด้วยคริติคอลและพิษทมิฬ',
+      baseStats: { hp: 1480, atk: 200, def: 74, spd: 135, crit: 35 },
       skills: [
-        { id: 'assassin_basic', key: '1', name: 'มีดสั้นเงา', desc: 'โจมตีรวดเร็ว +20 MP', icon: 'assets/ui/skills/assassin_basic.png', mpCost: 0, mpGain: 20, rageGain: 22, target: 'enemy_single', mult: 1.05, vfx: 'vfx_slash' },
-        { id: 'assassin_s1',    key: '2', name: 'แทงจุดตาย', desc: 'โอกาสคริติคอล +45% ใส่เป้าหมายเดี่ยว', icon: 'assets/ui/skills/assassin_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.65, effect: 'crit_burst', vfx: 'vfx_crit_slash' },
-        { id: 'assassin_s2',    key: '3', name: 'คมมีดพิษเงา', desc: 'โจมตี + ติดพิษ/เผาไหม้ 2 เทิร์น', icon: 'assets/ui/skills/assassin_s2.png', mpCost: 30, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.45, effect: 'burn', vfx: 'vfx_shadow_strike' },
-        { id: 'assassin_s3',    key: '4', name: 'พายุมีดสังหาร', desc: 'ปามีดโจมตีศัตรูทั้งหมด', icon: 'assets/ui/skills/assassin_s3.png', mpCost: 40, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.25, vfx: 'vfx_shadow_strike' },
-        { id: 'assassin_ult',   key: '5', name: 'เงาสังหารไร้ลักษณ์', desc: 'ท่าไม้ตาย: คริติคอลการันตีดาเมจ 3 เท่า!', icon: 'assets/ui/skills/assassin_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_single', mult: 3.0, effect: 'crit_burst', vfx: 'vfx_shadow_strike', isUltimate: true },
+        { id: 'assassin_basic', key: '1', name: 'มีดบินปลิดชีพ', desc: 'โจมตีไวติดคริติคอลสูง (+20 MP)', icon: 'assets/ui/skills/assassin_basic.png', mpCost: 0, mpGain: 20, rageGain: 22, target: 'enemy_single', mult: 1.08, vfx: 'vfx_slash' },
+        { id: 'assassin_s1',    key: '2', name: 'ก้าวพริบตาแทงจุดตาย', desc: 'พุ่งเข้าประชิดสร้างดาเมจคริติคอล 180%', icon: 'assets/ui/skills/assassin_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.80, effect: 'crit_burst', vfx: 'vfx_crit_slash' },
+        { id: 'assassin_s2',    key: '3', name: 'คมมีดอาบพิษทมิฬ', desc: 'สร้างดาเมจและติดพิษต่อเนื่อง 3 เทิร์น', icon: 'assets/ui/skills/assassin_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'burn', vfx: 'vfx_shadow_strike' },
+        { id: 'assassin_s3',    key: '4', name: 'พายุมีดเงาสังหาร', desc: 'โจมตีศัตรูทุกตัวด้วยความเร็วแสง', icon: 'assets/ui/skills/assassin_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, vfx: 'vfx_shadow_strike' },
+        { id: 'assassin_ult',   key: '5', name: 'สังหารไร้เงาในพริบตา', desc: 'ท่าไม้ตาย: สร้างดาเมจทะลุเกราะ 100% รุนแรงที่สุด!', icon: 'assets/ui/skills/assassin_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_single', mult: 3.10, effect: 'armor_pierce', vfx: 'vfx_shadow_strike', isUltimate: true },
       ],
     },
   };
@@ -124,11 +125,11 @@
   };
 
   const BOT_ROSTER_BY_CLASS = {
-    tank:      ['อัศวินการ์เดียน เลออน', 'โล่เหล็ก บัลเดอร์', 'พาลาดิน เอเรส'],
-    swordsman: ['นักดาบผู้กล้า คิริโตะ', 'ดาบเพลิง ไคล์', 'ซอร์ดมาสเตอร์ เรน'],
-    mage:      ['จอมเวท เมกุมิน', 'มหาปราชญ์ เอลิน่า', 'อัครเวท ลูน่า'],
-    support:   ['นักบวชแห่งแสง อาควา', 'ซิสเตอร์ ฟลอร่า', 'นักบุญ เซราฟิน่า'],
-    assassin:  ['นักล่าเงา คาเงะ', 'เรนเจอร์ อารียา', 'เงาไร้เสียง ซีโร่'],
+    tank:      ['เลออนฮาร์ท ปราการศิลา', 'กษัตริย์ผู้พิชิต เอเรส', 'จอมทุบคริสตัล บัลเดอร์'],
+    swordsman: ['ไคโตะ คมดาบสุริยัน', 'ซามูไรสายฟ้า เร็น', 'ยอดยุทธ์ดาบเพลิง ไคล์'],
+    mage:      ['เซเรน่า มหาปราชญ์', 'ยมทูตเงามรณะ คาออส', 'จอมเวทจันทรา ลูน่า'],
+    support:   ['เอลีน่า นักบุญรุ่งอรุณ', 'นักบวชปฐพี โซระ', 'ซิสเตอร์ ฟลอร่า'],
+    assassin:  ['เซฟีรอส เงาจันทรา', 'เรนเจอร์พฤกษา อารียา', 'พรานหอกสายลม ซีโร่'],
   };
 
   function normalizeClass(raw) {
@@ -145,10 +146,6 @@
     return groups.has('tank') && groups.has('dps') && groups.has('support');
   }
 
-  /**
-   * Smart AI Party Filler: fills missing roles (Tank -> Support -> Swordsman/Mage/Assassin)
-   * so any 4-member party automatically unlocks Isekai Party Synergy!
-   */
   function pickMissingClasses(existingClasses, slotsNeeded) {
     const have = (existingClasses || []).map(normalizeClass);
     const priority = ['tank', 'support', 'swordsman', 'mage', 'assassin'];
@@ -156,7 +153,7 @@
     for (let i = 0; i < slotsNeeded; i++) {
       const current = have.concat(result);
       let pick = priority.find((c) => !current.includes(c));
-      if (!pick) pick = priority[(current.length) % priority.length];
+      if (!pick) pick = priority[current.length % priority.length];
       result.push(pick);
     }
     return result;
