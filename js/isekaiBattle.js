@@ -482,9 +482,57 @@
       }
     }
 
-    _livingAllies() { return this.allies.filter((u) => u.hp > 0); }
-    _livingEnemies() { return this.enemies.filter((u) => u.hp > 0); }
+    _livingAllies() { return this.allies.filter((u) => !u.isDead && Number(u.hp) > 0); }
+    _livingEnemies() { return this.enemies.filter((u) => !u.isDead && Number(u.hp) > 0); }
     _allLivingUnits() { return [...this._livingAllies(), ...this._livingEnemies()].sort((a, b) => a.delay - b.delay); }
+
+    /**
+     * Centralized Battle State Evaluator:
+     * 1. Marks hp <= 0 units as isDead = true and removes them from the live turn queue.
+     * 2. Updates the top Turn Order bar immediately so dead FOE chips never linger.
+     * 3. Triggers Victory / Defeat immediately when either side has 0 living units.
+     * Returns true if the battle has ended.
+     */
+    evaluateBattleState() {
+      if (this.status !== 'active') return true;
+      const syncUnit = (u) => {
+        const hpNum = Math.max(0, Math.round(Number(u.hp) || 0));
+        u.hp = hpNum;
+        if (hpNum <= 0) {
+          if (!u.isDead) {
+            u.isDead = true;
+            if (u.animator && u.animator.currentAnim !== 'death') {
+              u.animator.play('death', { loop: false });
+            }
+          }
+        } else {
+          u.isDead = false;
+        }
+      };
+      this.allies.forEach(syncUnit);
+      this.enemies.forEach(syncUnit);
+
+      const aliveAllies = this._livingAllies();
+      const aliveEnemies = this._livingEnemies();
+      this.turnQueue = [...aliveAllies, ...aliveEnemies].sort((a, b) => a.delay - b.delay);
+      this._renderTopQueue();
+
+      if (aliveEnemies.length === 0) {
+        this.isBusy = true;
+        this.moveDir = 0;
+        this._renderSkillDeck();
+        this._finishBattle('ally');
+        return true;
+      }
+      if (aliveAllies.length === 0) {
+        this.isBusy = true;
+        this.moveDir = 0;
+        this._renderSkillDeck();
+        this._finishBattle('enemy');
+        return true;
+      }
+      return false;
+    }
 
     _focusCameraOn(x) {
       this.targetCamX = Math.max(0, Math.min(WORLD_W - VIEW_W, x - VIEW_W * 0.45));
@@ -492,12 +540,13 @@
 
     _pickNextTurn() {
       if (this.status !== 'active') return;
+      if (this.evaluateBattleState()) return;
+
       const livingAllies = this._livingAllies();
       const livingEnemies = this._livingEnemies();
-      if (livingEnemies.length === 0) { this._finishBattle('ally'); return; }
-      if (livingAllies.length === 0) { this._finishBattle('enemy'); return; }
-
       const ordered = this._allLivingUnits();
+      if (!ordered.length) return;
+
       const next = ordered[0];
       const minDelay = next.delay;
       ordered.forEach((u) => { u.delay = Math.max(0, u.delay - minDelay); });
@@ -512,8 +561,11 @@
         next.statuses.burn -= 1;
         this._spawnFloatingText(next.x, next.y - 88, `-${burnDmg} BURN`, '#fb923c', 16);
         if (next.hp <= 0) {
+          next.isDead = true;
           next.animator.play('death', { loop: false });
-          this._schedule(() => this._pickNextTurn(), 550);
+          if (this.evaluateBattleState()) return;
+          this.isBusy = true;
+          this._schedule(() => { this.isBusy = false; this._pickNextTurn(); }, 550);
           return;
         }
       }
@@ -525,8 +577,10 @@
         next.statuses.frozen -= 1;
         this._spawnFloatingText(next.x, next.y - 92, 'FROZEN!', '#7dd3fc', 18);
         next.delay += Math.max(80, Math.round(10000 / Math.max(50, next.spd)));
+        this.isBusy = true;
         this._renderTopQueue();
-        this._schedule(() => this._pickNextTurn(), 650);
+        this._renderSkillDeck();
+        this._schedule(() => { this.isBusy = false; this._pickNextTurn(); }, 650);
         return;
       }
 
@@ -535,14 +589,13 @@
       else if (!livingEnemies.some((e) => e.id === this.selectedEnemyId)) this.selectedEnemyId = livingEnemies[0].id;
       if (!livingAllies.some((a) => a.id === this.selectedAllyId)) this.selectedAllyId = livingAllies[0].id;
 
+      // IMPORTANT: set isBusy BEFORE rendering the skill deck so player skills are never locked on their own turn!
+      this.isBusy = !next.isPlayer;
       this._renderTopQueue();
       this._renderSkillDeck();
 
       if (!next.isPlayer) {
-        this.isBusy = true;
         this._schedule(() => this._executeAiTurn(next), 450);
-      } else {
-        this.isBusy = false;
       }
     }
 
@@ -741,12 +794,20 @@
               this._spawnFloatingText(t.x, t.y - 108, 'FREEZE!', '#7dd3fc', 14);
             }
             if (skill.effect === 'burn') t.statuses.burn = 2;
-            if (t.hp <= 0) t.animator.play('death', { loop: false });
-            else t.animator.play('hurt', { loop: false, onComplete: () => { if (t.hp > 0) t.animator.play('idle', { loop: true }); } });
+            if (t.hp <= 0) {
+              t.hp = 0;
+              t.isDead = true;
+              t.animator.play('death', { loop: false });
+            } else {
+              t.animator.play('hurt', { loop: false, onComplete: () => { if (t.hp > 0 && !t.isDead) t.animator.play('idle', { loop: true }); } });
+            }
           });
         }
 
         caster.delay += Math.max(80, Math.round(10000 / Math.max(50, caster.spd)));
+        // Immediately evaluate deaths, purge dead units from turn queue, and check Victory/Defeat!
+        if (this.evaluateBattleState()) return;
+
         this._schedule(() => {
           this.isBusy = false;
           this._pickNextTurn();
@@ -822,6 +883,12 @@
         } else if (typeof global.openGameOverScreen === 'function') {
           this.destroy();
           global.openGameOverScreen(summary);
+        } else {
+          this.destroy();
+          if (typeof global.showGameAlert === 'function') {
+            global.showGameAlert(isWin ? 'VICTORY!' : 'DEFEAT', isWin ? 'กำจัดศัตรูทั้งหมดสำเร็จ!' : 'ทีมของคุณพ่ายแพ้ในการต่อสู้', isWin ? 'info' : 'error');
+          }
+          if (typeof global.showScreen === 'function') global.showScreen('screen-lobby');
         }
       }, 950);
     }
@@ -1117,6 +1184,41 @@
       });
 
       ctx.restore();
+      // Screen-space off-screen living enemy indicator (so player always sees where remaining enemies are)
+      const livingEnemies = this._livingEnemies();
+      const offRight = livingEnemies.filter((e) => e.x > this.camX + VIEW_W - 20);
+      const offLeft = livingEnemies.filter((e) => e.x < this.camX + 20);
+      if (offRight.length > 0) {
+        const nearest = offRight.slice().sort((a, b) => a.x - b.x)[0];
+        const dist = Math.round(Math.abs(nearest.x - (this.activeUnit ? this.activeUnit.x : this.camX + VIEW_W)));
+        ctx.save();
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.88)';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.fillRect(VIEW_W - 188, VIEW_H * 0.48, 176, 36);
+        ctx.strokeRect(VIEW_W - 188, VIEW_H * 0.48, 176, 36);
+        ctx.font = 'bold 13px "Kanit", sans-serif';
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ศัตรูด้านขวา (${offRight.length}) ► ${dist}px`, VIEW_W - 100, VIEW_H * 0.48 + 22);
+        ctx.restore();
+      }
+      if (offLeft.length > 0) {
+        const nearest = offLeft.slice().sort((a, b) => b.x - a.x)[0];
+        const dist = Math.round(Math.abs(nearest.x - (this.activeUnit ? this.activeUnit.x : this.camX)));
+        ctx.save();
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.88)';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.fillRect(12, VIEW_H * 0.48, 176, 36);
+        ctx.strokeRect(12, VIEW_H * 0.48, 176, 36);
+        ctx.font = 'bold 13px "Kanit", sans-serif';
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.fillText(`◄ ศัตรูด้านซ้าย (${offLeft.length}) ${dist}px`, 100, VIEW_H * 0.48 + 22);
+        ctx.restore();
+      }
+
       ctx.restore();
     }
 
