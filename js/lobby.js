@@ -1746,81 +1746,83 @@
       return true;
     });
 
-    const ITEMS_PER_PAGE = 6;
+    const ITEMS_PER_PAGE = 8;
     const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
     let curPage = Number(LobbyState.shopPage || 1);
     if (curPage > totalPages) curPage = totalPages;
     if (curPage < 1) curPage = 1;
     LobbyState.shopPage = curPage;
 
-    const lbl = document.getElementById('shop-page-label');
-    if (lbl) lbl.textContent = `${curPage} / ${totalPages}`;
-
-    const dots = document.getElementById('shop-page-dots');
-    if (dots) {
-      const maxDots = Math.min(totalPages, 5);
-      const startDot = Math.max(1, Math.min(curPage - Math.floor(maxDots / 2), totalPages - maxDots + 1));
-      let dHtml = '';
-      for (let p = startDot; p < startDot + maxDots; p++) {
-        dHtml += `<button type="button" class="shop-dot ${p === curPage ? 'active' : ''}" onclick="shopGoToPage(${p})" aria-label="Page ${p}"></button>`;
+    const pagBar = document.getElementById('shop-pagination-bar');
+    if (pagBar) {
+      if (typeof window.renderPaginationBar === 'function') {
+        pagBar.innerHTML = window.renderPaginationBar(curPage, totalPages, 'shopGoToPage');
+      } else {
+        pagBar.innerHTML = `
+          <button type="button" class="hw-pg-btn" onclick="shopGoToPage(${Math.max(1, curPage - 1)})" ${curPage <= 1 ? 'disabled' : ''}>◀</button>
+          <span style="color:#fef08a;font-weight:800;font-size:12px;">หน้า ${curPage} / ${totalPages}</span>
+          <button type="button" class="hw-pg-btn" onclick="shopGoToPage(${Math.min(totalPages, curPage + 1)})" ${curPage >= totalPages ? 'disabled' : ''}>▶</button>
+        `;
       }
-      dots.innerHTML = dHtml;
     }
 
     if (filtered.length === 0) {
-      grid.innerHTML = '<div style="grid-column:1/-1; grid-row:1/-1; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:13px;">ยังไม่มีสินค้าในหมวดนี้</div>';
+      grid.innerHTML = '<div style="grid-column:1/-1; grid-row:1/-1; display:flex; align-items:center; justify-content:center; color:#cbd5e1; font-size:13px;">ยังไม่มีสินค้าในหมวดนี้</div>';
       return;
     }
 
     const startIdx = (curPage - 1) * ITEMS_PER_PAGE;
     const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
-    pageItems.forEach((item, idx) => {
+    pageItems.forEach((item) => {
       const card = document.createElement('div');
       card.className = 'shop-product-card';
       const color = getRarityColor(item.rarity);
       const useGems = Number(item.price_gems || 0) > 0 && Number(item.price_coins || 0) <= 0;
-      const priceVal = useGems ? Number(item.price_gems) : Number(item.price_coins || item.price || 100);
+      const priceVal = useGems ? Number(item.price_gems) : Number(item.price_coins || item.buy_gold || item.price || 100);
       const currencyIcon = useGems
         ? '<img src="assets/ui/icons/ic_diamond.png" class="shop-curr-ic" alt="">'
         : '<img src="assets/ui/icons/ic_gold.png" class="shop-curr-ic" alt="">';
 
       const statsParts = [];
-      if (Number(item.atk || 0) > 0) statsParts.push(`ATK +${item.atk}`);
-      if (Number(item.def || 0) > 0) statsParts.push(`DEF +${item.def}`);
-      if (Number(item.agi || 0) > 0) statsParts.push(`AGI +${item.agi}`);
-      if (Number(item.luk || 0) > 0) statsParts.push(`LUK +${item.luk}`);
-      if (Number(item.hp || 0) > 0) statsParts.push(`HP +${item.hp}`);
-      const descText = [statsParts.join(', '), String(item.description || '')].filter(Boolean).join(' • ');
+      if (Number(item.atk || item.bonus_atk || 0) > 0) statsParts.push(`ATK +${item.atk || item.bonus_atk}`);
+      if (Number(item.def || item.bonus_def || 0) > 0) statsParts.push(`DEF +${item.def || item.bonus_def}`);
+      if (Number(item.hp || item.bonus_hp || 0) > 0) statsParts.push(`HP +${item.hp || item.bonus_hp}`);
+      if (Number(item.agi || item.bonus_agi || 0) > 0) statsParts.push(`SPD +${item.agi || item.bonus_agi}`);
+      if (Number(item.luk || item.bonus_luck || 0) > 0) statsParts.push(`CRIT +${item.luk || item.bonus_luck}%`);
+      const isGear = ['weapon', 'armor', 'helmet', 'gloves', 'boots', 'wings', 'ring1', 'ring2', 'necklace'].includes(String(item.slot_type || '').toLowerCase());
+      const descText = statsParts.length ? statsParts.join(' | ') : String(item.description || 'ไอเทมพิเศษในร้านค้า');
 
-      // Tier 1: Centered gold title
+      const iconSrc = (typeof window.resolveUnifiedItemIcon === 'function')
+        ? window.resolveUnifiedItemIcon(item)
+        : (item.pixel_sprite || 'assets/ui/icons/ic_gold.png');
+
+      // Tier 1: Title
       const titleEl = document.createElement('div');
       titleEl.className = 'shop-card-title';
       titleEl.style.color = color;
       titleEl.title = item.name || '';
       titleEl.textContent = item.name || '';
 
-      // Tier 2: Icon left + description right
+      // Tier 2: Crisp 64x64 Pixel Art <img> + Stat/Desc
       const midEl = document.createElement('div');
       midEl.className = 'shop-card-mid';
       const iconBox = document.createElement('div');
       iconBox.className = `shop-card-icon-box rarity-${String(item.rarity || 'common').toLowerCase()}`;
-      if (cat === 'featured' && curPage === 1 && idx === 0) {
-        const hot = document.createElement('img');
-        hot.src = 'assets/ui/shop/badge_hot_ribbon.png?v=shop_sym_v6';
-        hot.className = 'shop-hot-badge';
-        hot.alt = 'HOT';
-        iconBox.appendChild(hot);
-      }
-      iconBox.appendChild(createIconCanvasElement(item, 42));
+      const img = document.createElement('img');
+      img.src = iconSrc;
+      img.alt = item.name || '';
+      img.style.cssText = 'width:44px;height:44px;image-rendering:pixelated;object-fit:contain;';
+      img.onerror = function () { this.src = 'assets/ui/icons/ic_gold.png'; };
+      iconBox.appendChild(img);
 
-      const descEl = document.createElement('div');
-      descEl.className = 'shop-card-desc';
-      descEl.textContent = descText;
+      const descWrap = document.createElement('div');
+      descWrap.className = 'shop-card-desc';
+      descWrap.innerHTML = `${isGear ? '<span class="shop-stat-tag">เพิ่มสเตตัส</span> ' : ''}${escapeHtml(descText)}`;
       midEl.appendChild(iconBox);
-      midEl.appendChild(descEl);
+      midEl.appendChild(descWrap);
 
-      // Tier 3: Price left + Try On / Buy right
+      // Tier 3: Price + Buy Button
       const footEl = document.createElement('div');
       footEl.className = 'shop-card-footer';
       const priceEl = document.createElement('div');
@@ -1828,24 +1830,14 @@
       priceEl.style.color = useGems ? '#7cd4ff' : '#ffd966';
       priceEl.innerHTML = `${currencyIcon}<span>${priceVal.toLocaleString()}</span>`;
 
-      const actionsEl = document.createElement('div');
-      actionsEl.className = 'shop-card-actions';
-      const tryOnBtn = document.createElement('button');
-      tryOnBtn.type = 'button';
-      tryOnBtn.className = 'shop-btn-tryon';
-      tryOnBtn.textContent = 'ลองใส่';
-      tryOnBtn.onclick = () => shopTryOn(item);
-
       const buyBtn = document.createElement('button');
       buyBtn.type = 'button';
       buyBtn.className = 'shop-btn-buy';
-      buyBtn.textContent = 'ซื้อเลย';
+      buyBtn.textContent = 'ซื้อ (Buy)';
       buyBtn.onclick = () => buyShopItem(item, 1);
 
-      actionsEl.appendChild(tryOnBtn);
-      actionsEl.appendChild(buyBtn);
       footEl.appendChild(priceEl);
-      footEl.appendChild(actionsEl);
+      footEl.appendChild(buyBtn);
 
       card.appendChild(titleEl);
       card.appendChild(midEl);

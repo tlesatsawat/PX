@@ -5204,7 +5204,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/ui_hibit.css?v=charactor_zip_update_v1" />
+  <link rel="stylesheet" href="css/ui_hibit.css?v=shop_items_fix_v1" />
 </head>
 
 <body>
@@ -6221,43 +6221,35 @@
       </div>
       <div class="modal-body">
         <div class="shop-layout">
-          <!-- Left: Categories -->
-          <div class="shop-cat-list">
+          <!-- Top: Single-Row 7 Category Tabs -->
+          <div id="shop-category-tabs" class="shop-cat-list">
             <button type="button" class="shop-cat-btn active" onclick="filterShopCategory('featured', this)"><img
-                src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""> สินค้าแนะนำ</button>
+                src="images/icon_gift.png" class="ui-icon ui-icon-sm" alt=""><span>สินค้าแนะนำ</span></button>
             <button type="button" class="shop-cat-btn" onclick="filterShopCategory('weapon', this)"><img
-                src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""> อาวุธ</button>
+                src="images/icon_battle.png" class="ui-icon ui-icon-sm" alt=""><span>อาวุธ</span></button>
             <button type="button" class="shop-cat-btn" onclick="filterShopCategory('armor', this)"><img
-                src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""> ชุดเกราะ &amp; หมวก</button>
+                src="images/icon_stat_def.png" class="ui-icon ui-icon-sm" alt=""><span>ชุดเกราะ &amp; หมวก</span></button>
             <button type="button" class="shop-cat-btn" onclick="filterShopCategory('stone', this)"><img
-                src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> หินตีบวก &amp; อัญมณี</button>
+                src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""><span>หินตีบวก &amp; อัญมณี</span></button>
             <button type="button" class="shop-cat-btn" onclick="filterShopCategory('consumable', this)"><img
-                src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""> ยา &amp; ไอเทมเสริม</button>
+                src="images/icon_alchemy.png" class="ui-icon ui-icon-sm" alt=""><span>ยา &amp; ไอเทมเสริม</span></button>
             <button type="button" class="shop-cat-btn" onclick="filterShopCategory('fashion', this)"><img
-                src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""> ปีก &amp; แฟชั่น</button>
+                src="images/icon_stat_agi.png" class="ui-icon ui-icon-sm" alt=""><span>ปีก &amp; แฟชั่น</span></button>
             <button type="button" class="shop-cat-btn" onclick="filterShopCategory('pet', this)"><img
-                src="images/icon_pet.png" class="ui-icon ui-icon-sm" alt=""> สัตว์เลี้ยง &amp; อาหาร</button>
+                src="images/icon_pet.png" class="ui-icon ui-icon-sm" alt=""><span>สัตว์เลี้ยง &amp; อาหาร</span></button>
           </div>
 
-          <!-- Center: Featured / Popular Items -->
+          <!-- Center: 4x2 (8 Items / Page) Curated Pixel Art Grid -->
           <div id="shop-items-grid" class="shop-items-grid"></div>
 
-          <!-- Right: Balance & Info -->
-          <div class="inv-stats-box">
-            <h3 style="margin:0 0 6px; font-size:15px; color:var(--text-gold);">กระเป๋าเงินของคุณ</h3>
-            <div class="currency-chip gold" style="justify-content:space-between;">
-              <span><img src="images/icon_coin.png" class="ui-icon ui-icon-sm" alt=""> เหรียญทอง</span><strong
-                id="shop-balance-coins">0</strong>
+          <!-- Bottom: Balance + Pagination Bar -->
+          <div class="shop-footer-bar">
+            <div class="shop-balance-inline">
+              <span class="shop-bal-pill gold"><img src="images/icon_coin.png" alt=""> <strong id="shop-balance-coins">0</strong></span>
+              <span class="shop-bal-pill gem"><img src="images/icon_gem.png" alt=""> <strong id="shop-balance-gems">0</strong></span>
             </div>
-            <div class="currency-chip gem" style="justify-content:space-between;">
-              <span><img src="images/icon_gem.png" class="ui-icon ui-icon-sm" alt=""> เพชร</span><strong
-                id="shop-balance-gems">0</strong>
-            </div>
-            <div
-              style="margin-top:10px; padding:10px; background:#0d0a16; border:1px solid var(--border-iron); border-radius:6px; font-size:12px; color:var(--text-muted); line-height:1.5;">
-              ไอเทมที่ซื้อจะถูกส่งเข้าสู่ช่องกระเป๋าของคุณทันที
-              หากกระเป๋าเต็มกรุณาจัดเรียงหรือขยายช่องกระเป๋าก่อนสั่งซื้อ
-            </div>
+            <div id="shop-pagination-bar" class="shop-pagination-bar"></div>
+            <div class="shop-stat-note">Stat-Only Gear • ไอเทมส่งเข้ากระเป๋าทันที</div>
           </div>
         </div>
       </div>
@@ -6851,25 +6843,25 @@
   <script src="js/enhance_effects.js?v=mobile9slice_v2"></script>
   <script src="js/petConfig.js?v=mobile9slice_v2"></script>
   <script src="js/skillConfig.js?v=mobile9slice_v2"></script>
-  <script src="js/assetManifest.js?v=charactor_zip_update_v1"></script>
-  <script src="js/spriteAnimator.js?v=charactor_zip_update_v1"></script>
-  <script src="js/heroConfig.js?v=charactor_zip_update_v1"></script>
-  <script src="js/dungeonConfig.js?v=charactor_zip_update_v1"></script>
-  <script src="js/dungeonUI.js?v=charactor_zip_update_v1"></script>
-  <script src="js/storyUI.js?v=charactor_zip_update_v1"></script>
-  <script src="js/weaponConfig.js?v=charactor_zip_update_v1"></script>
-  <script src="js/auth.js?v=charactor_zip_update_v1"></script>
-  <script src="js/game.js?v=charactor_zip_update_v1"></script>
-  <script src="js/postBattle2Stage.js?v=charactor_zip_update_v1"></script>
-  <script src="js/isekaiBattle.js?v=charactor_zip_update_v1"></script>
-  <script src="js/heroWardrobe.js?v=charactor_zip_update_v1"></script>
-  <script src="js/lobby.js?v=charactor_zip_update_v1"></script>
-  <script src="js/matchmaking.js?v=charactor_zip_update_v1"></script>
-  <script src="js/dungeon_lobby.js?v=charactor_zip_update_v1"></script>
-  <script src="js/marriage.js?v=charactor_zip_update_v1"></script>
-  <script src="js/auction.js?v=charactor_zip_update_v1"></script>
-  <script src="js/vip.js?v=charactor_zip_update_v1"></script>
-  <script src="js/uiTheme.js?v=charactor_zip_update_v1"></script>
+  <script src="js/assetManifest.js?v=shop_items_fix_v1"></script>
+  <script src="js/spriteAnimator.js?v=shop_items_fix_v1"></script>
+  <script src="js/heroConfig.js?v=shop_items_fix_v1"></script>
+  <script src="js/dungeonConfig.js?v=shop_items_fix_v1"></script>
+  <script src="js/dungeonUI.js?v=shop_items_fix_v1"></script>
+  <script src="js/storyUI.js?v=shop_items_fix_v1"></script>
+  <script src="js/weaponConfig.js?v=shop_items_fix_v1"></script>
+  <script src="js/auth.js?v=shop_items_fix_v1"></script>
+  <script src="js/game.js?v=shop_items_fix_v1"></script>
+  <script src="js/postBattle2Stage.js?v=shop_items_fix_v1"></script>
+  <script src="js/isekaiBattle.js?v=shop_items_fix_v1"></script>
+  <script src="js/heroWardrobe.js?v=shop_items_fix_v1"></script>
+  <script src="js/lobby.js?v=shop_items_fix_v1"></script>
+  <script src="js/matchmaking.js?v=shop_items_fix_v1"></script>
+  <script src="js/dungeon_lobby.js?v=shop_items_fix_v1"></script>
+  <script src="js/marriage.js?v=shop_items_fix_v1"></script>
+  <script src="js/auction.js?v=shop_items_fix_v1"></script>
+  <script src="js/vip.js?v=shop_items_fix_v1"></script>
+  <script src="js/uiTheme.js?v=shop_items_fix_v1"></script>
   <script>
     function toggleMoreMenu(force) {
       var d = document.getElementById('more-menu-drawer');
