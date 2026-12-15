@@ -114,13 +114,19 @@
   function drawPixelAvatar(ctx, cx, cy, scale, opts = {}, tick = 0) {
     // Isekai Curated Hero/Skin Animated Sprite Sheet Mode (Stat-Only Equipment + Aura Effect preserved)
     if (global.HeroConfig && typeof global.getCuratedImage === 'function') {
-      const chState = (global.LobbyState && global.LobbyState.character) || {};
-      const rawCls = opts.hero_class || opts.class_type || chState.hero_class || 'swordsman';
-      const clsDef = global.HeroConfig.getClass(rawCls);
-      const skinId = opts.hero_skin || (opts.useLocalSkin !== false && !opts.is_bot ? chState.hero_skin : '') || '';
-      const manifest = global.ASSET_MANIFEST || {};
-      const skinEntry = skinId && manifest.skins && manifest.skins[skinId];
-      const heroEntry = manifest.heroes && manifest.heroes[clsDef.heroKey];
+      const chState = (global.LobbyState && global.LobbyState.character) || global.currentUser || {};
+      const mergedUser = (!opts.is_bot && opts.useLocalSkin !== false)
+        ? Object.assign({}, chState, {
+            hero_class: opts.hero_class || chState.hero_class || opts.class_type,
+            hero_skin: opts.hero_skin || chState.hero_skin || '',
+            class_type: opts.class_type || chState.class_type,
+          })
+        : opts;
+      const activeAsset = (typeof global.getActiveHeroAsset === 'function')
+        ? global.getActiveHeroAsset(mergedUser)
+        : null;
+      const clsDef = (activeAsset && activeAsset.classDef) || global.HeroConfig.getClass(mergedUser.hero_class || mergedUser.class_type || 'swordsman');
+      const activeEntry = activeAsset || (global.ASSET_MANIFEST && global.ASSET_MANIFEST.heroes && global.ASSET_MANIFEST.heroes[clsDef.heroKey]);
 
       const s = Number(scale || 2);
       const facing = opts.facing === -1 ? -1 : 1;
@@ -138,7 +144,6 @@
       }
 
       // Draw frame-accurate True-Motion Animated Sprite Sheet (Idle loop @ manifest fps)
-      const activeEntry = (skinEntry && skinEntry.animations && skinEntry.animations.idle) ? skinEntry : heroEntry;
       let drawn = false;
       if (activeEntry && activeEntry.animations && activeEntry.animations.idle) {
         const idleAnim = activeEntry.animations.idle;
@@ -159,7 +164,7 @@
         }
       }
       if (!drawn) {
-        const fallbackUrl = (skinEntry && skinEntry.portrait) ? skinEntry.portrait : clsDef.portrait;
+        const fallbackUrl = (activeEntry && activeEntry.portrait) ? activeEntry.portrait : clsDef.portrait;
         const heroImg = global.getCuratedImage(fallbackUrl);
         if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
           const drawSize = Math.round(38 * s);

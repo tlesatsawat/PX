@@ -203,8 +203,10 @@
           if (global.LobbyState && global.LobbyState.character) {
             global.LobbyState.character.hero_class = data.hero_class;
             global.LobbyState.character.hero_skin = data.hero_skin;
+            global.currentUser = global.LobbyState.character;
           }
           if (typeof global.refreshCharacterHUD === 'function') global.refreshCharacterHUD();
+          if (typeof global.renderInventoryModal === 'function') global.renderInventoryModal();
           renderWardrobeBody();
           startPreviewLoop();
         } catch (err) {
@@ -257,8 +259,10 @@
             global.LobbyState.character.hero_skin = state.heroSkin;
             global.LobbyState.character.gold = state.gold;
             global.LobbyState.character.gems = state.gems;
+            global.currentUser = global.LobbyState.character;
           }
           if (typeof global.refreshCharacterHUD === 'function') global.refreshCharacterHUD();
+          if (typeof global.renderInventoryModal === 'function') global.renderInventoryModal();
           renderWardrobeBody();
           startPreviewLoop();
         } catch (err) {

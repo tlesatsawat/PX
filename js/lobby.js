@@ -343,7 +343,9 @@
         hair_color: charData.hair_color || '#3b2f2f',
         hair_style: Number(charData.hair_style || 1),
         gender: String(charData.gender || 'male').toLowerCase(),
-        class_type: String(charData.class_type || 'gunner').toLowerCase(),
+        class_type: String(charData.class_type || 'swordsman').toLowerCase(),
+        hero_class: charData.hero_class || (LobbyState.character && LobbyState.character.hero_class) || '',
+        hero_skin: charData.hero_skin || (LobbyState.character && LobbyState.character.hero_skin) || '',
         fashion_body: charData.fashion_body,
         fashion_head: charData.fashion_head,
         fashion_weapon: charData.fashion_weapon,
@@ -1051,7 +1053,9 @@
       slotEl.onmouseleave = hideItemTooltip;
     });
 
-    // Character preview inside inventory (respect hide-fashion toggles)
+    // Character preview inside inventory (synced with active Hero Class / Skin via getActiveHeroAsset)
+    window.currentUser = ch;
+    window.renderInventoryModal = renderInventoryModal;
     const invCv = document.getElementById('inv-char-canvas');
     if (invCv) {
       const hide = LobbyState.hideFashion || {};

@@ -184,4 +184,25 @@
     pickMissingClasses,
     makeSmartBotMember,
   };
+
+  /**
+   * Single Source of Truth for Active Hero/Skin Sprite Asset across Lobby, Inventory, Wardrobe & Gameplay.
+   */
+  global.getActiveHeroAsset = function getActiveHeroAsset(user) {
+    const u = user || (global.LobbyState && global.LobbyState.character) || global.currentUser || {};
+    const m = global.ASSET_MANIFEST || {};
+    const heroClass = normalizeClass(u.hero_class || u.class_type || 'swordsman');
+    const classDef = getClass(heroClass);
+    const rawSkin = String(u.hero_skin || '').trim().replace(/_default$/i, '');
+
+    if (rawSkin && m.skins && m.skins[rawSkin]) {
+      return Object.assign({ category: 'skins', key: rawSkin, heroClass, classDef }, m.skins[rawSkin]);
+    }
+    const heroKey = (rawSkin && m.heroes && m.heroes[rawSkin]) ? rawSkin : ('hero_' + heroClass);
+    const heroEntry = (m.heroes && (m.heroes[heroKey] || m.heroes.hero_swordsman)) || null;
+    if (heroEntry) {
+      return Object.assign({ category: 'heroes', key: heroKey, heroClass, classDef }, heroEntry);
+    }
+    return { category: 'heroes', key: 'hero_swordsman', heroClass, classDef, portrait: classDef.portrait };
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
