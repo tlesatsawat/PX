@@ -269,12 +269,24 @@ function handleCreateCharacterFromAuth(PDO $pdo): void
     }
 
     $input = readJsonInput();
-    $name = trim((string)($input['name'] ?? ''));
+    $name = trim((string)($input['character_name'] ?? $input['name'] ?? ''));
     $gender = (($input['gender'] ?? 'male') === 'female') ? 'female' : 'male';
-    $classType = (string)($input['class_type'] ?? 'gunner');
-    if (!in_array($classType, ['gunner', 'warrior', 'mage', 'ranger'], true)) {
-        $classType = 'gunner';
+    $rawHeroClass = strtolower(trim((string)($input['hero_class'] ?? $input['class_type'] ?? 'swordsman')));
+    $isekaiStats = [
+        'tank'      => ['hp' => 2300, 'atk' => 125, 'def' => 145, 'agi' => 92,  'luk' => 8,  'legacy' => 'warrior'],
+        'swordsman' => ['hp' => 1800, 'atk' => 180, 'def' => 98,  'agi' => 110, 'luk' => 18, 'legacy' => 'warrior'],
+        'mage'      => ['hp' => 1400, 'atk' => 210, 'def' => 70,  'agi' => 105, 'luk' => 20, 'legacy' => 'mage'],
+        'support'   => ['hp' => 1680, 'atk' => 130, 'def' => 88,  'agi' => 114, 'luk' => 10, 'legacy' => 'mage'],
+        'assassin'  => ['hp' => 1480, 'atk' => 200, 'def' => 74,  'agi' => 135, 'luk' => 35, 'legacy' => 'ranger'],
+    ];
+    if (!isset($isekaiStats[$rawHeroClass])) {
+        $rawHeroClass = 'swordsman';
     }
+    $clsStat = $isekaiStats[$rawHeroClass];
+    $classType = $clsStat['legacy'];
+    $heroSkin = 'hero_' . $rawHeroClass;
+    $defaultUnlocked = json_encode(['hero_tank', 'hero_swordsman', 'hero_mage', 'hero_support', 'hero_assassin', 'skin_01'], JSON_UNESCAPED_UNICODE);
+
     if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 20) {
         jsonError('ชื่อตัวละครต้องมีความยาว 2-20 ตัวอักษร');
     }
@@ -285,16 +297,32 @@ function handleCreateCharacterFromAuth(PDO $pdo): void
         jsonError('ชื่อตัวละครนี้ถูกใช้งานแล้ว', 409);
     }
 
+    // Ensure Isekai hero columns exist on characters table
+    foreach ([
+        'hero_class'     => "ALTER TABLE characters ADD COLUMN hero_class VARCHAR(32) NOT NULL DEFAULT 'swordsman'",
+        'hero_skin'      => "ALTER TABLE characters ADD COLUMN hero_skin VARCHAR(64) NOT NULL DEFAULT ''",
+        'unlocked_skins' => "ALTER TABLE characters ADD COLUMN unlocked_skins TEXT NULL",
+        'skill_levels'   => "ALTER TABLE characters ADD COLUMN skill_levels TEXT NULL",
+    ] as $col => $ddl) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM characters LIKE '{$col}'")->fetch()) $pdo->exec($ddl);
+        } catch (Throwable $ce) {}
+    }
+
     ploEnsureStarterSchemas($pdo);
     $starterCfg = ploLoadStarterConfig($pdo);
 
     $pdo->beginTransaction();
     try {
         $ins = $pdo->prepare("
-            INSERT INTO characters (user_id, name, class_type, gender, level, exp, gold, gems, hp, atk, def, agi, luk, stat_points)
-            VALUES (?, ?, ?, ?, 1, 0, ?, ?, 1200, 130, 60, 38, 30, 5)
+            INSERT INTO characters (user_id, name, class_type, hero_class, hero_skin, unlocked_skins, gender, level, exp, gold, gems, hp, atk, def, agi, luk, stat_points)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, ?, ?, ?, ?, ?, 5)
         ");
-        $ins->execute([(int)$user['id'], $name, $classType, $gender, (int)$starterCfg['starter_gold'], (int)$starterCfg['starter_diamonds']]);
+        $ins->execute([
+            (int)$user['id'], $name, $classType, $rawHeroClass, $heroSkin, $defaultUnlocked, $gender,
+            (int)$starterCfg['starter_gold'], (int)$starterCfg['starter_diamonds'],
+            $clsStat['hp'], $clsStat['atk'], $clsStat['def'], $clsStat['agi'], $clsStat['luk']
+        ]);
         $charId = (int)$pdo->lastInsertId();
         ploApplyStarterConfig($pdo, $charId, $classType);
         $pdo->commit();

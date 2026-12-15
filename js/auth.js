@@ -765,94 +765,103 @@
     document.getElementById('logoutBtn').addEventListener('click', doLogout);
     document.getElementById('logoutFromCreateBtn').addEventListener('click', doLogout);
 
-    // Character Creator Setup
+    // Character Creator Setup (Isekai Fantasy 5 Classes + Live SpriteAnimator)
     let previewAnimId = null;
+    let creatorAnimator = null;
+    let creatorAnimState = 'idle';
+
+    function getIsekaiClasses() {
+      if (global.HeroConfig && global.HeroConfig.HERO_CLASSES) {
+        return global.HeroConfig.CLASS_ORDER.map((cid) => global.HeroConfig.HERO_CLASSES[cid]);
+      }
+      return [];
+    }
+
     async function openCharacterCreator() {
       switchView(createCharView);
-      try {
-        const res = await apiFetch('api/character.php?action=classes', { method: 'GET' });
-        if (Array.isArray(res.classes) && res.classes.length) {
-          classesList = res.classes;
-        }
-      } catch (_) {}
-
+      const isekai = getIsekaiClasses();
+      if (isekai.length && !isekai.some((c) => c.id === charDraft.class_type)) {
+        charDraft.class_type = 'swordsman';
+      }
       buildCreatorControls();
       startPreviewLoop();
     }
 
     function buildCreatorControls() {
-      const skinBox = document.getElementById('skinSwatches');
-      skinBox.innerHTML = '';
-      SKIN_COLORS.forEach((col) => {
-        const div = document.createElement('button');
-        div.type = 'button';
-        div.className = 'swatch' + (charDraft.skin_color === col ? ' active' : '');
-        div.style.background = col;
-        div.onclick = () => {
-          charDraft.skin_color = col;
-          buildCreatorControls();
-        };
-        skinBox.appendChild(div);
-      });
-
-      const hairStylesBox = document.getElementById('hairStyleChips');
-      hairStylesBox.innerHTML = '';
-      for (let i = 1; i <= 6; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'style-chip' + (charDraft.hair_style === i ? ' active' : '');
-        btn.textContent = '#' + i;
-        btn.onclick = () => {
-          charDraft.hair_style = i;
-          buildCreatorControls();
-        };
-        hairStylesBox.appendChild(btn);
-      }
-
-      const hairColorBox = document.getElementById('hairColorSwatches');
-      hairColorBox.innerHTML = '';
-      HAIR_COLORS.forEach((col) => {
-        const div = document.createElement('button');
-        div.type = 'button';
-        div.className = 'swatch' + (charDraft.hair_color === col ? ' active' : '');
-        div.style.background = col;
-        div.onclick = () => {
-          charDraft.hair_color = col;
-          buildCreatorControls();
-        };
-        hairColorBox.appendChild(div);
-      });
-
-      document.querySelectorAll('[data-gender]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.gender === charDraft.gender);
-        btn.onclick = () => {
-          charDraft.gender = btn.dataset.gender;
-          buildCreatorControls();
-        };
-      });
+      const isekai = getIsekaiClasses();
+      const selected = isekai.find((c) => c.id === charDraft.class_type) || isekai[0];
+      if (!selected) return;
+      charDraft.class_type = selected.id;
+      charDraft.hero_class = selected.id;
+      charDraft.hero_skin = 'hero_' + selected.id;
 
       const classContainer = document.getElementById('classCardsContainer');
-      classContainer.innerHTML = '';
-      classesList.forEach((cls) => {
-        const card = document.createElement('div');
-        card.className = 'class-card' + (charDraft.class_type === cls.id ? ' active' : '');
-        card.innerHTML = `<h4>${cls.name}</h4><p>${cls.description}</p>`;
-        card.onclick = () => {
-          charDraft.class_type = cls.id;
-          buildCreatorControls();
+      if (classContainer) {
+        classContainer.innerHTML = '';
+        isekai.forEach((cls) => {
+          const card = document.createElement('div');
+          card.className = 'class-card' + (charDraft.class_type === cls.id ? ' active' : '');
+          card.style.padding = '8px 9px';
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+              <h4 style="margin:0;font-size:12.5px;color:${cls.color};">${escapeHtml(cls.nameTh)}</h4>
+            </div>
+            <div style="font-size:10px;color:#fde047;font-weight:800;margin:2px 0;">${cls.roleTag}</div>
+            <p style="margin:0;font-size:10.5px;line-height:1.35;">${escapeHtml(cls.desc)}</p>
+          `;
+          card.onclick = () => {
+            charDraft.class_type = cls.id;
+            charDraft.hero_class = cls.id;
+            charDraft.hero_skin = 'hero_' + cls.id;
+            buildCreatorControls();
+            startPreviewLoop();
+          };
+          classContainer.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('[data-creator-anim]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.creatorAnim === creatorAnimState);
+        btn.onclick = () => {
+          creatorAnimState = btn.dataset.creatorAnim || 'idle';
+          document.querySelectorAll('[data-creator-anim]').forEach((b) => b.classList.toggle('active', b === btn));
+          if (creatorAnimator) {
+            creatorAnimator.play(creatorAnimState, { loop: creatorAnimState !== 'attack', force: true });
+          }
         };
-        classContainer.appendChild(card);
       });
 
-      const selected = classesList.find((c) => c.id === charDraft.class_type) || classesList[0];
-      document.getElementById('previewClassLabel').textContent = selected.name;
-      document.getElementById('classStatPreview').innerHTML = `
-        <div class="stat-pill"><small>HP</small><strong>${selected.hp}</strong></div>
-        <div class="stat-pill"><small>ATK</small><strong>${selected.atk}</strong></div>
-        <div class="stat-pill"><small>DEF</small><strong>${selected.def}</strong></div>
-        <div class="stat-pill"><small>AGI</small><strong>${selected.agi}</strong></div>
-        <div class="stat-pill"><small>LUK</small><strong>${selected.luk}</strong></div>
-      `;
+      const lbl = document.getElementById('previewClassLabel');
+      if (lbl) lbl.textContent = `${selected.nameTh} ${selected.roleTag}`;
+      const descEl = document.getElementById('previewClassDesc');
+      if (descEl) descEl.textContent = selected.desc;
+
+      const st = selected.baseStats || { hp: 1800, atk: 180, def: 98, spd: 110, crit: 18 };
+      const statBox = document.getElementById('classStatPreview');
+      if (statBox) {
+        statBox.innerHTML = `
+          <div class="stat-pill"><small>HP</small><strong>${st.hp}</strong></div>
+          <div class="stat-pill"><small>ATK</small><strong>${st.atk}</strong></div>
+          <div class="stat-pill"><small>DEF</small><strong>${st.def}</strong></div>
+          <div class="stat-pill"><small>SPD</small><strong>${st.spd}</strong></div>
+          <div class="stat-pill"><small>CRIT</small><strong>${st.crit}%</strong></div>
+        `;
+      }
+
+      const skBox = document.getElementById('classSkillsPreview');
+      if (skBox && Array.isArray(selected.skills)) {
+        skBox.innerHTML = selected.skills.map((s) => {
+          const rLbl = (s.target === 'ally_all' || s.target === 'ally_single') ? 'ทีม'
+            : (s.target === 'enemy_all' ? 'หมู่' : (['mage', 'support'].includes(selected.id) ? 'ระยะไกล' : 'ประชิด'));
+          return `
+            <div style="background:rgba(15,8,34,0.86);border:1px solid rgba(245,197,66,0.4);border-radius:7px;padding:5px 4px;text-align:center;" title="${escapeHtml(s.desc)}">
+              <img src="${escapeHtml(s.icon)}?v=char_create_isekai_v1" alt="" style="width:34px;height:34px;image-rendering:pixelated;border-radius:5px;">
+              <div style="font-size:10px;font-weight:800;color:#fef08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escapeHtml(s.name)}</div>
+              <div style="font-size:9px;color:#7dd3fc;">${rLbl} • ${s.isUltimate ? 'ULT' : (s.mpCost ? s.mpCost + 'MP' : '+20MP')}</div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     document.getElementById('charNameInput').addEventListener('input', (e) => {
@@ -864,16 +873,33 @@
     function startPreviewLoop() {
       if (previewAnimId) cancelAnimationFrame(previewAnimId);
       const canvas = document.getElementById('avatarPreviewCanvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      let tick = 0;
+      const heroKey = 'hero_' + (charDraft.class_type || 'swordsman');
+      creatorAnimator = (typeof global.SpriteAnimator === 'function')
+        ? new global.SpriteAnimator('heroes', heroKey)
+        : null;
+      if (creatorAnimator) {
+        creatorAnimator.play(creatorAnimState, { loop: creatorAnimState !== 'attack', force: true });
+      }
+      let lastTs = performance.now();
 
-      function render() {
-        tick++;
+      function render(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // Subtle floor grid
-        ctx.fillStyle = '#161d31';
-        ctx.fillRect(16, 126, 128, 12);
-        drawPixelAvatar(ctx, 80, 92, 5, charDraft, tick);
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = 'rgba(245, 197, 66, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(canvas.width / 2, canvas.height * 0.84, 52, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (creatorAnimator) {
+          if (creatorAnimState === 'attack' && creatorAnimator.finished) {
+            creatorAnimator.play('attack', { loop: false, force: true });
+          }
+          creatorAnimator.update(dt);
+          creatorAnimator.draw(ctx, canvas.width / 2, canvas.height * 0.86, { scale: 1.75 });
+        }
         previewAnimId = requestAnimationFrame(render);
       }
       previewAnimId = requestAnimationFrame(render);
@@ -887,8 +913,16 @@
 
       try {
         const name = document.getElementById('charNameInput').value.trim();
-        const payload = Object.assign({}, charDraft, { name });
-        const res = await apiFetch('api/character.php?action=create', {
+        const heroClass = charDraft.class_type || 'swordsman';
+        const payload = {
+          name,
+          character_name: name,
+          class_type: heroClass,
+          hero_class: heroClass,
+          hero_skin: 'hero_' + heroClass,
+          gender: 'male',
+        };
+        const res = await apiFetch('api/auth.php?action=create_character', {
           method: 'POST',
           body: JSON.stringify(payload)
         });

@@ -878,49 +878,39 @@
       <div id="createCharAlert" class="alert-box"></div>
 
       <form id="createCharForm" class="creator-grid">
-        <div class="preview-stage">
-          <canvas id="avatarPreviewCanvas" width="160" height="160"></canvas>
+        <div class="preview-stage" style="justify-content:space-between; gap:10px;">
+          <canvas id="avatarPreviewCanvas" width="192" height="192" style="width:180px; height:180px; image-rendering:pixelated; background:radial-gradient(circle at 50% 60%, #26164a 0%, #0d081c 80%); border:2px solid #f5c542; border-radius:10px;"></canvas>
           <div style="text-align:center;">
-            <div id="previewNameLabel" style="font-weight:700; font-size:16px; color:#fbbf24;">นักรบหน้าใหม่</div>
-            <div id="previewClassLabel" style="font-size:12px; color:#9ca3af;">Artillery Gunner</div>
+            <div id="previewNameLabel" style="font-weight:800; font-size:17px; color:#fbbf24;">นักรบหน้าใหม่</div>
+            <div id="previewClassLabel" style="font-size:12.5px; color:#7dd3fc; font-weight:700; margin-top:2px;">ไคโตะ • ผู้กล้าคมดาบสุริยัน [SWORDSMAN]</div>
           </div>
-
-          <div class="form-group" style="width:100%; margin-bottom:0;">
-            <label>เพศ (Gender)</label>
-            <div class="swatch-row">
-              <button type="button" class="style-chip active" data-gender="male"><img src="images/icon_male.png" class="ui-icon ui-icon-sm" alt=""> ชาย</button>
-              <button type="button" class="style-chip" data-gender="female"><img src="images/icon_female.png" class="ui-icon ui-icon-sm" alt=""> หญิง</button>
-            </div>
+          <div style="display:flex; gap:6px; width:100%; justify-content:center;">
+            <button type="button" class="style-chip active" data-creator-anim="idle" style="flex:1;">Idle</button>
+            <button type="button" class="style-chip" data-creator-anim="walk" style="flex:1;">Walk</button>
+            <button type="button" class="style-chip" data-creator-anim="attack" style="flex:1;">Attack</button>
           </div>
-
-          <div class="form-group" style="width:100%; margin-bottom:0;">
-            <label>สีผิว (Skin Tone)</label>
-            <div class="swatch-row" id="skinSwatches"></div>
-          </div>
-
-          <div class="form-group" style="width:100%; margin-bottom:0;">
-            <label>ทรงผม (Hair Style)</label>
-            <div class="swatch-row" id="hairStyleChips"></div>
-          </div>
-
-          <div class="form-group" style="width:100%; margin-bottom:0;">
-            <label>สีผม (Hair Color)</label>
-            <div class="swatch-row" id="hairColorSwatches"></div>
+          <div id="previewClassDesc" style="font-size:11.5px; color:#cbd5e1; text-align:center; line-height:1.45; background:rgba(15,8,34,0.75); border:1px solid rgba(245,197,66,0.35); border-radius:8px; padding:8px 10px;">
+            เลือกสายอาชีพเพื่อดูตัวอย่างแอนิเมชันและสกิล 5 ท่า
           </div>
         </div>
 
-        <div>
-          <div class="form-group">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="form-group" style="margin-bottom:0;">
             <label for="charNameInput">ชื่อตัวละคร (2-20 ตัวอักษร, ไทย/อังกฤษ)</label>
             <input id="charNameInput" class="pixel-input" type="text" maxlength="20" placeholder="ตั้งชื่อฮีโร่ของคุณ..." required>
           </div>
 
-          <div class="form-group">
-            <label>เลือกสายอาชีพเริ่มต้น</label>
-            <div class="class-cards" id="classCardsContainer"></div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>เลือกสายอาชีพเริ่มต้น (5 สายอาชีพ Isekai Fantasy)</label>
+            <div class="class-cards" id="classCardsContainer" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;"></div>
           </div>
 
-          <div class="stat-preview-grid" id="classStatPreview"></div>
+          <div class="stat-preview-grid" id="classStatPreview" style="margin:0;"></div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>สกิลประจำอาชีพ 5 ท่า (5-Skill Set Preview)</label>
+            <div id="classSkillsPreview" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px;"></div>
+          </div>
 
           <button type="submit" class="pixel-btn" id="createCharSubmitBtn">
             ยืนยันสร้างตัวละคร &amp; เข้าสู่เมือง!
@@ -970,9 +960,12 @@
     </section>
   </div>
 
-  <script src="js/audio.js?v=starter_cfg_v1"></script>
-  <script src="js/weaponConfig.js?v=starter_cfg_v1"></script>
-  <script src="js/auth.js?v=starter_cfg_v1"></script>
+  <script src="js/audio.js?v=char_create_isekai_v1"></script>
+  <script src="js/assetManifest.js?v=char_create_isekai_v1"></script>
+  <script src="js/spriteAnimator.js?v=char_create_isekai_v1"></script>
+  <script src="js/heroConfig.js?v=char_create_isekai_v1"></script>
+  <script src="js/weaponConfig.js?v=char_create_isekai_v1"></script>
+  <script src="js/auth.js?v=char_create_isekai_v1"></script>
   <script>
     (function () {
       var eyeBtn = document.getElementById('loginTogglePwd');
