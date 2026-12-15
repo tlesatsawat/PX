@@ -339,107 +339,99 @@
         });
       } else {
         const dId = (this.dungeon && this.dungeon.id) || 'slime_forest';
-        const bossKey = BOSS_MAP_BY_DUNGEON[dId] || CURATED_BOSS_KEYS[0];
-        const bossName = (this.dungeon && this.dungeon.name) || 'ราชาปีศาจสไลม์';
-        const bossHp = Math.round(playerBaseHp * 2.6 * diffMult);
-        const bossAtk = Math.round(playerBaseAtk * 0.92 * diffMult);
-        const bossDef = Math.round(playerBaseDef * 0.9 * diffMult);
-        const minHp = Math.round(playerBaseHp * 0.85 * diffMult);
+        const ds = global.DungeonDataStore;
+        const plan = (this.dungeon && Array.isArray(this.dungeon.waves) && this.dungeon.waves.length && this.dungeon.bossKey)
+          ? {
+              bossKey: this.dungeon.bossKey,
+              bossName: this.dungeon.bossName || this.dungeon.name,
+              stageBg: this.dungeon.stageBg || this.stageBg,
+              waves: this.dungeon.waves,
+            }
+          : (ds && typeof ds.getDungeonWavePlan === 'function' ? ds.getDungeonWavePlan(dId) : {
+              bossKey: BOSS_MAP_BY_DUNGEON[dId] || CURATED_BOSS_KEYS[0],
+              bossName: (this.dungeon && this.dungeon.name) || 'ราชาสไลม์ปีศาจ',
+              stageBg: 'assets/pve_stages/stage_elder_forest.png',
+              waves: [{ label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: BOSS_MAP_BY_DUNGEON[dId] || CURATED_BOSS_KEYS[0], name: 'บอสใหญ่', isBoss: true, hpMul: 2.6 }] }],
+            });
 
-        const ex1 = 830, ex2 = 975, exBoss = 1170;
-        this.enemies = [
-          {
-            id: 'enemy_m1',
-            side: 'enemy',
-            isBoss: false,
-            name: 'ก๊อบลินนักรบ',
-            level: Number(myChar.level || 15),
-            heroClass: 'assassin',
-            classDef: HC.getClass('assassin'),
-            hp: minHp,
-            maxHp: minHp,
-            mp: 60,
-            maxMp: 100,
-            rage: 0,
-            maxRage: 100,
-            energy: 100,
-            maxEnergy: 100,
-            atk: Math.round(bossAtk * 0.65),
-            def: Math.round(bossDef * 0.65),
-            spd: 104,
-            crit: 12,
-            delay: 590,
-            statuses: { taunt: 0, shield: 0, atkUp: 0, burn: 0, frozen: 0 },
-            animator: new global.SpriteAnimator('monsters', CURATED_MONSTER_KEYS[0]),
-            scale: 1.35,
-            facing: -1,
-            x: ex1,
-            y: getGroundY(ex1),
-            walkBob: 0,
-          },
-          {
-            id: 'enemy_m2',
-            side: 'enemy',
-            isBoss: false,
-            name: 'โครงกระดูกองครักษ์',
-            level: Number(myChar.level || 15),
-            heroClass: 'tank',
-            classDef: HC.getClass('tank'),
-            hp: Math.round(minHp * 1.1),
-            maxHp: Math.round(minHp * 1.1),
-            mp: 60,
-            maxMp: 100,
-            rage: 0,
-            maxRage: 100,
-            energy: 100,
-            maxEnergy: 100,
-            atk: Math.round(bossAtk * 0.6),
-            def: Math.round(bossDef * 0.8),
-            spd: 92,
-            crit: 8,
-            delay: 680,
-            statuses: { taunt: 0, shield: 0, atkUp: 0, burn: 0, frozen: 0 },
-            animator: new global.SpriteAnimator('monsters', CURATED_MONSTER_KEYS[2]),
-            scale: 1.35,
-            facing: -1,
-            x: ex2,
-            y: getGroundY(ex2),
-            walkBob: 0,
-          },
-          {
-            id: 'enemy_boss',
-            side: 'enemy',
-            isBoss: true,
-            name: bossName,
-            level: Number(myChar.level || 15) + 3,
-            heroClass: 'swordsman',
-            classDef: HC.getClass('swordsman'),
-            hp: bossHp,
-            maxHp: bossHp,
-            mp: 100,
-            maxMp: 100,
-            rage: 0,
-            maxRage: 100,
-            energy: 100,
-            maxEnergy: 100,
-            atk: bossAtk,
-            def: bossDef,
-            spd: 98,
-            crit: 14,
-            delay: 640,
-            statuses: { taunt: 0, shield: 0, atkUp: 0, burn: 0, frozen: 0 },
-            animator: new global.SpriteAnimator('bosses', bossKey),
-            scale: 1.32,
-            facing: -1,
-            x: exBoss,
-            y: getGroundY(exBoss),
-            walkBob: 0,
-          },
-        ];
+        this.stageBg = plan.stageBg || this.stageBg;
+        this.bossName = plan.bossName || 'บอสใหญ่';
+        this.waves = plan.waves || [];
+        this.currentWave = 0;
+        this._waveBase = {
+          playerBaseHp,
+          playerBaseAtk,
+          playerBaseDef,
+          diffMult,
+          charLevel: Number(myChar.level || 15),
+        };
+        this._spawnWave(0);
       }
 
       this.selectedEnemyId = this.enemies[0] ? this.enemies[0].id : null;
       this.selectedAllyId = this.allies[0] ? this.allies[0].id : null;
+    }
+
+    _spawnWave(waveIdx) {
+      const HC = global.HeroConfig;
+      const wDef = this.waves[waveIdx] || this.waves[this.waves.length - 1];
+      const cfg = this._waveBase || { playerBaseHp: 2000, playerBaseAtk: 220, playerBaseDef: 100, diffMult: 1.0, charLevel: 15 };
+      const list = (wDef && Array.isArray(wDef.enemies)) ? wDef.enemies : [];
+      const baseAtk = Math.round(cfg.playerBaseAtk * 0.86 * cfg.diffMult);
+      const baseDef = Math.round(cfg.playerBaseDef * 0.85 * cfg.diffMult);
+      const slotXs = [860, 1000, 1145, 1280];
+
+      this.enemies = list.map((spec, idx) => {
+        const isBoss = Boolean(spec.isBoss);
+        const cat = isBoss ? 'bosses' : 'monsters';
+        const key = spec.key || (isBoss ? 'boss_demon_slime' : 'monster_goblin');
+        const hp = Math.max(250, Math.round(cfg.playerBaseHp * Number(spec.hpMul || (isBoss ? 2.6 : 0.85)) * cfg.diffMult));
+        const ex = isBoss ? Math.max(1080, slotXs[Math.min(idx, slotXs.length - 1)]) : (slotXs[idx % slotXs.length] || 960);
+        const clsId = isBoss ? 'swordsman' : (idx % 2 === 0 ? 'assassin' : 'tank');
+        return {
+          id: `w${waveIdx}_enemy_${idx}`,
+          side: 'enemy',
+          isBoss,
+          isDead: false,
+          name: spec.name || (isBoss ? this.bossName : 'มอนสเตอร์'),
+          level: cfg.charLevel + (isBoss ? 3 : waveIdx),
+          heroClass: clsId,
+          classDef: HC.getClass(clsId),
+          hp,
+          maxHp: hp,
+          mp: isBoss ? 100 : 60,
+          maxMp: 100,
+          rage: 0,
+          maxRage: 100,
+          energy: 100,
+          maxEnergy: 100,
+          atk: Math.round(baseAtk * (isBoss ? 1.05 : 0.65)),
+          def: Math.round(baseDef * (isBoss ? 1.0 : 0.7)),
+          spd: isBoss ? 98 : (92 + (idx % 3) * 6),
+          crit: isBoss ? 15 : 10,
+          delay: 560 + idx * 75,
+          statuses: { taunt: 0, shield: 0, atkUp: 0, burn: 0, frozen: 0 },
+          animator: new global.SpriteAnimator(cat, key),
+          scale: isBoss ? 1.32 : 1.35,
+          facing: -1,
+          x: ex,
+          y: getGroundY(ex),
+          walkBob: 0,
+        };
+      });
+      this.selectedEnemyId = this.enemies[0] ? this.enemies[0].id : null;
+    }
+
+    _showWaveBanner(text, isBoss = false) {
+      const old = document.getElementById('isekai-wave-banner');
+      if (old) old.remove();
+      const sg = document.getElementById('screen-game') || document.body;
+      const el = document.createElement('div');
+      el.id = 'isekai-wave-banner';
+      el.className = `isekai-wave-banner ${isBoss ? 'is-boss' : ''}`;
+      el.textContent = text;
+      sg.appendChild(el);
+      this._schedule(() => { if (el && el.parentNode) el.remove(); }, 1650);
     }
 
     _mountBattleUI() {
@@ -571,6 +563,34 @@
       this._renderTopQueue();
 
       if (aliveEnemies.length === 0) {
+        // Multi-Wave Progression: if more waves remain, advance to next wave instead of ending battle!
+        if (this.mode === 'dungeon' && Array.isArray(this.waves) && this.currentWave + 1 < this.waves.length) {
+          this.isBusy = true;
+          this.moveDir = 0;
+          this.currentWave += 1;
+          const totalW = this.waves.length;
+          const isFinalBoss = this.currentWave + 1 >= totalW;
+          // Restore MP +25 & Energy 100/100 for surviving party members
+          aliveAllies.forEach((a) => {
+            a.mp = Math.min(a.maxMp, a.mp + 25);
+            a.energy = a.maxEnergy;
+            this._spawnFloatingText(a.x, a.y - 98, '+25 MP', '#38bdf8', 15);
+          });
+          this._showWaveBanner(
+            isFinalBoss
+              ? `WARNING! บอสใหญ่ [${this.bossName || 'BOSS'}] ปรากฏตัว!`
+              : `WAVE ${this.currentWave + 1} / ${totalW} — ศัตรูระลอกใหม่บุกเข้ามาแล้ว!`,
+            isFinalBoss
+          );
+          this._renderSkillDeck();
+          this._schedule(() => {
+            this._spawnWave(this.currentWave);
+            this._renderTopQueue();
+            this.isBusy = false;
+            this._pickNextTurn();
+          }, 1500);
+          return true;
+        }
         this.isBusy = true;
         this.moveDir = 0;
         this._renderSkillDeck();
@@ -990,9 +1010,16 @@
           <span>${isCur ? 'NOW' : (u.side === 'ally' ? u.classDef.roleTag.replace(/[\[\]]/g, '').slice(0, 3) : 'FOE')}</span>
         </div>`;
       }).join('');
+      const totalW = (this.mode === 'dungeon' && Array.isArray(this.waves)) ? this.waves.length : 0;
+      const curW = (this.currentWave || 0) + 1;
+      const isBossWave = totalW > 0 && curW >= totalW;
+      const waveBadge = totalW > 1
+        ? `<span class="itq-wave-badge ${isBossWave ? 'is-boss' : ''}">${isBossWave ? 'FINAL WAVE • BOSS' : `WAVE ${curW} / ${totalW}`}</span>`
+        : '';
       const synBadge = this.synergyActive ? `<div class="itq-synergy-pill">สมดุลปาร์ตี้ Isekai: ATK/DEF/HP +10%</div>` : '';
       qBar.innerHTML = `
         <div class="itq-row">
+          ${waveBadge}
           <span class="itq-round">TURN ${this.round}</span>
           <div class="itq-chips">${chips}</div>
           <button type="button" class="rpg-btn rpg-btn-danger itq-exit-btn" onclick="if(window.BoomZGame) window.BoomZGame.destroy(); if(typeof showScreen==='function') showScreen('screen-lobby');">ออก</button>

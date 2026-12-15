@@ -589,8 +589,16 @@
   function startBattleFromRoom() {
     if (!room) return;
     const ds = window.DungeonDataStore;
-    const dungeon = room.dungeon || (ds && room.dungeon_id ? ds.getDungeon(room.dungeon_id) : null);
-    if (!dungeon) { alertBox('ไม่พบข้อมูลดันเจี้ยน', 'กรุณากลับไปเลือกด่านใหม่อีกครั้ง'); return; }
+    const resolvedId = room.dungeon_id || (room.dungeon && room.dungeon.id) || 'slime_forest';
+    const baseDungeon = (ds && ds.getDungeon(resolvedId)) || room.dungeon || null;
+    if (!baseDungeon) { alertBox('ไม่พบข้อมูลดันเจี้ยน', 'กรุณากลับไปเลือกด่านใหม่อีกครั้ง'); return; }
+    const wavePlan = (ds && typeof ds.getDungeonWavePlan === 'function') ? ds.getDungeonWavePlan(baseDungeon.id) : null;
+    const dungeon = Object.assign({}, baseDungeon, wavePlan ? {
+      bossKey: wavePlan.bossKey,
+      bossName: wavePlan.bossName,
+      stageBg: wavePlan.stageBg,
+      waves: wavePlan.waves,
+    } : {});
     stopPolling();
     closeRoomModal();
     closeLobby();

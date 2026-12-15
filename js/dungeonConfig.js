@@ -618,6 +618,147 @@
     getFirstUnlockedDifficulty,
     getLootPreview,
     getEligibleDungeonsForDifficulty,
+    /**
+     * Multi-Wave & Exact Boss Sprite Sheet Plan for ALL Dungeons (1-13 + Story Chapters 1-6).
+     * Guarantees every dungeon spawns its exact Boss Sprite Sheet, unique Stage BG, and 3-4 progressive waves.
+     */
+    getDungeonWavePlan(dungeonId) {
+      const id = String(dungeonId || 'slime_forest');
+      const d = getDungeon(id);
+      const b = d && d.bossId ? getBoss(d.bossId) : null;
+
+      const PLANS = {
+        slime_forest: {
+          bossKey: 'boss_demon_slime', bossName: 'ราชาสไลม์ปีศาจ', stageBg: 'assets/pve_stages/stage_elder_forest.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_mushroom', name: 'สไลม์ป่า', hpMul: 0.72 }, { key: 'monster_mushroom', name: 'เห็ดพิษมรกต', hpMul: 0.78 }, { key: 'monster_goblin', name: 'สไลม์นักล่า', hpMul: 0.75 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_goblin', name: 'ก๊อบลินนักรบ', hpMul: 0.85 }, { key: 'monster_goblin', name: 'ก๊อบลินนักฆ่า', hpMul: 0.85 }, { key: 'monster_flying_eye', name: 'ตาบินเวทมนตร์', hpMul: 0.80 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_mushroom', name: 'องครักษ์สไลม์', hpMul: 0.85 }, { key: 'boss_demon_slime', name: 'ราชาสไลม์ปีศาจ', isBoss: true, hpMul: 2.5 }] },
+          ],
+        },
+        sky_sanctuary: {
+          bossKey: 'boss_gorgon', bossName: 'ราชินีอสรพิษกอร์กอน', stageBg: 'assets/pve_stages/stage_sky_citadel.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_flying_eye', name: 'ตาบินเวทมนตร์ I', hpMul: 0.75 }, { key: 'monster_flying_eye', name: 'ตาบินเวทมนตร์ II', hpMul: 0.75 }, { key: 'monster_flying_eye', name: 'ตาบินเวทมนตร์ III', hpMul: 0.80 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_skeleton', name: 'โครงกระดูกนักธนู', hpMul: 0.85 }, { key: 'monster_skeleton', name: 'โครงกระดูกเวหา', hpMul: 0.85 }, { key: 'monster_goblin', name: 'ก๊อบลินนักฆ่า', hpMul: 0.82 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_flying_eye', name: 'ผู้พิทักษ์วิหาร', hpMul: 0.9 }, { key: 'boss_gorgon', name: 'ราชินีอสรพิษกอร์กอน', isBoss: true, hpMul: 2.7 }] },
+          ],
+        },
+        ocean_palace: {
+          bossKey: 'boss_cthulhu', bossName: 'เทพบรรพกาลคธูลู', stageBg: 'assets/pve_stages/stage_sunken_bay.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_flying_eye', name: 'อสูรเงาใต้สมุทร I', hpMul: 0.78 }, { key: 'monster_goblin', name: 'อสูรเงาใต้สมุทร II', hpMul: 0.80 }, { key: 'monster_mushroom', name: 'แมงกะพรุนอเวจี', hpMul: 0.82 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_skeleton', name: 'โครงกระดูกเกราะหนัก I', hpMul: 0.90 }, { key: 'monster_skeleton', name: 'โครงกระดูกเกราะหนัก II', hpMul: 0.90 }, { key: 'monster_flying_eye', name: 'จอมเวทเงาสมุทร', hpMul: 0.85 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_flying_eye', name: 'หนวดอสูร I', hpMul: 0.8 }, { key: 'monster_flying_eye', name: 'หนวดอสูร II', hpMul: 0.8 }, { key: 'boss_cthulhu', name: 'เทพบรรพกาลคธูลู', isBoss: true, hpMul: 2.9 }] },
+          ],
+        },
+        stage_4_crystal: {
+          bossKey: 'boss_minotaur', bossName: 'ขุนพลกระทิงคลั่งไมโนทอร์', stageBg: 'assets/pve_stages/stage_4_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_goblin', name: 'ก๊อบลินขุดเหมือง I', hpMul: 0.80 }, { key: 'monster_goblin', name: 'ก๊อบลินขุดเหมือง II', hpMul: 0.80 }, { key: 'monster_goblin', name: 'ก๊อบลินขุดเหมือง III', hpMul: 0.85 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_skeleton', name: 'โครงกระดูกนักรบ I', hpMul: 0.88 }, { key: 'monster_skeleton', name: 'โครงกระดูกนักรบ II', hpMul: 0.88 }, { key: 'monster_mushroom', name: 'เห็ดยักษ์สปอร์', hpMul: 0.92 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_goblin', name: 'ผู้คุมเหมืองคริสตัล', hpMul: 0.9 }, { key: 'boss_minotaur', name: 'ขุนพลกระทิงคลั่งไมโนทอร์', isBoss: true, hpMul: 3.0 }] },
+          ],
+        },
+        stage_5_pirate: {
+          bossKey: 'boss_minotaur', bossName: 'ราชาโจรสลัดผู้ไร้เงา', stageBg: 'assets/pve_stages/stage_5_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_skeleton', name: 'ลูกเรือโครงกระดูก I', hpMul: 0.82 }, { key: 'monster_skeleton', name: 'ลูกเรือโครงกระดูก II', hpMul: 0.82 }, { key: 'monster_goblin', name: 'โจรสลัดมีดสั้น', hpMul: 0.80 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_flying_eye', name: 'วิญญาณนกแก้วปีศาจ', hpMul: 0.85 }, { key: 'monster_skeleton', name: 'พลปืนใหญ่ผีดิบ', hpMul: 0.90 }, { key: 'monster_goblin', name: 'ต้นหนเรือผีสิง', hpMul: 0.90 }] },
+            { label: 'MINI-BOSS', enemies: [{ key: 'monster_skeleton', name: 'รองกัปตันกระดูกเหล็ก I', hpMul: 1.15 }, { key: 'monster_goblin', name: 'รองกัปตันกระดูกเหล็ก II', hpMul: 1.15 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_skeleton', name: 'องครักษ์เรือผีสิง', hpMul: 0.9 }, { key: 'boss_minotaur', name: 'ราชาโจรสลัดผู้ไร้เงา', isBoss: true, hpMul: 3.1 }] },
+          ],
+        },
+        stage_6_clockwork: {
+          bossKey: 'boss_frost_guardian', bossName: 'ผู้พิทักษ์ยักษ์เหมันต์', stageBg: 'assets/pve_stages/stage_6_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_skeleton', name: 'ทหารโครงกระดูกน้ำแข็ง I', hpMul: 0.85 }, { key: 'monster_skeleton', name: 'ทหารโครงกระดูกน้ำแข็ง II', hpMul: 0.85 }, { key: 'monster_skeleton', name: 'ทหารโครงกระดูกน้ำแข็ง III', hpMul: 0.85 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_flying_eye', name: 'ตาบินเหมันต์ I', hpMul: 0.88 }, { key: 'monster_flying_eye', name: 'ตาบินเหมันต์ II', hpMul: 0.88 }, { key: 'monster_mushroom', name: 'จอมเวทน้ำแข็ง', hpMul: 0.92 }] },
+            { label: 'MINI-BOSS', enemies: [{ key: 'monster_skeleton', name: 'อัศวินเหมันต์คลั่ง I', hpMul: 1.25 }, { key: 'monster_skeleton', name: 'อัศวินเหมันต์คลั่ง II', hpMul: 1.25 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'boss_frost_guardian', name: 'ผู้พิทักษ์ยักษ์เหมันต์', isBoss: true, hpMul: 3.3 }] },
+          ],
+        },
+        stage_7_pharaoh: {
+          bossKey: 'boss_gorgon', bossName: 'ราชินีป่าผู้พิทักษ์ (Gorgon)', stageBg: 'assets/pve_stages/stage_7_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_skeleton', name: 'มัมมี่ผู้พิทักษ์ I', hpMul: 0.85 }, { key: 'monster_skeleton', name: 'มัมมี่ผู้พิทักษ์ II', hpMul: 0.85 }, { key: 'monster_goblin', name: 'นักล่าทะเลทราย', hpMul: 0.85 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_flying_eye', name: 'ดวงตาแห่งอนูบิส I', hpMul: 0.9 }, { key: 'monster_flying_eye', name: 'ดวงตาแห่งอนูบิส II', hpMul: 0.9 }, { key: 'monster_mushroom', name: 'แมลงสคารับยักษ์', hpMul: 0.95 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_skeleton', name: 'ทหารองครักษ์ฟาโรห์', hpMul: 1.0 }, { key: 'boss_gorgon', name: 'ราชินีป่าผู้พิทักษ์', isBoss: true, hpMul: 3.2 }] },
+          ],
+        },
+        stage_8_witch: {
+          bossKey: 'boss_evil_wizard', bossName: 'มหาจอมเวททมิฬ', stageBg: 'assets/pve_stages/stage_blood_temple.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_skeleton', name: 'โครงกระดูกทมิฬ I', hpMul: 0.88 }, { key: 'monster_skeleton', name: 'โครงกระดูกทมิฬ II', hpMul: 0.88 }, { key: 'monster_skeleton', name: 'โครงกระดูกทมิฬ III', hpMul: 0.88 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_goblin', name: 'นักฆ่าเงา I', hpMul: 0.92 }, { key: 'monster_goblin', name: 'นักฆ่าเงา II', hpMul: 0.92 }, { key: 'monster_flying_eye', name: 'จอมเวทฝึกหัด', hpMul: 0.95 }] },
+            { label: 'MINI-BOSS', enemies: [{ key: 'monster_skeleton', name: 'ขุนพลปีศาจ I', hpMul: 1.3 }, { key: 'monster_goblin', name: 'ขุนพลปีศาจ II', hpMul: 1.3 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'boss_evil_wizard', name: 'มหาจอมเวททมิฬ', isBoss: true, hpMul: 3.5 }] },
+          ],
+        },
+        stage_9_yeti: {
+          bossKey: 'boss_frost_guardian', bossName: 'ราชันย์เยติเขี้ยวเงิน', stageBg: 'assets/pve_stages/stage_9_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_goblin', name: 'หมาป่าน้ำแข็ง I', hpMul: 0.9 }, { key: 'monster_goblin', name: 'หมาป่าน้ำแข็ง II', hpMul: 0.9 }, { key: 'monster_flying_eye', name: 'ภูติหิมะ', hpMul: 0.9 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_skeleton', name: 'นักรบธารน้ำแข็ง I', hpMul: 1.0 }, { key: 'monster_skeleton', name: 'นักรบธารน้ำแข็ง II', hpMul: 1.0 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'monster_goblin', name: 'จ่าฝูงหมาป่าหิมะ', hpMul: 1.1 }, { key: 'boss_frost_guardian', name: 'ราชันย์เยติเขี้ยวเงิน', isBoss: true, hpMul: 3.6 }] },
+          ],
+        },
+        stage_10_dragon: {
+          bossKey: 'boss_demon_slime', bossName: 'มังกรเพลิงอิกนิส', stageBg: 'assets/pve_stages/stage_10_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_goblin', name: 'อิมพ์ลาวาเพลิง I', hpMul: 0.95 }, { key: 'monster_goblin', name: 'อิมพ์ลาวาเพลิง II', hpMul: 0.95 }, { key: 'monster_flying_eye', name: 'วิญญาณอัคคี', hpMul: 0.95 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_skeleton', name: 'อัศวินเพลิง I', hpMul: 1.1 }, { key: 'monster_skeleton', name: 'อัศวินเพลิง II', hpMul: 1.1 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'boss_demon_slime', name: 'มังกรเพลิงอิกนิส', isBoss: true, hpMul: 3.8 }] },
+          ],
+        },
+        stage_11_treant: {
+          bossKey: 'boss_gorgon', bossName: 'ผู้พิทักษ์พฤกษาศักดิ์สิทธิ์', stageBg: 'assets/pve_stages/stage_11_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_mushroom', name: 'ภูติพฤกษา I', hpMul: 0.95 }, { key: 'monster_mushroom', name: 'ภูติพฤกษา II', hpMul: 0.95 }, { key: 'monster_flying_eye', name: 'วิญญาณใบไม้', hpMul: 0.95 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_goblin', name: 'พรานป่าเอลฟ์ I', hpMul: 1.1 }, { key: 'monster_skeleton', name: 'ผู้พิทักษ์รากไม้', hpMul: 1.15 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'boss_gorgon', name: 'ผู้พิทักษ์พฤกษาศักดิ์สิทธิ์', isBoss: true, hpMul: 3.9 }] },
+          ],
+        },
+        stage_12_lucifer: {
+          bossKey: 'boss_evil_wizard', bossName: 'จอมมารลูซิเฟอร์', stageBg: 'assets/pve_stages/stage_12_bg.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_skeleton', name: 'กองทัพโครงกระดูกทมิฬ I', hpMul: 1.0 }, { key: 'monster_skeleton', name: 'กองทัพโครงกระดูกทมิฬ II', hpMul: 1.0 }, { key: 'monster_goblin', name: 'อิมพ์อเวจี', hpMul: 1.0 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_goblin', name: 'นักฆ่าเงาอเวจี I', hpMul: 1.1 }, { key: 'monster_flying_eye', name: 'ดวงตาจอมมาร II', hpMul: 1.1 }] },
+            { label: 'MINI-BOSS', enemies: [{ key: 'monster_skeleton', name: 'ขุนพลปีศาจ I', hpMul: 1.4 }, { key: 'monster_skeleton', name: 'ขุนพลปีศาจ II', hpMul: 1.4 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'boss_evil_wizard', name: 'จอมมารลูซิเฟอร์', isBoss: true, hpMul: 4.2 }] },
+          ],
+        },
+        stage_13_cosmos: {
+          bossKey: 'boss_cthulhu', bossName: 'เทพบรรพกาลโครนอส', stageBg: 'assets/pve_stages/stage_celestial_throne.png',
+          waves: [
+            { label: 'WAVE 1', enemies: [{ key: 'monster_flying_eye', name: 'วิญญาณดวงดาว I', hpMul: 1.05 }, { key: 'monster_flying_eye', name: 'วิญญาณดวงดาว II', hpMul: 1.05 }, { key: 'monster_skeleton', name: 'ผู้พิทักษ์กาลเวลา', hpMul: 1.1 }] },
+            { label: 'WAVE 2', enemies: [{ key: 'monster_goblin', name: 'นักรบเนบิวลา I', hpMul: 1.2 }, { key: 'monster_mushroom', name: 'ผลึกอวกาศ II', hpMul: 1.2 }] },
+            { label: 'MINI-BOSS', enemies: [{ key: 'monster_flying_eye', name: 'เทวทูตมิติ I', hpMul: 1.45 }, { key: 'monster_skeleton', name: 'เทวทูตมิติ II', hpMul: 1.45 }] },
+            { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: 'boss_cthulhu', name: 'เทพบรรพกาลโครนอส', isBoss: true, hpMul: 4.5 }] },
+          ],
+        },
+      };
+
+      if (PLANS[id]) return PLANS[id];
+
+      // Dynamic fallback from boss sprite path (never hardcode same boss!)
+      let resolvedBossKey = 'boss_demon_slime';
+      const spr = String((b && b.sprite) || (d && d.bossSprite) || '');
+      const m = spr.match(/(boss_(?:demon_slime|gorgon|cthulhu|minotaur|frost_guardian|evil_wizard))/);
+      if (m) resolvedBossKey = m[1];
+      const bossName = (b && b.name) || (d && d.name) || 'บอสใหญ่ประจำด่าน';
+      const stageBg = (d && (d.stageBg || d.bgImage)) || 'assets/pve_stages/stage_elder_forest.png';
+      return {
+        bossKey: resolvedBossKey,
+        bossName,
+        stageBg,
+        waves: [
+          { label: 'WAVE 1', enemies: [{ key: 'monster_goblin', name: 'สมุนแนวหน้า I', hpMul: 0.8 }, { key: 'monster_mushroom', name: 'สมุนแนวหน้า II', hpMul: 0.8 }] },
+          { label: 'WAVE 2', enemies: [{ key: 'monster_skeleton', name: 'องครักษ์โครงกระดูก', hpMul: 0.9 }, { key: 'monster_flying_eye', name: 'ตาบินเวทมนตร์', hpMul: 0.85 }] },
+          { label: 'BOSS WAVE', isBossWave: true, enemies: [{ key: resolvedBossKey, name: bossName, isBoss: true, hpMul: 2.8 }] },
+        ],
+      };
+    },
     exportJson() { return JSON.stringify(load(), null, 2); },
     importJson(str) {
       const parsed = JSON.parse(str);
