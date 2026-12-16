@@ -9356,3 +9356,140 @@ html, body {
 .hw-skill-sub {
   font-size: clamp(10px, 1.45dvh, 13px) !important;
 }
+
+/* =========================================================================
+   MANASOUL PIXEL ART GUI KIT (9-Slice Panels, Buttons, Tabs, 9 Slot Frames)
+   ========================================================================= */
+.ms-panel,
+.modal-overlay .modal-box,
+.pb-modal-frame,
+.hw-modal {
+  border-style: solid !important;
+  border-width: 16px !important;
+  border-image-source: url('../assets/ui/9slice/panel_primary.png?v=manasoul_gui_v1') !important;
+  border-image-slice: 16 fill !important;
+  border-image-width: 16px !important;
+  border-image-repeat: stretch !important;
+  image-rendering: pixelated;
+}
+.ms-header,
+.modal-overlay .modal-header {
+  border-style: solid !important;
+  border-width: 8px 16px !important;
+  border-image-source: url('../assets/ui/9slice/header_banner.png?v=manasoul_gui_v1') !important;
+  border-image-slice: 8 16 fill !important;
+  border-image-width: 8px 16px !important;
+  border-image-repeat: stretch !important;
+  image-rendering: pixelated;
+}
+.ms-tab,
+#modal-shop .shop-cat-btn,
+#modal-inventory .inv-tab-btn {
+  border-style: solid !important;
+  border-width: 6px 10px !important;
+  border-image-source: url('../assets/ui/9slice/tab_normal.png?v=manasoul_gui_v1') !important;
+  border-image-slice: 6 10 fill !important;
+  border-image-width: 6px 10px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  image-rendering: pixelated;
+}
+.ms-tab.active,
+#modal-shop .shop-cat-btn.active,
+#modal-inventory .inv-tab-btn.active {
+  border-image-source: url('../assets/ui/9slice/tab_active.png?v=manasoul_gui_v1') !important;
+  color: #fef08a !important;
+}
+.ms-btn-gold,
+.rpg-btn-gold,
+.shop-btn-buy {
+  border-style: solid !important;
+  border-width: 6px 12px !important;
+  border-image-source: url('../assets/ui/9slice/btn_gold_normal.png?v=manasoul_gui_v1') !important;
+  border-image-slice: 8 14 fill !important;
+  border-image-width: 6px 12px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px #000 !important;
+  image-rendering: pixelated;
+}
+.ms-btn-gold:active,
+.rpg-btn-gold:active,
+.shop-btn-buy:active {
+  border-image-source: url('../assets/ui/9slice/btn_gold_pressed.png?v=manasoul_gui_v1') !important;
+}
+.ms-btn-blue,
+.rpg-btn-primary {
+  border-style: solid !important;
+  border-width: 6px 12px !important;
+  border-image-source: url('../assets/ui/9slice/btn_blue_normal.png?v=manasoul_gui_v1') !important;
+  border-image-slice: 8 14 fill !important;
+  border-image-width: 6px 12px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #fff !important;
+  image-rendering: pixelated;
+}
+.ms-btn-blue:active,
+.rpg-btn-primary:active {
+  border-image-source: url('../assets/ui/9slice/btn_blue_pressed.png?v=manasoul_gui_v1') !important;
+}
+.ms-btn-dark,
+.rpg-btn-secondary {
+  border-style: solid !important;
+  border-width: 6px 12px !important;
+  border-image-source: url('../assets/ui/9slice/btn_dark_normal.png?v=manasoul_gui_v1') !important;
+  border-image-slice: 8 14 fill !important;
+  border-image-width: 6px 12px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #e2e8f0 !important;
+  image-rendering: pixelated;
+}
+.ms-btn-dark:active,
+.rpg-btn-secondary:active {
+  border-image-source: url('../assets/ui/9slice/btn_dark_pressed.png?v=manasoul_gui_v1') !important;
+}
+
+/* 9 Dedicated Equipment Slot Frames (64x64 ManaSoul Pixel Art) */
+.inv-slot,
+.bag-cell {
+  background-image: url('../assets/ui/slots/slot_empty.png?v=manasoul_gui_v1') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  image-rendering: pixelated !important;
+}
+.inv-slot[data-equip-slot="weapon"]   { background-image: url('../assets/ui/slots/slot_weapon.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="armor"]    { background-image: url('../assets/ui/slots/slot_chest.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="helmet"]   { background-image: url('../assets/ui/slots/slot_helmet.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="boots"]    { background-image: url('../assets/ui/slots/slot_boots.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="wings"]    { background-image: url('../assets/ui/slots/slot_shield.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="gloves"]   { background-image: url('../assets/ui/slots/slot_pants.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="necklace"] { background-image: url('../assets/ui/slots/slot_neck.png?v=manasoul_gui_v1') !important; }
+.inv-slot[data-equip-slot="ring1"],
+.inv-slot[data-equip-slot="ring2"]    { background-image: url('../assets/ui/slots/slot_ring.png?v=manasoul_gui_v1') !important; }
+
+/* ManaSoul Close Button & Portrait Frame */
+.modal-close,
+.hw-close-btn {
+  width: clamp(28px, 4.2dvh, 36px) !important;
+  height: clamp(28px, 4.2dvh, 36px) !important;
+  background: url('../assets/ui/icons/ui_close.png?v=manasoul_gui_v1') center/contain no-repeat !important;
+  border: none !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  image-rendering: pixelated !important;
+  padding: 0 !important;
+}
+.pg-arrow-btn,
+.hw-pg-btn {
+  min-width: clamp(28px, 4.2dvh, 36px);
+  height: clamp(28px, 4.2dvh, 36px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  image-rendering: pixelated;
+}

@@ -1396,10 +1396,16 @@
       ctx.save();
       if (isTurn || isTarget) {
         const bounce = Math.sin(performance.now() * 0.008) * 3;
-        ctx.fillStyle = isTurn ? '#facc15' : '#ef4444';
-        ctx.font = '900 13px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('▼', u.x, topY - 22 + bounce);
+        const curImg = isTarget && global.getCuratedImage ? global.getCuratedImage('assets/ui/icons/ui_target_cursor.png') : null;
+        if (isTarget && curImg && curImg.complete && curImg.naturalWidth > 0) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(curImg, Math.round(u.x - 16), Math.round(topY - 40 + bounce), 32, 32);
+        } else {
+          ctx.fillStyle = isTurn ? '#facc15' : '#ef4444';
+          ctx.font = '900 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('▼', u.x, topY - 22 + bounce);
+        }
       }
       ctx.font = '800 11.5px "Kanit", sans-serif';
       ctx.textAlign = 'center';
