@@ -345,9 +345,9 @@
       if (!ctx) return;
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.imageSmoothingEnabled = false;
-      const fw = Number((rec.inst.entry && rec.inst.entry.frameWidth) || 96);
-      const scale = Number(cv.dataset.spriteScale || (Math.min(cv.width, cv.height) / fw));
-      rec.inst.draw(ctx, cv.width / 2, cv.height * 0.94, { scale });
+      const fh = Number((rec.inst.entry && rec.inst.entry.frameHeight) || 96);
+      const scale = Number(cv.dataset.spriteScale || ((cv.height * 0.82) / fh));
+      rec.inst.draw(ctx, cv.width / 2, cv.height * 0.92, { scale });
     });
     global.requestAnimationFrame(stepDomSpriteCanvases);
   }

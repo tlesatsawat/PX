@@ -1372,9 +1372,16 @@
       ctx.fill();
       ctx.restore();
 
-      // Sprite grounded on terrain with walking bob
+      // Bounded DPR/Viewport scaling (0.85x on compact mobile -> max 1.35x on 4K desktop)
+      const vpH = Math.max(360, Number(global.innerHeight || VIEW_H));
+      const scaleFactor = Math.max(0.85, Math.min(1.35, vpH / 420));
+      const drawScale = u.isBoss
+        ? Math.min(1.35, Math.max(0.95, scaleFactor * 0.98))
+        : Math.min(1.35, Math.max(0.95, scaleFactor));
+
+      // Sprite grounded on terrain
       u.animator.draw(ctx, u.x, u.y - (u.walkBob || 0), {
-        scale: u.scale,
+        scale: drawScale,
         flipX: u.facing === -1,
         alpha: dead ? 0.32 : 1,
       });

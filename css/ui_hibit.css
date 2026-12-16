@@ -9217,3 +9217,142 @@ canvas.sprite-sheet-canvas,
   color: #94a3b8;
   white-space: nowrap;
 }
+
+/* =========================================================================
+   TRUE RESPONSIVE MOBILE-FIRST LANDSCAPE & BOUNDED SCALE (clamp())
+   Supports Mobile (667x375 - 932x430), Tablet (1024x768+), Desktop (1440p/4K)
+   ========================================================================= */
+html, body {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Bounded Modal Container: 96vw on Mobile, capped cleanly at 1180x680 centered on Ultra-Wide Desktop */
+.modal-overlay .modal-box,
+.modal-overlay .modal-box.lg,
+.pb-modal-frame,
+.hw-modal {
+  width: min(96vw, 1180px) !important;
+  max-width: 1180px !important;
+  height: min(92dvh, 680px) !important;
+  max-height: 680px !important;
+  margin: auto !important;
+}
+
+/* Portrait Orientation Guard: ONLY visible on narrow portrait smartphones (<=600px) */
+#portrait-orientation-guard {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: radial-gradient(circle at 50% 35%, #2a1654 0%, #0d071c 85%);
+  color: #fef08a;
+  font-family: 'Kanit', sans-serif;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 12px;
+}
+#portrait-orientation-guard .pog-box {
+  background: rgba(15, 8, 34, 0.92);
+  border: 2.5px solid #f5c542;
+  border-radius: 14px;
+  padding: 20px 24px;
+  max-width: 320px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+}
+#portrait-orientation-guard h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #facc15;
+}
+#portrait-orientation-guard p {
+  margin: 0;
+  font-size: 13px;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #portrait-orientation-guard {
+    display: flex !important;
+  }
+}
+
+/* Bounded Pixel-Art Icon Scales (clamp min/max + aspect-ratio 1/1) */
+.px-item-icon,
+#modal-shop .shop-card-icon-box img,
+.inv-slot canvas,
+.bag-cell canvas {
+  width: clamp(34px, 5.2dvh, 52px) !important;
+  height: clamp(34px, 5.2dvh, 52px) !important;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.px-item-slot {
+  width: clamp(46px, 7.2dvh, 68px);
+  height: clamp(46px, 7.2dvh, 68px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.px-skill-icon,
+.isk-btn img,
+.hw-skill-ico {
+  width: clamp(32px, 5dvh, 46px) !important;
+  height: clamp(32px, 5dvh, 46px) !important;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.skill-btn,
+.isk-btn {
+  min-width: clamp(54px, 9vw, 84px);
+  height: clamp(54px, 8.5dvh, 74px);
+}
+.px-hud-icon,
+.ui-icon-sm,
+.shop-curr-ic,
+.hw-currency-bar img {
+  width: clamp(16px, 2.4dvh, 24px) !important;
+  height: clamp(16px, 2.4dvh, 24px) !important;
+  flex-shrink: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.lobby-building-icon {
+  width: clamp(36px, 6dvh, 56px);
+  height: clamp(36px, 6dvh, 56px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Bounded Character Preview Canvas Size (proportional on both iPhone SE & 4K Desktop) */
+#inv-char-canvas,
+#hw-preview-canvas,
+.pb-hero-canvas {
+  width: clamp(110px, 18dvh, 165px) !important;
+  height: clamp(110px, 18dvh, 165px) !important;
+  image-rendering: pixelated;
+}
+
+/* Fluid Typography & Spacing */
+.modal-title,
+.pb-ribbon-title {
+  font-size: clamp(14px, 2.2dvh, 20px) !important;
+}
+.rpg-btn,
+.shop-cat-btn,
+.hw-cls-tab {
+  font-size: clamp(11px, 1.65dvh, 14px) !important;
+}
+.shop-card-price,
+.shop-card-desc,
+.pb-party-table,
+.hw-skill-sub {
+  font-size: clamp(10px, 1.45dvh, 13px) !important;
+}
