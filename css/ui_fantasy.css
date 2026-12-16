@@ -1,0 +1,170 @@
+/* =========================================================================
+   Pixel Legends Online - FantasyUI_StarterKit v2 Official Theme Layer
+   Exact 9-Slice coordinates from assets/ui/FantasyUI_StarterKit/medium/starter_kit.json
+   Mobile-First Portrait PWA (100dvh Zero-Scroll) + Desktop Balanced Scale
+   ========================================================================= */
+
+/* 1. Panels & Modals (panel_large.png: 576x292, slice 95) */
+.fui-panel,
+.modal-overlay .modal-box,
+.pb-modal-frame,
+.hw-modal,
+.isekai-2x2-deck,
+#game-custom-dialog-box {
+  border-style: solid !important;
+  border-width: 22px !important;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/panel_large.png?v=fantasy_ui_v2') !important;
+  border-image-slice: 95 fill !important;
+  border-image-width: 22px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78) !important;
+}
+#game-custom-dialog-overlay {
+  z-index: 99999 !important;
+}
+
+/* 2. Buttons & 4-Button 2x2 Battle Skill Deck (btn_blue_*.png: 832x192, slice 75 140) */
+.fui-btn,
+.rpg-btn,
+.rpg-btn-gold,
+.rpg-btn-primary,
+.rpg-btn-secondary,
+.shop-btn-buy,
+.hw-pg-btn,
+.isk2-btn,
+.pixel-btn {
+  border-style: solid !important;
+  border-width: 10px 18px !important;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_normal.png?v=fantasy_ui_v2') !important;
+  border-image-slice: 75 140 fill !important;
+  border-image-width: 10px 18px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.fui-btn:hover:not(:disabled),
+.rpg-btn:hover:not(:disabled),
+.shop-btn-buy:hover:not(:disabled),
+.isk2-btn:hover:not(:disabled),
+.pixel-btn:hover:not(:disabled) {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_hover.png?v=fantasy_ui_v2') !important;
+}
+.fui-btn:active:not(:disabled),
+.rpg-btn:active:not(:disabled),
+.shop-btn-buy:active:not(:disabled),
+.isk2-btn:active:not(:disabled),
+.pixel-btn:active:not(:disabled) {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_pressed.png?v=fantasy_ui_v2') !important;
+  transform: scale(0.97);
+}
+.fui-btn:disabled,
+.rpg-btn:disabled,
+.isk2-btn:disabled,
+.isk2-btn.is-locked,
+.hw-pg-btn:disabled {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_disabled.png?v=fantasy_ui_v2') !important;
+  opacity: 0.72 !important;
+  filter: none !important;
+}
+/* POW Ultimate button golden glow tint */
+.isk2-btn.is-pow:not(:disabled) {
+  filter: hue-rotate(165deg) saturate(1.5) brightness(1.15);
+}
+
+/* 3. Close Button (btn_close.png) & Checkboxes / Mute Toggle (check_on/off.png) */
+.modal-close,
+.hw-close-btn {
+  width: clamp(30px, 4.4dvh, 40px) !important;
+  height: clamp(30px, 4.4dvh, 40px) !important;
+  background: url('../assets/ui/FantasyUI_StarterKit/medium/btn_close.png?v=fantasy_ui_v2') center/contain no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  padding: 0 !important;
+}
+.fui-check-on {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/check_on.png?v=fantasy_ui_v2') center/contain no-repeat !important;
+}
+.fui-check-off {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/check_off.png?v=fantasy_ui_v2') center/contain no-repeat !important;
+}
+
+/* 4. Turn Order Bar Round Portrait Ring (portrait_round_ring.png) */
+.itq-chip {
+  position: relative;
+  width: clamp(36px, 5.4dvh, 48px) !important;
+  height: clamp(36px, 5.4dvh, 48px) !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: url('../assets/ui/FantasyUI_StarterKit/small/portrait_round_ring.png?v=fantasy_ui_v2') center/100% 100% no-repeat !important;
+  padding: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.itq-chip.active {
+  filter: drop-shadow(0 0 8px #facc15);
+  transform: scale(1.12);
+}
+.itq-chip img {
+  width: 78% !important;
+  height: 78% !important;
+  border-radius: 50%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.itq-chip span {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 7, 31, 0.92);
+  border: 1px solid #f5c542;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 8.5px !important;
+  font-weight: 900;
+  color: #fef08a;
+  white-space: nowrap;
+}
+
+/* 5. Item Slots, Bag Cells & 3x3 Post-Battle Flip Cards (slot.png) */
+.fui-slot,
+.bag-cell,
+.pb-card-front {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/slot.png?v=fantasy_ui_v2') center/100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  background-color: transparent !important;
+}
+.inv-slot {
+  background-size: 100% 100% !important;
+}
+
+/* 6. Progress Bars (bar_frame.png: 600x74 slice 0 105 + fill_red.png: 530x38 slice 0 22) */
+.fui-bar-frame,
+.hud-exp-bar,
+.isk-bar {
+  position: relative;
+  border-style: solid !important;
+  border-width: 0 14px !important;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/bar_frame.png?v=fantasy_ui_v2') !important;
+  border-image-slice: 0 52 fill !important;
+  border-image-width: 0 14px !important;
+  background: transparent !important;
+}
+.fui-bar-fill-hp {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png?v=fantasy_ui_v2') center/100% 100% no-repeat;
+}
+.fui-bar-fill-mp {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png?v=fantasy_ui_v2') center/100% 100% no-repeat;
+  filter: hue-rotate(205deg) saturate(1.3);
+}
+.fui-bar-fill-exp {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png?v=fantasy_ui_v2') center/100% 100% no-repeat;
+  filter: hue-rotate(42deg) saturate(1.4);
+}

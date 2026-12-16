@@ -1,10 +1,11 @@
-const CACHE_NAME = 'plo-pwa-v1-portrait3v3';
+const CACHE_NAME = 'plo-pwa-v2-fantasyui';
 const CORE_ASSETS = [
   './',
   './index.html',
   './play.html',
   './manifest.json',
   './css/ui_hibit.css',
+  './css/ui_fantasy.css',
   './js/assetManifest.js',
   './js/spriteAnimator.js',
   './js/heroConfig.js',
@@ -12,10 +13,16 @@ const CORE_ASSETS = [
   './js/isekaiBattle.js',
   './js/postBattle2Stage.js',
   './js/heroWardrobe.js',
-  './assets/ui/9slice/panel_primary.png',
-  './assets/ui/9slice/header_banner.png',
-  './assets/ui/9slice/btn_gold_normal.png',
-  './assets/ui/slots/slot_empty.png',
+  './assets/ui/FantasyUI_StarterKit/medium/panel_large.png',
+  './assets/ui/FantasyUI_StarterKit/medium/btn_blue_normal.png',
+  './assets/ui/FantasyUI_StarterKit/medium/btn_blue_hover.png',
+  './assets/ui/FantasyUI_StarterKit/medium/btn_blue_pressed.png',
+  './assets/ui/FantasyUI_StarterKit/medium/btn_blue_disabled.png',
+  './assets/ui/FantasyUI_StarterKit/medium/btn_close.png',
+  './assets/ui/FantasyUI_StarterKit/small/portrait_round_ring.png',
+  './assets/ui/FantasyUI_StarterKit/small/slot.png',
+  './assets/ui/FantasyUI_StarterKit/small/bar_frame.png',
+  './assets/ui/FantasyUI_StarterKit/small/fill_red.png',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,162 @@
+{
+ "kit": "Fantasy UI Starter Kit (free) v2 - Nemesiz Studio",
+ "folder": "medium",
+ "parts": {
+  "btn_blue_normal": {
+   "size": [
+    832,
+    192
+   ],
+   "nine_slice": {
+    "left": 140,
+    "top": 75,
+    "right": 140,
+    "bottom": 75
+   },
+   "unity_border": [
+    140,
+    75,
+    140,
+    75
+   ]
+  },
+  "btn_blue_hover": {
+   "size": [
+    832,
+    192
+   ],
+   "nine_slice": {
+    "left": 140,
+    "top": 75,
+    "right": 140,
+    "bottom": 75
+   },
+   "unity_border": [
+    140,
+    75,
+    140,
+    75
+   ]
+  },
+  "btn_blue_pressed": {
+   "size": [
+    832,
+    192
+   ],
+   "nine_slice": {
+    "left": 140,
+    "top": 75,
+    "right": 140,
+    "bottom": 75
+   },
+   "unity_border": [
+    140,
+    75,
+    140,
+    75
+   ]
+  },
+  "btn_blue_disabled": {
+   "size": [
+    832,
+    192
+   ],
+   "nine_slice": {
+    "left": 140,
+    "top": 75,
+    "right": 140,
+    "bottom": 75
+   },
+   "unity_border": [
+    140,
+    75,
+    140,
+    75
+   ]
+  },
+  "btn_close": {
+   "size": [
+    198,
+    198
+   ]
+  },
+  "check_off": {
+   "size": [
+    164,
+    180
+   ]
+  },
+  "check_on": {
+   "size": [
+    164,
+    180
+   ]
+  },
+  "panel_large": {
+   "size": [
+    576,
+    292
+   ],
+   "nine_slice": {
+    "left": 95,
+    "top": 95,
+    "right": 95,
+    "bottom": 95
+   },
+   "unity_border": [
+    95,
+    95,
+    95,
+    95
+   ]
+  },
+  "bar_frame": {
+   "size": [
+    600,
+    74
+   ],
+   "nine_slice": {
+    "left": 105,
+    "top": 0,
+    "right": 105,
+    "bottom": 0
+   },
+   "unity_border": [
+    105,
+    0,
+    105,
+    0
+   ]
+  },
+  "fill_red": {
+   "size": [
+    530,
+    38
+   ],
+   "nine_slice": {
+    "left": 22,
+    "top": 0,
+    "right": 22,
+    "bottom": 0
+   },
+   "unity_border": [
+    22,
+    0,
+    22,
+    0
+   ]
+  },
+  "slot": {
+   "size": [
+    318,
+    332
+   ]
+  },
+  "portrait_round_ring": {
+   "size": [
+    368,
+    382
+   ]
+  }
+ }
+}
