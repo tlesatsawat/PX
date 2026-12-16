@@ -175,6 +175,36 @@
     };
   }
 
+  /**
+   * Auto-Formation Engine (3v3 Flat 2D):
+   * Priority:
+   *   1. FRONT: tank (1), swordsman (2)
+   *   2. MID:   swordsman (2), assassin (3)
+   *   3. BACK:  mage (4), support (5)
+   * Tie-breaker: Higher (HP + DEF) stands closer to the front.
+   * Returns a new array ordered [FRONT, MID, BACK] with `.formationRole` assigned.
+   */
+  function autoArrangeFormation(team) {
+    const ROLE_PRIORITY = { tank: 1, swordsman: 2, assassin: 3, mage: 4, support: 5 };
+    const arr = (team || []).slice(0, 3);
+    arr.sort((a, b) => {
+      const ca = normalizeClass(a.heroClass || a.hero_class || a.class_type || a.cls || 'swordsman');
+      const cb = normalizeClass(b.heroClass || b.hero_class || b.class_type || b.cls || 'swordsman');
+      const pa = ROLE_PRIORITY[ca] || 3;
+      const pb = ROLE_PRIORITY[cb] || 3;
+      if (pa !== pb) return pa - pb;
+      const bulkA = Number(a.maxHp || a.hp || 0) + Number(a.def || 0) * 8;
+      const bulkB = Number(b.maxHp || b.hp || 0) + Number(b.def || 0) * 8;
+      return bulkB - bulkA;
+    });
+    const labels = ['FRONT', 'MID', 'BACK'];
+    arr.forEach((u, idx) => {
+      u.formationIndex = idx;
+      u.formationRole = labels[idx] || 'BACK';
+    });
+    return arr;
+  }
+
   global.HeroConfig = {
     HERO_CLASSES,
     CLASS_ORDER: ['tank', 'swordsman', 'mage', 'support', 'assassin'],
@@ -183,6 +213,7 @@
     hasPartySynergy,
     pickMissingClasses,
     makeSmartBotMember,
+    autoArrangeFormation,
   };
 
   /**

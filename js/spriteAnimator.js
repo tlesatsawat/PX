@@ -253,7 +253,20 @@
       const anim = this.entry.animations[this.currentAnim] || this.entry.animations.idle;
       if (!anim) return false;
       const img = getCachedImage(anim.src);
-      if (!img || !img.complete || img.naturalWidth === 0) return false;
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        // Fallback crisp animated pixel-art silhouette so gameplay never stalls while loading
+        const bob = Math.sin(performance.now() * 0.01) * 3;
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y + bob));
+        ctx.fillStyle = this.category === 'bosses' ? '#b91c1c' : (this.category === 'monsters' ? '#ea580c' : '#38bdf8');
+        const rw = Math.round(32 * scale);
+        const rh = Math.round(48 * scale);
+        ctx.fillRect(-rw / 2, -rh, rw, rh);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-rw / 4, -rh - Math.round(14 * scale), rw / 2, Math.round(14 * scale));
+        ctx.restore();
+        return true;
+      }
 
       const fw = Number(this.entry.frameWidth || 96);
       const fh = Number(this.entry.frameHeight || 96);

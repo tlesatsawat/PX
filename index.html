@@ -4,6 +4,8 @@
   <script src="js/uiTheme.js?v=global_modal_v2"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0d38" />
+  <link rel="manifest" href="manifest.json" />
   <title>Pixel Legends Online — 2D Artillery MMORPG</title>
   <link rel="icon" type="image/png" href="images/icon-192.png">
   <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -960,12 +962,12 @@
     </section>
   </div>
 
-  <script src="js/audio.js?v=manasoul_gui_v1"></script>
-  <script src="js/assetManifest.js?v=manasoul_gui_v1"></script>
-  <script src="js/spriteAnimator.js?v=manasoul_gui_v1"></script>
-  <script src="js/heroConfig.js?v=manasoul_gui_v1"></script>
-  <script src="js/weaponConfig.js?v=manasoul_gui_v1"></script>
-  <script src="js/auth.js?v=manasoul_gui_v1"></script>
+  <script src="js/audio.js?v=pwa_portrait_3v3_v1"></script>
+  <script src="js/assetManifest.js?v=pwa_portrait_3v3_v1"></script>
+  <script src="js/spriteAnimator.js?v=pwa_portrait_3v3_v1"></script>
+  <script src="js/heroConfig.js?v=pwa_portrait_3v3_v1"></script>
+  <script src="js/weaponConfig.js?v=pwa_portrait_3v3_v1"></script>
+  <script src="js/auth.js?v=pwa_portrait_3v3_v1"></script>
   <script>
     (function () {
       var eyeBtn = document.getElementById('loginTogglePwd');
@@ -1029,5 +1031,6 @@
       }
     })();
   </script>
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }</script>
 </body>
 </html>

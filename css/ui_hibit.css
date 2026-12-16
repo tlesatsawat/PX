@@ -9493,3 +9493,119 @@ html, body {
   justify-content: center;
   image-rendering: pixelated;
 }
+
+/* =========================================================================
+   MOBILE-FIRST PORTRAIT PWA & 3v3 FLAT 2D 4-BUTTON (2x2) SKILL DECK
+   ========================================================================= */
+html, body, button, a, canvas {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Portrait PWA supported natively — hide legacy landscape-only guard */
+#portrait-orientation-guard {
+  display: none !important;
+}
+
+/* 2x2 Large 4-Button Battle Command Deck (Thumb-Friendly One-Hand Portrait & Desktop) */
+.isekai-2x2-deck {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  transform: translateX(-50%) !important;
+  width: min(96vw, 760px) !important;
+  background: rgba(14, 7, 31, 0.94) !important;
+  border: 2.5px solid #f5c542 !important;
+  border-radius: 12px !important;
+  padding: 8px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  z-index: 9500 !important;
+  transition: transform 0.26s ease, opacity 0.26s ease !important;
+}
+#screen-game.hud-cinematic-hidden .isekai-2x2-deck {
+  transform: translate(-50%, 125%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.isk2-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: clamp(11px, 1.6dvh, 13px);
+  color: #fef08a;
+  font-weight: 800;
+}
+.isk2-bars { display: flex; gap: 10px; font-size: clamp(10px, 1.5dvh, 12px); }
+.isk2-hp { color: #4ade80; }
+.isk2-mp { color: #38bdf8; }
+.isk2-hint { font-size: 10.5px; color: #94a3b8; }
+
+.isk2-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.isk2-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: linear-gradient(180deg, #2b1854 0%, #170b30 100%);
+  border: 2px solid #f5c542;
+  border-radius: 9px;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  min-height: clamp(48px, 7.2dvh, 62px);
+}
+.isk2-btn:active:not(:disabled) { transform: scale(0.97); }
+.isk2-btn.is-pow {
+  background: linear-gradient(180deg, #b45309 0%, #7c2d12 100%);
+  border-color: #fef08a;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+}
+.isk2-btn.is-locked,
+.isk2-btn:disabled {
+  opacity: 0.46;
+  filter: grayscale(0.65);
+  cursor: default;
+}
+.isk2-ico {
+  width: clamp(32px, 4.8dvh, 42px);
+  height: clamp(32px, 4.8dvh, 42px);
+  image-rendering: pixelated;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.isk2-txt { flex: 1; min-width: 0; }
+.isk2-name { font-size: clamp(11.5px, 1.7dvh, 14px); font-weight: 900; color: #fef08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.isk2-tag { font-size: clamp(10px, 1.4dvh, 12px); color: #7dd3fc; font-weight: 700; }
+
+/* Portrait 9:16 Mobile Adaptation (Zero-Scroll 100dvh) */
+@media (orientation: portrait) {
+  .isekai-2x2-deck {
+    width: 96vw !important;
+    min-height: 30dvh !important;
+  }
+  .pb-grid-2col,
+  .hw-body-grid {
+    flex-direction: column !important;
+  }
+  .pb-left-col,
+  .hw-left-col {
+    flex: 0 0 auto !important;
+  }
+  #modal-shop #shop-items-grid.shop-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  }
+  #modal-shop #shop-category-tabs.shop-cat-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}

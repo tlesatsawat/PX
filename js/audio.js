@@ -801,9 +801,30 @@
   }
   AudioEngine.playSlash = function () { playQuickTone(620, 140, 0.14, 'sawtooth', 0.14); };
   AudioEngine.playMagicThunder = function () { playQuickTone(980, 120, 0.28, 'square', 0.14); };
+  AudioEngine.playPow = function () { playQuickTone(1180, 80, 0.42, 'sawtooth', 0.18); };
+  AudioEngine.playHurt = function () { playQuickTone(240, 90, 0.14, 'square', 0.13); };
   AudioEngine.playHeal = function () { playQuickTone(440, 880, 0.26, 'sine', 0.16); };
   AudioEngine.playStep = function () { playQuickTone(160, 85, 0.06, 'triangle', 0.09); };
   AudioEngine.playCardFlip = function () { playQuickTone(520, 1040, 0.12, 'triangle', 0.14); };
+
+  // Unified SoundManager facade for 3v3 Flat 2D Battle & PWA Mobile
+  global.SoundManager = {
+    play(key) {
+      if (AudioEngine.muted) return;
+      if (key === 'click') AudioEngine.playClick();
+      else if (key === 'slash') AudioEngine.playSlash();
+      else if (key === 'magic') AudioEngine.playMagicThunder();
+      else if (key === 'pow') AudioEngine.playPow();
+      else if (key === 'hurt') AudioEngine.playHurt();
+      else if (key === 'heal') AudioEngine.playHeal();
+      else if (key === 'card_flip') AudioEngine.playCardFlip();
+    },
+    toggleMute() {
+      AudioEngine.muted = !AudioEngine.muted;
+      return AudioEngine.muted;
+    },
+    isMuted() { return Boolean(AudioEngine.muted); },
+  };
 
   global.playMonsterSFX = function (monsterType, action) {
     return AudioEngine.playMonsterSFX(monsterType, action);

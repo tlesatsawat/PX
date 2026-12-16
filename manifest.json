@@ -1,23 +1,22 @@
 {
   "name": "Pixel Legends Online",
   "short_name": "Pixel Legends",
-  "description": "Turn-Based Artillery RPG Pixel Art Online",
+  "description": "Isekai Fantasy 3v3 Flat 2D Turn-Based Pixel Art RPG",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#090710",
-  "theme_color": "#090710",
+  "orientation": "portrait",
+  "background_color": "#0e071f",
+  "theme_color": "#1a0d38",
   "icons": [
     {
-      "src": "images/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "assets/ui/icons/ic_crown_64.png",
+      "sizes": "64x64",
+      "type": "image/png"
     },
     {
-      "src": "images/icon-512.png",
-      "sizes": "512x512",
+      "src": "images/icon_battle.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     }
