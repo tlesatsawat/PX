@@ -1,239 +1,339 @@
-/**
- * Pixel Legends Online - Isekai Anime Fantasy 5-Class Hero Config & Party Synergy Engine
- * Powered by Curated Charactor.zip True-Motion Heroes & Skins
- */
 (function (global) {
   'use strict';
 
-  const HERO_CLASSES = {
+  const CLASSES = {
     tank: {
       id: 'tank',
-      heroKey: 'hero_tank',
-      nameTh: 'เลออนฮาร์ท • อัศวินปราการศิลา',
-      nameEn: 'Leonhart',
-      roleTag: '[TANK]',
-      roleGroup: 'tank',
-      row: 'front',
-      color: '#38bdf8',
-      portrait: 'assets/sprites/heroes/hero_tank.png?v=charactor_zip_update_v1',
-      desc: 'อัศวินเกราะหนักถือโล่ศิลา เน้น HP/DEF สูง ยั่วยุศัตรู (Taunt) และกางปราการเหล็กพิทักษ์เพื่อนทั้งทีม',
-      baseStats: { hp: 2300, atk: 125, def: 145, spd: 92, crit: 8 },
+      name: 'Vanguard',
+      thName: 'อัศวินโล่',
+      role: 'front',
+      roleLabel: 'แนวหน้า',
+      rolePriority: 0,
+      isRanged: false,
+      color: '#5fa8ff',
+      accent: '#d6ecff',
+      baseStats: { hp: 220, atk: 24, def: 18, spd: 9 },
       skills: [
-        { id: 'tank_basic', key: '1', name: 'โล่กระแทก', desc: 'ฟาดโล่สร้างดาเมจตาม DEF + ATK (+20 MP)', icon: 'assets/ui/skills/tank_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_heavy_hit' },
-        { id: 'tank_s1',    key: '2', name: 'คำรามยั่วยุ', desc: 'บังคับศัตรูโจมตีตนเอง 2 เทิร์น + เพิ่ม DEF 30%', icon: 'assets/ui/skills/tank_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.2, effect: 'taunt', vfx: 'vfx_shield_buff' },
-        { id: 'tank_s2',    key: '3', name: 'กำแพงเหล็กนิรันดร์', desc: 'กางโล่ลดดาเมจให้เพื่อนทั้งปาร์ตี้ 25%', icon: 'assets/ui/skills/tank_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0, effect: 'team_shield', vfx: 'vfx_shield_buff' },
-        { id: 'tank_s3',    key: '4', name: 'แผ่นดินสะเทือน', desc: 'ทุบพื้นสร้างดาเมจหมู่และลด ATK ศัตรู', icon: 'assets/ui/skills/tank_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.15, effect: 'atk_down', vfx: 'vfx_heavy_hit' },
-        { id: 'tank_ult',   key: '5', name: 'ปราการเทพเจ้าพิทักษ์', desc: 'ท่าไม้ตาย: อมตะ + โล่เทพและสะท้อนดาเมจกลับใส่ศัตรู', icon: 'assets/ui/skills/tank_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 1.95, effect: 'team_shield', vfx: 'vfx_holy_nova', isUltimate: true },
-      ],
+        {
+          id: 'basic',
+          name: 'ฟาดโล่',
+          cost: 0,
+          gainMp: 25,
+          desc: 'โจมตีเป้าเดี่ยว +25 MP',
+          type: 'basic'
+        },
+        {
+          id: 'guard',
+          name: 'ตั้งป้อม',
+          cost: 0,
+          gainMp: 30,
+          desc: 'เกราะหนาลดดาเมจ +30 MP',
+          type: 'guard',
+          shieldAmount: 45,
+          healAmount: 22
+        },
+        {
+          id: 'class',
+          name: 'ยั่วยุพิทักษ์',
+          cost: 40,
+          gainMp: 0,
+          desc: 'ยั่วยุ 2 เทิร์น + โล่ทั้งทีม',
+          type: 'tank_taunt'
+        },
+        {
+          id: 'pow',
+          name: 'คลื่นพสุธา',
+          cost: 100,
+          gainMp: 0,
+          desc: 'POW ทะลุแนวหน้า โดน 3 ตัว',
+          type: 'pow_aoe',
+          multiplier: 1.45
+        }
+      ]
     },
     swordsman: {
       id: 'swordsman',
-      heroKey: 'hero_swordsman',
-      nameTh: 'ไคโตะ • ผู้กล้าคมดาบสุริยัน',
-      nameEn: 'Kaito',
-      roleTag: '[SWORDSMAN]',
-      roleGroup: 'dps',
-      row: 'front',
-      color: '#fbbf24',
-      portrait: 'assets/sprites/heroes/hero_swordsman.png?v=charactor_zip_update_v1',
-      desc: 'นักดาบแนวหน้าสมดุล ATK/DEF เชี่ยวชาญดาบทะลายเกราะ พายุหมุน และคลื่นดาบเพลิงสุริยัน',
-      baseStats: { hp: 1800, atk: 180, def: 98, spd: 110, crit: 18 },
+      name: 'Blademaster',
+      thName: 'นักดาบ',
+      role: 'front',
+      roleLabel: 'แนวหน้า',
+      rolePriority: 0,
+      isRanged: false,
+      color: '#ff7b54',
+      accent: '#ffe0b5',
+      baseStats: { hp: 175, atk: 34, def: 12, spd: 12 },
       skills: [
-        { id: 'swordsman_basic', key: '1', name: 'ฟันดาบผ่าศิลา', desc: 'ฟันต่อเนื่องรวดเร็ว (+20 MP)', icon: 'assets/ui/skills/swordsman_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.08, vfx: 'vfx_medieval_slash' },
-        { id: 'swordsman_s1',    key: '2', name: 'ดาบทะลายเกราะ', desc: 'ฟันเจาะเกราะลด DEF ศัตรู 35%', icon: 'assets/ui/skills/swordsman_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'armor_pierce', vfx: 'vfx_heavy_hit' },
-        { id: 'swordsman_s2',    key: '3', name: 'คมดาบพายุหมุน', desc: 'ฟันโจมตีศัตรูทั้งหมดที่อยู่ระยะใกล้', icon: 'assets/ui/skills/swordsman_s2.png', mpCost: 35, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, effect: 'multi_hit', vfx: 'vfx_crit_slash' },
-        { id: 'swordsman_s3',    key: '4', name: 'คลื่นดาบเพลิงสุริยัน', desc: 'ปล่อยคลื่นดาบยักษ์พุ่งทะลุศัตรูทั้งสนาม', icon: 'assets/ui/skills/swordsman_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.50, effect: 'burn', vfx: 'vfx_fire_aoe' },
-        { id: 'swordsman_ult',   key: '5', name: 'เพลงดาบพิชิตจอมมาร', desc: 'ท่าไม้ตาย: กระหน่ำฟัน 5 ครั้งซ้อนปิดฉากเป้าหมาย', icon: 'assets/ui/skills/swordsman_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_single', mult: 2.95, effect: 'armor_pierce', vfx: 'vfx_crit_slash', isUltimate: true },
-      ],
-    },
-    mage: {
-      id: 'mage',
-      heroKey: 'hero_mage',
-      nameTh: 'เซเรน่า • มหาปราชญ์ดาราจักร',
-      nameEn: 'Serena',
-      roleTag: '[MAGE]',
-      roleGroup: 'dps',
-      row: 'back',
-      color: '#c084fc',
-      portrait: 'assets/sprites/heroes/hero_mage.png?v=charactor_zip_update_v1',
-      desc: 'จอมเวทผู้ควบคุมธาตุน้ำแข็ง สายฟ้า และอุกกาบาต โจมตีหมู่รุนแรงที่สุดในสนามรบ',
-      baseStats: { hp: 1400, atk: 210, def: 70, spd: 105, crit: 20 },
-      skills: [
-        { id: 'mage_basic', key: '1', name: 'ศรเวทมนตร์', desc: 'ยิงลูกบอลพลังเวทระยะไกล (+20 MP)', icon: 'assets/ui/skills/mage_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 1.05, vfx: 'vfx_lightning_orb' },
-        { id: 'mage_s1',    key: '2', name: 'หอกน้ำแข็งเยือกแข็ง', desc: 'ดาเมจเวทแรง + แช่แข็ง/ลดความเร็วศัตรู', icon: 'assets/ui/skills/mage_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'freeze', vfx: 'vfx_ice_burst' },
-        { id: 'mage_s2',    key: '3', name: 'สายฟ้าพิโรธ', desc: 'เรียกสายฟ้าฟาดเป้าหมายเดี่ยวรุนแรง', icon: 'assets/ui/skills/mage_s2.png', mpCost: 35, mpGain: 0, rageGain: 30, target: 'enemy_single', mult: 1.85, vfx: 'vfx_lightning_strike' },
-        { id: 'mage_s3',    key: '4', name: 'อุกกาบาตล้างผลาญ', desc: 'เรียกฝนดาวตกโจมตีศัตรูทุกตัวทั้งฉาก', icon: 'assets/ui/skills/mage_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.55, effect: 'burn', vfx: 'vfx_medieval_fire' },
-        { id: 'mage_ult',   key: '5', name: 'มหาเวทสุริยคราส', desc: 'ท่าไม้ตาย: ระเบิดพลังเวททำลายล้างขั้นสูงสุดทั้งสนาม', icon: 'assets/ui/skills/mage_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_all', mult: 2.50, effect: 'burn', vfx: 'vfx_thunder_aoe', isUltimate: true },
-      ],
-    },
-    support: {
-      id: 'support',
-      heroKey: 'hero_support',
-      nameTh: 'เอลีน่า • นักบุญหญิงแห่งรุ่งอรุณ',
-      nameEn: 'Elena',
-      roleTag: '[SUPPORT]',
-      roleGroup: 'support',
-      row: 'back',
-      color: '#4ade80',
-      portrait: 'assets/sprites/heroes/hero_support.png?v=charactor_zip_update_v1',
-      desc: 'นักบุญหญิงแห่งสายน้ำและแสงศักดิ์สิทธิ์ ฟื้นฟู HP ล้างดีบัฟ และมอบพรปลุกพลังให้ทั้งปาร์ตี้',
-      baseStats: { hp: 1680, atk: 130, def: 88, spd: 114, crit: 10 },
-      skills: [
-        { id: 'support_basic', key: '1', name: 'ลำแสงชำระล้าง', desc: 'ยิงแสงศักดิ์สิทธิ์ระยะไกล (+20 MP)', icon: 'assets/ui/skills/support_basic.png', mpCost: 0, mpGain: 20, rageGain: 20, target: 'enemy_single', mult: 0.98, vfx: 'vfx_holy_heal' },
-        { id: 'support_s1',    key: '2', name: 'พรแห่งการฟื้นฟู', desc: 'ฮีล HP เพื่อนร่วมทีมอย่างรุนแรง', icon: 'assets/ui/skills/support_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'ally_single', mult: 1.75, effect: 'heal', vfx: 'vfx_holy_heal' },
-        { id: 'support_s2',    key: '3', name: 'บทเพลงปลุกใจ', desc: 'ล้างสถานะผิดปกติ + เพิ่ม ATK & SPD ทั้งทีม', icon: 'assets/ui/skills/support_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'ally_all', mult: 0.65, effect: 'heal_buff', vfx: 'vfx_holy_nova' },
-        { id: 'support_s3',    key: '4', name: 'ม่านแสงพิทักษ์', desc: 'ฟื้นฟู HP หมู่ + มอบเกราะป้องกันทั้งทีม', icon: 'assets/ui/skills/support_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'ally_all', mult: 1.25, effect: 'team_shield', vfx: 'vfx_shield_buff' },
-        { id: 'support_ult',   key: '5', name: 'ปาฏิหาริย์คืนชีพสวรรค์', desc: 'ท่าไม้ตาย: ฟื้นฟู HP มหาศาลทั้งทีม + พรสวรรค์', icon: 'assets/ui/skills/support_ult.png', mpCost: 0, rageCost: 100, target: 'ally_all', mult: 2.35, effect: 'heal_buff', vfx: 'vfx_holy_nova', isUltimate: true },
-      ],
+        {
+          id: 'basic',
+          name: 'ฟันผ่า',
+          cost: 0,
+          gainMp: 25,
+          desc: 'ฟันประชิดเป้าเดี่ยว +25 MP',
+          type: 'basic'
+        },
+        {
+          id: 'guard',
+          name: 'ลับคมดาบ',
+          cost: 0,
+          gainMp: 30,
+          desc: 'ATK +35% เทิร์นหน้า +30 MP',
+          type: 'atk_buff',
+          shieldAmount: 20
+        },
+        {
+          id: 'class',
+          name: 'ทะลายเกราะ',
+          cost: 40,
+          gainMp: 0,
+          desc: 'ฟันแรง 1.45x + ลด DEF 50%',
+          type: 'swordsman_break'
+        },
+        {
+          id: 'pow',
+          name: 'ดาบผ่ามิติ',
+          cost: 100,
+          gainMp: 0,
+          desc: 'POW คลื่นดาบทะลุ 3 ตัว',
+          type: 'pow_aoe',
+          multiplier: 1.75
+        }
+      ]
     },
     assassin: {
       id: 'assassin',
-      heroKey: 'hero_assassin',
-      nameTh: 'เซฟีรอส • นักล่าเงาจันทรา',
-      nameEn: 'Zephyros',
-      roleTag: '[ASSASSIN]',
-      roleGroup: 'dps',
-      row: 'back',
-      color: '#f43f5e',
-      portrait: 'assets/sprites/heroes/hero_assassin.png?v=charactor_zip_update_v1',
-      desc: 'มือสังหารสายลมความเร็วสูงสุด ออกเทิร์นไว พุ่งแทงจุดตายด้วยคริติคอลและพิษทมิฬ',
-      baseStats: { hp: 1480, atk: 200, def: 74, spd: 135, crit: 35 },
+      name: 'Shadow',
+      thName: 'นักฆ่า',
+      role: 'mid',
+      roleLabel: 'แถวกลาง',
+      rolePriority: 1,
+      isRanged: false,
+      color: '#c97bff',
+      accent: '#f0d6ff',
+      baseStats: { hp: 145, atk: 38, def: 8, spd: 16 },
       skills: [
-        { id: 'assassin_basic', key: '1', name: 'มีดบินปลิดชีพ', desc: 'โจมตีไวติดคริติคอลสูง (+20 MP)', icon: 'assets/ui/skills/assassin_basic.png', mpCost: 0, mpGain: 20, rageGain: 22, target: 'enemy_single', mult: 1.08, vfx: 'vfx_slash' },
-        { id: 'assassin_s1',    key: '2', name: 'ก้าวพริบตาแทงจุดตาย', desc: 'พุ่งเข้าประชิดสร้างดาเมจคริติคอล 180%', icon: 'assets/ui/skills/assassin_s1.png', mpCost: 25, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.80, effect: 'crit_burst', vfx: 'vfx_crit_slash' },
-        { id: 'assassin_s2',    key: '3', name: 'คมมีดอาบพิษทมิฬ', desc: 'สร้างดาเมจและติดพิษต่อเนื่อง 3 เทิร์น', icon: 'assets/ui/skills/assassin_s2.png', mpCost: 35, mpGain: 0, rageGain: 25, target: 'enemy_single', mult: 1.55, effect: 'burn', vfx: 'vfx_shadow_strike' },
-        { id: 'assassin_s3',    key: '4', name: 'พายุมีดเงาสังหาร', desc: 'โจมตีศัตรูทุกตัวด้วยความเร็วแสง', icon: 'assets/ui/skills/assassin_s3.png', mpCost: 45, mpGain: 0, rageGain: 30, target: 'enemy_all', mult: 1.35, vfx: 'vfx_shadow_strike' },
-        { id: 'assassin_ult',   key: '5', name: 'สังหารไร้เงาในพริบตา', desc: 'ท่าไม้ตาย: สร้างดาเมจทะลุเกราะ 100% รุนแรงที่สุด!', icon: 'assets/ui/skills/assassin_ult.png', mpCost: 0, rageCost: 100, target: 'enemy_single', mult: 3.10, effect: 'armor_pierce', vfx: 'vfx_shadow_strike', isUltimate: true },
-      ],
+        {
+          id: 'basic',
+          name: 'แทงเงา',
+          cost: 0,
+          gainMp: 25,
+          desc: 'โจมตีไว +25 MP',
+          type: 'basic'
+        },
+        {
+          id: 'guard',
+          name: 'อำพราง',
+          cost: 0,
+          gainMp: 30,
+          desc: 'หลบหลีก + ATK ขึ้น +30 MP',
+          type: 'atk_buff',
+          shieldAmount: 24
+        },
+        {
+          id: 'class',
+          name: 'มีดอาบพิษ',
+          cost: 40,
+          gainMp: 0,
+          desc: 'คริติคอลสูง + พิษ 3 เทิร์น',
+          type: 'assassin_poison'
+        },
+        {
+          id: 'pow',
+          name: 'พายุสังหาร',
+          cost: 100,
+          gainMp: 0,
+          desc: 'POW เฉือนทะลุทั้งแนว 3 ตัว',
+          type: 'pow_aoe',
+          multiplier: 1.85
+        }
+      ]
     },
-  };
-
-  const LEGACY_CLASS_MAP = {
-    warrior: 'swordsman',
-    knight: 'tank',
-    paladin: 'tank',
-    tank: 'tank',
-    swordsman: 'swordsman',
-    mage: 'mage',
-    wizard: 'mage',
-    cleric: 'support',
-    priest: 'support',
-    support: 'support',
-    ranger: 'assassin',
-    gunner: 'swordsman',
-    assassin: 'assassin',
-  };
-
-  const BOT_ROSTER_BY_CLASS = {
-    tank:      ['เลออนฮาร์ท ปราการศิลา', 'กษัตริย์ผู้พิชิต เอเรส', 'จอมทุบคริสตัล บัลเดอร์'],
-    swordsman: ['ไคโตะ คมดาบสุริยัน', 'ซามูไรสายฟ้า เร็น', 'ยอดยุทธ์ดาบเพลิง ไคล์'],
-    mage:      ['เซเรน่า มหาปราชญ์', 'ยมทูตเงามรณะ คาออส', 'จอมเวทจันทรา ลูน่า'],
-    support:   ['เอลีน่า นักบุญรุ่งอรุณ', 'นักบวชปฐพี โซระ', 'ซิสเตอร์ ฟลอร่า'],
-    assassin:  ['เซฟีรอส เงาจันทรา', 'เรนเจอร์พฤกษา อารียา', 'พรานหอกสายลม ซีโร่'],
-  };
-
-  function normalizeClass(raw) {
-    const k = String(raw || 'swordsman').toLowerCase().trim();
-    return LEGACY_CLASS_MAP[k] || 'swordsman';
-  }
-
-  function getClass(raw) {
-    return HERO_CLASSES[normalizeClass(raw)] || HERO_CLASSES.swordsman;
-  }
-
-  function hasPartySynergy(classList) {
-    const groups = new Set((classList || []).map((c) => getClass(c).roleGroup));
-    return groups.has('tank') && groups.has('dps') && groups.has('support');
-  }
-
-  function pickMissingClasses(existingClasses, slotsNeeded) {
-    const have = (existingClasses || []).map(normalizeClass);
-    const priority = ['tank', 'support', 'swordsman', 'mage', 'assassin'];
-    const result = [];
-    for (let i = 0; i < slotsNeeded; i++) {
-      const current = have.concat(result);
-      let pick = priority.find((c) => !current.includes(c));
-      if (!pick) pick = priority[current.length % priority.length];
-      result.push(pick);
+    mage: {
+      id: 'mage',
+      name: 'Archmage',
+      thName: 'จอมเวท',
+      role: 'back',
+      roleLabel: 'แนวหลัง',
+      rolePriority: 2,
+      isRanged: true,
+      color: '#4de1ff',
+      accent: '#d4f8ff',
+      baseStats: { hp: 135, atk: 40, def: 7, spd: 13 },
+      skills: [
+        {
+          id: 'basic',
+          name: 'ศรเวท',
+          cost: 0,
+          gainMp: 25,
+          desc: 'ยิงพลังแนวราบ +25 MP',
+          type: 'basic'
+        },
+        {
+          id: 'guard',
+          name: 'มานาชีลด์',
+          cost: 0,
+          gainMp: 30,
+          desc: 'กางบาเรียเวท +30 MP',
+          type: 'guard',
+          shieldAmount: 35,
+          healAmount: 15
+        },
+        {
+          id: 'class',
+          name: 'หอกน้ำแข็ง',
+          cost: 40,
+          gainMp: 0,
+          desc: 'ลด SPD + ผลักเทิร์นท้ายแถว',
+          type: 'mage_frost'
+        },
+        {
+          id: 'pow',
+          name: 'เลเซอร์ดารา',
+          cost: 100,
+          gainMp: 0,
+          desc: 'POW ลำแสงทะลุ 3 ศัตรู',
+          type: 'pow_aoe',
+          multiplier: 1.9
+        }
+      ]
+    },
+    support: {
+      id: 'support',
+      name: 'Cleric',
+      thName: 'นักบวช',
+      role: 'back',
+      roleLabel: 'แนวหลัง',
+      rolePriority: 2,
+      isRanged: true,
+      color: '#6dff9e',
+      accent: '#e3ffea',
+      baseStats: { hp: 160, atk: 24, def: 11, spd: 14 },
+      skills: [
+        {
+          id: 'basic',
+          name: 'ลำแสงศักดิ์สิทธิ์',
+          cost: 0,
+          gainMp: 25,
+          desc: 'ยิงพลังแสง +25 MP',
+          type: 'basic'
+        },
+        {
+          id: 'guard',
+          name: 'พรแห่งแสง',
+          cost: 0,
+          gainMp: 30,
+          desc: 'ฮีลตัวเอง 45 + โล่ +30 MP',
+          type: 'guard',
+          shieldAmount: 25,
+          healAmount: 45
+        },
+        {
+          id: 'class',
+          name: 'ชำระล้างหมู่',
+          cost: 40,
+          gainMp: 0,
+          desc: 'ฮีลทั้งทีม + ล้างดีบัฟ',
+          type: 'support_cleanse'
+        },
+        {
+          id: 'pow',
+          name: 'ปาฏิหาริย์ชุบชีวิต',
+          cost: 100,
+          gainMp: 0,
+          desc: 'POW ชุบเพื่อน + ฮีลเต็มกำลัง',
+          type: 'support_revive'
+        }
+      ]
     }
-    return result;
+  };
+
+  const CLASS_ORDER = ['tank', 'swordsman', 'assassin', 'mage', 'support'];
+
+  const STAGES = [
+    {
+      id: 1,
+      name: 'ด่าน 1: ป่าชายแดน',
+      enemies: ['swordsman', 'assassin', 'mage'],
+      scale: 0.78,
+      rewardGold: 120,
+      rewardHonor: 20
+    },
+    {
+      id: 2,
+      name: 'ด่าน 2: หุบเขาอสูร',
+      enemies: ['tank', 'assassin', 'support'],
+      scale: 0.92,
+      rewardGold: 170,
+      rewardHonor: 30
+    },
+    {
+      id: 3,
+      name: 'ด่าน 3: ป้อมปราการเหล็ก',
+      enemies: ['tank', 'swordsman', 'mage'],
+      scale: 1.06,
+      rewardGold: 230,
+      rewardHonor: 40
+    },
+    {
+      id: 4,
+      name: 'ด่าน 4: วิหารจันทรา',
+      enemies: ['swordsman', 'assassin', 'support'],
+      scale: 1.22,
+      rewardGold: 300,
+      rewardHonor: 55
+    },
+    {
+      id: 5,
+      name: 'ด่าน 5: บัลลังก์ราชาพิกเซล',
+      enemies: ['tank', 'mage', 'support'],
+      scale: 1.38,
+      rewardGold: 420,
+      rewardHonor: 80
+    }
+  ];
+
+  const EQUIPMENT = [
+    { id: 'wpn_iron_sword', name: 'ดาบเหล็กกล้า', slot: 'weapon', priceGold: 100, priceHonor: 0, bonus: { atk: 6 } },
+    { id: 'wpn_arcane_rod', name: 'คทาคริสตัล', slot: 'weapon', priceGold: 160, priceHonor: 0, bonus: { atk: 10, spd: 1 } },
+    { id: 'wpn_shadow_fang', name: 'มีดเขี้ยวเงา', slot: 'weapon', priceGold: 220, priceHonor: 20, bonus: { atk: 13, spd: 2 } },
+    { id: 'wpn_legend_blade', name: 'ศาสตราตำนาน', slot: 'weapon', priceGold: 360, priceHonor: 45, bonus: { atk: 19, hp: 20 } },
+
+    { id: 'arm_leather', name: 'เกราะหนังนักรบ', slot: 'armor', priceGold: 100, priceHonor: 0, bonus: { hp: 25, def: 3 } },
+    { id: 'arm_steel_plate', name: 'เกราะเหล็กอัศวิน', slot: 'armor', priceGold: 180, priceHonor: 0, bonus: { hp: 45, def: 6 } },
+    { id: 'arm_mystic_robe', name: 'ผ้าคลุมจอมเวท', slot: 'armor', priceGold: 230, priceHonor: 20, bonus: { hp: 35, def: 5, spd: 2 } },
+    { id: 'arm_dragon_mail', name: 'เกราะเกล็ดมังกร', slot: 'armor', priceGold: 380, priceHonor: 50, bonus: { hp: 75, def: 10 } },
+
+    { id: 'acc_swift_boots', name: 'รองเท้าลมกรด', slot: 'accessory', priceGold: 140, priceHonor: 0, bonus: { spd: 3, atk: 2 } },
+    { id: 'acc_life_charm', name: 'เครื่องรางชีวิต', slot: 'accessory', priceGold: 190, priceHonor: 15, bonus: { hp: 50, def: 2 } },
+    { id: 'acc_war_ring', name: 'แหวนจอมทัพ', slot: 'accessory', priceGold: 260, priceHonor: 30, bonus: { atk: 10, def: 4 } },
+    { id: 'acc_crown_star', name: 'มงกุฎดารา', slot: 'accessory', priceGold: 400, priceHonor: 60, bonus: { hp: 60, atk: 12, spd: 3 } }
+  ];
+
+  function getEquipmentById(id) {
+    return EQUIPMENT.find((item) => item.id === id) || null;
   }
 
-  function makeSmartBotMember(heroClass, baseLevel = 15, baseFc = 50000, idx = 0) {
-    const cls = getClass(heroClass);
-    const names = BOT_ROSTER_BY_CLASS[cls.id] || ['ผู้กล้า AI'];
-    return {
-      is_bot: true,
-      kind: 'bot',
-      ready: true,
-      hero_class: cls.id,
-      class_type: cls.id,
-      cls: cls.id,
-      name: names[idx % names.length],
-      level: Math.max(1, Number(baseLevel || 15) + ((idx % 3) - 1)),
-      fc: Math.max(5000, Math.round(Number(baseFc || 50000) * (0.88 + (idx % 3) * 0.06))),
-    };
-  }
-
-  /**
-   * Auto-Formation Engine (3v3 Flat 2D):
-   * Priority:
-   *   1. FRONT: tank (1), swordsman (2)
-   *   2. MID:   swordsman (2), assassin (3)
-   *   3. BACK:  mage (4), support (5)
-   * Tie-breaker: Higher (HP + DEF) stands closer to the front.
-   * Returns a new array ordered [FRONT, MID, BACK] with `.formationRole` assigned.
-   */
-  function autoArrangeFormation(team) {
-    const ROLE_PRIORITY = { tank: 1, swordsman: 2, assassin: 3, mage: 4, support: 5 };
-    const arr = (team || []).slice(0, 3);
-    arr.sort((a, b) => {
-      const ca = normalizeClass(a.heroClass || a.hero_class || a.class_type || a.cls || 'swordsman');
-      const cb = normalizeClass(b.heroClass || b.hero_class || b.class_type || b.cls || 'swordsman');
-      const pa = ROLE_PRIORITY[ca] || 3;
-      const pb = ROLE_PRIORITY[cb] || 3;
-      if (pa !== pb) return pa - pb;
-      const bulkA = Number(a.maxHp || a.hp || 0) + Number(a.def || 0) * 8;
-      const bulkB = Number(b.maxHp || b.hp || 0) + Number(b.def || 0) * 8;
-      return bulkB - bulkA;
-    });
-    const labels = ['FRONT', 'MID', 'BACK'];
-    arr.forEach((u, idx) => {
-      u.formationIndex = idx;
-      u.formationRole = labels[idx] || 'BACK';
-    });
-    return arr;
+  function getComputedStats(classId, equippedMap) {
+    const cls = CLASSES[classId] || CLASSES.tank;
+    const stats = Object.assign({}, cls.baseStats);
+    const eq = (equippedMap && equippedMap[classId]) || {};
+    for (const slot of ['weapon', 'armor', 'accessory']) {
+      const item = eq[slot] ? getEquipmentById(eq[slot]) : null;
+      if (item && item.bonus) {
+        stats.hp += item.bonus.hp || 0;
+        stats.atk += item.bonus.atk || 0;
+        stats.def += item.bonus.def || 0;
+        stats.spd += item.bonus.spd || 0;
+      }
+    }
+    return stats;
   }
 
   global.HeroConfig = {
-    HERO_CLASSES,
-    CLASS_ORDER: ['tank', 'swordsman', 'mage', 'support', 'assassin'],
-    normalizeClass,
-    getClass,
-    hasPartySynergy,
-    pickMissingClasses,
-    makeSmartBotMember,
-    autoArrangeFormation,
+    CLASSES,
+    CLASS_ORDER,
+    STAGES,
+    EQUIPMENT,
+    getEquipmentById,
+    getComputedStats
   };
-
-  /**
-   * Single Source of Truth for Active Hero/Skin Sprite Asset across Lobby, Inventory, Wardrobe & Gameplay.
-   */
-  global.getActiveHeroAsset = function getActiveHeroAsset(user) {
-    const u = user || (global.LobbyState && global.LobbyState.character) || global.currentUser || {};
-    const m = global.ASSET_MANIFEST || {};
-    const heroClass = normalizeClass(u.hero_class || u.class_type || 'swordsman');
-    const classDef = getClass(heroClass);
-    const rawSkin = String(u.hero_skin || '').trim().replace(/_default$/i, '');
-
-    if (rawSkin && m.skins && m.skins[rawSkin]) {
-      return Object.assign({ category: 'skins', key: rawSkin, heroClass, classDef }, m.skins[rawSkin]);
-    }
-    const heroKey = (rawSkin && m.heroes && m.heroes[rawSkin]) ? rawSkin : ('hero_' + heroClass);
-    const heroEntry = (m.heroes && (m.heroes[heroKey] || m.heroes.hero_swordsman)) || null;
-    if (heroEntry) {
-      return Object.assign({ category: 'heroes', key: heroKey, heroClass, classDef }, heroEntry);
-    }
-    return { category: 'heroes', key: 'hero_swordsman', heroClass, classDef, portrait: classDef.portrait };
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
+})(window);

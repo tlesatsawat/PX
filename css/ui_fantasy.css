@@ -1,170 +1,865 @@
-/* =========================================================================
-   Pixel Legends Online - FantasyUI_StarterKit v2 Official Theme Layer
-   Exact 9-Slice coordinates from assets/ui/FantasyUI_StarterKit/medium/starter_kit.json
-   Mobile-First Portrait PWA (100dvh Zero-Scroll) + Desktop Balanced Scale
-   ========================================================================= */
+/* ==========================================================================
+   Pixel Legends — 100% FantasyUI_StarterKit Mobile Portrait Stylesheet
+   Zero-scroll 100dvh layout • 9-Slice values from starter_kit.json
+   ========================================================================== */
 
-/* 1. Panels & Modals (panel_large.png: 576x292, slice 95) */
-.fui-panel,
-.modal-overlay .modal-box,
-.pb-modal-frame,
-.hw-modal,
-.isekai-2x2-deck,
-#game-custom-dialog-box {
-  border-style: solid !important;
-  border-width: 22px !important;
-  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/panel_large.png?v=fantasy_ui_v2') !important;
-  border-image-slice: 95 fill !important;
-  border-image-width: 22px !important;
-  border-image-repeat: stretch !important;
-  background: transparent !important;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78) !important;
-}
-#game-custom-dialog-overlay {
-  z-index: 99999 !important;
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* 2. Buttons & 4-Button 2x2 Battle Skill Deck (btn_blue_*.png: 832x192, slice 75 140) */
-.fui-btn,
-.rpg-btn,
-.rpg-btn-gold,
-.rpg-btn-primary,
-.rpg-btn-secondary,
-.shop-btn-buy,
-.hw-pg-btn,
-.isk2-btn,
-.pixel-btn {
-  border-style: solid !important;
-  border-width: 10px 18px !important;
-  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_normal.png?v=fantasy_ui_v2') !important;
-  border-image-slice: 75 140 fill !important;
-  border-image-width: 10px 18px !important;
-  border-image-repeat: stretch !important;
-  background: transparent !important;
-  color: #ffffff !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
-  transition: transform 0.1s ease, filter 0.15s ease;
-}
-.fui-btn:hover:not(:disabled),
-.rpg-btn:hover:not(:disabled),
-.shop-btn-buy:hover:not(:disabled),
-.isk2-btn:hover:not(:disabled),
-.pixel-btn:hover:not(:disabled) {
-  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_hover.png?v=fantasy_ui_v2') !important;
-}
-.fui-btn:active:not(:disabled),
-.rpg-btn:active:not(:disabled),
-.shop-btn-buy:active:not(:disabled),
-.isk2-btn:active:not(:disabled),
-.pixel-btn:active:not(:disabled) {
-  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_pressed.png?v=fantasy_ui_v2') !important;
-  transform: scale(0.97);
-}
-.fui-btn:disabled,
-.rpg-btn:disabled,
-.isk2-btn:disabled,
-.isk2-btn.is-locked,
-.hw-pg-btn:disabled {
-  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_disabled.png?v=fantasy_ui_v2') !important;
-  opacity: 0.72 !important;
-  filter: none !important;
-}
-/* POW Ultimate button golden glow tint */
-.isk2-btn.is-pow:not(:disabled) {
-  filter: hue-rotate(165deg) saturate(1.5) brightness(1.15);
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 20%, #261e38 0%, #120e1a 100%);
+  color: #f7eedc;
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
 }
 
-/* 3. Close Button (btn_close.png) & Checkboxes / Mute Toggle (check_on/off.png) */
-.modal-close,
-.hw-close-btn {
-  width: clamp(30px, 4.4dvh, 40px) !important;
-  height: clamp(30px, 4.4dvh, 40px) !important;
-  background: url('../assets/ui/FantasyUI_StarterKit/medium/btn_close.png?v=fantasy_ui_v2') center/contain no-repeat !important;
-  border: none !important;
-  border-image: none !important;
-  color: transparent !important;
-  font-size: 0 !important;
-  padding: 0 !important;
-}
-.fui-check-on {
-  background: url('../assets/ui/FantasyUI_StarterKit/small/check_on.png?v=fantasy_ui_v2') center/contain no-repeat !important;
-}
-.fui-check-off {
-  background: url('../assets/ui/FantasyUI_StarterKit/small/check_off.png?v=fantasy_ui_v2') center/contain no-repeat !important;
+button {
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  touch-action: manipulation;
 }
 
-/* 4. Turn Order Bar Round Portrait Ring (portrait_round_ring.png) */
-.itq-chip {
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Portrait App Shell */
+#app-shell {
+  width: 100%;
+  max-width: 450px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   position: relative;
-  width: clamp(36px, 5.4dvh, 48px) !important;
-  height: clamp(36px, 5.4dvh, 48px) !important;
-  border-radius: 50% !important;
-  border: none !important;
-  background: url('../assets/ui/FantasyUI_StarterKit/small/portrait_round_ring.png?v=fantasy_ui_v2') center/100% 100% no-repeat !important;
-  padding: 4px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  background: linear-gradient(180deg, #1b162a 0%, #130f1e 100%);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.75);
 }
-.itq-chip.active {
-  filter: drop-shadow(0 0 8px #facc15);
-  transform: scale(1.12);
+
+.hidden {
+  display: none !important;
 }
-.itq-chip img {
-  width: 78% !important;
-  height: 78% !important;
+
+/* ==========================================================================
+   FantasyUI_StarterKit 9-Slice Components
+   ========================================================================== */
+
+/* medium/panel_large.png: [576x292], nine_slice: 95 95 95 95 */
+.fui-panel {
+  border-style: solid;
+  border-width: 18px;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/panel_large.png');
+  border-image-slice: 95 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #f8eed9;
+}
+
+/* small/panel_large.png: [288x146], nine_slice: 47 47 47 47 */
+.fui-panel-sm {
+  border-style: solid;
+  border-width: 10px;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/panel_large.png');
+  border-image-slice: 47 fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #f8eed9;
+}
+
+/* medium/btn_blue_*.png: [832x192], nine_slice: top/bottom 75, left/right 140 */
+.fui-btn {
+  border-style: solid;
+  border-width: 10px 16px;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_normal.png');
+  border-image-slice: 75 140 fill;
+  border-image-width: 10px 16px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #fff9ec;
+  font-weight: 700;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  transition: transform 0.06s ease;
+}
+
+.fui-btn:hover:not(:disabled):not(.is-disabled) {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_hover.png');
+}
+
+.fui-btn:active:not(:disabled):not(.is-disabled) {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_pressed.png');
+  transform: translateY(1px);
+}
+
+.fui-btn:disabled,
+.fui-btn.is-disabled {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/medium/btn_blue_disabled.png');
+  color: #a9b2c4;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* small/btn_blue_*.png: [416x96], nine_slice: top/bottom 37, left/right 70 */
+.fui-btn-sm {
+  border-style: solid;
+  border-width: 7px 12px;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/btn_blue_normal.png');
+  border-image-slice: 37 70 fill;
+  border-image-width: 7px 12px;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #fff9ec;
+  font-weight: 700;
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.fui-btn-sm:hover:not(:disabled):not(.is-disabled) {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/btn_blue_hover.png');
+}
+
+.fui-btn-sm:active:not(:disabled):not(.is-disabled) {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/btn_blue_pressed.png');
+  transform: translateY(1px);
+}
+
+.fui-btn-sm:disabled,
+.fui-btn-sm.is-disabled {
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/btn_blue_disabled.png');
+  color: #9ba3b4;
+  cursor: not-allowed;
+}
+
+/* Close & Checkboxes */
+.fui-btn-close {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  background: url('../assets/ui/FantasyUI_StarterKit/medium/btn_close.png') center / contain no-repeat;
+  transition: transform 0.08s ease;
+}
+.fui-btn-close:active {
+  transform: scale(0.92);
+}
+
+.fui-check {
+  width: 34px;
+  height: 36px;
+  min-width: 34px;
+  background: url('../assets/ui/FantasyUI_StarterKit/medium/check_off.png') center / contain no-repeat;
+}
+.fui-check.checked {
+  background-image: url('../assets/ui/FantasyUI_StarterKit/medium/check_on.png');
+}
+
+/* Slots & Portrait Rings */
+.fui-slot {
+  background: url('../assets/ui/FantasyUI_StarterKit/medium/slot.png') center / 100% 100% no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fui-slot-sm {
+  background: url('../assets/ui/FantasyUI_StarterKit/small/slot.png') center / 100% 100% no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fui-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fui-ring-bg {
+  width: 78%;
+  height: 78%;
   border-radius: 50%;
-  object-fit: cover;
+  overflow: hidden;
+  background: #1b1729;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fui-ring-bg img,
+.fui-ring-bg canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   image-rendering: pixelated;
 }
-.itq-chip span {
+
+.fui-ring-overlay {
   position: absolute;
-  bottom: -6px;
+  inset: 0;
+  background: url('../assets/ui/FantasyUI_StarterKit/medium/portrait_round_ring.png') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.fui-ring-sm .fui-ring-overlay {
+  background-image: url('../assets/ui/FantasyUI_StarterKit/small/portrait_round_ring.png');
+}
+
+/* Bars: small/bar_frame.png [300x37, slice 0 52] + small/fill_red.png */
+.fui-bar {
+  position: relative;
+  height: 20px;
+  width: 100%;
+  background: #120e1a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fui-bar-inner {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: 5%;
+  right: 5%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.fui-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png') left center / 100% 100% no-repeat;
+  transition: width 0.22s ease;
+}
+
+.fui-bar-mp .fui-bar-fill {
+  filter: hue-rotate(205deg) saturate(1.35) brightness(1.1);
+}
+
+.fui-bar-pow .fui-bar-fill {
+  filter: hue-rotate(42deg) saturate(1.4) brightness(1.15);
+}
+
+.fui-bar-frame {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 0 12px;
+  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/bar_frame.png');
+  border-image-slice: 0 52 fill;
+  border-image-width: 0 12px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+
+.fui-bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Top Header & Views (Zero-Scroll 100dvh)
+   ========================================================================== */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffe299;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.3px;
+}
+
+.currency-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.currency-pill {
+  background: rgba(15, 11, 24, 0.72);
+  border: 1px solid rgba(255, 224, 140, 0.32);
+  border-radius: 10px;
+  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.view-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px 6px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   View 1: Team Select & Formation Preview
+   ========================================================================== */
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd98a;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.formation-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.formation-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(15, 12, 24, 0.55);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.formation-slot .pos-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9ed2ff;
+  text-transform: uppercase;
+}
+
+.formation-slot .hero-name {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.formation-slot .hero-hp {
+  font-size: 10px;
+  color: #cfd8e8;
+}
+
+.hero-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.hero-pick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  aspect-ratio: 1 / 1.15;
+  transition: transform 0.08s ease;
+}
+
+.hero-pick-card.is-picked {
+  filter: drop-shadow(0 0 6px #ffd45e);
+}
+
+.hero-pick-card .pick-sprite {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.hero-pick-card .pick-title {
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 1px;
+  color: #fff2d6;
+}
+
+.hero-pick-card .pick-badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  background: #2f75c9;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border: 1px solid #ffe49c;
+}
+
+.hero-detail-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.stat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.stat-chip {
+  background: rgba(16, 13, 25, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.stage-selector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stage-info {
+  flex: 1;
+  text-align: center;
+}
+
+.stage-info .stage-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe49e;
+}
+
+.stage-info .stage-reward {
+  font-size: 10px;
+  color: #c9d5ea;
+}
+
+.bottom-cta-row {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   View 2: Equipment & Shop (Paginated)
+   ========================================================================== */
+
+.gear-hero-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.gear-hero-tab {
+  padding: 4px 2px;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.gear-hero-tab.active {
+  filter: drop-shadow(0 0 5px #ffd45e);
+}
+
+.gear-equipped-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.gear-slot-box {
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 76px;
+  text-align: center;
+}
+
+.gear-slot-type {
+  font-size: 9px;
+  color: #9ecbff;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.gear-slot-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff3d6;
+}
+
+.gear-slot-bonus {
+  font-size: 9px;
+  color: #9ef0ad;
+}
+
+.gear-catalog-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gear-list-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 6px;
+}
+
+.gear-item-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: rgba(15, 11, 24, 0.72);
+  border: 1px solid rgba(255, 224, 150, 0.22);
+  border-radius: 8px;
+}
+
+.gear-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.gear-item-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe7a8;
+}
+
+.gear-item-slot {
+  font-size: 9px;
+  color: #8cc4ff;
+  text-transform: uppercase;
+}
+
+.gear-item-stats {
+  font-size: 10px;
+  color: #b7f5bf;
+  margin: 2px 0;
+}
+
+.paginator-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.paginator-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffe5a3;
+  min-width: 82px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   View 3: 3v3 Flat 2D Turn-Order Battle
+   ========================================================================== */
+
+#view-battle {
+  padding: 3px 5px 5px;
+  gap: 4px;
+}
+
+.turn-order-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.turn-queue-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.turn-unit-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.turn-unit-chip.is-active {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px #ffd45e);
+}
+
+.turn-unit-chip.is-dead {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.turn-unit-chip .side-dot {
+  position: absolute;
+  bottom: -1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #120e1a;
+}
+
+.turn-unit-chip.side-player .side-dot {
+  background: #48c9ff;
+}
+
+.turn-unit-chip.side-enemy .side-dot {
+  background: #ff5b6b;
+}
+
+.arena-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #495d87;
+  background: #141a2b;
+}
+
+#battle-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.battle-banner-pill {
+  position: absolute;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(14, 7, 31, 0.92);
-  border: 1px solid #f5c542;
-  border-radius: 4px;
-  padding: 0 4px;
-  font-size: 8.5px !important;
-  font-weight: 900;
-  color: #fef08a;
+  background: rgba(14, 10, 24, 0.78);
+  border: 1px solid rgba(255, 224, 140, 0.45);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe8a6;
+  pointer-events: none;
   white-space: nowrap;
 }
 
-/* 5. Item Slots, Bag Cells & 3x3 Post-Battle Flip Cards (slot.png) */
-.fui-slot,
-.bag-cell,
-.pb-card-front {
-  background: url('../assets/ui/FantasyUI_StarterKit/small/slot.png?v=fantasy_ui_v2') center/100% 100% no-repeat !important;
-  border: none !important;
-  border-image: none !important;
-  background-color: transparent !important;
-}
-.inv-slot {
-  background-size: 100% 100% !important;
+.active-hero-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  flex-shrink: 0;
 }
 
-/* 6. Progress Bars (bar_frame.png: 600x74 slice 0 105 + fill_red.png: 530x38 slice 0 22) */
-.fui-bar-frame,
-.hud-exp-bar,
-.isk-bar {
+.active-hero-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.active-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 5px;
+  height: 124px;
+  flex-shrink: 0;
+}
+
+.skill-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4px 8px;
+  text-align: left;
+  min-height: 0;
+}
+
+.skill-btn-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.skill-btn-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #9de2ff;
+  flex-shrink: 0;
+}
+
+.skill-btn-tag.is-cost {
+  color: #ffd97d;
+}
+
+.skill-btn-desc {
+  font-size: 10px;
+  color: #dce9ff;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+   Custom Modals (UITheme)
+   ========================================================================== */
+
+.fui-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 6, 16, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.fui-modal-box {
+  width: 100%;
+  max-width: 360px;
   position: relative;
-  border-style: solid !important;
-  border-width: 0 14px !important;
-  border-image-source: url('../assets/ui/FantasyUI_StarterKit/small/bar_frame.png?v=fantasy_ui_v2') !important;
-  border-image-slice: 0 52 fill !important;
-  border-image-width: 0 14px !important;
-  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.fui-bar-fill-hp {
-  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png?v=fantasy_ui_v2') center/100% 100% no-repeat;
+
+.fui-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.fui-bar-fill-mp {
-  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png?v=fantasy_ui_v2') center/100% 100% no-repeat;
-  filter: hue-rotate(205deg) saturate(1.3);
+
+.fui-modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffe299;
 }
-.fui-bar-fill-exp {
-  background: url('../assets/ui/FantasyUI_StarterKit/small/fill_red.png?v=fantasy_ui_v2') center/100% 100% no-repeat;
-  filter: hue-rotate(42deg) saturate(1.4);
+
+.fui-modal-body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f5ebd7;
+  white-space: pre-line;
+}
+
+.fui-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }

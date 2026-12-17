@@ -1,22 +1,23 @@
 {
-  "name": "Pixel Legends Online",
+  "name": "Pixel Legends",
   "short_name": "Pixel Legends",
-  "description": "Isekai Fantasy 3v3 Flat 2D Turn-Based Pixel Art RPG",
+  "description": "3v3 Flat 2D Turn-Order Fantasy RPG PWA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e071f",
-  "theme_color": "#1a0d38",
+  "background_color": "#1a1423",
+  "theme_color": "#2b4b7c",
   "icons": [
     {
-      "src": "assets/ui/icons/ic_crown_64.png",
-      "sizes": "64x64",
-      "type": "image/png"
+      "src": "./images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "images/icon_battle.png",
-      "sizes": "192x192",
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }

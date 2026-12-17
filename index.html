@@ -1,1037 +1,138 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <script src="js/uiTheme.js?v=global_modal_v2"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <link rel="stylesheet" href="css/ui_fantasy.css?v=fantasy_ui_v2" />
-  <meta name="theme-color" content="#1a0d38" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Pixel Legends Online — 2D Artillery MMORPG</title>
-  <link rel="icon" type="image/png" href="images/icon-192.png">
-  <link rel="apple-touch-icon" href="images/icon-192.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#2b4b7c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#090710">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-void: #0b0d14;
-      --bg-panel: #151928;
-      --bg-panel-2: #1d2336;
-      --border-gold: #d99b26;
-      --border-steel: #374151;
-      --accent-gold: #fbbf24;
-      --accent-ember: #f97316;
-      --accent-crimson: #ef4444;
-      --accent-cyan: #22d3ee;
-      --accent-emerald: #10b981;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --pixel-shadow: 0 4px 0 #05070b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Chakra Petch', system-ui, -apple-system, sans-serif;
-      background: #0b0d14 url('Login_UI.png') no-repeat center center / cover fixed;
-      color: var(--text-main);
-      min-height: 100vh;
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(7, 10, 18, 0.58) 0%, rgba(11, 13, 20, 0.72) 100%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .ui-icon {
-      width: 18px;
-      height: 18px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
-
-    .ui-icon-sm {
-      width: 15px;
-      height: 15px;
-    }
-
-    .brand-logo-img {
-      height: 52px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
-    }
-
-    #bgSkyCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      opacity: 0.25;
-      image-rendering: pixelated;
-    }
-
-    .stage-wrapper {
-      position: relative;
-      z-index: 2;
-      width: min(1240px, 96vw);
-      margin: 20px auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* Top Header Banner */
-    .brand-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 20px;
-      background: linear-gradient(180deg, rgba(29, 35, 54, 0.95), rgba(17, 21, 34, 0.96));
-      border: 3px solid var(--border-gold);
-      box-shadow: 0 0 0 3px #090b10, 0 10px 30px rgba(0, 0, 0, 0.7);
-    }
-
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-crest {
-      width: 44px;
-      height: 44px;
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      border: 2px solid #fef08a;
-      display: grid;
-      place-items: center;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 16px;
-      color: #111827;
-      box-shadow: var(--pixel-shadow);
-    }
-
-    .brand-text h1 {
-      font-family: 'Press Start 2P', 'Chakra Petch', monospace;
-      font-size: clamp(14px, 2vw, 20px);
-      color: var(--accent-gold);
-      text-shadow: 2px 2px 0 #000, 0 0 16px rgba(251, 191, 36, 0.45);
-      letter-spacing: 1px;
-    }
-
-    .brand-text p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .server-badges {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #0f1320;
-      border: 2px solid var(--border-steel);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dot-online {
-      width: 9px;
-      height: 9px;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 8px var(--accent-emerald);
-      display: inline-block;
-    }
-
-    .dot-offline {
-      background: var(--accent-crimson);
-      box-shadow: 0 0 8px var(--accent-crimson);
-    }
-
-    .board-link {
-      color: var(--accent-gold);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 6px 13px;
-      border: 2px solid var(--border-gold);
-      background: rgba(180, 83, 9, 0.25);
-      transition: 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .board-link:hover {
-      border-color: #fde68a;
-      background: rgba(245, 158, 11, 0.28);
-    }
-
-    .right-col-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .news-headline-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .news-headline-item a {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      background: #0d1220;
-      border: 1px solid #26314c;
-      color: var(--text-main);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
-    }
-
-    .news-headline-item a:hover {
-      border-color: var(--accent-gold);
-      background: rgba(251, 191, 36, 0.1);
-      color: var(--accent-gold);
-      transform: translateX(2px);
-    }
-
-    .news-headline-title {
-      flex: 1;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .news-pin-tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      background: rgba(239, 68, 68, 0.22);
-      border: 1px solid #ef4444;
-      color: #fca5a5;
-      flex-shrink: 0;
-    }
-
-    .news-arrow {
-      color: var(--accent-gold);
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-
-    /* Main Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 920px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .pixel-panel {
-      background: linear-gradient(180deg, rgba(21, 25, 40, 0.96), rgba(14, 17, 29, 0.98));
-      border: 3px solid #475569;
-      box-shadow: 0 0 0 3px #07090e, 0 16px 40px rgba(0, 0, 0, 0.65);
-      padding: 22px;
-      position: relative;
-    }
-
-    .pixel-panel.gold-frame {
-      border-color: var(--border-gold);
-    }
-
-    .panel-heading {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--accent-gold);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid #283149;
-      padding-bottom: 10px;
-    }
-
-    /* Auth Tabs */
-    .tab-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .tab-btn {
-      padding: 11px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      background: #101422;
-      color: var(--text-muted);
-      border: 2px solid #2e3750;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(180deg, #92400e, #78350f);
-      color: #fef3c7;
-      border-color: var(--accent-gold);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    .pixel-input {
-      width: 100%;
-      padding: 11px 13px;
-      font-family: inherit;
-      font-size: 15px;
-      color: #fff;
-      background: #0a0d16;
-      border: 2px solid #334155;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .pixel-input:focus {
-      border-color: var(--accent-gold);
-      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
-    }
-
-    .pixel-btn {
-      width: 100%;
-      padding: 13px 16px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      border: 2px solid #fde68a;
-      background: linear-gradient(180deg, #f59e0b, #b45309);
-      color: #111827;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #78350f;
-      transition: transform 0.08s, filter 0.15s;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .pixel-btn:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-
-    .pixel-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #78350f;
-    }
-
-    .pixel-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .pixel-btn.secondary {
-      background: linear-gradient(180deg, #334155, #1e293b);
-      border-color: #64748b;
-      color: #f8fafc;
-      box-shadow: 0 4px 0 #0f172a;
-    }
-
-    .pixel-btn.emerald {
-      background: linear-gradient(180deg, #10b981, #047857);
-      border-color: #6ee7b7;
-      color: #052e16;
-      box-shadow: 0 4px 0 #064e3b;
-    }
-
-    .alert-box {
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      border: 2px solid;
-      display: none;
-    }
-
-    .alert-box.show { display: block; }
-    .alert-box.error {
-      background: rgba(127, 29, 29, 0.45);
-      border-color: #ef4444;
-      color: #fecaca;
-    }
-    .alert-box.success {
-      background: rgba(6, 78, 59, 0.45);
-      border-color: #10b981;
-      color: #a7f3d0;
-    }
-
-    /* Feature Showcase & Leaderboard */
-    .feature-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .feature-card {
-      background: #0e1220;
-      border: 2px solid #26304a;
-      padding: 10px 12px;
-    }
-
-    .feature-card strong {
-      display: block;
-      color: var(--accent-cyan);
-      font-size: 13px;
-      margin-bottom: 3px;
-    }
-
-    .feature-card span {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.35;
-      display: block;
-    }
-
-    .leaderboard-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    .leaderboard-table th {
-      text-align: left;
-      padding: 7px 8px;
-      color: var(--accent-gold);
-      border-bottom: 2px solid #2a344f;
-      font-size: 12px;
-    }
-
-    .leaderboard-table td {
-      padding: 7px 8px;
-      border-bottom: 1px solid #1e263c;
-    }
-
-    /* Character Creation Section */
-    .hidden { display: none !important; }
-
-    .creator-grid {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .creator-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .preview-stage {
-      background: radial-gradient(circle at 50% 35%, #273252 0%, #0d111c 75%);
-      border: 3px solid var(--border-gold);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    #avatarPreviewCanvas {
-      width: 220px;
-      height: 220px;
-      image-rendering: pixelated;
-      background: rgba(0, 0, 0, 0.25);
-      border: 2px solid #334155;
-    }
-
-    .class-cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .class-card {
-      background: #0d111d;
-      border: 2px solid #2e3852;
-      padding: 11px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .class-card.active {
-      border-color: var(--accent-gold);
-      background: rgba(180, 83, 9, 0.22);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
-    }
-
-    .class-card h4 {
-      font-size: 14px;
-      color: var(--accent-gold);
-      margin-bottom: 4px;
-    }
-
-    .class-card p {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    .stat-preview-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .stat-pill {
-      background: #0b0e18;
-      border: 2px solid #27324d;
-      padding: 7px 6px;
-      text-align: center;
-    }
-
-    .stat-pill small {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .stat-pill strong {
-      font-size: 15px;
-      color: #fff;
-    }
-
-    .swatch-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .swatch {
-      width: 28px;
-      height: 28px;
-      border: 2px solid #475569;
-      cursor: pointer;
-    }
-
-    .swatch.active {
-      border-color: #fff;
-      box-shadow: 0 0 0 2px var(--accent-gold);
-      transform: scale(1.08);
-    }
-
-    .style-chip {
-      padding: 6px 11px;
-      font-size: 13px;
-      font-weight: 700;
-      background: #0f1423;
-      border: 2px solid #334155;
-      color: #cbd5e1;
-      cursor: pointer;
-    }
-
-    .style-chip.active {
-      border-color: var(--accent-gold);
-      color: var(--accent-gold);
-      background: rgba(251, 191, 36, 0.12);
-    }
-
-    .ready-box {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .char-summary-card {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 14px;
-      background: #0c101b;
-      border: 2px solid var(--border-gold);
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-    }
-  </style>
-  <style>
-    /* ==================== 128-BIT ROYAL GOLD & PURPLE 9-SLICE THEME ==================== */
-    .pixel-panel.gold-frame,
-    .brand-bar {
-      border-style: solid !important;
-      border-width: 14px !important;
-      border-color: transparent !important;
-      border-image-source: url('assets/ui/128bit/modal_frame_128.png?v=1') !important;
-      border-image-slice: 36 fill !important;
-      border-image-width: 14px !important;
-      border-image-repeat: stretch !important;
-      background: transparent !important;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78) !important;
-      image-rendering: pixelated;
-    }
-    .pixel-input {
-      border-style: solid !important;
-      border-width: 6px !important;
-      border-color: transparent !important;
-      border-image-source: url('assets/ui/128bit/input_slot_128.png?v=1') !important;
-      border-image-slice: 14 fill !important;
-      border-image-width: 6px !important;
-      border-image-repeat: stretch !important;
-      background: transparent !important;
-      color: #fef08a !important;
-      outline: none !important;
-    }
-    .pixel-btn {
-      border-style: solid !important;
-      border-width: 8px !important;
-      border-color: transparent !important;
-      border-image-source: url('assets/ui/128bit/btn_crimson_128.png?v=1') !important;
-      border-image-slice: 16 fill !important;
-      border-image-width: 8px !important;
-      border-image-repeat: stretch !important;
-      background: transparent !important;
-      color: #fff7ed !important;
-      box-shadow: none !important;
-      transition: transform 0.1s ease;
-    }
-    .pixel-btn.emerald {
-      border-image-source: url('assets/ui/128bit/btn_emerald_128.png?v=1') !important;
-      color: #ecfdf5 !important;
-    }
-    .pixel-btn:active {
-      transform: scale(0.96);
-    }
-    .tab-btn.active {
-      border-style: solid !important;
-      border-width: 6px !important;
-      border-color: transparent !important;
-      border-image-source: url('assets/ui/128bit/btn_gold_128.png?v=1') !important;
-      border-image-slice: 16 fill !important;
-      border-image-width: 6px !important;
-      border-image-repeat: stretch !important;
-      background: transparent !important;
-      color: #1e1204 !important;
-      font-weight: 800 !important;
-    }
-    @media (max-height: 520px) and (orientation: landscape) {
-      html, body {
-        height: 100dvh !important;
-        overflow: hidden !important;
-      }
-      .stage-wrapper {
-        height: 100dvh !important;
-        max-height: 100dvh !important;
-        margin: 0 auto !important;
-        padding: 6px 12px !important;
-        gap: 6px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-      }
-      .brand-bar {
-        padding: 2px 10px !important;
-        flex-shrink: 0 !important;
-        border-width: 10px !important;
-      }
-      .brand-logo-img {
-        height: 36px !important;
-      }
-      .main-grid {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        display: grid !important;
-        grid-template-columns: minmax(280px, 46%) 1fr !important;
-        gap: 10px !important;
-        overflow: hidden !important;
-      }
-      .pixel-panel.gold-frame {
-        padding: 4px 10px !important;
-        border-width: 10px !important;
-        overflow-y: auto !important;
-      }
-      .panel-heading {
-        margin-bottom: 6px !important;
-        padding-bottom: 4px !important;
-        font-size: 13px !important;
-      }
-      .tab-row {
-        margin-bottom: 6px !important;
-      }
-      .tab-btn {
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-      }
-      .form-group {
-        margin-bottom: 6px !important;
-      }
-      .form-group label {
-        font-size: 11px !important;
-        margin-bottom: 2px !important;
-      }
-      .pixel-input {
-        padding: 4px 8px !important;
-        font-size: 12px !important;
-        border-width: 4px !important;
-      }
-      .pixel-btn {
-        padding: 4px 10px !important;
-        font-size: 12.5px !important;
-        border-width: 6px !important;
-      }
-      .right-col-stack {
-        min-height: 0 !important;
-        overflow-y: auto !important;
-        gap: 6px !important;
-      }
-    }
-  </style>
-  <link rel="stylesheet" href="css/login_hibit.css?v=global_modal_v2">
+  <title>Pixel Legends — 3v3 Turn-Order RPG</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./images/icon-192.png">
+  <link rel="stylesheet" href="./css/ui_fantasy.css">
 </head>
-<body class="login-page-body">
-  <canvas id="bgSkyCanvas"></canvas>
-
-  <div class="stage-wrapper">
-    <!-- Header -->
-    <header class="brand-bar hidden">
-      <div class="brand-title">
-        <img src="Pixel Legend Online Logo.png" alt="Pixel Legends Online" class="brand-logo-img">
-        <div class="brand-text">
-          <h1>PIXEL LEGENDS ONLINE</h1>
-          <p>2D Artillery Turn-Based MMORPG — ระบบองศา ลม แรงยิง &amp; เจาะพื้นสมจริง</p>
-        </div>
+<body>
+  <div id="app-shell">
+    <!-- Top Header -->
+    <header class="app-header fui-panel-sm">
+      <div class="brand-title">Pixel Legends</div>
+      <div class="currency-row">
+        <span class="currency-pill">Gold: <strong id="hdr-gold">0</strong></span>
+        <span class="currency-pill">Honor: <strong id="hdr-honor">0</strong></span>
       </div>
-
-      <div class="server-badges">
-        <div class="badge" id="serverStatusBadge">
-          <span class="dot-online" id="serverDot"></span>
-          <span id="serverNameText">กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>
-        </div>
-        <a href="board.html" class="board-link">
-          <img src="images/icon_chat.png" class="ui-icon ui-icon-sm" alt=""> เว็บบอร์ดชุมชน
-        </a>
+      <div class="header-actions">
+        <button type="button" id="btn-open-settings" class="fui-btn-sm">ตั้งค่า</button>
       </div>
     </header>
 
-    <!-- View 1: Mobile-First Landscape 128-Bit Login + News Box + Webboard -->
-    <section id="authView" class="login-auth-shell" style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%;">
-      <div id="login-main-grid">
-        <!-- Left Column: Webboard + Logo + Server ONLINE + News Box -->
-        <div class="login-left-col">
-          <div class="login-top-bar">
-            <a href="board.html" class="login-webboard-btn">
-              <img src="assets/icons/login/icon_webboard_forum.png?v=login_news_128bit_v2" alt="">
-              <span>เว็บบอร์ด (Webboard)</span>
-            </a>
-            <span class="login-ver-badge">v2.5 Hi-Bit Edition</span>
-          </div>
-
-          <div class="login-logo-zone">
-            <img src="assets/ui/login/logo_pixel_legends_128bit.png?v=login_news_128bit_v2" alt="Pixel Legends Online" class="login-logo-img">
-            <div class="login-server-ribbon">
-              <img src="assets/icons/login/icon_server_gem.png?v=login_news_128bit_v2" alt="">
-              <span>S1: อาณาจักรแห่งแสง • <strong class="srv-online">ONLINE</strong></span>
-            </div>
-          </div>
-
-          <div class="login-news-box">
-            <div class="login-news-head">
-              <span>
-                <img src="assets/icons/login/icon_news_megaphone.png?v=login_news_128bit_v2" alt="">
-                ประกาศและข่าวสาร (NEWS &amp; UPDATES)
-              </span>
-              <a href="board.html">ดูทั้งหมด &rarr;</a>
-            </div>
-            <ul id="newsBoxList" class="login-news-list">
-              <li><img class="news-badge" src="assets/icons/login/badge_event_tag.png?v=login_news_128bit_v2" alt=""><a href="board.html">ศึกชิงเจ้ายุทธภพ 2v2 เปิดสนามแล้ว! รับปีกมังกรทอง</a></li>
-              <li><img class="news-badge" src="assets/icons/login/badge_patch_tag.png?v=login_news_128bit_v2" alt=""><a href="board.html">อัปเดตระบบ VIP 1-12 และโรงตีเหล็ก 128-Bit ใหม่</a></li>
-              <li><img class="news-badge" src="assets/icons/login/badge_event_tag.png?v=login_news_128bit_v2" alt=""><a href="board.html">ล็อกอินครบ 7 วัน รับปืนใหญ่ราชันย์มังกรฟรี</a></li>
-            </ul>
-          </div>
+    <!-- View 1: Team Select & Auto-Formation -->
+    <main id="view-team" class="view-screen">
+      <section class="fui-panel-sm">
+        <div class="section-label">
+          <span>จัดขบวนอัตโนมัติ (3v3 Auto-Formation)</span>
+          <span style="font-size:10px;color:#9fd3ff;">หน้าชน • กลางซุ่ม • หลังเวท</span>
         </div>
+        <div id="team-formation-preview" class="formation-preview"></div>
+      </section>
 
-        <!-- Right Column: 9-Slice Auth Card -->
-        <div class="login-right-col">
-          <div class="login-auth-card">
-            <div class="login-card-ribbon">เข้าสู่ระบบ • LOGIN</div>
-
-            <div class="tab-row">
-              <button type="button" class="tab-btn active" id="tabLoginBtn">เข้าสู่ระบบ (LOGIN)</button>
-              <button type="button" class="tab-btn" id="tabRegisterBtn">สมัครสมาชิก (REGISTER)</button>
-            </div>
-
-            <div id="authAlert" class="alert-box"></div>
-
-            <!-- Login Form -->
-            <form id="loginForm">
-              <div class="login-input-wrap">
-                <img class="in-icon" src="assets/icons/login/icon_user_knight.png?v=login_news_128bit_v2" alt="">
-                <input id="loginUsername" type="text" placeholder="ชื่อผู้ใช้ / Username" autocomplete="username" required>
-              </div>
-              <div class="login-input-wrap">
-                <img class="in-icon" src="assets/icons/login/icon_lock_gold.png?v=login_news_128bit_v2" alt="">
-                <input id="loginPassword" type="password" placeholder="รหัสผ่าน / Password" autocomplete="current-password" required>
-                <button type="button" class="login-eye-btn" id="loginTogglePwd" aria-label="Toggle password">
-                  <img id="loginEyeImg" src="assets/icons/login/icon_eye_open.png?v=login_news_128bit_v2" alt="">
-                </button>
-              </div>
-              <div class="login-options-row">
-                <label><input type="checkbox" id="loginRememberMe"> จดจำรหัสผ่าน (Remember Me)</label>
-                <a href="board.html" onclick="return false;">ลืมรหัสผ่าน? (Forgot?)</a>
-              </div>
-              <button type="submit" class="login-btn-start" id="loginSubmitBtn">เข้าสู่เกม (START GAME)</button>
-              <button type="button" class="login-btn-guest" id="guestPlayBtn">
-                <img src="assets/icons/login/icon_lightning_gold.png?v=login_news_128bit_v2" alt="">
-                <span>ทดลองเล่นด่วน (GUEST PLAY)</span>
-              </button>
-              <div class="login-hint-foot">สมัครสมาชิกใหม่ • สร้างตัวละครเริ่มต้นได้ทันที</div>
-            </form>
-
-            <!-- Register Form -->
-            <form id="registerForm" class="hidden">
-              <div class="login-input-wrap">
-                <img class="in-icon" src="assets/icons/login/icon_user_knight.png?v=login_news_128bit_v2" alt="">
-                <input id="regUsername" type="text" placeholder="ชื่อผู้ใช้ (อังกฤษ/ตัวเลข 3-24 ตัว)" autocomplete="username" required>
-              </div>
-              <div class="login-input-wrap">
-                <img class="in-icon" src="assets/icons/login/icon_news_megaphone.png?v=login_news_128bit_v2" alt="">
-                <input id="regEmail" type="email" placeholder="อีเมล (ไม่บังคับ)" autocomplete="email">
-              </div>
-              <div class="login-input-wrap">
-                <img class="in-icon" src="assets/icons/login/icon_lock_gold.png?v=login_news_128bit_v2" alt="">
-                <input id="regPassword" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" autocomplete="new-password" required>
-              </div>
-              <div class="login-input-wrap">
-                <img class="in-icon" src="assets/icons/login/icon_lock_gold.png?v=login_news_128bit_v2" alt="">
-                <input id="regConfirm" type="password" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password" required>
-              </div>
-              <button type="submit" class="login-btn-emerald" id="registerSubmitBtn">สร้างตัวละคร &amp; เข้าเกม (CREATE &amp; PLAY)</button>
-            </form>
-          </div>
+      <section class="fui-panel-sm">
+        <div class="section-label">
+          <span>เลือก 3 ตัวละคร (แตะเพื่อสลับเข้าทีม)</span>
         </div>
+        <div id="hero-roster-grid" class="hero-roster-grid"></div>
+      </section>
+
+      <section class="fui-panel-sm hero-detail-box">
+        <div>
+          <div id="hero-detail-name" style="font-weight:800;color:#ffe49e;margin-bottom:4px;">อัศวินโล่</div>
+          <div id="hero-detail-stats" class="stat-chips"></div>
+        </div>
+      </section>
+
+      <section class="fui-panel-sm stage-selector-bar">
+        <button type="button" id="btn-stage-prev" class="fui-btn-sm">◀</button>
+        <div class="stage-info">
+          <div id="stage-name-label" class="stage-name">ด่าน 1</div>
+          <div id="stage-reward-label" class="stage-reward">รางวัล</div>
+        </div>
+        <button type="button" id="btn-stage-next" class="fui-btn-sm">▶</button>
+      </section>
+
+      <div class="bottom-cta-row">
+        <button type="button" id="btn-to-gear" class="fui-btn">อุปกรณ์</button>
+        <button type="button" id="btn-start-battle" class="fui-btn">เริ่มต่อสู้!</button>
       </div>
+    </main>
+
+    <!-- View 2: Equipment & Paginated Shop -->
+    <section id="view-gear" class="view-screen hidden">
+      <div id="gear-hero-tabs" class="gear-hero-tabs"></div>
+
+      <div id="gear-equipped-row" class="gear-equipped-row"></div>
+
+      <div class="fui-panel-sm gear-catalog-wrap">
+        <div class="section-label">
+          <span>คลัง & ร้านค้าอุปกรณ์</span>
+          <span style="font-size:10px;color:#9fd3ff;">แตะช่องด้านบนเพื่อถอด</span>
+        </div>
+        <div id="gear-list-grid" class="gear-list-grid"></div>
+        <div id="gear-paginator"></div>
+      </div>
+
+      <button type="button" id="btn-gear-back" class="fui-btn" style="width:100%;flex-shrink:0;">กลับหน้าจัดทีม</button>
     </section>
 
-    <!-- View 2: Character Creation -->
-    <section id="createCharView" class="pixel-panel gold-frame hidden">
-      <div class="panel-heading">
-        <span style="display:inline-flex; align-items:center; gap:8px;">
-          <img src="images/icon_success.png" class="ui-icon" alt=""> สร้างตัวละครนักรบของคุณ
-        </span>
-        <button type="button" class="style-chip" id="logoutFromCreateBtn">ออกจากระบบ</button>
+    <!-- View 3: 3v3 Flat 2D Turn-Order Battle -->
+    <section id="view-battle" class="view-screen hidden">
+      <div class="fui-panel-sm turn-order-bar">
+        <div id="turn-queue-list" class="turn-queue-list"></div>
+        <button type="button" id="btn-retreat" class="fui-btn-sm">ถอยทัพ</button>
       </div>
 
-      <div id="createCharAlert" class="alert-box"></div>
-
-      <form id="createCharForm" class="creator-grid">
-        <div class="preview-stage" style="justify-content:space-between; gap:10px;">
-          <canvas id="avatarPreviewCanvas" width="192" height="192" style="width:180px; height:180px; image-rendering:pixelated; background:radial-gradient(circle at 50% 60%, #26164a 0%, #0d081c 80%); border:2px solid #f5c542; border-radius:10px;"></canvas>
-          <div style="text-align:center;">
-            <div id="previewNameLabel" style="font-weight:800; font-size:17px; color:#fbbf24;">นักรบหน้าใหม่</div>
-            <div id="previewClassLabel" style="font-size:12.5px; color:#7dd3fc; font-weight:700; margin-top:2px;">ไคโตะ • ผู้กล้าคมดาบสุริยัน [SWORDSMAN]</div>
-          </div>
-          <div style="display:flex; gap:6px; width:100%; justify-content:center;">
-            <button type="button" class="style-chip active" data-creator-anim="idle" style="flex:1;">Idle</button>
-            <button type="button" class="style-chip" data-creator-anim="walk" style="flex:1;">Walk</button>
-            <button type="button" class="style-chip" data-creator-anim="attack" style="flex:1;">Attack</button>
-          </div>
-          <div id="previewClassDesc" style="font-size:11.5px; color:#cbd5e1; text-align:center; line-height:1.45; background:rgba(15,8,34,0.75); border:1px solid rgba(245,197,66,0.35); border-radius:8px; padding:8px 10px;">
-            เลือกสายอาชีพเพื่อดูตัวอย่างแอนิเมชันและสกิล 5 ท่า
-          </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="charNameInput">ชื่อตัวละคร (2-20 ตัวอักษร, ไทย/อังกฤษ)</label>
-            <input id="charNameInput" class="pixel-input" type="text" maxlength="20" placeholder="ตั้งชื่อฮีโร่ของคุณ..." required>
-          </div>
-
-          <div class="form-group" style="margin-bottom:0;">
-            <label>เลือกสายอาชีพเริ่มต้น (5 สายอาชีพ Isekai Fantasy)</label>
-            <div class="class-cards" id="classCardsContainer" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;"></div>
-          </div>
-
-          <div class="stat-preview-grid" id="classStatPreview" style="margin:0;"></div>
-
-          <div class="form-group" style="margin-bottom:0;">
-            <label>สกิลประจำอาชีพ 5 ท่า (5-Skill Set Preview)</label>
-            <div id="classSkillsPreview" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px;"></div>
-          </div>
-
-          <button type="submit" class="pixel-btn" id="createCharSubmitBtn">
-            ยืนยันสร้างตัวละคร &amp; เข้าสู่เมือง!
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- View 3: Already Logged In Ready Launcher -->
-    <section id="readyView" class="pixel-panel gold-frame hidden">
-      <div class="panel-heading">
-        <span style="display:inline-flex; align-items:center; gap:8px;">
-          <img src="images/icon_stat_def.png" class="ui-icon" alt=""> ยินดีต้อนรับกลับมา, นักรบ!
-        </span>
-        <span id="readyAccountBadge" style="font-size:12px; color:#22d3ee;"></span>
+      <div class="arena-stage-wrap">
+        <canvas id="battle-canvas"></canvas>
+        <div id="battle-banner-pill" class="battle-banner-pill">เริ่มการต่อสู้!</div>
       </div>
 
-      <div class="ready-box">
-        <div class="char-summary-card">
-          <canvas id="readyAvatarCanvas" width="96" height="96" style="width:96px; height:96px; image-rendering:pixelated; background:#090c14; border:2px solid #475569;"></canvas>
-          <div style="flex:1;">
-            <h2 id="readyCharName" style="color:#fbbf24; font-size:22px;">-</h2>
-            <p id="readyCharMeta" style="color:#cbd5e1; font-size:14px; margin:4px 0;">-</p>
-            <p id="readyCharCurrencies" style="color:#fcd34d; font-size:13px;">-</p>
+      <div class="fui-panel-sm active-hero-hud">
+        <div id="active-hero-ring" class="fui-ring fui-ring-sm" style="width:48px;height:48px;"></div>
+        <div class="active-hero-meta">
+          <div class="active-hero-top">
+            <span id="active-hero-name" style="color:#ffe49e;">-</span>
+            <span id="active-hero-status" style="font-size:10px;color:#9ed6ff;">-</span>
           </div>
-        </div>
-
-        <div class="action-row">
-          <button type="button" class="pixel-btn emerald" id="enterTownBtn" style="display:inline-flex; align-items:center; justify-content:center; gap:8px;">
-            <img src="images/icon_battle.png" class="ui-icon" alt=""> เข้าสู่เมือง (Enter Lobby)
-          </button>
-          <button type="button" class="pixel-btn secondary" id="logoutBtn" style="width:auto; padding:0 20px;">ออกจากระบบ</button>
-        </div>
-
-        <div style="margin-top:6px; border-top:2px solid #283149; padding-top:14px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <span style="font-size:14px; font-weight:700; color:#fbbf24; display:inline-flex; align-items:center; gap:6px;">
-              <img src="images/icon_mail.png" class="ui-icon ui-icon-sm" alt=""> ข่าวสารล่าสุด (News Box)
-            </span>
-            <a href="board.html" style="font-size:12px; color:#22d3ee; text-decoration:none; font-weight:600;">เข้าสู่เว็บบอร์ด &rarr;</a>
+          <div class="fui-bar">
+            <div class="fui-bar-inner"><div id="active-hp-fill" class="fui-bar-fill"></div></div>
+            <div class="fui-bar-frame"></div>
+            <div id="active-hp-text" class="fui-bar-text">HP 0/0</div>
           </div>
-          <ul id="readyNewsList" class="news-headline-list">
-            <li style="color:#9ca3af; font-size:13px;">กำลังโหลดหัวข้อข่าว...</li>
-          </ul>
+          <div class="fui-bar fui-bar-mp">
+            <div class="fui-bar-inner"><div id="active-mp-fill" class="fui-bar-fill"></div></div>
+            <div class="fui-bar-frame"></div>
+            <div id="active-mp-text" class="fui-bar-text">MP 0/100</div>
+          </div>
         </div>
       </div>
+
+      <div id="skill-grid" class="skill-grid"></div>
     </section>
   </div>
 
-  <script src="js/audio.js?v=pwa_portrait_3v3_v1"></script>
-  <script src="js/assetManifest.js?v=pwa_portrait_3v3_v1"></script>
-  <script src="js/spriteAnimator.js?v=pwa_portrait_3v3_v1"></script>
-  <script src="js/heroConfig.js?v=pwa_portrait_3v3_v1"></script>
-  <script src="js/weaponConfig.js?v=pwa_portrait_3v3_v1"></script>
-  <script src="js/auth.js?v=pwa_portrait_3v3_v1"></script>
+  <div id="modal-root"></div>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/soundManager.js"></script>
+  <script src="./js/uiTheme.js"></script>
+  <script src="./js/heroConfig.js"></script>
+  <script src="./js/spriteAnimator.js"></script>
+  <script src="./js/game.js"></script>
   <script>
-    (function () {
-      var eyeBtn = document.getElementById('loginTogglePwd');
-      var pwdInput = document.getElementById('loginPassword');
-      var eyeImg = document.getElementById('loginEyeImg');
-      var userInput = document.getElementById('loginUsername');
-      var remChk = document.getElementById('loginRememberMe');
-      var guestBtn = document.getElementById('guestPlayBtn');
-      try {
-        var saved = localStorage.getItem('plo_saved_user');
-        if (saved && userInput) { userInput.value = saved; if (remChk) remChk.checked = true; }
-      } catch (_) {}
-      if (eyeBtn && pwdInput && eyeImg) {
-        eyeBtn.addEventListener('click', function () {
-          var show = pwdInput.type === 'password';
-          pwdInput.type = show ? 'text' : 'password';
-          eyeImg.src = show
-            ? 'assets/icons/login/icon_eye_closed.png?v=login_news_128bit_v2'
-            : 'assets/icons/login/icon_eye_open.png?v=login_news_128bit_v2';
-        });
-      }
-      var lf = document.getElementById('loginForm');
-      if (lf && remChk && userInput) {
-        lf.addEventListener('submit', function () {
-          try {
-            if (remChk.checked) localStorage.setItem('plo_saved_user', userInput.value.trim());
-            else localStorage.removeItem('plo_saved_user');
-          } catch (_) {}
-        });
-      }
-      if (guestBtn) {
-        guestBtn.addEventListener('click', async function () {
-          if (guestBtn.disabled) return;
-          var labelSpan = guestBtn.querySelector('span');
-          var origText = labelSpan ? labelSpan.textContent : 'ทดลองเล่นด่วน (GUEST PLAY)';
-          guestBtn.disabled = true;
-          if (labelSpan) labelSpan.textContent = 'กำลังสร้างตัวละครเริ่มต้น...';
-          try {
-            var res = await fetch('api/auth.php?action=guest_login', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
-              body: '{}'
-            });
-            var data = await res.json();
-            if (!res.ok || data.ok === false) {
-              throw new Error((data && data.error) || ('HTTP ' + res.status));
-            }
-            if (data.token) {
-              try { localStorage.setItem('pl_auth_token', data.token); } catch (_) {}
-            }
-            window.location.href = 'play.html';
-          } catch (err) {
-            guestBtn.disabled = false;
-            if (labelSpan) labelSpan.textContent = origText;
-            if (typeof window.showGameAlert === 'function') {
-              await window.showGameAlert('ทดลองเล่นไม่สำเร็จ', (err && err.message) || 'ไม่สามารถสร้างบัญชีทดลองเล่นได้', 'error');
-            }
-          }
-        });
-      }
-    })();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
-  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }</script>
 </body>
 </html>
